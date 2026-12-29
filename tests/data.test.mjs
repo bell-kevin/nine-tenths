@@ -47,7 +47,7 @@ test('both ways the Census separates its columns are read', () => {
 });
 
 test('street names are written the way signs write them', () => {
-  const names = { 'South State Street': 'S State St', '9700 Montview Boulevard': '9700 Montview Blvd', 'East 700 South': 'E 700 S', '700 South': '700 S', 'North Avenue': 'North Ave', 'South Street': 'South St', 'Avenue D': 'Avenue D', Broadway: 'Broadway', '12 Peachtree Street Northeast': '12 Peachtree St NE', 'US 40': 'US 40', '1 Main St': '1 Main St' };
+  const names = { 'South State Street': 'S State St', '9700 Montview Boulevard': '9700 Montview Blvd', 'East 700 South': 'E 700 S', '700 South': '700 S', '9th Street': '9th St', '10B West 9th Street': '10B W 9th St', 'North Avenue': 'North Ave', 'South Street': 'South St', 'Avenue D': 'Avenue D', Broadway: 'Broadway', '12 Peachtree Street Northeast': '12 Peachtree St NE', 'US 40': 'US 40', '1 Main St': '1 Main St' };
   for (const [long, short] of Object.entries(names)) assert.equal(shorten(long), short);
 });
 

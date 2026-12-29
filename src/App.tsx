@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { averageFor } from './engine/averages.ts';
 import type { Averages, LocalAverage } from './engine/averages.ts';
-import { cellsNear, miles, tilesNear } from './engine/geo.ts';
+import { cellsNear, geohash, miles, nearest, tilesNear } from './engine/geo.ts';
 import type { Spot } from './engine/geo.ts';
 import { FUELS, plainPrice } from './engine/prices.ts';
 import type { Fuel, Prices } from './engine/prices.ts';
@@ -30,8 +30,9 @@ const MapView = lazy(() => import('./components/MapView.tsx'));
 /** The list always looks at least this far, so a zoomed-in map still offers a choice. */
 const LEAST_REACH = 6;
 const MOST_REACH = 25;
-/** In open country, stretch until there are a few stations to pick from. */
+/** In open country, look this much farther for a few stations to pick from. */
 const FEW = 4;
+const COUNTRY_REACH = 80;
 const FAR_FROM_STATION = 2;
 
 type Panel = { kind: 'station'; id: string } | { kind: 'post'; id: string; fuel: Fuel } | { kind: 'about' } | null;
@@ -93,8 +94,11 @@ export function App() {
     if (lat === null || lng === null) return;
     let stale = false;
     const spot = { lat, lng };
-    board.relays.watch(cellsNear(spot, reach));
-    loadStations(tilesNear(spot, MOST_REACH)).then(
+    const load = async () => {
+      const list = await loadStations(tilesNear(spot, MOST_REACH));
+      return list.filter((s) => miles(spot, s) <= MOST_REACH).length >= FEW ? list : loadStations(tilesNear(spot, COUNTRY_REACH));
+    };
+    load().then(
       (list) => {
         if (!stale) setStations({ list, failed: false, loading: false });
       },
@@ -105,14 +109,18 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [lat, lng, reach, retry]);
+  }, [lat, lng, retry]);
 
   const nearby = useMemo(() => {
     if (lat === null || lng === null) return [];
-    const spot = { lat, lng };
-    const byDistance = stations.list.map((s) => ({ s, d: miles(spot, s) })).sort((a, b) => a.d - b.d);
-    return byDistance.filter(({ d }, i) => d <= reach || (i < FEW && d <= MOST_REACH)).map(({ s }) => s);
+    return nearest(stations.list, { lat, lng }, reach, FEW);
   }, [stations.list, lat, lng, reach]);
+
+  // Listen for prices in every square on the map, and at each station in the list.
+  useEffect(() => {
+    if (lat === null || lng === null) return;
+    board.relays.watch([...new Set([...cellsNear({ lat, lng }, reach), ...nearby.map((s) => geohash(s))])].sort());
+  }, [lat, lng, reach, nearby]);
 
   // Distances are from the person when they're around here, and from the middle of the map when they're looking elsewhere.
   const from = useMemo<Spot>(() => {
@@ -361,7 +369,7 @@ export function App() {
         ) : stations.loading ? (
           <p className="hint">Looking for stations…</p>
         ) : rows.length === 0 ? (
-          <p className="hint">No gas stations on the map within {MOST_REACH} miles. Nine Tenths covers the United States for now.</p>
+          <p className="hint">No gas stations on the map within {COUNTRY_REACH} miles. Nine Tenths covers the United States for now.</p>
         ) : (
           <StationList
             key={`${target.lat},${target.lng},${fuel}`}

@@ -78,6 +78,15 @@ export function cellsNear(spot: Spot, reach: number): string[] {
   return [...cells].sort();
 }
 
+/** Everything in reach, closest first. Where that's hardly anything, the closest few from farther out join in. */
+export function nearest<T extends Spot>(all: T[], spot: Spot, reach: number, few: number): T[] {
+  return all
+    .map((s) => ({ s, d: miles(spot, s) }))
+    .sort((a, b) => a.d - b.d)
+    .filter(({ d }, i) => d <= reach || i < few)
+    .map(({ s }) => s);
+}
+
 /** "0.4 mi", "12 mi": short, and no more exact than it's worth. */
 export function milesText(d: number): string {
   if (d < 0.1) return 'right here';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cellsNear, geohash, miles, milesText, tilesNear } from '../src/engine/geo.ts';
+import { cellsNear, geohash, miles, milesText, nearest, tilesNear } from '../src/engine/geo.ts';
 import { tileOf } from '../scripts/data/lib.mjs';
 
 const PARK = { lat: 40.7826, lng: -73.9656 };
@@ -39,4 +39,13 @@ test('distances read naturally', () => {
   assert.equal(milesText(1.24), '1.2 mi');
   assert.equal(milesText(9.97), '10 mi');
   assert.equal(milesText(12.4), '12 mi');
+});
+
+test('the list holds what is in reach, and stretches where there is little', () => {
+  const at = (id: number, north: number) => ({ id, lat: 43 + north / 69.05, lng: -107 });
+  const spot = { lat: 43, lng: -107 };
+  const all = [at(1, 40), at(2, 3), at(3, 60), at(4, 5), at(5, 9)];
+  assert.deepEqual(nearest(all, spot, 6, 1).map((s) => s.id), [2, 4]);
+  assert.deepEqual(nearest(all, spot, 6, 4).map((s) => s.id), [2, 4, 5, 1]);
+  assert.deepEqual(nearest([], spot, 6, 4), []);
 });

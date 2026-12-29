@@ -21,8 +21,8 @@ const DIRECTIONS = { North: 'N', South: 'S', East: 'E', West: 'W', Northeast: 'N
 /** "South State Street" becomes "S State St", the way signs and mail write it. */
 export function shorten(street) {
   const words = street.split(' ');
-  // A leading number is the house's, unless it's the street itself: "700 South".
-  const first = /^\d/.test(words[0]) && words.length > 1 && !(words.length === 2 && DIRECTIONS[words[1]]) ? 1 : 0;
+  // A leading number is the house's, unless it's the street itself: "700 South", "9th Street".
+  const first = /^\d[\d-]*[A-Z]?$/.test(words[0]) && words.length > 1 && !(words.length === 2 && DIRECTIONS[words[1]]) ? 1 : 0;
   const last = words.length - 1;
   if (last - first >= 2 && DIRECTIONS[words[first]]) words[first] = DIRECTIONS[words[first]];
   if (last > first) {
