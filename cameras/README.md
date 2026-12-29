@@ -29,7 +29,7 @@ A source's `kind` is `camera`, or `published` for prices its owner posts. A publ
 
 ## When a camera's price counts
 
-- At least two separate pictures give the same three digits, and no other price comes close.
+- At least two separate pictures give the same three digits, and no other price comes close. When they're all blurry, it takes four in a row that say the same.
 - The picture's own clock or date says it's recent, where the camera prints one.
 - It's between 0.75 and 1.4 times the government's weekly average for the area.
 - A new price needs three pictures in a row, with hardly a trace of the old one. On a small sign, 2.69 can pass for 2.59 more than once.

@@ -60,6 +60,15 @@ class Rules(unittest.TestCase):
         faint = [look(95, "309", 0.154), look(65, "309", 0.109), look(5, "309", 0.098)]
         self.assertEqual(settle([*old, *faint[:2]], 2975, NOW)["tenths"], 2839)
         self.assertIsNone(settle([*old, *faint], 2975, NOW))
+        # One picture that can't be read must not bring the old price back.
+        self.assertIsNone(settle([*old, look(125, "309", 0.17), *faint[:2], look(5, "310", 0.045)], 2975, NOW))
+
+    def test_four_faint_looks_that_all_agree_make_a_price(self):
+        old = [look(545, "283"), look(515, "283")]
+        faint = [look(95 - 30 * i, "309", share, _909=0.03) for i, share in enumerate((0.154, 0.109, 0.098, 0.171))]
+        self.assertIsNone(settle([*old, *faint[:3]], 2975, NOW))
+        self.assertEqual(settle([*old, *faint], 2975, NOW)["tenths"], 3099)
+        self.assertIsNone(settle([look(95 - 30 * i, "309", 0.15, _809=0.06) for i in range(4)], 2975, NOW))
 
     def test_blurry_pictures_alone_do_not_take_a_price_away(self):
         old = [look(245, "269"), look(215, "269")]

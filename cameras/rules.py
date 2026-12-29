@@ -15,6 +15,7 @@ CLEAR = 0.85
 LEAD = 4.0
 CHANGE = 6.0  # a new price must be this much likelier than the old one in its own looks
 FAINT = 0.05
+STEADY = 4
 LOW, HIGH = 0.75, 1.4
 
 
@@ -65,12 +66,29 @@ def agreed(looks):
     return best
 
 
+def steady(looks):
+    """The price that several faint looks in a row all give, or None. A blurry sign
+    can stay below the mark for hours, and still say the same thing every time."""
+    said = {k["digits"] for k in looks}
+    if len(looks) < STEADY or len(said) > 1 or looks[-1]["at"] - looks[0]["at"] > TOGETHER:
+        return None
+    if any(k["share"] < FAINT or k["clear"] < 0.75 for k in looks):
+        return None
+    rivals = {}
+    for k in looks:
+        for digits, share in k.get("others", {}).items():
+            rivals[digits] = rivals.get(digits, 0) + share
+    return said.pop() if sum(k["share"] for k in looks) >= LEAD * max(rivals.values(), default=0) else None
+
+
 def settle(looks, average, now):
     """The newest price the looks agree on: {tenths, at, until, looks}, or None."""
     looks = sorted((k for k in looks if k["at"] <= now + 600), key=lambda k: k["at"])
     found = None
     for end in range(2, len(looks) + 1):
-        digits = agreed(looks[max(0, end - WINDOW):end]) or agreed(looks[end - 2:end])
+        if found and gone([k for k in looks[:end] if k["at"] > found["at"]], str(found["tenths"])[:3], average):
+            found = None
+        digits = agreed(looks[max(0, end - WINDOW):end]) or agreed(looks[end - 2:end]) or steady(looks[max(0, end - STEADY):end])
         if not digits:
             continue
         price = tenths(digits)
@@ -88,8 +106,6 @@ def settle(looks, average, now):
             if len(new) < WINDOW or sum(k["share"] for k in new) < CHANGE * sum(k.get("others", {}).get(old, 0) for k in new):
                 continue
         found = {"tenths": price, "at": same[-1]["at"], "until": same[-1]["at"] + KEEP, "looks": len(same)}
-    if found and gone([k for k in looks if k["at"] > found["at"]], str(found["tenths"])[:3], average):
-        return None
     return found if found and found["until"] > now else None
 
 

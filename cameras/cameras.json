@@ -61,7 +61,7 @@
       "brand": "Maverik",
       "signs": [
         { "fuel": "regular", "corners": [[470, 243.5], [494.5, 243.5], [494.5, 256], [470, 256]] },
-        { "fuel": "diesel", "corners": [[470, 243.5], [494.5, 243.5], [494.5, 256], [470, 256]] }
+        { "fuel": "diesel", "corners": [[470, 243.5], [494.5, 243.5], [494.5, 256], [470, 256]], "hold": "Twigs cross the middle digit, so 4.45 and 4.95 look the same." }
       ]
     },
     {
