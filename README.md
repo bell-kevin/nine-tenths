@@ -22,7 +22,7 @@ The app starts with no prices and never fills the gap with guesses. Until people
 
 ## How it works without a server
 
-A shared price is a small signed note. The phone hands it to several public [Nostr](https://github.com/nostr-protocol/nips) relays, which are free message boards run by volunteers, and other phones read it from there. The phone makes up a key for each station, so there's no account and nothing that ties your posts together. Prices disappear after a week.
+A shared price is a small signed note. The phone hands it to several public [Nostr](https://github.com/nostr-protocol/nips) relays, which are free message boards run by volunteers, and other phones read it from there. The phone makes up a key for each station, so there's no account, and people reading the prices can't tie yours together. Prices disappear after a week.
 
 What goes out is the station, the prices and the time. Your exact location stays on your phone. The relays and the map do see your internet address and the area you're looking at, the way every website does.
 
@@ -67,7 +67,7 @@ Every push to `main` runs the tests and the build, then publishes the site to Gi
 - `src/net`: `relays.ts` talks to the relays, `worker.ts` does the slow arithmetic off the page, `board.ts` keeps what's been heard, and `data.ts` loads the open data.
 - `src/components`: one file per part of the screen.
 - `src/sw.js`: the offline copy. The build fills in its file list.
-- `scripts/data`: fetches stations, towns and averages.
+- `scripts/data`: fetches stations, their corners, towns and averages.
 - `tests`: the rules' tests, run with Node's built-in test runner, and the two-phone browser test.
 
 Built with React, TypeScript, Vite and MapLibre. The typeface is [Overpass](https://overpassfont.org), drawn after American highway signs.

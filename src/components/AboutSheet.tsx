@@ -22,7 +22,7 @@ export function AboutSheet({ relays, onShare }: { relays: { open: number; total:
 
       <h3>What gets shared</h3>
       <p>
-        When you share a price, the station, the prices and the time go out in public. That’s all. There’s no name or account, and each station gets its own made-up key, so nobody can link your posts together.
+        When you share a price, the station, the prices and the time go out in public. That’s all. There’s no name or account, and each station gets its own made-up key, so people reading them can’t tie them together.
       </p>
       <p>
         Your exact location stays on this phone. The map and the price relays do see which area you’re looking at and your internet address, the way every website does.

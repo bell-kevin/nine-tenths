@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readTable, townName } from '../scripts/data/places.mjs';
+import { corner, metresTo, shorten } from '../scripts/data/streets.mjs';
 import { osmId, toStation, withoutDuplicates } from '../scripts/data/stations.mjs';
 
 const feature = (properties, id = 'n1', geometry = { type: 'Point', coordinates: [-90, 40] }) => ({ id, geometry, properties: { amenity: 'fuel', ...properties } });
@@ -43,4 +44,23 @@ test('both ways the Census separates its columns are read', () => {
     const [row] = readTable(['USPS', 'GEOID', 'NAME', 'INTPTLAT  '].join(sep) + '\n' + ['IL', '17', 'Springfield city', ' 39.7 '].join(sep) + '\n');
     assert.deepEqual(row, { USPS: 'IL', GEOID: '17', NAME: 'Springfield city', INTPTLAT: '39.7' });
   }
+});
+
+test('street names are written the way signs write them', () => {
+  const names = { 'South State Street': 'S State St', '9700 Montview Boulevard': '9700 Montview Blvd', 'East 700 South': 'E 700 S', '700 South': '700 S', 'North Avenue': 'North Ave', 'South Street': 'South St', 'Avenue D': 'Avenue D', Broadway: 'Broadway', '12 Peachtree Street Northeast': '12 Peachtree St NE', 'US 40': 'US 40', '1 Main St': '1 Main St' };
+  for (const [long, short] of Object.entries(names)) assert.equal(shorten(long), short);
+});
+
+test('a station without an address gets its corner', () => {
+  const road = (name, away, kind) => ({ name, away, kind });
+  assert.equal(corner([road('Quebec Street', 40, 'primary'), road('East Colfax Avenue', 30, 'primary'), road('Ulster Way', 28, 'residential')]), 'E Colfax Ave & Quebec St');
+  assert.equal(corner([road('East Colfax Avenue', 30, 'primary'), road('West Colfax Avenue', 60, 'primary')]), 'E Colfax Ave');
+  assert.equal(corner([road('US 40', 20, 'trunk')]), 'US 40');
+  assert.equal(corner([]), '');
+});
+
+test('distance to a road is measured to the nearest part of it, not its ends', () => {
+  const away = metresTo(40, -90, [-90.01, 40.001], [-89.99, 40.001]);
+  assert.ok(Math.abs(away - 111.2) < 1, String(away));
+  assert.ok(Math.abs(metresTo(40, -90, [-90, 40.002], [-90, 40.004]) - 222.4) < 1);
 });

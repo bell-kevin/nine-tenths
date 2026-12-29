@@ -4,10 +4,12 @@
 //
 // Each file covers a half-degree square. A station is one short list:
 //   [id, lat, lng, name, street, town, state, flags, hours]
+// street is the address, or the corner it's on when the map has no address.
 // flags adds up 1 (sells diesel), 2 (open 24 hours), 4 (sells E85) and
 // 8 (members only). A town that starts with ~ is the nearest one, not the address.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { shorten } from './streets.mjs';
 import { km, nearestFinder, plain, round, tileOf, writeRows } from './lib.mjs';
 
 const DUPLICATE_KM = 0.045;
@@ -92,9 +94,11 @@ function main(inDir, townsFile, outDir) {
   const nearestTown = nearestFinder(JSON.parse(readFileSync(townsFile, 'utf8')));
   let stations = [];
   for (const file of readdirSync(inDir).filter((f) => f.endsWith('.jsonl')).sort()) {
+    const corners = join(inDir, file.replace('.jsonl', '.streets.json'));
+    const streets = existsSync(corners) ? JSON.parse(readFileSync(corners, 'utf8')) : {};
     for (const line of readFileSync(join(inDir, file), 'utf8').split('\n')) {
       const s = line && toStation(JSON.parse(line), file.slice(0, 2));
-      if (s) stations.push(s);
+      if (s) stations.push({ ...s, street: s.street ? shorten(s.street) : (streets[s.id] ?? '') });
     }
   }
   // A state's file reaches a little past its border, so a border station can come twice.
