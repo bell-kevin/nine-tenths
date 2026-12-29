@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
-      AGENT: nine-tenths data build (github.com/bell-kevin/nine-tenths)
+      AGENT: open-data-build/1.0
       WITH_STATIONS: ${{ github.event.schedule == '23 9 2 * *' || inputs.stations == true }}
     steps:
       - uses: actions/checkout@v7

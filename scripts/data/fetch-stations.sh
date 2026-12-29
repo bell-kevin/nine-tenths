@@ -27,7 +27,7 @@ west-virginia:WV wisconsin:WI wyoming:WY"}
 for pair in $states; do
   state=${pair%%:*}
   code=${pair##*:}
-  curl -sSfL --retry 4 --retry-delay 15 -A "nine-tenths data build (github.com/bell-kevin/nine-tenths)" \
+  curl -sSfL --retry 4 --retry-delay 15 -A "open-data-build/1.0" \
     -o "$work/state.osm.pbf" "https://download.geofabrik.de/north-america/us/$state/$state-latest.osm.pbf"
   osmium tags-filter --no-progress -O -o "$work/fuel.osm.pbf" "$work/state.osm.pbf" nwr/amenity=fuel
   osmium export --no-progress -O -f geojsonseq -x print_record_separator=false \
