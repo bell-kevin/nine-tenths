@@ -22,7 +22,7 @@ import numpy as np
 
 import published
 from reader import Reader, lit, moved
-from rules import average_for, clock_time, dated_today, face, in_order, sensible, settle
+from rules import FAINT, average_for, clock_time, dated_today, face, in_order, sensible, settle
 
 HERE = pathlib.Path(__file__).parent
 AGENT = "gas-price-sign-reader/1.0"
@@ -67,7 +67,7 @@ def look_at(camera, source, reader, memory, now, averages):
         corners = moved(sign["corners"], step)
         look = {"at": taken, **reader.read(picture, corners)}
         if len(sharing[sign["fuel"]]) > 1:
-            sign = face(sharing[sign["fuel"]], look["digits"], lit(picture, corners), averages)
+            sign = face(sharing[sign["fuel"]], look["digits"], lit(picture, corners), averages) if look["share"] >= FAINT else None
             if not sign:
                 said.append(f"no price showing ({look['digits']} {look['share']:.2f})")
                 continue
