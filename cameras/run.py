@@ -53,7 +53,7 @@ def look_at(camera, source, reader, memory, now, averages):
     memory["mark"] = mark
     printed = clock_time(reader.text(picture, source["clock"]), ZoneInfo(source["zone"]), now) if "clock" in source else None
     taken = printed or changed or now
-    if "date" in source and not dated_today(reader.text(picture, source["date"]), ZoneInfo(source["zone"]), now):
+    if "dates" in source and not any(dated_today(reader.text(picture, spot), ZoneInfo(source["zone"]), now) for spot in source["dates"]):
         return "today's date isn't in the picture"
     if not now - OLD <= taken <= now + 600:
         return f"picture is {round((now - taken) / 60)} minutes old"

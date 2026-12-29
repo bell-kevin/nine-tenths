@@ -16,7 +16,10 @@
       "area": "YORD",
       "zone": "America/Chicago",
       "size": [720, 480],
-      "date": [[0, 2], [600, 2], [600, 28], [0, 28]]
+      "dates": [
+        [[0, 2], [600, 2], [600, 28], [0, 28]],
+        [[280, 0], [500, 0], [500, 24], [280, 24]]
+      ]
     },
     "nj-turnpike": {
       "kind": "published",
@@ -83,18 +86,6 @@
       "mapped": "",
       "signs": [
         { "fuel": "regular", "corners": [[844.5, 240.5], [863.5, 240.5], [863.5, 252], [844.5, 252]] }
-      ]
-    },
-    {
-      "id": "utah-16325",
-      "source": "utah-dot",
-      "picture": "https://udottraffic.utah.gov/1_devices/aux16325.jpeg",
-      "place": "1000 W at 200 N, Logan",
-      "station": "w607188644",
-      "brand": "Maverik",
-      "signs": [
-        { "fuel": "regular", "corners": [[745, 295], [759, 295], [759, 304], [745, 304]] },
-        { "fuel": "diesel", "corners": [[745, 314], [760.5, 314], [760.5, 324], [745, 324]] }
       ]
     },
     {
