@@ -42,7 +42,7 @@ A price runs out a day after the last picture that showed it. If a camera turns 
 
 A published price is read again every three hours. It counts when the page still has exactly one row for that fuel, the price is within the same distance of the average, and it took effect in the last 30 days.
 
-It can still be wrong. A sign can be read wrong the same way twice, and nobody checks the prices before they appear.
+It can still be wrong. A sign can be read wrong the same way twice, and nobody checks the prices before they appear. On most signs the words are too small to read, so which fuel a price is for goes by the sign's colors and layout, and by whether the price fits that fuel. A person decides that once, when a camera is added.
 
 ## How often it runs
 
