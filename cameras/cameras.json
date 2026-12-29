@@ -1,0 +1,36 @@
+{
+  "sources": {
+    "utah-dot": {
+      "kind": "camera",
+      "name": "Utah Department of Transportation",
+      "link": "https://udottraffic.utah.gov/cctv",
+      "area": "R40",
+      "zone": "America/Denver",
+      "size": [960, 540],
+      "clock": [[874, 523], [959, 523], [959, 538], [874, 538]]
+    }
+  },
+  "cameras": [
+    {
+      "id": "utah-17031",
+      "source": "utah-dot",
+      "picture": "https://udottraffic.utah.gov/1_devices/aux17031.jpeg",
+      "place": "9000 S at 4000 W, West Jordan",
+      "station": "w281365799",
+      "signs": [
+        { "fuel": "regular", "corners": [[103.8, 313], [122.5, 317], [122, 327.5], [103.8, 323]] },
+        { "fuel": "diesel", "corners": [[81, 308.5], [99.5, 312], [99, 322.5], [81, 318.5]], "hold": "The label over this price can't be read by night." }
+      ]
+    },
+    {
+      "id": "utah-424",
+      "source": "utah-dot",
+      "picture": "https://udottraffic.utah.gov/1_devices/aux424.jpeg",
+      "place": "Riverdale Rd at 300 W, Riverdale",
+      "station": "n305492782",
+      "signs": [
+        { "fuel": "regular", "corners": [[835.5, 182], [855.5, 182], [855.5, 197], [835.5, 197]] }
+      ]
+    }
+  ]
+}

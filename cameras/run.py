@@ -1,0 +1,106 @@
+"""One round: fetch each camera's picture once, read its prices, and write
+
+  prices.json    what the site shows
+  looks.json     the readings behind it, so the next round can compare
+
+Pictures stay in memory and are gone when the round ends.
+
+  python cameras/run.py <folder with the last round's files, updated in place>
+"""
+import hashlib
+import json
+import pathlib
+import sys
+import time
+import urllib.request
+from email.utils import parsedate_to_datetime
+from zoneinfo import ZoneInfo
+
+import cv2
+import numpy as np
+
+from reader import Reader
+from rules import average_for, clock_time, in_order, settle
+
+HERE = pathlib.Path(__file__).parent
+AGENT = "gas-price-sign-reader/1.0"
+OLD = 45 * 60
+REMEMBER = 3 * 24 * 3600
+PAUSE = 6  # seconds between two pictures from the same owner
+
+
+def fetch(url):
+    request = urllib.request.Request(url, headers={"User-Agent": AGENT})
+    with urllib.request.urlopen(request, timeout=30) as answer:
+        changed = answer.headers.get("Last-Modified")
+        return answer.read(8_000_000), int(parsedate_to_datetime(changed).timestamp()) if changed else None
+
+
+def look_at(camera, source, reader, memory, now):
+    """Adds this round's readings to the camera's memory and says how it went."""
+    data, changed = fetch(camera["picture"])
+    mark = hashlib.sha256(data).hexdigest()[:16]
+    if mark == memory.get("mark"):
+        return "same picture as last time"
+    picture = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    if picture is None:
+        return "not a picture"
+    high, wide = picture.shape[:2]
+    if [wide, high] != camera.get("size", source["size"]):
+        return f"unexpected size {wide} x {high}"
+    memory["mark"] = mark
+    printed = clock_time(reader.text(picture, source["clock"]), ZoneInfo(source["zone"]), now) if "clock" in source else None
+    taken = printed or changed or now
+    if not now - OLD <= taken <= now + 600:
+        return f"picture is {round((now - taken) / 60)} minutes old"
+    said = []
+    for sign in camera["signs"]:
+        look = {"at": taken, **reader.read(picture, sign["corners"])}
+        memory.setdefault("looks", {}).setdefault(sign["fuel"], []).append(look)
+        said.append(f"{sign['fuel']} {look['digits']} ({look['share']:.2f}, clear {look['clear']:.2f}, then {look['others']})")
+    return f"{'clock' if printed else 'no clock'}, {round((now - taken) / 60)} minutes old: " + "; ".join(said)
+
+
+def main(folder):
+    folder = pathlib.Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    setup = json.loads((HERE / "cameras.json").read_text())
+    averages = json.loads((HERE.parent / "public/data/averages.json").read_text())
+    kept = folder / "looks.json"
+    memory = json.loads(kept.read_text()) if kept.exists() else {}
+    memory = {c["id"]: memory.get(c["id"], {}) for c in setup["cameras"]}
+    reader, last = Reader(), {}
+    stations = {}
+
+    for camera in setup["cameras"]:
+        source, mine = setup["sources"][camera["source"]], memory[camera["id"]]
+        time.sleep(max(0, last.get(camera["source"], 0) + PAUSE - time.time()))
+        now = int(time.time())
+        try:
+            print(f"{camera['id']}: {look_at(camera, source, reader, mine, now)}")
+        except Exception as problem:  # one broken camera must not stop the others
+            print(f"{camera['id']}: {type(problem).__name__}: {problem}")
+        last[camera["source"]] = time.time()
+
+        prices = {}
+        for sign in camera["signs"]:
+            fuel = sign["fuel"]
+            looks = [k for k in mine.get("looks", {}).get(fuel, []) if k["at"] > now - REMEMBER]
+            mine.setdefault("looks", {})[fuel] = looks
+            found = settle(looks, average_for(averages, source["area"], fuel), now)
+            if found and "hold" not in sign:
+                prices[fuel] = found
+        prices = in_order(prices)
+        if prices:
+            stations[camera["station"]] = {"source": camera["source"], "place": camera["place"], "prices": prices}
+
+    used = {s["source"] for s in stations.values()}
+    sources = {k: {f: v[f] for f in ("kind", "name", "link")} for k, v in setup["sources"].items() if k in used}
+    out = {"v": 1, "made": int(time.time()), "sources": sources, "stations": stations}
+    (folder / "prices.json").write_text(json.dumps(out, separators=(",", ":")) + "\n")
+    kept.write_text(json.dumps(memory, separators=(",", ":")) + "\n")
+    print(json.dumps(out, indent=1))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
