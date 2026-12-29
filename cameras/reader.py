@@ -7,6 +7,7 @@ ships it. Nothing here writes a picture to disk.
 """
 import importlib.util
 import itertools
+import math
 import pathlib
 
 import cv2
@@ -14,6 +15,7 @@ import numpy as np
 import onnxruntime as ort
 
 HIGH = 48
+REACH = 8  # pixels
 
 
 def model_path():
@@ -54,6 +56,33 @@ class Reader:
         best = ranked[0] if ranked else ""
         return {"digits": best, "share": shares.pop(best, 0.0), "others": shares, "clear": round(float(np.mean(clear)), 3)}
 
+    def find(self, picture, signs, likely, last=(0, 0)):
+        """How far the camera has turned, in pixels, since the corners were measured.
+
+        Wind and heat move a camera's view by a few pixels, half a digit on a small
+        sign. So all of a camera's prices are tried together at each small step, and
+        the step where sensible prices are clearest wins. `likely` says which digits
+        are a sensible price for a sign; that keeps a strip cut through the middle of
+        two digits from winning. A tie goes to the spot nearest the last one."""
+        steps = [(dx, dy) for dx in range(-REACH, REACH + 1, 2) for dy in range(-REACH, REACH + 1, 2)]
+        score = {step: -0.01 * math.dist(step, last) for step in steps}
+        for sign in signs:
+            crops = [c for step in steps for c in quick(picture, sign["corners"], step)]
+            for start in range(0, len(crops), 2 * 16):
+                out = self.steps(crops[start:start + 2 * 16])
+                for i, row in enumerate(out):
+                    mass = row.sum(axis=1)
+                    if np.exp(np.log(mass + 1e-6).mean()) < 0.8:
+                        continue
+                    found = three_digits(row / (mass[:, None] + 1e-6), keep=20)
+                    score[steps[(start + i) // 2]] += max((v for d, v in found.items() if likely(sign, d)), default=0) / 2
+        near = sorted(steps, key=score.get, reverse=True)[:3]
+        full = {}
+        for step in near:
+            looks = [(s, self.read(picture, moved(s["corners"], step))) for s in signs]
+            full[step] = sum(k["share"] for s, k in looks if likely(s, k["digits"]))
+        return max(near, key=lambda step: full[step] - 0.01 * math.dist(step, last))
+
     def text(self, picture, corners):
         """Plain reading of any text, for the clock that some cameras print in the picture."""
         (left, top), _, (right, bottom), _ = corners
@@ -62,6 +91,35 @@ class Reader:
         strip = cv2.resize(spot, (wide, HIGH), interpolation=cv2.INTER_CUBIC).astype(np.float32).transpose(2, 0, 1)
         out = self.session.run(None, {"x": ((strip / 255 - 0.5) / 0.5)[None]})[0][0].argmax(axis=1)
         return "".join(self.letters[i] for i, before in zip(out, [0, *out[:-1]]) if i and i != before)
+
+
+def moved(corners, step):
+    return [[x + step[0], y + step[1]] for x, y in corners]
+
+
+def quick(picture, corners, step):
+    """Two tries for one step of the search: as it is, and with more contrast."""
+    strip = straighten(picture, corners, 112, 0.1, step)
+    strip = cv2.copyMakeBorder(strip, 0, 0, 0, 8, cv2.BORDER_REPLICATE)
+    return strip, contrast(strip)
+
+
+def contrast(strip):
+    gray = cv2.cvtColor(strip, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    low, high = np.percentile(gray, (3, 97))
+    gray = np.clip((gray - low) * 255 / max(high - low, 1), 0, 255).astype(np.uint8)
+    return cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+
+
+def lit(picture, corners):
+    """Whether the brightest colored dots in a spot are red or green, or None.
+    Some signs show regular in red and diesel in green in turn, in the same place."""
+    strip = straighten(picture, corners, 96, 0.05, (0, 0)).astype(np.int32)
+    red, green = strip[:, :, 2] - strip[:, :, 1], strip[:, :, 1] - strip[:, :, 2]
+    reds, greens = (red > 60).mean(), (green > 60).mean()
+    if max(reds, greens) < 0.08 or max(reds, greens) < 3 * min(reds, greens):
+        return None
+    return "red" if reds > greens else "green"
 
 
 def straighten(picture, corners, wide, margin, shift):
@@ -78,10 +136,7 @@ def variants(picture, corners):
         strip = straighten(picture, corners, wide, margin, (dx, dy))
         strip = cv2.copyMakeBorder(strip, 0, 0, 0, 120 - wide, cv2.BORDER_REPLICATE)
         yield strip
-        gray = cv2.cvtColor(strip, cv2.COLOR_BGR2GRAY).astype(np.float32)
-        low, high = np.percentile(gray, (3, 97))
-        gray = np.clip((gray - low) * 255 / max(high - low, 1), 0, 255).astype(np.uint8)
-        yield cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+        yield contrast(strip)
 
 
 def three_digits(steps, keep=60):

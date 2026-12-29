@@ -9,6 +9,15 @@
       "size": [960, 540],
       "clock": [[874, 523], [959, 523], [959, 538], [874, 538]]
     },
+    "lake-county": {
+      "kind": "camera",
+      "name": "Lake County Division of Transportation, Illinois",
+      "link": "https://www.lakecountypassage.com/",
+      "area": "YORD",
+      "zone": "America/Chicago",
+      "size": [720, 480],
+      "date": [[0, 2], [600, 2], [600, 28], [0, 28]]
+    },
     "nj-turnpike": {
       "kind": "published",
       "name": "New Jersey Turnpike Authority",
@@ -26,7 +35,7 @@
       "brand": "Smith's",
       "signs": [
         { "fuel": "regular", "corners": [[103.8, 313], [122.5, 317], [122, 327.5], [103.8, 323]] },
-        { "fuel": "diesel", "corners": [[81, 308.5], [99.5, 312], [99, 322.5], [81, 318.5]], "hold": "The label over this price can't be read by night." }
+        { "fuel": "diesel", "corners": [[81, 308.5], [99.5, 312], [99, 322.5], [81, 318.5]] }
       ]
     },
     {
@@ -35,8 +44,107 @@
       "picture": "https://udottraffic.utah.gov/1_devices/aux424.jpeg",
       "place": "Riverdale Rd at 300 W, Riverdale",
       "station": "n305492782",
+      "brand": "7-Eleven",
       "signs": [
-        { "fuel": "regular", "corners": [[835.5, 182], [855.5, 182], [855.5, 197], [835.5, 197]] }
+        { "fuel": "regular", "corners": [[833, 185], [853, 185], [853, 200], [833, 200]] }
+      ]
+    },
+    {
+      "id": "utah-14922",
+      "source": "utah-dot",
+      "picture": "https://udottraffic.utah.gov/1_devices/aux14922.jpeg",
+      "place": "Green Spring Dr at Red Hills Pkwy, Washington",
+      "station": "w1210471650",
+      "brand": "Maverik",
+      "signs": [
+        { "fuel": "regular", "corners": [[470, 243.5], [494.5, 243.5], [494.5, 256], [470, 256]] },
+        { "fuel": "diesel", "corners": [[470, 243.5], [494.5, 243.5], [494.5, 256], [470, 256]] }
+      ]
+    },
+    {
+      "id": "utah-15011",
+      "source": "utah-dot",
+      "picture": "https://udottraffic.utah.gov/1_devices/aux15011.jpeg",
+      "place": "200 N at 1225 W, Cedar City",
+      "station": "w1215463453",
+      "brand": "Sinclair",
+      "signs": [
+        { "fuel": "regular", "corners": [[490.5, 135.5], [505, 135.5], [505, 142.5], [490.5, 142.5]] },
+        { "fuel": "diesel", "corners": [[490.5, 144], [505.5, 144], [505.5, 152], [490.5, 152]] }
+      ]
+    },
+    {
+      "id": "utah-15092",
+      "source": "utah-dot",
+      "picture": "https://udottraffic.utah.gov/1_devices/aux15092.jpeg",
+      "place": "Sunset Blvd at Valley View Dr, St. George",
+      "station": "n676048958",
+      "brand": "Chevron",
+      "mapped": "",
+      "signs": [
+        { "fuel": "regular", "corners": [[844.5, 240.5], [863.5, 240.5], [863.5, 252], [844.5, 252]] }
+      ]
+    },
+    {
+      "id": "utah-16325",
+      "source": "utah-dot",
+      "picture": "https://udottraffic.utah.gov/1_devices/aux16325.jpeg",
+      "place": "1000 W at 200 N, Logan",
+      "station": "w607188644",
+      "brand": "Maverik",
+      "signs": [
+        { "fuel": "regular", "corners": [[745, 295], [759, 295], [759, 304], [745, 304]] },
+        { "fuel": "diesel", "corners": [[745, 314], [760.5, 314], [760.5, 324], [745, 324]] }
+      ]
+    },
+    {
+      "id": "utah-16818",
+      "source": "utah-dot",
+      "picture": "https://udottraffic.utah.gov/1_devices/aux16818.jpeg",
+      "place": "8400 W at 2700 S, Magna",
+      "station": "w1057251522",
+      "brand": "Holiday Oil",
+      "signs": [
+        { "fuel": "regular", "corners": [[70, 220], [105, 220], [105, 235], [70, 235]] },
+        { "fuel": "diesel", "corners": [[70, 220], [105, 220], [105, 235], [70, 235]] }
+      ]
+    },
+    {
+      "id": "lake-darrell",
+      "source": "lake-county",
+      "picture": "https://www.lakecountypassage.com/snapshots/IL_176_@_Darrell_(Wireless)_cctv_East_Leg.jpg",
+      "place": "IL 176 at Darrell Rd, Island Lake",
+      "size": [800, 450],
+      "station": "w1088324608",
+      "brand": "Thorntons",
+      "signs": [
+        { "fuel": "regular", "corners": [[727, 198], [741.5, 198], [741.5, 207], [727, 207]] },
+        { "fuel": "diesel", "corners": [[745, 198], [759.5, 198], [759.5, 207], [745, 207]] }
+      ]
+    },
+    {
+      "id": "lake-sunset",
+      "source": "lake-county",
+      "picture": "https://www.lakecountypassage.com/snapshots/IL_131_@_Sunset_cctv_North_Leg.jpg",
+      "place": "IL 131 at Sunset Ave, Waukegan",
+      "station": "w412463466",
+      "brand": "Thorntons",
+      "signs": [
+        { "fuel": "regular", "corners": [[621, 223], [644.5, 223], [644.5, 234.5], [621, 234.5]] },
+        { "fuel": "diesel", "corners": [[585, 221], [608.5, 221], [608.5, 233.5], [585, 233.5]] }
+      ]
+    },
+    {
+      "id": "lake-york-house",
+      "source": "lake-county",
+      "picture": "https://www.lakecountypassage.com/snapshots/Delany_@_York_House_cctv_North_Leg.jpg",
+      "place": "Delany Rd at York House Rd, Beach Park",
+      "size": [800, 450],
+      "station": "w333375731",
+      "brand": "BP",
+      "mapped": "Phillips 66",
+      "signs": [
+        { "fuel": "regular", "corners": [[771, 208], [792, 211], [791, 221], [770, 219]] }
       ]
     }
   ],

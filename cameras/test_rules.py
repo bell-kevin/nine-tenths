@@ -2,7 +2,7 @@
 import unittest
 from zoneinfo import ZoneInfo
 
-from rules import agreed, average_for, clock_time, in_order, settle
+from rules import agreed, average_for, clock_time, dated_today, face, in_order, settle
 
 NOW = 1_798_530_000
 
@@ -54,6 +54,26 @@ class Rules(unittest.TestCase):
         self.assertEqual(set(in_order({"regular": p(2699), "premium": p(3299), "diesel": p(2999)})), {"regular", "premium", "diesel"})
         self.assertEqual(set(in_order({"regular": p(2699), "premium": p(2299), "diesel": p(2999)})), {"diesel"})
 
+    def test_a_price_that_left_the_sign_goes_away(self):
+        # Riverdale on Dec 29: 2.83 became 3.09, but too blurry to show it.
+        old = [look(245, "283"), look(215, "283")]
+        faint = [look(95, "309", 0.154), look(65, "309", 0.109), look(5, "309", 0.098)]
+        self.assertEqual(settle([*old, *faint[:2]], 2975, NOW)["tenths"], 2839)
+        self.assertIsNone(settle([*old, *faint], 2975, NOW))
+
+    def test_blurry_pictures_alone_do_not_take_a_price_away(self):
+        old = [look(245, "269"), look(215, "269")]
+        self.assertEqual(settle([*old, look(95, "128", 0.001), look(65, "138", 0.001), look(5, "138", 0.001)], 2975, NOW)["tenths"], 2699)
+        self.assertEqual(settle([*old, *(look(m, "259", 0.1, _269=0.06) for m in (95, 65, 5))], 2975, NOW)["tenths"], 2699)
+
+    def test_prices_that_take_turns_on_one_sign(self):
+        signs, averages = [{"fuel": "regular"}, {"fuel": "diesel"}], {"regular": 2975, "diesel": 4695}
+        self.assertEqual(face(signs, "335", "red", averages)["fuel"], "regular")
+        self.assertEqual(face(signs, "445", None, averages)["fuel"], "diesel")
+        self.assertIsNone(face(signs, "399", None, averages))  # could be either
+        self.assertIsNone(face(signs, "445", "red", averages))
+        self.assertIsNone(face(signs, "", None, averages))  # dark between two prices
+
     def test_the_newest_average_counts(self):
         averages = {"areas": {"R40": {"regular": [3.1, 2.975, None]}, "NUS": {"diesel": [4.7]}}}
         self.assertEqual(average_for(averages, "R40", "regular"), 2975)
@@ -66,6 +86,13 @@ class Rules(unittest.TestCase):
         self.assertEqual(clock_time("11=10PM 12/28", zone, now), clock_time("11:10 PM 12/28", zone, now))
         self.assertIsNone(clock_time("udot.utah.gov", zone, now))
         self.assertLess(clock_time("11:10PM12/31", zone, now), now)
+
+    def test_a_frozen_camera_is_left_out(self):
+        zone = ZoneInfo("America/Chicago")
+        now = 1_798_566_000  # Dec 29, 2026, 11:40 AM in Chicago
+        self.assertTrue(dated_today("IL 176 @ Darrell I Looking east [ 12/29/26 ar 11:34 AMl", zone, now))
+        self.assertFalse(dated_today("Lewis @Glen Flora /Looking south/06/14/23at11:51AM", zone, now))
+        self.assertFalse(dated_today("Snapshots Unavailable", zone, now))
 
 
 if __name__ == "__main__":
