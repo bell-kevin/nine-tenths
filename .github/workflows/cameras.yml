@@ -16,20 +16,33 @@ on:
   push:
     paths: ['cameras/**', '.github/workflows/cameras.yml']
 
-permissions:
-  contents: write
-
-concurrency:
-  group: cameras-${{ github.ref }}
-  cancel-in-progress: false
+permissions: {}
 
 jobs:
   read:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: cameras-${{ github.ref }}
+      cancel-in-progress: false
+    outputs:
+      pause: ${{ steps.pause.outputs.minutes }}
     env:
       DATA: ${{ github.workspace }}/../camera-data
     steps:
+      - name: Look for a pause between rounds
+        id: pause
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          minutes=$(gh api "repos/$GITHUB_REPOSITORY/environments/camera-pause" --jq '[.protection_rules[] | select(.type == "wait_timer") | .wait_timer] | max // 0' 2>/dev/null) || minutes=0
+          echo "Pause: $minutes minutes"
+          echo "minutes=$minutes" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v6
@@ -75,3 +88,31 @@ jobs:
           git commit -qm "Prices as of $(date -u '+%Y-%m-%d %H:%M') UTC"
           # Always one commit: old prices aren't worth keeping, and the branch stays tiny.
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" camera-data
+
+  # GitHub starts scheduled rounds hours late, or not at all. So when the
+  # repository's settings have an environment named camera-pause with a wait timer
+  # of 10 minutes or more, each round also starts the next. GitHub holds this job
+  # for that long by itself, without a machine. To stop, delete the environment
+  # or disable this workflow.
+  again:
+    needs: read
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && fromJSON(needs.read.outputs.pause || '0') >= 10 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: camera-pause
+      deployment: false
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Start the next round, unless a newer one already will
+        run: |
+          newest=$(gh run list --workflow cameras.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ "$newest" = "$GITHUB_RUN_ID" ]; then
+            gh workflow run cameras.yml --ref main
+          else
+            echo "Run $newest is newer and starts the next round."
+          fi

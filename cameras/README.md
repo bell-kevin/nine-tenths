@@ -41,6 +41,10 @@ A published price is read again every three hours. It counts when the page still
 
 It can still be wrong. A sign can be read wrong the same way twice, and nobody checks the prices before they appear.
 
+## How often it runs
+
+The workflow asks GitHub for a round at 23 and 53 past every hour, but GitHub often starts scheduled runs hours late. To keep a steady pace, add an environment named `camera-pause` in the repository's settings, with a wait timer of 25 minutes. Each round then starts the next one when the timer ends. Waiting uses no machine.
+
 ## What it leaves alone
 
 Pictures are read in memory and thrown away. Nothing about cars or people is looked for, kept or published. Each camera's picture is fetched once a round, a few seconds apart, and owners whose published rules forbid it are left out.
