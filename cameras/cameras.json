@@ -37,8 +37,8 @@
       "station": "w754787131",
       "brand": "Smith's",
       "signs": [
-        { "fuel": "regular", "corners": [[103.8, 313], [122.5, 317], [122, 327.5], [103.8, 323]] },
-        { "fuel": "diesel", "corners": [[81, 308.5], [99.5, 312], [99, 322.5], [81, 318.5]] }
+        { "fuel": "regular", "corners": [[103.8, 308], [122.5, 312], [122, 322.5], [103.8, 318]] },
+        { "fuel": "diesel", "corners": [[81, 303.5], [99.5, 307], [99, 317.5], [81, 313.5]], "hold": "The middle digit reads as 5, 6 or 8 from one picture to the next." }
       ]
     },
     {
@@ -109,7 +109,6 @@
       "station": "w1088324608",
       "brand": "Thorntons",
       "signs": [
-        { "fuel": "regular", "corners": [[727, 198], [741.5, 198], [741.5, 207], [727, 207]] },
         { "fuel": "diesel", "corners": [[745, 198], [759.5, 198], [759.5, 207], [745, 207]] }
       ]
     },
@@ -121,7 +120,6 @@
       "station": "w412463466",
       "brand": "Thorntons",
       "signs": [
-        { "fuel": "regular", "corners": [[621, 223], [644.5, 223], [644.5, 234.5], [621, 234.5]] },
         { "fuel": "diesel", "corners": [[585, 221], [608.5, 221], [608.5, 233.5], [585, 233.5]] }
       ]
     },
