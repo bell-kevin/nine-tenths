@@ -97,7 +97,8 @@ def gone(later, old, average):
     """Whether a price has left the sign: the last pictures all say the same other
     price, only too faintly to show that one yet. No price is better than an old one."""
     last = later[-WINDOW:]
-    return (len(last) == WINDOW and len({k["digits"] for k in last}) == 1 and sensible(last[0]["digits"], average)
+    said = {k["digits"] for k in last}
+    return (len(last) == WINDOW and len(said) == 1 and said != {old} and sensible(last[0]["digits"], average)
             and all(k["share"] >= FAINT and k["share"] > 2 * k.get("others", {}).get(old, 0) for k in last))
 
 

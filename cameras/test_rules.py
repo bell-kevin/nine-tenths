@@ -66,6 +66,11 @@ class Rules(unittest.TestCase):
         self.assertEqual(settle([*old, look(95, "128", 0.001), look(65, "138", 0.001), look(5, "138", 0.001)], 2975, NOW)["tenths"], 2699)
         self.assertEqual(settle([*old, *(look(m, "259", 0.1, _269=0.06) for m in (95, 65, 5))], 2975, NOW)["tenths"], 2699)
 
+    def test_faint_looks_at_the_same_price_keep_it(self):
+        # Beach Park on Dec 29: 3.45 all along, with 8.45 close behind.
+        looks = [look(245, "345", 0.9), look(215, "345", 0.32), *(look(m, "345", 0.21, _845=0.154) for m in (95, 65, 5))]
+        self.assertEqual(settle(looks, 3686, NOW)["tenths"], 3459)
+
     def test_prices_that_take_turns_on_one_sign(self):
         signs, averages = [{"fuel": "regular"}, {"fuel": "diesel"}], {"regular": 2975, "diesel": 4695}
         self.assertEqual(face(signs, "335", "red", averages)["fuel"], "regular")
