@@ -1,0 +1,124 @@
+// Turns the raw OpenStreetMap lines into small files the app can load.
+//
+//   node scripts/data/stations.mjs <folder with UT.jsonl and so on> <towns.json> <public/data>
+//
+// Each file covers a half-degree square. A station is one short list:
+//   [id, lat, lng, name, street, town, state, flags, hours]
+// flags adds up 1 (sells diesel), 2 (open 24 hours), 4 (sells E85) and
+// 8 (members only). A town that starts with ~ is the nearest one, not the address.
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { km, nearestFinder, plain, round, tileOf, writeRows } from './lib.mjs';
+
+const DUPLICATE_KM = 0.045;
+const CLOSED_TO_DRIVERS = ['private', 'no', 'permit', 'employees', 'military'];
+const ROAD_FUEL = /^(octane|diesel|hgv|e\d|gasoline|petrol|gtl|biodiesel|b\d)/i;
+
+/** The middle of the station's outline, or the spot itself. */
+export function middle(geometry) {
+  if (geometry.type === 'Point') return [geometry.coordinates[1], geometry.coordinates[0]];
+  const ring = geometry.type === 'Polygon' ? geometry.coordinates[0] : geometry.coordinates[0][0];
+  const lngs = ring.map((p) => p[0]);
+  const lats = ring.map((p) => p[1]);
+  return [(Math.min(...lats) + Math.max(...lats)) / 2, (Math.min(...lngs) + Math.max(...lngs)) / 2];
+}
+
+/** osmium numbers areas its own way: even ones are ways, odd ones are relations. */
+export function osmId(id) {
+  if (!id.startsWith('a')) return id;
+  const n = Number(id.slice(1));
+  return n % 2 ? `r${(n - 1) / 2}` : `w${n / 2}`;
+}
+
+const clean = (text) => (text ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+
+export function toStation(feature, state) {
+  const t = feature.properties;
+  if (t.amenity !== 'fuel' || CLOSED_TO_DRIVERS.includes(t.access)) return null;
+  if (t.aeroway || t['seamark:type'] || t.boat === 'yes' || t.disused === 'yes' || t.abandoned === 'yes') return null;
+  const sells = Object.entries(t)
+    .filter(([k, v]) => k.startsWith('fuel:') && v === 'yes')
+    .map(([k]) => k.slice(5));
+  // Propane or hydrogen only: not a place to compare gas prices.
+  if (sells.length > 0 && !sells.some((f) => ROAD_FUEL.test(f))) return null;
+  const [lat, lng] = middle(feature.geometry);
+  const hours = clean(t.opening_hours);
+  const allDay = hours === '24/7';
+  const flags =
+    (sells.some((f) => /diesel/i.test(f)) ? 1 : 0) +
+    (allDay ? 2 : 0) +
+    (sells.includes('e85') ? 4 : 0) +
+    (t.membership === 'yes' || t.membership === 'required' ? 8 : 0);
+  return {
+    id: osmId(String(feature.id)),
+    lat: round(lat, 5),
+    lng: round(lng, 5),
+    name: clean(t.brand || t.name || t.operator),
+    street: clean([t['addr:housenumber'], t['addr:street']].filter(Boolean).join(' ')),
+    town: clean(t['addr:city']),
+    state,
+    flags,
+    hours: allDay || hours.length > 40 ? '' : hours,
+  };
+}
+
+/** Some stations are drawn twice, as a spot and as an outline. Keeps the one that says more. */
+export function withoutDuplicates(stations) {
+  const says = (s) => (s.name ? 4 : 0) + (s.street ? 2 : 0) + (s.town ? 1 : 0) + (s.id.startsWith('n') ? 0 : 0.5);
+  const kept = [];
+  const squares = new Map();
+  const key = (lat, lng) => `${Math.floor(lat * 100)}_${Math.floor(lng * 100)}`;
+  const near = function* (s) {
+    for (let y = -1; y <= 1; y++) {
+      for (let x = -1; x <= 1; x++) yield* squares.get(key(s.lat + y / 100, s.lng + x / 100)) ?? [];
+    }
+  };
+  for (const s of [...stations].sort((a, b) => says(b) - says(a) || (a.id < b.id ? -1 : 1))) {
+    let twin = false;
+    for (const o of near(s)) {
+      const sameName = !s.name || !o.name || plain(s.name) === plain(o.name);
+      if (sameName && km(s.lat, s.lng, o.lat, o.lng) < DUPLICATE_KM) twin = true;
+    }
+    if (twin) continue;
+    kept.push(s);
+    const k = key(s.lat, s.lng);
+    if (!squares.has(k)) squares.set(k, []);
+    squares.get(k).push(s);
+  }
+  return kept;
+}
+
+function main(inDir, townsFile, outDir) {
+  const nearestTown = nearestFinder(JSON.parse(readFileSync(townsFile, 'utf8')));
+  let stations = [];
+  for (const file of readdirSync(inDir).filter((f) => f.endsWith('.jsonl')).sort()) {
+    for (const line of readFileSync(join(inDir, file), 'utf8').split('\n')) {
+      const s = line && toStation(JSON.parse(line), file.slice(0, 2));
+      if (s) stations.push(s);
+    }
+  }
+  // A state's file reaches a little past its border, so a border station can come twice.
+  stations = [...new Map(stations.map((s) => [s.id, s])).values()];
+  const before = stations.length;
+  stations = withoutDuplicates(stations);
+  if (stations.length < 60000) throw new Error(`Only ${stations.length} stations came in; keeping the old files.`);
+
+  const tiles = new Map();
+  for (const s of stations) {
+    const near = s.town ? null : nearestTown(s.lat, s.lng, 25);
+    const row = [s.id, s.lat, s.lng, s.name, s.street, s.town || (near ? `~${near.name}` : ''), s.state, s.flags, s.hours];
+    while (row.at(-1) === '' || row.at(-1) === 0) row.pop();
+    const tile = tileOf(s.lat, s.lng);
+    if (!tiles.has(tile)) tiles.set(tile, []);
+    tiles.get(tile).push(row);
+  }
+  for (const rows of tiles.values()) rows.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  writeRows(join(outDir, 'stations'), tiles);
+  const summary = { made: new Date().toISOString().slice(0, 10), count: stations.length, tiles: [...tiles.keys()].sort() };
+  writeFileSync(join(outDir, 'stations.json'), `${JSON.stringify(summary)}\n`);
+  const named = stations.filter((s) => s.name).length;
+  const addressed = stations.filter((s) => s.street).length;
+  console.log(`${stations.length} stations (${before - stations.length} drawn twice), ${named} named, ${addressed} with a street, ${tiles.size} files`);
+}
+
+if (process.argv[1]?.endsWith('stations.mjs')) main(...process.argv.slice(2, 5));
