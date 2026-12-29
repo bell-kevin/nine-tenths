@@ -81,6 +81,13 @@ export function StationList({ rows, now, onPick, onAdd }: Props) {
           Show more stations
         </button>
       )}
+      <p className="small list-end">
+        A station missing?{' '}
+        <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">
+          Add it on OpenStreetMap
+        </a>{' '}
+        and it shows up here the next month.
+      </p>
     </>
   );
 }

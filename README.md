@@ -40,7 +40,7 @@ What goes out is the station, the prices and the time. Your exact location stays
 | Towns and ZIP codes | U.S. Census Bureau, public domain | Every month |
 | The map | [OpenFreeMap](https://openfreemap.org), from OpenStreetMap | |
 
-No keys, accounts or paid services are involved. A workflow in this repository fetches the data and commits it to [`public/data`](public/data). If a station is missing or closed, anyone can [fix it on OpenStreetMap](https://www.openstreetmap.org/fixthemap), and it shows up here within a month or so.
+No keys, accounts or paid services are involved. A workflow in this repository fetches the data and commits it to [`public/data`](public/data). The list holds about 106,000 stations, roughly three in four of those in the country. If one is missing or closed, anyone can [fix it on OpenStreetMap](https://www.openstreetmap.org/fixthemap), and it shows up here within a month or so.
 
 ## Offline
 

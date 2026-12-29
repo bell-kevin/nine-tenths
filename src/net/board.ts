@@ -43,6 +43,8 @@ export class Board {
   private jobCount = 0;
   private listeners = new Set<() => void>();
   private mine: Record<string, Mine>;
+  /** Take-back notes that no relay has yet, kept until one does. */
+  private owed: RelayEvent[];
   readonly relays: Relays;
   /** Goes up with every change, so React knows to look again. */
   version = 0;
@@ -53,6 +55,7 @@ export class Board {
     this.relays = new Relays(urls, (url) => new WebSocket(url) as unknown as Socket, (e) => this.fromRelay(e), () => this.changed());
     const kept = read<Record<string, Mine>>('mine', {});
     this.mine = Object.fromEntries(Object.entries(kept).filter(([, m]) => m.at > now() - KEEP_SECONDS));
+    this.owed = read<RelayEvent[]>('owed', []).filter((e) => e.created_at > now() - KEEP_SECONDS);
     addEventListener('online', () => void this.sendWaiting());
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.relays.stop();
@@ -103,21 +106,35 @@ export class Board {
     write('mine', this.mine);
     this.changed();
     if (!mine.event) return;
-    for (const event of makeWithdrawal(mine.secret, station.id, mine.cell, mine.event.id, Math.max(now(), mine.at + 1))) {
-      await this.relays.publish(event);
-    }
+    this.owed.push(...makeWithdrawal(mine.secret, station.id, mine.cell, mine.event.id, Math.max(now(), mine.at + 1)));
+    write('owed', this.owed);
+    await this.sendWaiting();
   }
 
-  /** Reports made with no signal go out as soon as there is one. */
+  /** What was shared or taken back with no signal goes out as soon as there is one. */
   async sendWaiting() {
-    if (this.sending) return;
+    if (this.sending) {
+      this.sendAgain = true;
+      return;
+    }
     this.sending = true;
+    for (const event of [...this.owed]) {
+      const { accepted } = await this.relays.publish(event);
+      if (accepted === 0) continue;
+      this.owed = this.owed.filter((e) => e.id !== event.id);
+      write('owed', this.owed);
+    }
     for (const [station, mine] of Object.entries(this.mine)) {
       if (!mine.sent) await this.send(station, mine);
     }
     this.sending = false;
+    if (!this.sendAgain) return;
+    this.sendAgain = false;
+    await this.sendWaiting();
   }
   private sending = false;
+  /** Something was added while the last round was still going out. */
+  private sendAgain = false;
 
   private async send(station: string, mine: Mine): Promise<SendResult> {
     if (!mine.event) {

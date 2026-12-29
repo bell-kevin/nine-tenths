@@ -87,7 +87,15 @@ export default function MapView({ target, me, rows, selected, onMove, onPick, on
       });
     };
     drawDots.current = () => (m.getSource('stations') as GeoJSONSource | undefined)?.setData(dots());
-    m.on('style.load', addDots);
+    let drawn = false;
+    m.on('style.load', () => {
+      drawn = true;
+      addDots();
+    });
+    // A missing tile now and then is fine. No map at all means the list should have the room.
+    m.on('error', () => {
+      if (!drawn) latest.current.onFail();
+    });
     const restyle = () => m.setStyle(STYLES[dark.matches ? 'dark' : 'light'] as string | StyleSpecification);
     dark.addEventListener('change', restyle);
 

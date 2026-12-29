@@ -184,6 +184,12 @@ export function App() {
   const pickStation = useCallback((id: string) => setPanel({ kind: 'station', id }), []);
   const mapFailed = useCallback(() => setMapWorks(false), []);
 
+  useEffect(() => {
+    const again = () => setMapWorks(true);
+    addEventListener('online', again);
+    return () => removeEventListener('online', again);
+  }, []);
+
   const find = (id: string) => stations.list.find((s) => s.id === id) ?? null;
   const open = panel && panel.kind !== 'about' ? find(panel.id) : null;
   const shownAt = (id: string) => Object.fromEntries(FUELS.map((f) => [f, prices[f].get(id) ?? null])) as Record<Fuel, Shown | null>;

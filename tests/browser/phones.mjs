@@ -1,7 +1,7 @@
 /**
  * Two phones, one gas station. Drives the built site in real browsers (Chromium
  * as an Android phone, WebKit as an iPhone) against stand-in relays on this
- * computer, never the public ones.
+ * computer, never the public ones, and with a made-up town's stations.
  *
  *   npm run test:browser          needs: npx playwright install chromium webkit
  *
@@ -14,6 +14,7 @@ import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { chromium, webkit } from 'playwright';
 import { startRelay } from './relay.mjs';
+import { SPOT, moveIn } from './town.mjs';
 
 const root = join(import.meta.dirname, '../..');
 const dist = join(root, 'dist-test');
@@ -27,6 +28,7 @@ const built = spawnSync('npx', ['vite', 'build', '--outDir', 'dist-test', '--emp
   env: { ...process.env, VITE_RELAYS: relays.map((r) => r.url).join(' ') },
 });
 assert.equal(built.status, 0);
+moveIn(dist);
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const server = createServer((req, res) => {
@@ -38,7 +40,6 @@ const server = createServer((req, res) => {
 });
 await new Promise((r) => server.listen(7800, '127.0.0.1', r));
 const SITE = 'http://127.0.0.1:7800/nine-tenths/';
-const SPOT = { latitude: 39.7817, longitude: -89.6501 };
 const ALLOWED = new Set(['127.0.0.1:7800', 'tiles.openfreemap.org']);
 const axe = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
@@ -174,8 +175,20 @@ try {
   await one.reload();
   await one.getByRole('heading', { name: 'No price yet' }).waitFor({ timeout: 20000 });
   assert.equal(await one.locator('.list .sign').count(), 4, "this phone's own prices are still there");
+  await one.getByRole('button', { name: /^Add a price at/ }).first().click();
+  await type(one, '305');
+  await one.getByRole('button', { name: 'Share price' }).click();
+  await one.getByText("No signal right now. It's saved and goes out by itself.").waitFor({ timeout: 30000 });
+  await one.getByRole('button', { name: 'Close' }).click();
+  // And one that the relays do have is taken back while there's no signal.
+  await one.locator('.row-main', { hasText: 'Prairie Gas & Go' }).click();
+  await one.getByRole('button', { name: 'Take them back' }).click();
+  await one.getByRole('button', { name: 'Close' }).click();
+  assert.ok(![...relays[0].events.values()].some((e) => e.content.includes('3.059')));
   await oneContext.setOffline(false);
   await one.getByText("Can’t reach the shared prices").waitFor({ state: 'detached', timeout: 60000 });
+  await two.locator('.list .sign[aria-label="$3.05"]').waitFor({ timeout: 60000 });
+  await two.locator('.list .sign[aria-label="$3.15"]').waitFor({ state: 'detached', timeout: 60000 });
 
   step('about, large text and a small screen');
   await one.getByRole('button', { name: 'About Nine Tenths' }).click();

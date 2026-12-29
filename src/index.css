@@ -275,6 +275,8 @@ svg {
 }
 .add:active { background: var(--press); }
 
+.list-end { padding: 1.2rem 0.35rem 0; }
+
 /* Sheets */
 .sheet {
   width: 100%;

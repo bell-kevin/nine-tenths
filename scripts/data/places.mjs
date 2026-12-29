@@ -35,7 +35,7 @@ export function readTable(text) {
   return lines.slice(1).map((l) => Object.fromEntries(l.split(split).map((v, i) => [head[i], v.trim()])));
 }
 
-/** "Clearfield city" is Clearfield; "Nashville-Davidson metropolitan government (balance)" is Nashville. */
+/** "Springfield city" is Springfield; "Nashville-Davidson metropolitan government (balance)" is Nashville. */
 export function townName(raw) {
   const name = raw.replace(/\s*\(balance\)$/, '').replace(KIND, '');
   return SHORTER[name] ?? name;
