@@ -14,7 +14,7 @@ import sys
 
 import xlrd
 
-WEEKS = 13
+WEEKS = 13  # a season: long enough to show which way prices are going
 GRADES = {"EPMR": "regular", "EPMM": "midgrade", "EPMP": "premium", "EPD2D": "diesel"}
 KEY = re.compile(r"^(?:EMM|EMD)_(EPMR|EPMM|EPMP|EPD2D)_PTE_([A-Z0-9]+)_DPG$")
 
