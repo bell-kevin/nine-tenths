@@ -12,10 +12,9 @@ WINDOW = 3
 TOGETHER = 24 * HOUR  # rounds can be hours apart, and a price rarely changes twice a day
 SURE = 0.2
 CLEAR = 0.9
-LEAD = 2.5
-CHANGE = 4.0  # a new price must be this much likelier than the old one in its own looks
+LEAD = 4.0
+CHANGE = 6.0  # a new price must be this much likelier than the old one in its own looks
 LOW, HIGH = 0.75, 1.4
-JUMP = 500  # tenths of a cent: 50 cents
 
 
 def good(look):
@@ -50,7 +49,7 @@ def agreed(looks):
 
 def settle(looks, average, now):
     """The newest price the looks agree on: {tenths, at, until, looks}, or None."""
-    looks = sorted((k for k in looks if now - KEEP <= k["at"] <= now + 600), key=lambda k: k["at"])
+    looks = sorted((k for k in looks if k["at"] <= now + 600), key=lambda k: k["at"])
     found = None
     for end in range(2, len(looks) + 1):
         digits = agreed(looks[max(0, end - WINDOW):end]) or agreed(looks[end - 2:end])
@@ -60,17 +59,18 @@ def settle(looks, average, now):
         if average and not LOW * average <= price <= HIGH * average:
             continue
         same = [k for k in looks[:end] if k["digits"] == digits]
+        if found and found["until"] <= looks[end - 1]["at"]:
+            found = None
         if found and price != found["tenths"]:
-            # 2.69 read as 2.59 twice looks just like a new price, except that
-            # the reader still half sees the old one.
+            # On a small sign 2.69 can be read as 2.59 twice in a row. So a new
+            # price takes three pictures in a row, and in those the reader must
+            # hardly see the old one any more.
             old = str(found["tenths"])[:3]
             new = [k for k in looks[max(0, end - WINDOW):end] if k["digits"] == digits]
-            if sum(k["share"] for k in new) < CHANGE * sum(k.get("others", {}).get(old, 0) for k in new):
+            if len(new) < WINDOW or sum(k["share"] for k in new) < CHANGE * sum(k.get("others", {}).get(old, 0) for k in new):
                 continue
-        if found and abs(price - found["tenths"]) > JUMP and len(same) < 3:
-            continue
         found = {"tenths": price, "at": same[-1]["at"], "until": same[-1]["at"] + KEEP, "looks": len(same)}
-    return found
+    return found if found and found["until"] > now else None
 
 
 def in_order(prices):

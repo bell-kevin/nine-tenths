@@ -29,10 +29,10 @@ A source's `kind` is `camera`, or `published` for prices its owner posts. A publ
 
 ## When a camera's price counts
 
-- At least two separate pictures give the same three digits, and no other price comes close, least of all the one shown before.
+- At least two separate pictures give the same three digits, and no other price comes close.
 - The picture's own clock says it's recent, where the camera prints one.
 - It's between 0.75 and 1.4 times the government's weekly average for the area.
-- A jump of more than 50 cents needs a third picture.
+- A new price needs three pictures in a row, with hardly a trace of the old one. On a small sign, 2.69 can pass for 2.59 more than once.
 - Midgrade and premium can't be cheaper than regular.
 
 A price runs out a day after the last picture that showed it. If a camera turns away, breaks or can't see for fog, its prices run out by themselves.

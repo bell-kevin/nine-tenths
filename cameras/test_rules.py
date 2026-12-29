@@ -19,29 +19,24 @@ class Rules(unittest.TestCase):
         self.assertEqual(settle([look(35, "269"), look(5, "269")], 2975, NOW), {"tenths": 2699, "at": NOW - 300, "until": NOW - 300 + 86400, "looks": 2})
 
     def test_one_slip_is_outvoted(self):
-        looks = [look(65, "465", 0.3, _469=0.1), look(35, "465", 0.58, _469=0.05), look(5, "469", 0.26, _465=0.2)]
+        looks = [look(65, "465", 0.6, _469=0.05), look(35, "465", 0.58, _469=0.05), look(5, "469", 0.2, _465=0.2)]
         self.assertEqual(agreed(looks), "465")
 
     def test_a_close_call_stays_out(self):
         self.assertIsNone(agreed([look(35, "465", 0.3, _469=0.28), look(5, "465", 0.3, _469=0.29)]))
 
-    def test_a_new_price_takes_over_after_two_looks(self):
-        old = [look(95, "269"), look(65, "269")]
-        self.assertEqual(settle([*old, look(35, "275")], 2975, NOW)["tenths"], 2699)
-        self.assertEqual(settle([*old, look(35, "275"), look(5, "275")], 2975, NOW)["tenths"], 2759)
+    def test_a_new_price_takes_over_after_three_looks(self):
+        old = [look(125, "269"), look(95, "269")]
+        self.assertEqual(settle([*old, look(65, "275"), look(35, "275")], 2975, NOW)["tenths"], 2699)
+        self.assertEqual(settle([*old, look(65, "275"), look(35, "275"), look(5, "275")], 2975, NOW)["tenths"], 2759)
 
     def test_a_misread_does_not_pass_for_a_new_price(self):
-        # West Jordan, Dec 29, 5:56 AM: the sign still said 2.69.
-        slips = [look(35, "259", 0.44, _269=0.267), look(5, "259", 0.6, _269=0.16)]
+        # West Jordan on the morning of Dec 29: the sign still said 2.69.
+        slips = [look(65, "259", 0.436, _269=0.267), look(35, "259", 0.42, _269=0.092), look(5, "259", 0.42, _269=0.092)]
         self.assertEqual(settle([look(425, "269"), look(395, "269"), *slips], 2975, NOW)["tenths"], 2699)
 
     def test_one_look_every_few_hours_keeps_a_price_alive(self):
         self.assertEqual(settle([look(900, "269"), look(400, "269"), look(5, "269")], 2975, NOW)["at"], NOW - 300)
-
-    def test_a_big_jump_needs_a_third_look(self):
-        old = [look(125, "269"), look(95, "269")]
-        self.assertEqual(settle([*old, look(65, "369"), look(35, "369")], 2975, NOW)["tenths"], 2699)
-        self.assertEqual(settle([*old, look(65, "369"), look(35, "369"), look(5, "369")], 2975, NOW)["tenths"], 3699)
 
     def test_far_from_the_average_stays_out(self):
         self.assertIsNone(settle([look(35, "169"), look(5, "169")], 2975, NOW))
