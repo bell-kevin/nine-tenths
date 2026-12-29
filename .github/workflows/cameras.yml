@@ -9,7 +9,7 @@ name: Read prices from road cameras
 
 on:
   schedule:
-    - cron: '11,41 * * * *'
+    - cron: '23,53 * * * *'
   workflow_dispatch:
   # A push that changes the reader tries it out, without publishing anything
   # unless it's on main.
