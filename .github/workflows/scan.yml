@@ -1,0 +1,26 @@
+# Looks once at public road cameras near gas stations and prints which ones have
+# price-like numbers in view, so a person knows which pictures to look at.
+# Pictures stay in memory. Only runs on the camera-scan branch.
+name: Find price signs
+on:
+  push:
+    branches: [camera-scan]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: |
+          pip install --quiet -r cameras/requirements.txt pyclipper shapely six pyyaml pillow
+          pip install --quiet --no-deps rapidocr-onnxruntime==1.2.3
+      - run: python scan/scan.py list scan/list.json ${{ matrix.part }} 6
