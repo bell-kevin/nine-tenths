@@ -1,0 +1,63 @@
+/**
+ * Gas prices. In the United States nearly every sign ends in nine tenths of a
+ * cent, so people type three digits (2 8 9) and mean $2.899. Prices are kept as
+ * whole tenths of a cent, 2899, so there's never a rounding surprise.
+ */
+
+export const FUELS = ['regular', 'midgrade', 'premium', 'diesel'] as const;
+export type Fuel = (typeof FUELS)[number];
+export type Prices = Partial<Record<Fuel, number>>;
+
+export const FUEL_NAMES: Record<Fuel, string> = {
+  regular: 'Regular',
+  midgrade: 'Midgrade',
+  premium: 'Premium',
+  diesel: 'Diesel',
+};
+
+/** Outside these, it's a slip or a prank anywhere in the country. */
+export const LOWEST = 500;
+export const HIGHEST = 14999;
+
+export const isPrice = (tenths: unknown): tenths is number =>
+  typeof tenths === 'number' && Number.isInteger(tenths) && tenths >= LOWEST && tenths <= HIGHEST;
+
+/** 2899 becomes ["2.89", "9"], for a big number with a small raised nine. */
+export function signText(tenths: number): [string, string] {
+  const text = (tenths / 1000).toFixed(3);
+  return [text.slice(0, -1), text.slice(-1)];
+}
+
+/** For screen readers and sentences: "$2.89". */
+export const plainPrice = (tenths: number) => `$${(Math.floor(tenths / 10) / 100).toFixed(2)}`;
+
+/** Three typed digits to a price: "289" is 2899. */
+export function fromDigits(digits: string): number | null {
+  if (!/^\d{3}$/.test(digits)) return null;
+  const tenths = Number(digits) * 10 + 9;
+  return isPrice(tenths) ? tenths : null;
+}
+
+export const toDigits = (tenths: number) => String(Math.floor(tenths / 10)).padStart(3, '0');
+
+/** How a price sits against an average, in whole cents: -8 is eight cents under. */
+export const centsFrom = (tenths: number, average: number) => Math.round((tenths - average) / 10);
+
+/** "8¢ under the average", "right at the average". */
+export function againstAverage(tenths: number, average: number): string {
+  const cents = centsFrom(tenths, average);
+  if (Math.abs(cents) < 2) return 'right at the average';
+  const size = Math.abs(cents) >= 100 ? `$${(Math.abs(cents) / 100).toFixed(2)}` : `${Math.abs(cents)}¢`;
+  return `${size} ${cents < 0 ? 'under' : 'over'} the average`;
+}
+
+/** "just now", "12 min ago", "3 hours ago", "2 days ago". */
+export function ageText(seconds: number): string {
+  const minutes = Math.floor(Math.max(0, seconds) / 60);
+  if (minutes < 2) return 'just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours === 1 ? '1 hour ago' : `${hours} hours ago`;
+  const days = Math.floor(hours / 24);
+  return days === 1 ? 'yesterday' : `${days} days ago`;
+}

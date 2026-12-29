@@ -1,0 +1,55 @@
+import { useEffect, useState } from 'react';
+import { loadSummary } from '../net/data.ts';
+import { Dot, Mark } from './Sign.tsx';
+import { ShareIcon } from './Icons.tsx';
+
+export function AboutSheet({ relays, onShare }: { relays: { open: number; total: number }; onShare: () => void }) {
+  const [stations, setStations] = useState<{ made: string; count: number } | null>(null);
+  useEffect(() => {
+    loadSummary().then(setStations, () => {});
+  }, []);
+
+  return (
+    <div className="about">
+      <Mark />
+      <h2>Nine Tenths</h2>
+      <p>
+        Gas prices from the people who drive past them. It’s named for the little nine on every gas sign. Free and open source, with no sign-in, no ads and no tracking.
+      </p>
+      <button type="button" className="big second wide" onClick={onShare}>
+        <ShareIcon /> Invite people near you
+      </button>
+
+      <h3>What gets shared</h3>
+      <p>
+        When you share a price, the station, the prices and the time go out in public. That’s all. There’s no name or account, and each station gets its own made-up key, so nobody can link your posts together.
+      </p>
+      <p>
+        Your exact location stays on this phone. The map and the price relays do see which area you’re looking at and your internet address, the way every website does.
+      </p>
+
+      <h3>Can someone post a fake price?</h3>
+      <p>
+        Yes, so every price shows its age and how many reports agree. A lone price that’s far from normal can’t be the cheapest until a second report backs it up. That stops slips and pranks, not someone determined. If a price is wrong, share the right one: the newest report counts.
+      </p>
+
+      <h3>Where it all comes from</h3>
+      <p>
+        Prices travel through public Nostr relays run by volunteers ({relays.open} of {relays.total} answering now) and disappear after a week. Weekly averages are from the U.S. Energy Information Administration. Stations are from{' '}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+          OpenStreetMap
+        </a>
+        {stations && `, ${stations.count.toLocaleString('en-US')} of them as of ${new Date(`${stations.made}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`}. The map is from OpenFreeMap.
+      </p>
+      <p>
+        <a href="https://github.com/bell-kevin/nine-tenths" target="_blank" rel="noreferrer">
+          See the code on GitHub
+        </a>
+        <Dot />
+        <a href="./licenses.txt" target="_blank" rel="noreferrer">
+          Licenses
+        </a>
+      </p>
+    </div>
+  );
+}

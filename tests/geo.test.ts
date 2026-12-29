@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { cellsNear, geohash, miles, milesText, tilesNear } from '../src/engine/geo.ts';
+import { tileOf } from '../scripts/data/lib.mjs';
+
+const PARK = { lat: 40.7826, lng: -73.9656 };
+
+test('geohash matches the published examples', () => {
+  assert.equal(geohash({ lat: 57.64911, lng: 10.40744 }, 11), 'u4pruydqqvj');
+  assert.equal(geohash({ lat: 42.605, lng: -5.603 }, 5), 'ezs42');
+  assert.equal(geohash({ lat: 40.6892, lng: -74.0445 }, 8), 'dr5r7p4r');
+});
+
+test('distance between two known cities is right to a mile', () => {
+  const d = miles({ lat: 40.7128, lng: -74.006 }, { lat: 34.0522, lng: -118.2437 });
+  assert.ok(Math.abs(d - 2446) < 2, String(d));
+});
+
+test('the squares asked for cover every spot in the circle', () => {
+  for (const spot of [PARK, { lat: 64.84, lng: -147.72 }, { lat: 21.31, lng: -157.86 }]) {
+    const cells = new Set(cellsNear(spot, 25));
+    const tiles = new Set(tilesNear(spot, 25));
+    for (let i = 0; i < 400; i++) {
+      const angle = i * 0.7;
+      const reach = (i / 400) * 24.9;
+      const at = {
+        lat: spot.lat + (reach / 69.05) * Math.sin(angle),
+        lng: spot.lng + (reach / 69.05 / Math.cos((spot.lat * Math.PI) / 180)) * Math.cos(angle),
+      };
+      assert.ok(cells.has(geohash(at)), `missing ${geohash(at)}`);
+      assert.ok(tiles.has(tileOf(at.lat, at.lng)), `missing ${tileOf(at.lat, at.lng)}`);
+    }
+    assert.ok(cells.size <= 60, `${cells.size} squares is too many to ask for`);
+  }
+});
+
+test('distances read naturally', () => {
+  assert.equal(milesText(0.04), 'right here');
+  assert.equal(milesText(1.24), '1.2 mi');
+  assert.equal(milesText(9.97), '10 mi');
+  assert.equal(milesText(12.4), '12 mi');
+});

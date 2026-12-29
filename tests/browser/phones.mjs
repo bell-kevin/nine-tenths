@@ -1,0 +1,220 @@
+/**
+ * Two phones, one gas station. Drives the built site in real browsers (Chromium
+ * as an Android phone, WebKit as an iPhone) against stand-in relays on this
+ * computer, never the public ones.
+ *
+ *   npm run test:browser          needs: npx playwright install chromium webkit
+ *
+ * Pictures go to test-results/.
+ */
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createReadStream, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join } from 'node:path';
+import { chromium, webkit } from 'playwright';
+import { startRelay } from './relay.mjs';
+
+const root = join(import.meta.dirname, '../..');
+const dist = join(root, 'dist-test');
+const out = join(root, 'test-results');
+mkdirSync(out, { recursive: true });
+
+const relays = [await startRelay({ port: 7801 }), await startRelay({ port: 7802 })];
+const built = spawnSync('npx', ['vite', 'build', '--outDir', 'dist-test', '--emptyOutDir', '--logLevel', 'warn'], {
+  cwd: root,
+  stdio: 'inherit',
+  env: { ...process.env, VITE_RELAYS: relays.map((r) => r.url).join(' ') },
+});
+assert.equal(built.status, 0);
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const server = createServer((req, res) => {
+  const path = new URL(req.url, 'http://x').pathname.replace(/^\/nine-tenths\//, '') || 'index.html';
+  const file = join(dist, path);
+  if (!file.startsWith(dist) || !existsSync(file)) return res.writeHead(404).end();
+  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+  createReadStream(file).pipe(res);
+});
+await new Promise((r) => server.listen(7800, '127.0.0.1', r));
+const SITE = 'http://127.0.0.1:7800/nine-tenths/';
+const SPOT = { latitude: 39.7817, longitude: -89.6501 };
+const ALLOWED = new Set(['127.0.0.1:7800', 'tiles.openfreemap.org']);
+const axe = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
+
+const problems = [];
+const watch = (page, who) => {
+  page.on('pageerror', (e) => problems.push(`${who}: ${e.message}`));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED|Failed to load resource|WebSocket|offline/i.test(m.text())) problems.push(`${who} console: ${m.text()}`);
+  });
+  page.on('request', (r) => {
+    const url = new URL(r.url());
+    if (url.protocol.startsWith('http') && !ALLOWED.has(url.host)) problems.push(`${who} called ${url.host}`);
+  });
+};
+const checkAccess = async (page, what) => {
+  await page.evaluate(axe);
+  const found = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] }));
+  for (const v of found.violations) problems.push(`${what}: ${v.id} on ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`);
+};
+const fits = async (page, what) => {
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (wide > 0) problems.push(`${what}: ${wide}px wider than the screen`);
+};
+const picture = (page, name) => page.screenshot({ path: join(out, `${name}.png`) });
+const mapIsIn = (page) => page.waitForTimeout(3500);
+const step = (text) => console.log(`- ${text}`);
+
+const android = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const iphone = await webkit.launch();
+try {
+  const oneContext = await android.newContext({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, reducedMotion: 'reduce', geolocation: SPOT, permissions: ['geolocation'], locale: 'en-US' });
+  const twoContext = await iphone.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, colorScheme: 'dark', reducedMotion: 'reduce', locale: 'en-US' });
+  const one = await oneContext.newPage();
+  const two = await twoContext.newPage();
+  watch(one, 'one');
+  watch(two, 'two');
+
+  step('phone one already allows location, so it opens on the stations around it');
+  await one.goto(SITE);
+  await one.getByRole('heading', { name: 'No price yet' }).waitFor();
+  await one.getByText('Nobody has shared a price here this week').waitFor();
+  await mapIsIn(one);
+  await picture(one, '1-nobody-yet');
+  await checkAccess(one, 'list');
+  await fits(one, 'list');
+
+  step('phone two types a town instead');
+  await two.goto(SITE);
+  await two.getByRole('heading', { name: 'Find cheap gas nearby' }).waitFor();
+  await picture(two, '2-first-visit-dark');
+  await checkAccess(two, 'first visit');
+  await two.getByRole('combobox').fill('springfield il');
+  await two.getByRole('option', { name: 'Springfield, IL' }).click();
+  await two.getByRole('heading', { name: 'No price yet' }).waitFor();
+
+  step('phone one shares two prices in seven taps');
+  const add = one.getByRole('button', { name: /^Add a price at/ }).first();
+  const label = (await add.getAttribute('aria-label')).replace('Add a price at ', '');
+  await add.click();
+  const type = async (page, digits) => {
+    for (const d of digits) await page.locator('.key', { hasText: d }).click();
+  };
+  await type(one, '289');
+  await type(one, '309');
+  await picture(one, '3-typing');
+  await checkAccess(one, 'typing');
+  await one.getByRole('button', { name: 'Share 2 prices' }).click();
+  await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
+  await picture(one, '4-shared');
+  assert.equal(relays[0].events.size, 1);
+  assert.equal(relays[1].events.size, 1);
+  const [sent] = relays[0].events.values();
+  assert.equal(sent.content, '{"regular":2.899,"midgrade":3.099}');
+  assert.deepEqual(sent.tags.map((t) => t[0]), ['d', 'g', 'alt', 'expiration', 'nonce']);
+
+  step('phone two sees it without touching anything');
+  await two.getByRole('heading', { name: 'Last 24 hours' }).waitFor();
+  await two.getByRole('img', { name: '$2.89' }).first().waitFor();
+  await mapIsIn(two);
+  await picture(two, '5-seen-on-the-other-phone-dark');
+  await checkAccess(two, 'list with a price, dark');
+
+  step('phone two says it is still right, and phone one hears two reports agree');
+  await two.locator('.row-main').first().click();
+  await checkAccess(two, 'station, dark');
+  await picture(two, '6-station-dark');
+  await two.getByRole('button', { name: 'Still right' }).click();
+  await two.getByText('Shared. Thank you!').waitFor({ timeout: 40000 });
+  await two.getByRole('button', { name: 'Close' }).click();
+  await one.getByText('2 reports agree').first().waitFor();
+  await one.goBack();
+  await one.locator('dialog').waitFor({ state: 'detached' });
+  assert.ok(one.url().startsWith(SITE), 'Back closes the sheet and stays on the page');
+
+  step('a prank price is questioned, then kept out of the running');
+  await one.getByRole('button', { name: /^Add a price at/ }).first().click();
+  await type(one, '099');
+  await one.getByText('Is that what the sign says?').waitFor();
+  await picture(one, '7-prank');
+  await one.getByRole('button', { name: 'Yes, share it' }).click();
+  await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
+  await two.getByRole('heading', { name: 'Not sure about these' }).waitFor();
+  assert.equal(await two.locator('.list .sign').first().getAttribute('aria-label'), '$2.89', 'the prank is not the cheapest');
+
+  step('Undo takes it back on both phones');
+  await one.getByRole('button', { name: 'Undo' }).click();
+  await two.getByRole('heading', { name: 'Not sure about these' }).waitFor({ state: 'detached' });
+  await one.getByRole('button', { name: 'Close' }).click();
+
+  step('a few more prices, to see the list and map with some life in them');
+  for (const digits of ['285', '299', '315']) {
+    await one.getByRole('button', { name: /^Add a price at/ }).first().click();
+    await type(one, digits);
+    await one.getByRole('button', { name: 'Share price' }).click();
+    await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
+    await one.getByRole('button', { name: 'Close' }).click();
+    await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
+  }
+  await picture(one, '8-with-prices');
+  const order = await one.locator('.list .sign').evaluateAll((s) => s.map((x) => x.getAttribute('aria-label')));
+  assert.deepEqual(order.slice(0, 4), ['$2.85', '$2.89', '$2.99', '$3.15']);
+
+  await one.evaluate(() => scrollTo(0, 420));
+  await one.locator('.bar-solid').waitFor();
+  await one.evaluate(() => scrollTo(0, 0));
+
+  step('no signal: the page still opens, and a price waits its turn');
+  await one.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await one.reload();
+  await one.locator('.list .sign').first().waitFor();
+  await oneContext.setOffline(true);
+  relays.forEach((r) => r.hangUp());
+  await one.reload();
+  await one.getByRole('heading', { name: 'No price yet' }).waitFor({ timeout: 20000 });
+  assert.equal(await one.locator('.list .sign').count(), 4, "this phone's own prices are still there");
+  await oneContext.setOffline(false);
+  await one.getByText("Can’t reach the shared prices").waitFor({ state: 'detached', timeout: 60000 });
+
+  step('about, large text and a small screen');
+  await one.getByRole('button', { name: 'About Nine Tenths' }).click();
+  await one.getByText('2 of 2 answering now').waitFor({ timeout: 60000 });
+  await checkAccess(one, 'about');
+  await picture(one, '9-about');
+  await one.getByRole('button', { name: 'Close' }).click();
+  await one.setViewportSize({ width: 340, height: 700 });
+  await one.addStyleTag({ content: ':root { font-size: 150% !important }' });
+  await one.waitForTimeout(500);
+  await fits(one, 'large text');
+  await one.evaluate(() => scrollTo(0, 260));
+  await one.waitForTimeout(300);
+  await picture(one, '10-large-text');
+  await one.locator('.row-main').first().click();
+  await picture(one, '11-large-text-station');
+  await one.getByRole('button', { name: /^Midgrade/ }).click();
+  await picture(one, '12-large-text-typing');
+  await fits(one, 'large text, typing');
+
+  step('a computer');
+  const wide = await android.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', locale: 'en-US' });
+  watch(wide, 'computer');
+  await wide.goto(`${SITE}#at=39.78,-89.65`);
+  await wide.locator('.list .sign').first().waitFor({ timeout: 60000 });
+  await mapIsIn(wide);
+  await wide.locator('.row-main').first().click();
+  await picture(wide, '13-computer');
+  await wide.getByRole('button', { name: 'Close' }).click();
+  assert.equal(await wide.locator('.pill').count(), 4);
+
+  console.log(`shared from: ${label}`);
+} finally {
+  await Promise.all([android.close(), iphone.close(), ...relays.map((r) => r.stop())]);
+  server.close();
+}
+if (problems.length > 0) {
+  console.error(`\nProblems:\n${[...new Set(problems)].join('\n')}`);
+  process.exit(1);
+}
+console.log('All good.');
+process.exit(0);

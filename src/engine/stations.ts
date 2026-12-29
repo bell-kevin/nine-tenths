@@ -1,0 +1,64 @@
+/** Gas stations, as the small files in public/data list them. */
+import type { Spot } from './geo.ts';
+
+export interface Station extends Spot {
+  /** OpenStreetMap's own id: n for a spot, w or r for an outline. */
+  id: string;
+  name: string;
+  street: string;
+  town: string;
+  state: string;
+  diesel: boolean;
+  allDay: boolean;
+  e85: boolean;
+  members: boolean;
+  hours: string;
+}
+
+export type StationRow = [id: string, lat: number, lng: number, name?: string, street?: string, town?: string, state?: string, flags?: number, hours?: string];
+
+export function toStation(row: StationRow): Station {
+  const [id, lat, lng, name = '', street = '', town = '', state = '', flags = 0, hours = ''] = row;
+  return {
+    id,
+    lat,
+    lng,
+    name: name || 'Gas station',
+    street,
+    town,
+    state,
+    diesel: (flags & 1) > 0,
+    allDay: (flags & 2) > 0,
+    e85: (flags & 4) > 0,
+    members: (flags & 8) > 0,
+    hours,
+  };
+}
+
+/** "325 S State St, Springfield", or "near Springfield" when the map has no address. */
+export function addressText(s: Station): string {
+  const near = s.town.startsWith('~');
+  const town = near ? s.town.slice(1) : s.town;
+  if (s.street && town && !near) return `${s.street}, ${town}`;
+  if (s.street) return s.street;
+  if (town) return near ? `Near ${town}` : town;
+  return '';
+}
+
+const DAY_NAMES: Record<string, string> = { Mo: 'Mon', Tu: 'Tue', We: 'Wed', Th: 'Thu', Fr: 'Fri', Sa: 'Sat', Su: 'Sun' };
+
+const clock = (text: string) => {
+  const [h, m] = text.split(':').map(Number);
+  const hour = h % 12 || 12;
+  return `${hour}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h % 24 < 12 ? 'AM' : 'PM'}`;
+};
+
+/** Turns the simple cases of OpenStreetMap's opening hours into words, and gives up on the rest. */
+export function hoursText(s: Station): string {
+  if (s.allDay) return 'Open 24 hours';
+  const one = /^(?:(Mo|Tu|We|Th|Fr|Sa|Su)-(Mo|Tu|We|Th|Fr|Sa|Su) )?(\d\d:\d\d)-(\d\d:\d\d)$/.exec(s.hours);
+  if (!one) return '';
+  const [, from, to, open, close] = one;
+  const days = !from || (from === 'Mo' && to === 'Su') ? 'every day' : `${DAY_NAMES[from]} to ${DAY_NAMES[to]}`;
+  return `${clock(open)} to ${clock(close)}, ${days}`;
+}
