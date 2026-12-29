@@ -10,11 +10,11 @@ permissions:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5]
+        part: [0, 1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
@@ -23,4 +23,4 @@ jobs:
       - run: |
           pip install --quiet -r cameras/requirements.txt pyclipper shapely six pyyaml pillow
           pip install --quiet --no-deps rapidocr-onnxruntime==1.2.3
-      - run: python scan/scan.py list scan/list.json ${{ matrix.part }} 6
+      - run: python scan/watch.py 5 6 ${{ matrix.part }} 7
