@@ -73,7 +73,7 @@
       "brand": "Sinclair",
       "signs": [
         { "fuel": "regular", "corners": [[490.5, 135.5], [505, 135.5], [505, 142.5], [490.5, 142.5]] },
-        { "fuel": "diesel", "corners": [[490.5, 144], [505.5, 144], [505.5, 152], [490.5, 152]] }
+        { "fuel": "diesel", "corners": [[490.5, 144], [505.5, 144], [505.5, 152], [490.5, 152]], "hold": "Too small to be sure: 4.59 most of the time, 4.39 once." }
       ]
     },
     {
