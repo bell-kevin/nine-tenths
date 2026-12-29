@@ -3,6 +3,7 @@
 The nearest station on the map isn't always the one whose sign the camera sees.
 So each camera names the brand that a person read on the sign, and it must be
 the station's own. Where the brand can't be read, no other station may be close.
+Where the map still has a station's old name, or none, "mapped" gives that name.
 
 Run by hand after a change, and on every push. It isn't part of a round, so a
 station that leaves the map later can't stop the other prices.
@@ -33,7 +34,7 @@ def main():
         if not row:
             wrong.append(f"{camera['id']}: station {camera['station']} isn't on the map")
         elif camera.get("brand"):
-            if row[3] != camera["brand"]:
+            if row[3] != camera.get("mapped", camera["brand"]):
                 wrong.append(f"{camera['id']}: the sign says {camera['brand']}, the station is {row[3]}")
         elif near(row):
             wrong.append(f"{camera['id']}: no brand given, and {[r[3] for r in near(row)]} are close to {row[3]}")

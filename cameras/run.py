@@ -21,8 +21,8 @@ import cv2
 import numpy as np
 
 import published
-from reader import Reader
-from rules import average_for, clock_time, in_order, settle
+from reader import Reader, lit, moved
+from rules import average_for, clock_time, dated_today, face, in_order, sensible, settle
 
 HERE = pathlib.Path(__file__).parent
 AGENT = "gas-price-sign-reader/1.0"
@@ -38,7 +38,7 @@ def fetch(url):
         return answer.read(8_000_000), int(parsedate_to_datetime(changed).timestamp()) if changed else None
 
 
-def look_at(camera, source, reader, memory, now):
+def look_at(camera, source, reader, memory, now, averages):
     """Adds this round's readings to the camera's memory and says how it went."""
     data, changed = fetch(camera["picture"])
     mark = hashlib.sha256(data).hexdigest()[:16]
@@ -53,11 +53,24 @@ def look_at(camera, source, reader, memory, now):
     memory["mark"] = mark
     printed = clock_time(reader.text(picture, source["clock"]), ZoneInfo(source["zone"]), now) if "clock" in source else None
     taken = printed or changed or now
+    if "date" in source and not dated_today(reader.text(picture, source["date"]), ZoneInfo(source["zone"]), now):
+        return "today's date isn't in the picture"
     if not now - OLD <= taken <= now + 600:
         return f"picture is {round((now - taken) / 60)} minutes old"
-    said = []
-    for sign in camera["signs"]:
-        look = {"at": taken, **reader.read(picture, sign["corners"])}
+    signs = camera["signs"]
+    spots = list({json.dumps(s["corners"]): s for s in signs}.values())
+    sharing = {s["fuel"]: [o for o in signs if o["corners"] == s["corners"]] for s in signs}
+    step = reader.find(picture, spots, lambda sign, digits: any(sensible(digits, averages[s["fuel"]]) for s in sharing[sign["fuel"]]), memory.get("step", (0, 0)))
+    memory["step"] = step
+    said = [f"moved {step[0]}, {step[1]}"]
+    for sign in spots:
+        corners = moved(sign["corners"], step)
+        look = {"at": taken, **reader.read(picture, corners)}
+        if len(sharing[sign["fuel"]]) > 1:
+            sign = face(sharing[sign["fuel"]], look["digits"], lit(picture, corners), averages)
+            if not sign:
+                said.append(f"no price showing ({look['digits']} {look['share']:.2f})")
+                continue
         memory.setdefault("looks", {}).setdefault(sign["fuel"], []).append(look)
         said.append(f"{sign['fuel']} {look['digits']} ({look['share']:.2f}, clear {look['clear']:.2f}, then {look['others']})")
     return f"{'clock' if printed else 'no clock'}, {round((now - taken) / 60)} minutes old: " + "; ".join(said)
@@ -76,10 +89,11 @@ def main(folder):
 
     for camera in setup["cameras"]:
         source, mine = setup["sources"][camera["source"]], memory[camera["id"]]
+        known = {s["fuel"]: average_for(averages, source["area"], s["fuel"]) for s in camera["signs"]}
         time.sleep(max(0, last.get(camera["source"], 0) + PAUSE - time.time()))
         now = int(time.time())
         try:
-            print(f"{camera['id']}: {look_at(camera, source, reader, mine, now)}")
+            print(f"{camera['id']}: {look_at(camera, source, reader, mine, now, known)}")
         except Exception as problem:  # one broken camera must not stop the others
             print(f"{camera['id']}: {type(problem).__name__}: {problem}")
         last[camera["source"]] = time.time()
@@ -89,7 +103,7 @@ def main(folder):
             fuel = sign["fuel"]
             looks = [k for k in mine.get("looks", {}).get(fuel, []) if k["at"] > now - REMEMBER]
             mine.setdefault("looks", {})[fuel] = looks
-            found = settle(looks, average_for(averages, source["area"], fuel), now)
+            found = settle(looks, known[fuel], now)
             if found and "hold" not in sign:
                 prices[fuel] = found
         prices = in_order(prices)

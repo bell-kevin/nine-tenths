@@ -14,6 +14,7 @@ SURE = 0.2
 CLEAR = 0.9
 LEAD = 4.0
 CHANGE = 6.0  # a new price must be this much likelier than the old one in its own looks
+FAINT = 0.05
 LOW, HIGH = 0.75, 1.4
 
 
@@ -24,6 +25,23 @@ def good(look):
 def tenths(digits):
     """The sign's three big digits, with the nine tenths every US price ends in."""
     return int(digits) * 10 + 9
+
+
+def sensible(digits, average):
+    """Whether a price is possible at all, next to the area's average."""
+    return bool(digits) and (not average or LOW * average <= tenths(digits) <= HIGH * average)
+
+
+def face(signs, digits, color, averages):
+    """Which of several prices that take turns in one place is showing now, or None.
+    Red is regular and green is diesel, as on every such sign so far. When the color
+    isn't clear, the price itself tells, unless it could be either."""
+    if color:
+        fits = [s for s in signs if s["fuel"] == {"red": "regular", "green": "diesel"}[color]]
+    else:
+        fits = signs
+    fits = [s for s in fits if sensible(digits, averages[s["fuel"]])]
+    return fits[0] if len(fits) == 1 else None
 
 
 def agreed(looks):
@@ -56,7 +74,7 @@ def settle(looks, average, now):
         if not digits:
             continue
         price = tenths(digits)
-        if average and not LOW * average <= price <= HIGH * average:
+        if not sensible(digits, average):
             continue
         same = [k for k in looks[:end] if k["digits"] == digits]
         if found and found["until"] <= looks[end - 1]["at"]:
@@ -70,7 +88,17 @@ def settle(looks, average, now):
             if len(new) < WINDOW or sum(k["share"] for k in new) < CHANGE * sum(k.get("others", {}).get(old, 0) for k in new):
                 continue
         found = {"tenths": price, "at": same[-1]["at"], "until": same[-1]["at"] + KEEP, "looks": len(same)}
+    if found and gone([k for k in looks if k["at"] > found["at"]], str(found["tenths"])[:3], average):
+        return None
     return found if found and found["until"] > now else None
+
+
+def gone(later, old, average):
+    """Whether a price has left the sign: the last pictures all say the same other
+    price, only too faintly to show that one yet. No price is better than an old one."""
+    last = later[-WINDOW:]
+    return (len(last) == WINDOW and len({k["digits"] for k in last}) == 1 and sensible(last[0]["digits"], average)
+            and all(k["share"] >= FAINT and k["share"] > 2 * k.get("others", {}).get(old, 0) for k in last))
 
 
 def in_order(prices):
@@ -88,6 +116,7 @@ def average_for(averages, area, fuel):
     return None
 
 
+DATE = re.compile(r"(\d\d)/(\d\d)/(\d\d)")
 CLOCK = re.compile(r"(\d{1,2})\D?(\d\d)\s*([AP])M?\s*(\d{1,2})\D(\d{1,2})")
 
 
@@ -108,3 +137,11 @@ def clock_time(text, zone, now):
         if then <= here + timedelta(days=1):
             return int(then.timestamp())
     return None
+
+
+def dated_today(text, zone, now):
+    """Whether the date printed in the picture ("12/29/26 at 11:34 AM") is today's.
+    Some cameras froze months ago, and their owner still sends the old picture."""
+    here = datetime.fromtimestamp(now, zone)
+    days = {(d.month, d.day, d.year % 100) for d in (here, here - timedelta(hours=1))}
+    return any((int(m[1]), int(m[2]), int(m[3])) in days for m in DATE.finditer(text))
