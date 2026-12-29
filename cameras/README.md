@@ -37,7 +37,7 @@ It can still be wrong. A sign can be read wrong the same way twice, and nobody c
 
 ## What it leaves alone
 
-Pictures are read in memory and thrown away. Nothing about cars or people is looked for, kept or published. Each camera's picture is fetched once a round, a few seconds apart, and only from owners whose rules allow it.
+Pictures are read in memory and thrown away. Nothing about cars or people is looked for, kept or published. Each camera's picture is fetched once a round, a few seconds apart, and owners whose published rules forbid it are left out.
 
 ## Adding a camera
 
