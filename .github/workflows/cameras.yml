@@ -45,6 +45,10 @@ jobs:
 
       - run: python -m unittest discover -s cameras
 
+      - name: Check the camera list against the map
+        if: github.event_name == 'push'
+        run: python cameras/check_list.py
+
       - name: Fetch the last round
         run: |
           mkdir -p "$DATA"

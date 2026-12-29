@@ -14,7 +14,7 @@ The same workflow also reads prices that a road's owner posts itself. So far tha
   "made": 1800000000,
   "sources": { "utah-dot": { "kind": "camera", "name": "Utah Department of Transportation", "link": "https://udottraffic.utah.gov/cctv" } },
   "stations": {
-    "w281365799": {
+    "w754787131": {
       "source": "utah-dot",
       "place": "9000 S at 4000 W, West Jordan",
       "prices": { "regular": { "tenths": 2699, "at": 1799999700, "until": 1800086100, "looks": 5 } }
@@ -49,12 +49,13 @@ Published prices come only from an owner whose own pages set no limit on reading
 
 ## Adding a camera
 
-A camera needs its picture's address, its owner under `sources`, the station's id, and four corners for each price: top left, top right, bottom right, bottom left, in the picture's own pixels, close around the three big digits. Add `"hold": "why"` to a sign to read it without publishing.
+A camera needs its picture's address, its owner under `sources`, the station's id, the brand on the sign, and four corners for each price: top left, top right, bottom right, bottom left, in the picture's own pixels, close around the three big digits. The nearest station on the map isn't always the one on the sign, so read the brand off the picture. `check_list.py` compares it with the map. Add `"hold": "why"` to a sign to read it without publishing.
 
 ```bash
 pip install -r cameras/requirements.txt
 pip install --no-deps rapidocr-onnxruntime==1.2.3
 python -m unittest discover -s cameras
+python cameras/check_list.py
 python cameras/run.py /tmp/camera-data
 ```
 

@@ -22,7 +22,8 @@
       "source": "utah-dot",
       "picture": "https://udottraffic.utah.gov/1_devices/aux17031.jpeg",
       "place": "9000 S at 4000 W, West Jordan",
-      "station": "w281365799",
+      "station": "w754787131",
+      "brand": "Smith's",
       "signs": [
         { "fuel": "regular", "corners": [[103.8, 313], [122.5, 317], [122, 327.5], [103.8, 323]] },
         { "fuel": "diesel", "corners": [[81, 308.5], [99.5, 312], [99, 322.5], [81, 318.5]], "hold": "The label over this price can't be read by night." }
@@ -43,6 +44,7 @@
     {
       "source": "nj-turnpike",
       "page": "https://www.njta.gov/travel-resources/fuel-prices/",
+      "brand": "Sunoco",
       "fuels": { "regular": "REGULAR GASOLINE", "midgrade": "PLUS GASOLINE", "premium": "PREMIUM GASOLINE", "diesel": "DIESEL" },
       "stations": {
         "w1132094132": "John Fenwick Service Area",
