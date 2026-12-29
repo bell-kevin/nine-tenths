@@ -1,4 +1,4 @@
-# Gas prices read from road cameras
+# Gas prices read from road cameras and owners' own pages
 
 A workflow on the main branch rewrites this branch twice an hour. [`prices.json`](prices.json) is free for anyone to use:
 

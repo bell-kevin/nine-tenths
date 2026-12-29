@@ -1,4 +1,5 @@
-"""One round: fetch each camera's picture once, read its prices, and write
+"""One round: fetch each camera's picture once, read its prices, look at the
+pages where an owner posts its own prices, and write
 
   prices.json    what the site shows
   looks.json     the readings behind it, so the next round can compare
@@ -19,6 +20,7 @@ from zoneinfo import ZoneInfo
 import cv2
 import numpy as np
 
+import published
 from reader import Reader
 from rules import average_for, clock_time, in_order, settle
 
@@ -68,7 +70,7 @@ def main(folder):
     averages = json.loads((HERE.parent / "public/data/averages.json").read_text())
     kept = folder / "looks.json"
     memory = json.loads(kept.read_text()) if kept.exists() else {}
-    memory = {c["id"]: memory.get(c["id"], {}) for c in setup["cameras"]}
+    memory = {k: memory.get(k, {}) for k in [c["id"] for c in setup["cameras"]] + [p["source"] for p in setup["published"]]}
     reader, last = Reader(), {}
     stations = {}
 
@@ -93,6 +95,14 @@ def main(folder):
         prices = in_order(prices)
         if prices:
             stations[camera["station"]] = {"source": camera["source"], "place": camera["place"], "prices": prices}
+
+    for entry in setup["published"]:
+        area = setup["sources"][entry["source"]]["area"]
+        known = {fuel: average_for(averages, area, fuel) for fuel in entry["fuels"]}
+        prices = published.ask(entry, memory[entry["source"]], known, lambda url: fetch(url)[0], int(time.time()))
+        if prices:
+            for station, place in entry["stations"].items():
+                stations[station] = {"source": entry["source"], "place": place, "prices": prices}
 
     used = {s["source"] for s in stations.values()}
     sources = {k: {f: v[f] for f in ("kind", "name", "link")} for k, v in setup["sources"].items() if k in used}

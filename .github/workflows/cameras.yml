@@ -1,5 +1,6 @@
 # Reads gas prices off the signs that public road cameras can see, twice an
-# hour, and puts them in one small file on the camera-data branch. The site
+# hour, and from the pages where a road's owner posts its own prices, every
+# three hours. They go in one small file on the camera-data branch. The site
 # fetches that file by itself, so a new price never rebuilds the site.
 #
 # No keys, accounts or paid services. Pictures are read in memory and never

@@ -8,6 +8,12 @@
       "zone": "America/Denver",
       "size": [960, 540],
       "clock": [[874, 523], [959, 523], [959, 538], [874, 538]]
+    },
+    "nj-turnpike": {
+      "kind": "published",
+      "name": "New Jersey Turnpike Authority",
+      "link": "https://www.njta.gov/travel-resources/fuel-prices/",
+      "area": "R1Y"
     }
   },
   "cameras": [
@@ -31,6 +37,37 @@
       "signs": [
         { "fuel": "regular", "corners": [[835.5, 182], [855.5, 182], [855.5, 197], [835.5, 197]] }
       ]
+    }
+  ],
+  "published": [
+    {
+      "source": "nj-turnpike",
+      "page": "https://www.njta.gov/travel-resources/fuel-prices/",
+      "fuels": { "regular": "REGULAR GASOLINE", "midgrade": "PLUS GASOLINE", "premium": "PREMIUM GASOLINE", "diesel": "DIESEL" },
+      "stations": {
+        "w1132094132": "John Fenwick Service Area",
+        "w1132094128": "Clara Barton Service Area",
+        "w424157001": "Walt Whitman Service Area",
+        "w1275091766": "James Fenimore Cooper Service Area",
+        "w1163791136": "Woodrow Wilson Service Area",
+        "w789619682": "Richard Stockton Service Area",
+        "w442743655": "Molly Pitcher Service Area",
+        "w1368112827": "Molly Pitcher Service Area",
+        "w204616407": "Joyce Kilmer Service Area",
+        "w204616294": "Grover Cleveland Service Area",
+        "w839897409": "Thomas Edison Service Area",
+        "n2043274290": "Alexander Hamilton Service Area",
+        "n9895742896": "Vince Lombardi Service Area",
+        "w617083674": "Vince Lombardi Service Area",
+        "w343892734": "Bruce Willis Service Area",
+        "n319851221": "Frank Sinatra Service Area",
+        "w847930685": "Celia Cruz Service Area",
+        "w751421447": "Judy Blume Service Area",
+        "w46690932": "Jon Bon Jovi Service Area",
+        "w1384019590": "Whitney Houston Service Area",
+        "n1118241175": "Connie Chung Service Area",
+        "w261022493": "James Gandolfini Service Area"
+      }
     }
   ]
 }

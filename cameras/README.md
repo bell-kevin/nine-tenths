@@ -2,6 +2,8 @@
 
 Some public road cameras happen to have a gas station's price sign in view. Twice an hour, a [workflow](../.github/workflows/cameras.yml) looks at the ones listed in [`cameras.json`](cameras.json), reads the signs and publishes the prices. It runs on GitHub's free machines, with no keys or accounts.
 
+The same workflow also reads prices that a road's owner posts itself. So far that's the [New Jersey Turnpike Authority](https://www.njta.gov/travel-resources/fuel-prices/), which sets one price per fuel for every Sunoco on the Turnpike and the Garden State Parkway.
+
 ## The file
 
 <https://raw.githubusercontent.com/bell-kevin/nine-tenths/camera-data/prices.json>
@@ -23,7 +25,9 @@ Some public road cameras happen to have a gas station's price sign in view. Twic
 
 Stations go by their OpenStreetMap ids, as in [`public/data/stations`](../public/data). `tenths` is tenths of a cent, so 2699 is $2.699. `at` is when the last picture showing that price was taken, `until` is when to stop showing it, and `looks` is how many separate pictures agreed. Times are seconds since 1970.
 
-## When a price counts
+A source's `kind` is `camera`, or `published` for prices its owner posts. A published price has no `looks`. Its `at` is when the owner's page was last read, and `since` is the day the owner says the price took effect.
+
+## When a camera's price counts
 
 - At least two separate pictures give the same three digits, and no other price comes close.
 - The picture's own clock says it's recent, where the camera prints one.
@@ -33,11 +37,15 @@ Stations go by their OpenStreetMap ids, as in [`public/data/stations`](../public
 
 A price runs out a day after the last picture that showed it. If a camera turns away, breaks or can't see for fog, its prices run out by themselves.
 
+A published price is read again every three hours. It counts when the page still has exactly one row for that fuel, the price is within the same distance of the average, and it took effect in the last 30 days.
+
 It can still be wrong. A sign can be read wrong the same way twice, and nobody checks the prices before they appear.
 
 ## What it leaves alone
 
 Pictures are read in memory and thrown away. Nothing about cars or people is looked for, kept or published. Each camera's picture is fetched once a round, a few seconds apart, and owners whose published rules forbid it are left out.
+
+Published prices come only from an owner whose own pages set no limit on reading or sharing them. Many chains and some toll roads post prices but forbid copying them, so they aren't here.
 
 ## Adding a camera
 
