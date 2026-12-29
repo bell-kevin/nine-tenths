@@ -9,10 +9,11 @@ from datetime import datetime, timedelta
 HOUR = 3600
 KEEP = 24 * HOUR
 WINDOW = 3
-TOGETHER = 6 * HOUR
+TOGETHER = 24 * HOUR  # rounds can be hours apart, and a price rarely changes twice a day
 SURE = 0.2
 CLEAR = 0.9
-LEAD = 2.0
+LEAD = 2.5
+CHANGE = 4.0  # a new price must be this much likelier than the old one in its own looks
 LOW, HIGH = 0.75, 1.4
 JUMP = 500  # tenths of a cent: 50 cents
 
@@ -30,7 +31,7 @@ def agreed(looks):
     """The price that a few looks in a row settle on, or None.
 
     At least two separate pictures must give the same three digits, and added up
-    over all of them it must be at least twice as likely as any other price."""
+    over all of them it must be well ahead of any other price."""
     looks = [k for k in looks if good(k)]
     if len(looks) < 2 or looks[-1]["at"] - looks[0]["at"] > TOGETHER:
         return None
@@ -52,13 +53,20 @@ def settle(looks, average, now):
     looks = sorted((k for k in looks if now - KEEP <= k["at"] <= now + 600), key=lambda k: k["at"])
     found = None
     for end in range(2, len(looks) + 1):
-        digits = agreed(looks[max(0, end - WINDOW):end])
+        digits = agreed(looks[max(0, end - WINDOW):end]) or agreed(looks[end - 2:end])
         if not digits:
             continue
         price = tenths(digits)
         if average and not LOW * average <= price <= HIGH * average:
             continue
         same = [k for k in looks[:end] if k["digits"] == digits]
+        if found and price != found["tenths"]:
+            # 2.69 read as 2.59 twice looks just like a new price, except that
+            # the reader still half sees the old one.
+            old = str(found["tenths"])[:3]
+            new = [k for k in looks[max(0, end - WINDOW):end] if k["digits"] == digits]
+            if sum(k["share"] for k in new) < CHANGE * sum(k.get("others", {}).get(old, 0) for k in new):
+                continue
         if found and abs(price - found["tenths"]) > JUMP and len(same) < 3:
             continue
         found = {"tenths": price, "at": same[-1]["at"], "until": same[-1]["at"] + KEEP, "looks": len(same)}

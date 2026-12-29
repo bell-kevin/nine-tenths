@@ -30,6 +30,14 @@ class Rules(unittest.TestCase):
         self.assertEqual(settle([*old, look(35, "275")], 2975, NOW)["tenths"], 2699)
         self.assertEqual(settle([*old, look(35, "275"), look(5, "275")], 2975, NOW)["tenths"], 2759)
 
+    def test_a_misread_does_not_pass_for_a_new_price(self):
+        # West Jordan, Dec 29, 5:56 AM: the sign still said 2.69.
+        slips = [look(35, "259", 0.44, _269=0.267), look(5, "259", 0.6, _269=0.16)]
+        self.assertEqual(settle([look(425, "269"), look(395, "269"), *slips], 2975, NOW)["tenths"], 2699)
+
+    def test_one_look_every_few_hours_keeps_a_price_alive(self):
+        self.assertEqual(settle([look(900, "269"), look(400, "269"), look(5, "269")], 2975, NOW)["at"], NOW - 300)
+
     def test_a_big_jump_needs_a_third_look(self):
         old = [look(125, "269"), look(95, "269")]
         self.assertEqual(settle([*old, look(65, "369"), look(35, "369")], 2975, NOW)["tenths"], 2699)
