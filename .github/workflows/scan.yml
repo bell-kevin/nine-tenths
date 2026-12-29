@@ -8,19 +8,24 @@ on:
 permissions:
   contents: read
 jobs:
-  scan:
+  trial:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [0, 1, 2, 3, 4, 5, 6]
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
       - run: |
-          pip install --quiet -r cameras/requirements.txt pyclipper shapely six pyyaml pillow
+          pip install --quiet -r cameras/requirements.txt
           pip install --quiet --no-deps rapidocr-onnxruntime==1.2.3
-      - run: python scan/watch.py 5 6 ${{ matrix.part }} 7
+      - run: |
+          for round in 1 2 3 4 5 6; do
+            echo "ROUND $round $(date -u +%H:%M)"
+            start=$(date +%s)
+            python cameras/run.py trial > out.txt
+            grep -E '^(utah|lake)-' out.txt
+            python -c "import json; d=json.load(open('trial/prices.json'))['stations']; print('SHOWN', {v['place']: {f: p['tenths'] for f, p in v['prices'].items()} for v in d.values() if v['source'] != 'nj-turnpike'})"
+            took=$(( $(date +%s) - start )); echo "TOOK $took"
+            if [ $round != 6 ] && [ $took -lt 570 ]; then sleep $(( 570 - took )); fi
+          done
