@@ -30,10 +30,13 @@ A source's `kind` is `camera`, or `published` for prices its owner posts. A publ
 ## When a camera's price counts
 
 - At least two separate pictures give the same three digits, and no other price comes close.
-- The picture's own clock says it's recent, where the camera prints one.
+- The picture's own clock or date says it's recent, where the camera prints one.
 - It's between 0.75 and 1.4 times the government's weekly average for the area.
 - A new price needs three pictures in a row, with hardly a trace of the old one. On a small sign, 2.69 can pass for 2.59 more than once.
+- When three pictures in a row all show the same other price, only too faintly to publish, the old one goes away.
 - Midgrade and premium can't be cheaper than regular.
+
+Wind and heat turn a camera by a few pixels, which is half a digit on a small sign. So the reader first looks for the signs within 8 pixels of where they were measured. Some signs show regular in red and diesel in green in turn, in the same place; those are told apart by color, or by the price when the color isn't clear.
 
 A price runs out a day after the last picture that showed it. If a camera turns away, breaks or can't see for fog, its prices run out by themselves.
 
@@ -53,7 +56,7 @@ Published prices come only from an owner whose own pages set no limit on reading
 
 ## Adding a camera
 
-A camera needs its picture's address, its owner under `sources`, the station's id, the brand on the sign, and four corners for each price: top left, top right, bottom right, bottom left, in the picture's own pixels, close around the three big digits. The nearest station on the map isn't always the one on the sign, so read the brand off the picture. `check_list.py` compares it with the map. Add `"hold": "why"` to a sign to read it without publishing.
+A camera needs its picture's address, its owner under `sources`, the station's id, the brand on the sign, and four corners for each price: top left, top right, bottom right, bottom left, in the picture's own pixels, close around the three big digits. The nearest station on the map isn't always the one on the sign, so read the brand off the picture. `check_list.py` compares it with the map; where the map has an old name or none, `"mapped"` gives that name. Look at several pictures, hours apart, before you trust a sign. Digits need to be about 5 pixels wide each: on a smaller sign, 2.89 and 2.69 look the same. Add `"hold": "why"` to a sign to read it without publishing.
 
 ```bash
 pip install -r cameras/requirements.txt
