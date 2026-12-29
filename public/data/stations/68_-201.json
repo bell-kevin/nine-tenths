@@ -1,11 +1,11 @@
 [
 ["n12142979383",34.43512,-100.23084,"","","~Childress","TX"],
-["n4951833023",34.432,-100.21838,"Phillips 66","","~Childress","TX"],
-["w1083335177",34.42488,-100.20081,"Conoco","","~Childress","TX"],
-["w1083335184",34.42843,-100.21079,"Valero","","~Childress","TX"],
-["w1083335206",34.43571,-100.23033,"Pilot","","~Childress","TX"],
-["w1133504536",34.0121,-100.30987,"Alon","","~Paducah","TX",1],
-["w1464898701",34.4365,-100.23315,"Murphy USA","2709 Avenue F Northwest","Childress","TX"],
-["w1464904936",34.43507,-100.22659,"CEFCO","","~Childress","TX"],
-["w857954393",34.01219,-100.30157,"","","~Paducah","TX"]
+["n4951833023",34.432,-100.21838,"Phillips 66","Avenue F NW & 14th St NW","~Childress","TX"],
+["w1083335177",34.42488,-100.20081,"Conoco","Avenue F NE & 5th St NE","~Childress","TX"],
+["w1083335184",34.42843,-100.21079,"Valero","Avenue F NW & 7th St NW","~Childress","TX"],
+["w1083335206",34.43571,-100.23033,"Pilot","Avenue F NW & Oak Ln","~Childress","TX"],
+["w1133504536",34.0121,-100.30987,"Alon","Easley St & N 16th St","~Paducah","TX",1],
+["w1464898701",34.4365,-100.23315,"Murphy USA","2709 Avenue F NW","Childress","TX"],
+["w1464904936",34.43507,-100.22659,"CEFCO","Avenue F NW & Texas Vietnam Veterans Memorial Hwy","~Childress","TX"],
+["w857954393",34.01219,-100.30157,"","9th St & Easley St","~Paducah","TX"]
 ]

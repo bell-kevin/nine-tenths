@@ -1,15 +1,15 @@
 [
-["n10102519223",38.81157,-106.10655,"Conoco","","~Johnson Village","CO"],
-["n1424883874",38.81251,-106.10719,"Shell","","~Johnson Village","CO",1],
-["n1424883876",38.81201,-106.1071,"Conoco","","~Johnson Village","CO"],
+["n10102519223",38.81157,-106.10655,"Conoco","CR 310 & U.S. Highway 24-285","~Johnson Village","CO"],
+["n1424883874",38.81251,-106.10719,"Shell","U.S. Highway 24-285","~Johnson Village","CO",1],
+["n1424883876",38.81201,-106.1071,"Conoco","U.S. Highway 24-285 & CR 310","~Johnson Village","CO"],
 ["n1424885016",38.51978,-106.07961,"Conoco","11000 US Highway 285","Poncha Springs","CO"],
-["n6546243331",38.67824,-106.09284,"Ethanol Free Premium!","","Centerville","CO",1],
-["w421294410",38.52439,-106.00722,"Phillips 66","","~Salida","CO"],
-["w421709722",38.52395,-106.0099,"Sinclair","","~Salida","CO"],
+["n6546243331",38.67824,-106.09284,"Ethanol Free Premium!","US 285 & CR 260","Centerville","CO",1],
+["w421294410",38.52439,-106.00722,"Phillips 66","W Rainbow Blvd & H St","~Salida","CO"],
+["w421709722",38.52395,-106.0099,"Sinclair","W Rainbow Blvd & W Highway 50","~Salida","CO"],
 ["w459600759",38.83542,-106.12891,"Loaf 'N Jug","610 US Highway 24","Buena Vista","CO",2],
 ["w511867189",38.52122,-106.08632,"Shell","11344 W US 50","Salida","CO"],
-["w692646609",38.85082,-106.13873,"Love's","","~Buena Vista","CO",1],
+["w692646609",38.85082,-106.13873,"Love's","N Highway 24 & Harrison Ave","~Buena Vista","CO",1],
 ["w719091331",38.83615,-106.12946,"Phillips 66","548 US Highway 24","Buena Vista","CO"],
-["w719091332",38.83984,-106.13152,"Shell","227 Pine Street","Buena Vista","CO"],
-["w809581367",38.67827,-106.09288,"Centerville gas station - Sugar Shack","","~Nathrop","CO"]
+["w719091332",38.83984,-106.13152,"Shell","227 Pine St","Buena Vista","CO"],
+["w809581367",38.67827,-106.09288,"Centerville gas station - Sugar Shack","US 285 & CR 260","~Nathrop","CO"]
 ]

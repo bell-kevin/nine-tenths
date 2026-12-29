@@ -1,10 +1,10 @@
 [
-["n14184016704",42.76232,-105.40812,"Maverick","","~Douglas","WY"],
-["n5044275528",42.50326,-105.02787,"Sinclair","","~Glendo","WY",0,"Su-Th 05:00-20:00; Fr,Sa 05:00-21:00"],
-["n5964805774",42.76043,-105.40702,"Shell","","~Douglas","WY"],
-["n5964805776",42.76233,-105.404,"Conoco","","~Douglas","WY"],
-["w1196983836",42.76023,-105.40774,"","","~Douglas","WY"],
-["w1204359191",42.76339,-105.40226,"","","~Douglas","WY"],
+["n14184016704",42.76232,-105.40812,"Maverick","Yellowstone Hwy","~Douglas","WY"],
+["n5044275528",42.50326,-105.02787,"Sinclair","A St & Pine St","~Glendo","WY",0,"Su-Th 05:00-20:00; Fr,Sa 05:00-21:00"],
+["n5964805774",42.76043,-105.40702,"Shell","S Riverbend Dr & Muirfield Ct","~Douglas","WY"],
+["n5964805776",42.76233,-105.404,"Conoco","W Yellowstone Hwy & N Russell Ave","~Douglas","WY"],
+["w1196983836",42.76023,-105.40774,"","Muirfield Ct & S Riverbend Dr","~Douglas","WY"],
+["w1204359191",42.76339,-105.40226,"","W Yellowstone Hwy & Teton Way","~Douglas","WY"],
 ["w1241765976",42.73847,-105.34641,"","","~Douglas","WY"],
-["w389566083",42.65718,-105.1912,"Orin Junction Truck Stop","","~Orin","WY"]
+["w389566083",42.65718,-105.1912,"Orin Junction Truck Stop","US Highway 18/20","~Orin","WY"]
 ]

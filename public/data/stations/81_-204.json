@@ -1,9 +1,9 @@
 [
-["n12763272338",40.51478,-101.64337,"Sinclair","","~Imperial","NE"],
+["n12763272338",40.51478,-101.64337,"Sinclair","Broadway St & W 4th St","~Imperial","NE"],
 ["n4172292033",40.51072,-101.6257,"","","~Imperial","NE"],
-["n6556582647",40.51372,-101.64336,"Frenchman Valley Coop","","~Imperial","NE"],
-["w1377892384",40.84377,-101.72493,"Phillips 66","","~Grant","NE"],
-["w1393409758",40.84365,-101.72546,"","","~Grant","NE"],
-["w1393409761",40.84418,-101.72548,"Sinclair","","~Grant","NE"],
-["w1395032763",40.87106,-101.72724,"A-Stop 24","","~Grant","NE"]
+["n6556582647",40.51372,-101.64336,"Frenchman Valley Coop","Broadway St & W 3rd St","~Imperial","NE"],
+["w1377892384",40.84377,-101.72493,"Phillips 66","Central Ave & 5th St","~Grant","NE"],
+["w1393409758",40.84365,-101.72546,"","Central Ave & 5th St","~Grant","NE"],
+["w1393409761",40.84418,-101.72548,"Sinclair","Central Ave & 5th St","~Grant","NE"],
+["w1395032763",40.87106,-101.72724,"A-Stop 24","Highway 61 & Road 762","~Grant","NE"]
 ]

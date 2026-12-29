@@ -1,13 +1,13 @@
 [
-["n10073600495",32.85964,-81.0984,"","","~Hampton","SC"],
-["n10964401961",32.67327,-81.02038,"","","~Gillisonville","SC"],
-["n12677167942",32.88053,-81.12467,"Exxon","","~Hampton","SC"],
-["n12737208080",32.52949,-81.15234,"El Cheapo","","~Gillisonville","SC"],
-["n12769321201",32.87038,-81.11371,"Shell","","~Hampton","SC"],
-["n14027380761",32.95704,-81.2346,"","","~Fairfax","SC"],
-["n14027380766",32.95644,-81.23382,"","","~Fairfax","SC"],
-["n14027457766",32.85923,-81.09387,"","","~Varnville","SC"],
-["w1063736689",32.8709,-81.11452,"GATE","Elm Street West","Hampton","SC"],
-["w1156640516",32.86531,-81.1065,"","","~Hampton","SC"],
-["w739592534",32.92557,-81.1894,"Exxon","","~Brunson","SC"]
+["n10073600495",32.85964,-81.0984,"","Elm St E & Pulaski Dr W","~Hampton","SC"],
+["n10964401961",32.67327,-81.02038,"","Grays Hwy & Heritage Rd","~Gillisonville","SC"],
+["n12677167942",32.88053,-81.12467,"Exxon","Elm St W & Helen St","~Hampton","SC"],
+["n12737208080",32.52949,-81.15234,"El Cheapo","Cotton Hill Rd & State Road S-27-171","~Gillisonville","SC"],
+["n12769321201",32.87038,-81.11371,"Shell","Elm St W & Willard St","~Hampton","SC"],
+["n14027380761",32.95704,-81.2346,"","Allendale-Hampton Hwy & 9th St","~Fairfax","SC"],
+["n14027380766",32.95644,-81.23382,"","Allendale-Hampton Hwy & 9th St","~Fairfax","SC"],
+["n14027457766",32.85923,-81.09387,"","W Carolina Ave & Cemetery Rd","~Varnville","SC"],
+["w1063736689",32.8709,-81.11452,"GATE","Elm St W","Hampton","SC"],
+["w1156640516",32.86531,-81.1065,"","Elm St E & Charleston Hwy","~Hampton","SC"],
+["w739592534",32.92557,-81.1894,"Exxon","Railroad Ave SW & N Broad St","~Brunson","SC"]
 ]

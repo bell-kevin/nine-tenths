@@ -1,12 +1,12 @@
 [
-["n13968447135",47.31538,-116.56297,"76","320 West College Avenue","Saint Maries","ID",1],
-["n3857081878",47.33492,-116.88779,"Plummer Quick Stop","300 10th Street","Plummer","ID"],
-["n3857518007",47.15994,-116.92232,"Tensed Service Station","","~Tensed","ID"],
-["w1021840318",47.40062,-116.92003,"","","~Worley","ID"],
-["w1022442465",47.42773,-116.98536,"Conoco","","~Worley","ID",2],
-["w1305347864",47.31758,-116.57028,"","","~St. Maries","ID"],
-["w1305347866",47.31538,-116.56384,"","","~St. Maries","ID"],
-["w1305347867",47.31827,-116.56106,"","","~St. Maries","ID"],
+["n13968447135",47.31538,-116.56297,"76","320 W College Ave","Saint Maries","ID",1],
+["n3857081878",47.33492,-116.88779,"Plummer Quick Stop","300 10th St","Plummer","ID"],
+["n3857518007",47.15994,-116.92232,"Tensed Service Station","US 95 & D St","~Tensed","ID"],
+["w1021840318",47.40062,-116.92003,"","W F St & S 3rd St","~Worley","ID"],
+["w1022442465",47.42773,-116.98536,"Conoco","S Nukwalqw St","~Worley","ID",2],
+["w1305347864",47.31758,-116.57028,"","N 10th St & Center Ave","~St. Maries","ID"],
+["w1305347866",47.31538,-116.56384,"","S 4th St & W College Ave","~St. Maries","ID"],
+["w1305347867",47.31827,-116.56106,"","Highway 3 N & E Meadowhurst Dr","~St. Maries","ID"],
 ["w884060265",47.33807,-116.88882,"Conoco","396066 US 95","Plummer","ID",1],
-["w884060267",47.33545,-116.88835,"Benewah Automotive Center Gas","281 10th Street","Plummer","ID",1,"Mo-Su 00:00+"]
+["w884060267",47.33545,-116.88835,"Benewah Automotive Center Gas","281 10th St","Plummer","ID",1,"Mo-Su 00:00+"]
 ]

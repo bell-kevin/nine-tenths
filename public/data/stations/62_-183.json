@@ -1,12 +1,12 @@
 [
-["n13942431921",31.1027,-91.29266,"","","~Woodville","MS"],
+["n13942431921",31.1027,-91.29266,"","US 61 & MS 24","~Woodville","MS"],
 ["n13942431922",31.10391,-91.29241,"Texaco","116 Us Highway 61 N","Woodville","MS"],
-["w1010347396",31.10271,-91.29199,"Shell","","~Woodville","MS"],
-["w1010347634",31.10406,-91.29303,"Flick's","","~Woodville","MS"],
-["w1010347998",31.0977,-91.28149,"Chevron","","~Woodville","MS"],
-["w1010348420",31.07584,-91.07196,"Buffalo Services","","~Centreville","MS"],
-["w1010348428",31.07693,-91.07118,"B Kwik Food and Gas","","~Centreville","MS"],
-["w1010348471",31.07791,-91.06289,"BEST GS","","~Centreville","MS"],
-["w1010349018",31.18646,-91.02517,"B-Kwik Food and Gas","","~Gloster","MS"],
-["w1010349127",31.29438,-91.08545,"Crosby Quick Stop","","~Crosby","MS"]
+["w1010347396",31.10271,-91.29199,"Shell","US 61 & MS 24","~Woodville","MS"],
+["w1010347634",31.10406,-91.29303,"Flick's","Main St & US 61","~Woodville","MS"],
+["w1010347998",31.0977,-91.28149,"Chevron","MS 24 & Meadowbrook Rd","~Woodville","MS"],
+["w1010348420",31.07584,-91.07196,"Buffalo Services","MS 33 & MS 24","~Centreville","MS"],
+["w1010348428",31.07693,-91.07118,"B Kwik Food and Gas","MS 24 & MS 33","~Centreville","MS"],
+["w1010348471",31.07791,-91.06289,"BEST GS","Old Hospital Rd & MS 24","~Centreville","MS"],
+["w1010349018",31.18646,-91.02517,"B-Kwik Food and Gas","Lower Gloster Rd & Pepper House Rd","~Gloster","MS"],
+["w1010349127",31.29438,-91.08545,"Crosby Quick Stop","MS 33","~Crosby","MS"]
 ]

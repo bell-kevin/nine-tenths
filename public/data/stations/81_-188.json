@@ -1,11 +1,11 @@
 [
-["n12075938569",40.62322,-93.89677,"Kum & Go","","~Lamoni","IA"],
-["n13969460791",40.62384,-93.93071,"","","~Lamoni","IA"],
-["n13969460792",40.62389,-93.9291,"Casey's General Store","","~Lamoni","IA"],
+["n12075938569",40.62322,-93.89677,"Kum & Go","US 69 & Spruce Dr","~Lamoni","IA"],
+["n13969460791",40.62384,-93.93071,"","E Main St & S Cherry St","~Lamoni","IA"],
+["n13969460792",40.62389,-93.9291,"Casey's General Store","E Main St & S Ferguson St","~Lamoni","IA"],
 ["n4061888290",40.7712,-93.7482,"MFA Gas","US-69","Leon","IA"],
-["w1558883844",40.57486,-93.94179,"Conoco","","~Lamoni","MO"],
-["w323074756",40.73917,-93.74762,"Phillips 66","","~Leon","IA"],
-["w338851234",40.74208,-93.74766,"Casey's General Store","","~Leon","IA"],
-["w723777578",40.51086,-93.53348,"","","~Mercer","MO"],
-["w997734054",40.85733,-93.50008,"Casey's General Store","","~Humeston","IA"]
+["w1558883844",40.57486,-93.94179,"Conoco","US 69","~Lamoni","MO"],
+["w323074756",40.73917,-93.74762,"Phillips 66","W 1st St & NW Church St","~Leon","IA"],
+["w338851234",40.74208,-93.74766,"Casey's General Store","NW Church St & NW 4th St","~Leon","IA"],
+["w723777578",40.51086,-93.53348,"","Bison St & Main St","~Mercer","MO"],
+["w997734054",40.85733,-93.50008,"Casey's General Store","S Front St & Summer St","~Humeston","IA"]
 ]

@@ -1,11 +1,11 @@
 [
-["n13343081031",32.73839,-101.95133,"Allsup's","","~Lamesa","TX"],
-["w1144476022",32.97142,-101.83573,"Valero","","~O'Donnell","TX"],
-["w1144476023",32.97097,-101.83582,"Valero","","~O'Donnell","TX"],
-["w1191967673",32.73499,-101.96219,"Phillips 66","1100 Seminole Road","Lamesa","TX",1],
-["w300684389",32.75116,-101.95121,"Phillips 66","","~Lamesa","TX"],
-["w718503254",32.73648,-101.94979,"Stripes","411 North Lynn Avenue","Lamesa","TX",7],
-["w718503255",32.7367,-101.94912,"Stripes","411 North Lynn Avenue","Lamesa","TX",1],
-["w751113695",32.7342,-101.96176,"Alon","","~Lamesa","TX"],
-["w751113696",32.73404,-101.96229,"Alon","","~Lamesa","TX"]
+["n13343081031",32.73839,-101.95133,"Allsup's","N Lynn Ave & N Dallas Ave","~Lamesa","TX"],
+["w1144476022",32.97142,-101.83573,"Valero","US Highway 87 & 1st St","~O'Donnell","TX"],
+["w1144476023",32.97097,-101.83582,"Valero","US Highway 87 & 1st St","~O'Donnell","TX"],
+["w1191967673",32.73499,-101.96219,"Phillips 66","1100 Seminole Rd","Lamesa","TX",1],
+["w300684389",32.75116,-101.95121,"Phillips 66","Lubbock Hwy & N 19th St","~Lamesa","TX"],
+["w718503254",32.73648,-101.94979,"Stripes","411 N Lynn Ave","Lamesa","TX",7],
+["w718503255",32.7367,-101.94912,"Stripes","411 N Lynn Ave","Lamesa","TX",1],
+["w751113695",32.7342,-101.96176,"Alon","N Bryan Ave & Seminole Rd","~Lamesa","TX"],
+["w751113696",32.73404,-101.96229,"Alon","Seminole Rd & N Bryan Ave","~Lamesa","TX"]
 ]

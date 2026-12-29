@@ -1,12 +1,12 @@
 [
-["n10591540093",46.00462,-95.68634,"Hiway Amoco","","~Evansville","MN"],
-["n10591540094",46.00469,-95.68696,"Lon's Gas & Grocery","","~Evansville","MN"],
-["n13609124172",46.2701,-95.62538,"#","","~Clitherall","MN"],
-["w1411484851",46.36913,-95.74454,"","","~Amor","MN"],
-["w1510572234",46.27498,-95.72291,"Cenex","","~Battle Lake","MN"],
-["w1558867659",46.17081,-95.91421,"Classic Car Club Gas Station","","~Dalton","MN"],
-["w1587559434",46.2753,-95.71466,"Sinclair","","~Battle Lake","MN"],
-["w578144947",46.43365,-95.57934,"Cenex","","~Ottertail","MN"],
-["w578144949",46.43646,-95.57963,"Carr's","","~Ottertail","MN"],
-["w710575923",46.26419,-95.53256,"","","~Vining","MN"]
+["n10591540093",46.00462,-95.68634,"Hiway Amoco","County Road 82 NW & Railroad St","~Evansville","MN"],
+["n10591540094",46.00469,-95.68696,"Lon's Gas & Grocery","County Road 82 NW & Railroad St","~Evansville","MN"],
+["n13609124172",46.2701,-95.62538,"#","340th Ave & County Highway 5","~Clitherall","MN"],
+["w1411484851",46.36913,-95.74454,"","County Highway 145 & Deer Lake Rd","~Amor","MN"],
+["w1510572234",46.27498,-95.72291,"Cenex","Minnesota State Highway 210","~Battle Lake","MN"],
+["w1558867659",46.17081,-95.91421,"Classic Car Club Gas Station","Threshermen Dr & Pioneer Ln","~Dalton","MN"],
+["w1587559434",46.2753,-95.71466,"Sinclair","Minnesota State Highway 78 & Minnesota State Highway 210","~Battle Lake","MN"],
+["w578144947",46.43365,-95.57934,"Cenex","Minnesota State Highway 78 & Otter Dr","~Ottertail","MN"],
+["w578144949",46.43646,-95.57963,"Carr's","Minnesota State Highway 78","~Ottertail","MN"],
+["w710575923",46.26419,-95.53256,"","Front St & May Ave","~Vining","MN"]
 ]

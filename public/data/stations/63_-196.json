@@ -1,13 +1,13 @@
 [
 ["n11799910944",31.9168,-97.66485,"Valero","506 West Morgan","Meridian","TX",3],
-["n12195871015",31.77363,-97.82647,"Conoco","","~Cranfills Gap","TX"],
-["w1164886424",31.77615,-97.57306,"Texaco","714 South Avenue G","Clifton","TX",1],
-["w1164953836",31.78875,-97.58071,"","710 North Avenue G","Clifton","TX"],
-["w1164953838",31.78827,-97.58077,"","710 North Avenue G","Clifton","TX"],
-["w1181065520",31.98133,-97.8703,"Conoco","","~Iredell","TX"],
-["w1263537563",31.78233,-97.57661,"Chevron","102 South Avenue G","Clifton","TX"],
+["n12195871015",31.77363,-97.82647,"Conoco","TX 22 & N Third St","~Cranfills Gap","TX"],
+["w1164886424",31.77615,-97.57306,"Texaco","714 S Avenue G","Clifton","TX",1],
+["w1164953836",31.78875,-97.58071,"","710 N Avenue G","Clifton","TX"],
+["w1164953838",31.78827,-97.58077,"","710 N Avenue G","Clifton","TX"],
+["w1181065520",31.98133,-97.8703,"Conoco","State Highway 6 & Somervell St","~Iredell","TX"],
+["w1263537563",31.78233,-97.57661,"Chevron","102 S Avenue G","Clifton","TX"],
 ["w1263961473",31.79236,-97.58636,"Brookshire's Gas","900 Farm-to-Market Road 3220","Clifton","TX",0,"08:00-20:00"],
-["w1270284146",31.92273,-97.65793,"Exxon","201 Morgan Street","Meridian","TX",1,"Mo-Sa 05:00-22:00; Su 07:00-21:00"],
-["w1272900381",31.92461,-97.65484,"Conoco","319 Morgan Street","Meridian","TX"],
+["w1270284146",31.92273,-97.65793,"Exxon","201 Morgan St","Meridian","TX",1,"Mo-Sa 05:00-22:00; Su 07:00-21:00"],
+["w1272900381",31.92461,-97.65484,"Conoco","319 Morgan St","Meridian","TX"],
 ["w746180167",31.91691,-97.66383,"Conoco","500 West Morgan","Meridian","TX",1]
 ]

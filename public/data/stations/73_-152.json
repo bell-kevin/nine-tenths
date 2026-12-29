@@ -1,15 +1,15 @@
 [
-["n3151867764",36.7866,-75.99849,"7-Eleven","","~Virginia Beach","VA"],
-["n3158792758",36.84136,-75.9957,"Shell","1085 Virginia Beach Boulevard","Virginia Beach","VA",1],
-["n9482659101",36.53105,-75.92552,"","","~Coinjock","NC"],
-["w1322338405",36.79412,-75.99448,"Wawa","1280 General Booth Boulevard","Virginia Beach","VA",1],
-["w1348623892",36.85439,-75.99489,"","","~Virginia Beach","VA"],
-["w402388355",36.8527,-75.99435,"","","Virginia Beach","VA"],
-["w402393902",36.84209,-75.99143,"Amoco","971 Virginia Beach Boulevard","Virginia Beach","VA",1],
-["w402406615",36.84866,-75.98578,"BP","729 22nd Street","Virginia Beach","VA"],
-["w402408922",36.85855,-75.98163,"BP","409 Laskin Road","Virginia Beach","VA"],
-["w402526827",36.81003,-75.99044,"Citgo","909 General Booth Boulevard","Virginia Beach","VA",1],
-["w402527389",36.81063,-75.98912,"Shell","900 General Booth Boulevard","Virginia Beach","VA",1],
-["w402565681",36.78278,-75.9632,"NEX Gas Station","1813 Dn Terrier Avenue","Virginia Beach","VA"],
-["w403002840",36.8488,-75.98487,"Shell","705 22nd Street","Virginia Beach","VA",1]
+["n3151867764",36.7866,-75.99849,"7-Eleven","General Booth Blvd & Dam Neck Rd","~Virginia Beach","VA"],
+["n3158792758",36.84136,-75.9957,"Shell","1085 Virginia Beach Blvd","Virginia Beach","VA",1],
+["n9482659101",36.53105,-75.92552,"","Knotts Island Rd & Woodleigh Rd","~Coinjock","NC"],
+["w1322338405",36.79412,-75.99448,"Wawa","1280 General Booth Blvd","Virginia Beach","VA",1],
+["w1348623892",36.85439,-75.99489,"","N Birdneck Rd & Laskin Rd","~Virginia Beach","VA"],
+["w402388355",36.8527,-75.99435,"","N Birdneck Rd & 24th St","Virginia Beach","VA"],
+["w402393902",36.84209,-75.99143,"Amoco","971 Virginia Beach Blvd","Virginia Beach","VA",1],
+["w402406615",36.84866,-75.98578,"BP","729 22nd St","Virginia Beach","VA"],
+["w402408922",36.85855,-75.98163,"BP","409 Laskin Rd","Virginia Beach","VA"],
+["w402526827",36.81003,-75.99044,"Citgo","909 General Booth Blvd","Virginia Beach","VA",1],
+["w402527389",36.81063,-75.98912,"Shell","900 General Booth Blvd","Virginia Beach","VA",1],
+["w402565681",36.78278,-75.9632,"NEX Gas Station","1813 Dn Terrier Ave","Virginia Beach","VA"],
+["w403002840",36.8488,-75.98487,"Shell","705 22nd St","Virginia Beach","VA",1]
 ]

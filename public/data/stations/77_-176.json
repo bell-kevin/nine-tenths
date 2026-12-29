@@ -1,14 +1,14 @@
 [
-["n10597878842",38.52883,-87.71114,"","","~Allendale","IL"],
-["n14039648801",38.72939,-87.68725,"Marathon","1502 State Street","Lawrenceville","IL",1],
-["n14040496709",38.71617,-87.75622,"Casey's General Store","507 East State Street","Bridgeport","IL",1],
-["n14040498286",38.72986,-87.67608,"Casey's General Store","501 State Street","Lawrenceville","IL",1],
-["w1548509820",38.72945,-87.75834,"","","~Bridgeport","IL"],
-["w1548509821",38.72943,-87.75888,"","","~Bridgeport","IL"],
-["w692832804",38.6734,-87.53592,"Marathon","","~Vincennes","IN"],
-["w724032730",38.67096,-87.5174,"Huck's Food & Fuel","1521 Hart Street","Vincennes","IN"],
-["w731790969",38.66084,-87.50338,"Marathon","625 Kimmell Road","Vincennes","IN"],
-["w736321947",38.65743,-87.53001,"","","~Vincennes","IN"],
-["w737021056",38.68179,-87.51265,"Huck's Food & Fuel","","~Vincennes","IN"],
-["w954454160",38.71797,-87.86172,"Casey's General Store","315 North Christy Avenue","Sumner","IL",1]
+["n10597878842",38.52883,-87.71114,"","N State St & E Oak St","~Allendale","IL"],
+["n14039648801",38.72939,-87.68725,"Marathon","1502 State St","Lawrenceville","IL",1],
+["n14040496709",38.71617,-87.75622,"Casey's General Store","507 E State St","Bridgeport","IL",1],
+["n14040498286",38.72986,-87.67608,"Casey's General Store","501 State St","Lawrenceville","IL",1],
+["w1548509820",38.72945,-87.75834,"","US 50 & 800E","~Bridgeport","IL"],
+["w1548509821",38.72943,-87.75888,"","800E & US 50","~Bridgeport","IL"],
+["w692832804",38.6734,-87.53592,"Marathon","S 6th St & Prairie St","~Vincennes","IN"],
+["w724032730",38.67096,-87.5174,"Huck's Food & Fuel","1521 Hart St","Vincennes","IN"],
+["w731790969",38.66084,-87.50338,"Marathon","625 Kimmell Rd","Vincennes","IN"],
+["w736321947",38.65743,-87.53001,"","Willow St & Emison St","~Vincennes","IN"],
+["w737021056",38.68179,-87.51265,"Huck's Food & Fuel","Washington Ave & E St. Clair St","~Vincennes","IN"],
+["w954454160",38.71797,-87.86172,"Casey's General Store","315 N Christy Ave","Sumner","IL",1]
 ]

@@ -1,14 +1,14 @@
 [
-["n12167559484",45.76599,-119.20607,"","","~Stanfield","OR"],
-["n12222768717",45.83541,-119.31141,"76","","~Hermiston","OR"],
-["n12361084501",45.91787,-119.32744,"","","~Umatilla","OR"],
-["n3669429799",45.91768,-119.34101,"Texaco","","~Umatilla","OR"],
-["n3669470915",45.91784,-119.32384,"Shell","","~Umatilla","OR"],
-["n3669472746",45.91792,-119.32443,"Shell","","~Umatilla","OR"],
-["n5047022823",45.91797,-119.32682,"Circle K","","~Umatilla","OR"],
-["n5047040821",45.79051,-119.37437,"Western Express","","~Hermiston","OR"],
-["n5047060121",45.76597,-119.20527,"Pilot","","~Stanfield","OR"],
-["w1236762730",45.83535,-119.317,"Chevron","","~Hermiston","OR"],
-["w489510951",45.78741,-119.32214,"Space Age Fuel","","~Hermiston","OR"],
-["w985172302",45.84076,-119.30095,"","","~Hermiston","OR"]
+["n12167559484",45.76599,-119.20607,"","Holeman St & Umatilla-Stanfield Hwy","~Stanfield","OR"],
+["n12222768717",45.83541,-119.31141,"76","SW 11th St & W Highland Ave","~Hermiston","OR"],
+["n12361084501",45.91787,-119.32744,"","6th St","~Umatilla","OR"],
+["n3669429799",45.91768,-119.34101,"Texaco","6th St & J St","~Umatilla","OR"],
+["n3669470915",45.91784,-119.32384,"Shell","6th St & Brownell Blvd","~Umatilla","OR"],
+["n3669472746",45.91792,-119.32443,"Shell","6th St","~Umatilla","OR"],
+["n5047022823",45.91797,-119.32682,"Circle K","6th St","~Umatilla","OR"],
+["n5047040821",45.79051,-119.37437,"Western Express","Stafford Hansell Rd","~Hermiston","OR"],
+["n5047060121",45.76597,-119.20527,"Pilot","Umatilla-Stanfield Hwy","~Stanfield","OR"],
+["w1236762730",45.83535,-119.317,"Chevron","W Highland Ave & SW 14th Pl","~Hermiston","OR"],
+["w489510951",45.78741,-119.32214,"Space Age Fuel","Butter Creek Hwy","~Hermiston","OR"],
+["w985172302",45.84076,-119.30095,"","W Hermiston Ave & SW 7th St","~Hermiston","OR"]
 ]

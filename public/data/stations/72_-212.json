@@ -1,10 +1,10 @@
 [
-["n12082250235",36.42452,-105.5728,"Hail Creek Travel Center","992 Hail Creek Road","Town of Taos","NM"],
-["n12187820156",36.17778,-105.69763,"Mustang","","~Peñasco","NM"],
+["n12082250235",36.42452,-105.5728,"Hail Creek Travel Center","992 Hail Creek Rd","Town of Taos","NM"],
+["n12187820156",36.17778,-105.69763,"Mustang","NM 75","~Peñasco","NM"],
 ["n12750203903",36.37926,-105.59066,"Maverik","1200 Paseo del Pueblo Sur","Taos","NM",3],
-["n12769012153",36.17753,-105.69679,"","","~Peñasco","NM"],
+["n12769012153",36.17753,-105.69679,"","NM 75","~Peñasco","NM"],
 ["n4523584044",36.37997,-105.58921,"Speedway","1137 Paseo del Pueblo Sur","Taos","NM"],
-["n4523584045",36.16492,-105.96754,"Alta","","~Velarde","NM"],
+["n4523584045",36.16492,-105.96754,"Alta","NM 68 & County Road 41","~Velarde","NM"],
 ["n6629583468",36.36613,-105.5996,"Phillips 66","1547 Paseo del Pueblo Sur","Taos","NM"],
 ["n6718761321",36.38865,-105.5832,"Speedway","823 Paseo del Pueblo Sur","Taos","NM"],
 ["n6718761378",36.40318,-105.57506,"Smith's","224 Paseo del Pueblo Sur","~Taos","NM"],
@@ -13,6 +13,6 @@
 ["n9042197504",36.36359,-105.60379,"Speedway","5180 Highway 68","Rancho De Taos","NM"],
 ["n9043512907",36.45619,-105.59487,"Speedway","1642 Paseo del Pueblo Norte","Taos","NM"],
 ["w1178695358",36.17124,-105.68764,"","15066 NM 75","Peñasco","NM"],
-["w1178695367",36.20034,-105.73291,"Picuris Travel Center","3 Puun Na Road","Picuris","NM"],
+["w1178695367",36.20034,-105.73291,"Picuris Travel Center","3 Puun Na Rd","Picuris","NM"],
 ["w705573034",36.41439,-105.56761,"Valero","507 Paseo del Pueblo Norte","Taos","NM"]
 ]

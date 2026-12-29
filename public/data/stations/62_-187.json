@@ -1,12 +1,12 @@
 [
-["n10964042213",31.25114,-93.34242,"Exxon","","~Anacoco","LA"],
-["n10964042251",31.15672,-93.26502,"Chevron","","~Leesville","LA"],
-["n10964042517",31.02957,-93.26951,"Marathon","","~Fort Johnson South","LA"],
-["n11115683252",31.19359,-93.49846,"Exxon","","~South Toledo Bend","LA"],
-["n11115683473",31.45909,-93.4564,"Chevron","","~Florien","LA"],
-["n6663237707",31.11959,-93.26991,"","","~New Llano","LA"],
-["n6949183354",31.202,-93.12772,"Exxon","","~Fort Johnson North","LA"],
-["w1023992595",31.23047,-93.33431,"Conoco","","~Anacoco","LA"],
-["w1386320089",31.14539,-93.26471,"Shop Rite","","~Leesville","LA"],
+["n10964042213",31.25114,-93.34242,"Exxon","Front St & Shreveport Hwy","~Anacoco","LA"],
+["n10964042251",31.15672,-93.26502,"Chevron","N 6th St & N 5th St","~Leesville","LA"],
+["n10964042517",31.02957,-93.26951,"Marathon","Lake Charles Hwy & Pitkin Hwy","~Fort Johnson South","LA"],
+["n11115683252",31.19359,-93.49846,"Exxon","State Route 111 & State Route 392","~South Toledo Bend","LA"],
+["n11115683473",31.45909,-93.4564,"Chevron","N Nolan Trace","~Florien","LA"],
+["n6663237707",31.11959,-93.26991,"","S 5th St & Boone St","~New Llano","LA"],
+["n6949183354",31.202,-93.12772,"Exxon","Alexandria Hwy & Slagle Lake Rd","~Fort Johnson North","LA"],
+["w1023992595",31.23047,-93.33431,"Conoco","Shreveport Hwy & Holly Grove Rd","~Anacoco","LA"],
+["w1386320089",31.14539,-93.26471,"Shop Rite","N 6th St & W Martin Luther King Dr","~Leesville","LA"],
 ["w699918885",31.11895,-93.27186,"Murphy USA","","~New Llano","LA"]
 ]

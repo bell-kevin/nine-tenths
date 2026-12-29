@@ -1,7 +1,7 @@
 [
-["n2703582422",60.56448,-151.24335,"Tesoro Alaska","","~Kenai","AK"],
-["w1180766574",60.55516,-151.2504,"Speedway","","~Kenai","AK"],
-["w1180989503",60.55521,-151.25146,"Chevron","","~Kenai","AK"],
-["w1461521376",60.66435,-151.36874,"","","~Salamatof","AK"],
-["w426407789",60.55733,-151.24012,"Holiday","","~Kenai","AK",1]
+["n2703582422",60.56448,-151.24335,"Tesoro Alaska","Airport Way & N Willow St","~Kenai","AK"],
+["w1180766574",60.55516,-151.2504,"Speedway","Kenai Spur Hwy & S Willow St","~Kenai","AK"],
+["w1180989503",60.55521,-151.25146,"Chevron","Kenai Spur Hwy & S Willow St","~Kenai","AK"],
+["w1461521376",60.66435,-151.36874,"","Kenai Spur Hwy & Hinerman Rd","~Salamatof","AK"],
+["w426407789",60.55733,-151.24012,"Holiday","Bridge Access Rd & Kenai Spur Hwy","~Kenai","AK",1]
 ]

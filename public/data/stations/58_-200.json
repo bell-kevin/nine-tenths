@@ -1,14 +1,14 @@
 [
-["n13419235559",29.20428,-99.79943,"","","~Uvalde","TX"],
-["n13574834038",29.29425,-99.63771,"COOP","","~Knippa","TX"],
-["n13893074497",29.20739,-99.79352,"Exxon","444 West Main Street","Uvalde","TX",2],
-["n1568026282",29.21221,-99.77886,"Exxon","","~Uvalde","TX"],
-["n1568038122",29.2299,-99.75533,"Stripes","","~Uvalde","TX"],
-["n7454734749",29.21404,-99.77339,"Minits","","~Uvalde","TX"],
-["n7470787172",29.23669,-99.79175,"Minits","","~Uvalde","TX"],
-["w1064023584",29.20843,-99.79067,"Stripes","","~Uvalde","TX"],
-["w1064488259",29.22086,-99.76549,"Mobil","2250 East Main Street","Uvalde","TX"],
-["w1064488270",29.2334,-99.75334,"Murphy USA","3100 East Main Street","Uvalde","TX"],
-["w257708707",29.2104,-99.78254,"H-E-B","East Main Street","Uvalde","TX"],
-["w501058233",29.20866,-99.79,"Shell","","~Uvalde","TX"]
+["n13419235559",29.20428,-99.79943,"","W Main St & S Farrar St","~Uvalde","TX"],
+["n13574834038",29.29425,-99.63771,"COOP","E US Highway 90 & Avenue G","~Knippa","TX"],
+["n13893074497",29.20739,-99.79352,"Exxon","444 W Main St","Uvalde","TX",2],
+["n1568026282",29.21221,-99.77886,"Exxon","E Main St & N 1st St","~Uvalde","TX"],
+["n1568038122",29.2299,-99.75533,"Stripes","E Main St","~Uvalde","TX"],
+["n7454734749",29.21404,-99.77339,"Minits","E Main St & N 4th St","~Uvalde","TX"],
+["n7470787172",29.23669,-99.79175,"Minits","Milam St & E Antonio St","~Uvalde","TX"],
+["w1064023584",29.20843,-99.79067,"Stripes","W Main St & N Park St","~Uvalde","TX"],
+["w1064488259",29.22086,-99.76549,"Mobil","2250 E Main St","Uvalde","TX"],
+["w1064488270",29.2334,-99.75334,"Murphy USA","3100 E Main St","Uvalde","TX"],
+["w257708707",29.2104,-99.78254,"H-E-B","E Main St","Uvalde","TX"],
+["w501058233",29.20866,-99.79,"Shell","W Main St & N Park St","~Uvalde","TX"]
 ]

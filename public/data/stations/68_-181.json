@@ -1,10 +1,10 @@
 [
-["n10871064630",34.45011,-90.49083,"Citgo","","~Lula","MS"],
-["n10871362528",34.29556,-90.04418,"Dees Oil Company, Inc.","","~Courtland","MS"],
-["n10879610893",34.00202,-90.0638,"Valero","","~Charleston","MS"],
-["n10879610895",34.00688,-90.06425,"Texaco","","~Charleston","MS"],
-["n11047129074",34.01506,-90.42779,"Double Quick","","~Tutwiler","MS"],
-["n11047129279",34.25915,-90.27389,"Exxon","","~Marks","MS"],
-["n13524994567",34.2952,-90.04389,"Dees Oil Company, Inc.","","~Courtland","MS"],
-["w1247803391",34.00668,-90.04781,"","","~Charleston","MS"]
+["n10871064630",34.45011,-90.49083,"Citgo","US 49","~Lula","MS"],
+["n10871362528",34.29556,-90.04418,"Dees Oil Company, Inc.","US 278 & Dummy Line Rd","~Courtland","MS"],
+["n10879610893",34.00202,-90.0638,"Valero","Clay St & S Bluff St","~Charleston","MS"],
+["n10879610895",34.00688,-90.06425,"Texaco","Clay St & W Main St","~Charleston","MS"],
+["n11047129074",34.01506,-90.42779,"Double Quick","US 49 & Mitchell Ln","~Tutwiler","MS"],
+["n11047129279",34.25915,-90.27389,"Exxon","M Luther King St & Cherry St","~Marks","MS"],
+["n13524994567",34.2952,-90.04389,"Dees Oil Company, Inc.","US 278 & Dummy Line Rd","~Courtland","MS"],
+["w1247803391",34.00668,-90.04781,"","George P Cossar Blvd & Lallie St","~Charleston","MS"]
 ]

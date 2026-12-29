@@ -1,12 +1,12 @@
 [
-["n10677217228",37.11677,-92.42034,"TA","","~Norwood","MO",1],
-["n12323073381",37.11673,-92.41979,"","","~Norwood","MO"],
-["n12679809363",37.09995,-92.06513,"","","~Cabool","MO"],
-["n6164916822",37.09968,-92.0656,"Phillips 66","","~Cabool","MO"],
-["w1066286788",37.14605,-92.26323,"Phillips 66","","~Mountain Grove","MO",3],
-["w1073699709",37.1502,-92.26219,"Murphy USA","","~Mountain Grove","MO"],
-["w1073699711",37.12683,-92.26438,"Casey's","","~Mountain Grove","MO",2],
-["w1073699715",37.13608,-92.26292,"Casey's","","~Mountain Grove","MO"],
-["w1384732985",37.1253,-92.09584,"","","~Cabool","MO"],
-["w248100280",37.12393,-92.09594,"","","~Cabool","MO"]
+["n10677217228",37.11677,-92.42034,"TA","MO E & Oriole Rd","~Norwood","MO",1],
+["n12323073381",37.11673,-92.41979,"","MO E & Outer Rd","~Norwood","MO"],
+["n12679809363",37.09995,-92.06513,"","US 60 & State Highway Ave","~Cabool","MO"],
+["n6164916822",37.09968,-92.0656,"Phillips 66","US 60 & State Highway Ave","~Cabool","MO"],
+["w1066286788",37.14605,-92.26323,"Phillips 66","N Main St & E 19th St","~Mountain Grove","MO",3],
+["w1073699709",37.1502,-92.26219,"Murphy USA","N Main St","~Mountain Grove","MO"],
+["w1073699711",37.12683,-92.26438,"Casey's","S Main St & Front St","~Mountain Grove","MO",2],
+["w1073699715",37.13608,-92.26292,"Casey's","N Main St & E 9th St","~Mountain Grove","MO"],
+["w1384732985",37.1253,-92.09584,"","US 60 Business & Ozark Ave","~Cabool","MO"],
+["w248100280",37.12393,-92.09594,"","Ozark Ave & Ozark St","~Cabool","MO"]
 ]

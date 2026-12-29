@@ -1,12 +1,12 @@
 [
-["n13131807393",20.82264,-156.91702,"Lanai City Service","1036 Lanai Avenue","~Lanai City","HI",0,"Mo-Su 06:00-19:30"],
-["n2905725669",20.87619,-156.67516,"Aloha Petroleum","","~Lahaina","HI"],
-["n2905725678",20.88739,-156.68283,"Shell","70 Kapunakea Street","Lahaina","HI",2],
-["n4582002044",20.87182,-156.50177,"Foodland","","~Wailuku","HI"],
-["n6372785114",20.95093,-156.68741,"Texaco","","~Kaanapali","HI",0,"Mo-Su 06:00-23:00"],
-["w192887708",20.79563,-156.51109,"76","","~Maalaea","HI"],
-["w261057875",20.97192,-156.67814,"Shell","Ho‘ohui Road","Kahana","HI"],
-["w814784440",20.8874,-156.50268,"Texaco","","~Wailuku","HI"],
-["w860903239",20.88977,-156.5025,"","","~Wailuku","HI"],
-["w878129751",20.88493,-156.67863,"Ohana Fuels","","~Lahaina","HI"]
+["n13131807393",20.82264,-156.91702,"Lanai City Service","1036 Lanai Ave","~Lanai City","HI",0,"Mo-Su 06:00-19:30"],
+["n2905725669",20.87619,-156.67516,"Aloha Petroleum","Dickenson St & Mill St","~Lahaina","HI"],
+["n2905725678",20.88739,-156.68283,"Shell","70 Kapunakea St","Lahaina","HI",2],
+["n4582002044",20.87182,-156.50177,"Foodland","Kuikahi Dr","~Wailuku","HI"],
+["n6372785114",20.95093,-156.68741,"Texaco","Lower Honoapi‘ilani Rd & Nahono Pl","~Kaanapali","HI",0,"Mo-Su 06:00-23:00"],
+["w192887708",20.79563,-156.51109,"76","Honoapiilani Hwy & Kapoli St","~Maalaea","HI"],
+["w261057875",20.97192,-156.67814,"Shell","Ho‘ohui Rd","Kahana","HI"],
+["w814784440",20.8874,-156.50268,"Texaco","Main St & S Church St","~Wailuku","HI"],
+["w860903239",20.88977,-156.5025,"","N Market St & W Vineyard St","~Wailuku","HI"],
+["w878129751",20.88493,-156.67863,"Ohana Fuels","Keawe St & Kupuohi St","~Lahaina","HI"]
 ]

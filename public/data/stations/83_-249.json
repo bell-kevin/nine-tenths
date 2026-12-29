@@ -1,10 +1,10 @@
 [
-["n2599174977",41.95731,-124.20339,"Shell","","~Smith River","CA"],
-["n7909108682",41.79311,-124.07153,"Chevron","","~Hiouchi","CA"],
-["w1117878464",41.75261,-124.18598,"Chevron","","~Bertsch-Oceanview","CA"],
-["w1202428431",41.86548,-124.15076,"Patriot Gasoline","6670 Lake Earl Drive","Fort Dick","CA"],
-["w1354588008",41.57822,-124.07446,"Renner Petroleum","15880 Redwood Highway","Klamath","CA"],
-["w1573516744",41.74135,-124.1541,"Elk Valley Tribal Fuel Mart","1000 Elk Ranch Road","Crescent City","CA",1],
-["w388995315",41.53134,-124.04087,"","","~Klamath","CA"],
-["w872095935",41.76527,-124.196,"Chevron","Redwood Highway","Crescent City","CA"]
+["n2599174977",41.95731,-124.20339,"Shell","N Indian Rd & US 101","~Smith River","CA"],
+["n7909108682",41.79311,-124.07153,"Chevron","Redwood Hwy & Pharr Ln","~Hiouchi","CA"],
+["w1117878464",41.75261,-124.18598,"Chevron","Redwood Hwy & Elk Valley Rd","~Bertsch-Oceanview","CA"],
+["w1202428431",41.86548,-124.15076,"Patriot Gasoline","6670 Lake Earl Dr","Fort Dick","CA"],
+["w1354588008",41.57822,-124.07446,"Renner Petroleum","15880 Redwood Hwy","Klamath","CA"],
+["w1573516744",41.74135,-124.1541,"Elk Valley Tribal Fuel Mart","1000 Elk Ranch Rd","Crescent City","CA",1],
+["w388995315",41.53134,-124.04087,"","Klamath Blvd & Redwood Hwy","~Klamath","CA"],
+["w872095935",41.76527,-124.196,"Chevron","Redwood Hwy","Crescent City","CA"]
 ]

@@ -1,8 +1,8 @@
 [
-["n11257672637",31.0226,-86.61209,"Citgo","","~Laurel Hill","AL"],
-["n11257689537",31.34771,-86.52737,"Marathon","","~River Falls","AL"],
-["n11257719437",31.48839,-86.68352,"Marathon","","~McKenzie","AL"],
-["n11495582324",31.45505,-86.96271,"Exxon","","~Evergreen","AL"],
-["n9386969952",31.42945,-86.96065,"Valero","447 West Front Street","Evergreen","AL"],
-["w1522662435",31.45964,-86.96797,"Citgo","","~Evergreen","AL"]
+["n11257672637",31.0226,-86.61209,"Citgo","AL 137 & County Road 4","~Laurel Hill","AL"],
+["n11257689537",31.34771,-86.52737,"Marathon","US 84","~River Falls","AL"],
+["n11257719437",31.48839,-86.68352,"Marathon","AL 55","~McKenzie","AL"],
+["n11495582324",31.45505,-86.96271,"Exxon","AL 83 & Liberty Hill Pl","~Evergreen","AL"],
+["n9386969952",31.42945,-86.96065,"Valero","447 W Front St","Evergreen","AL"],
+["w1522662435",31.45964,-86.96797,"Citgo","AL 83","~Evergreen","AL"]
 ]

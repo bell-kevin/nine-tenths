@@ -1,8 +1,8 @@
 [
-["n10100541706",40.03279,-92.48866,"Casey's General Store","","~La Plata","MO"],
-["n12451407370",40.16738,-92.17533,"Sunoco","","~Edina","MO"],
+["n10100541706",40.03279,-92.48866,"Casey's General Store","Brown St & US 63","~La Plata","MO"],
+["n12451407370",40.16738,-92.17533,"Sunoco","South 1st & East Lafayette","~Edina","MO"],
 ["n12949493591",40.012,-92.2219,"MFA","51599 State Highway 156","Novelty","MO",1],
-["w1466381041",40.45122,-92.16499,"BP","","~Memphis","MO"],
-["w1570407875",40.45493,-92.17925,"MFA Oil","","~Memphis","MO"],
-["w844137472",40.45922,-92.17207,"Casey's General Store","","~Memphis","MO"]
+["w1466381041",40.45122,-92.16499,"BP","Grand Ave & Child Support Ln","~Memphis","MO"],
+["w1570407875",40.45493,-92.17925,"MFA Oil","US 136","~Memphis","MO"],
+["w844137472",40.45922,-92.17207,"Casey's General Store","N Clay St & W Madison St","~Memphis","MO"]
 ]

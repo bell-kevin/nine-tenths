@@ -1,12 +1,12 @@
 [
-["n12205454841",29.42893,-97.17098,"Circle K","","~Shiner","TX"],
-["n13563816383",29.09422,-97.29013,"","","~Cuero","TX"],
-["n2317101090",29.08814,-97.27025,"Shell","","~Cuero","TX"],
-["n2317101099",29.0882,-97.27217,"Valero","","~Cuero","TX"],
-["n4037273389",29.42821,-97.17009,"Bea's Place","404 North Avenue E","Shiner","TX"],
-["n4037297083",29.42742,-97.16857,"Heiman Exxon","219 North Avenue E","Shiner","TX"],
-["n4037338575",29.43795,-97.18031,"Howard's","1701 North Avenue E","Shiner","TX"],
-["w1020246137",29.08277,-97.35566,"Valero","","~Cuero","TX"],
-["w1020246138",29.0828,-97.35632,"Valero","","~Cuero","TX",1],
-["w257724498",29.29321,-97.15036,"H-E-B","West Gonzales Street","Yoakum","TX"]
+["n12205454841",29.42893,-97.17098,"Circle K","W 5th St & N Avenue E","~Shiner","TX"],
+["n13563816383",29.09422,-97.29013,"","N Esplanade St & W Broadway St","~Cuero","TX"],
+["n2317101090",29.08814,-97.27025,"Shell","E Broadway St & Industrial Park Blvd","~Cuero","TX"],
+["n2317101099",29.0882,-97.27217,"Valero","E Broadway St","~Cuero","TX"],
+["n4037273389",29.42821,-97.17009,"Bea's Place","404 N Avenue E","Shiner","TX"],
+["n4037297083",29.42742,-97.16857,"Heiman Exxon","219 N Avenue E","Shiner","TX"],
+["n4037338575",29.43795,-97.18031,"Howard's","1701 N Avenue E","Shiner","TX"],
+["w1020246137",29.08277,-97.35566,"Valero","TX 72 & US 87","~Cuero","TX"],
+["w1020246138",29.0828,-97.35632,"Valero","TX 72","~Cuero","TX",1],
+["w257724498",29.29321,-97.15036,"H-E-B","W Gonzales St","Yoakum","TX"]
 ]

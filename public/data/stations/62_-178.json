@@ -1,12 +1,12 @@
 [
-["n12361519784",31.12687,-88.85136,"","","~McLain","MS"],
-["w620662864",31.34911,-88.93624,"Chevron","","~Richton","MS"],
-["w709381064",31.15753,-88.56054,"Dandy Dan's","","Leakesville","MS"],
-["w709381915",31.15698,-88.56058,"Junior Food Mart","","~Leakesville","MS"],
-["w927950285",31.17009,-88.92163,"Greer's Gas Saver","","~Beaumont","MS",1],
-["w927973379",31.16969,-88.91941,"","","~Beaumont","MS"],
-["w942754980",31.34664,-88.9363,"Exxon","","Richton","MS",1],
-["w943067924",31.35222,-88.9359,"Tim's","","~Richton","MS"],
-["w943067931",31.35381,-88.9357,"Pure","","~Richton","MS"],
-["w943067934",31.35423,-88.93587,"Pure","","~Richton","MS"]
+["n12361519784",31.12687,-88.85136,"","Mt Gillard Church Rd & US 98","~McLain","MS"],
+["w620662864",31.34911,-88.93624,"Chevron","Dogwood Ave & N Front St","~Richton","MS"],
+["w709381064",31.15753,-88.56054,"Dandy Dan's","Lackey St & Main St","Leakesville","MS"],
+["w709381915",31.15698,-88.56058,"Junior Food Mart","Main St & Lackey St","~Leakesville","MS"],
+["w927950285",31.17009,-88.92163,"Greer's Gas Saver","MS 198 & Rail Road St","~Beaumont","MS",1],
+["w927973379",31.16969,-88.91941,"","MS 198 & MS 15","~Beaumont","MS"],
+["w942754980",31.34664,-88.9363,"Exxon","S Front St & Bay Ave","Richton","MS",1],
+["w943067924",31.35222,-88.9359,"Tim's","N Front St & Stanton St","~Richton","MS"],
+["w943067931",31.35381,-88.9357,"Pure","N Front St & Gum Ave","~Richton","MS"],
+["w943067934",31.35423,-88.93587,"Pure","N Front St & Cypress St","~Richton","MS"]
 ]

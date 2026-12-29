@@ -1,13 +1,13 @@
 [
-["n14158512233",44.95116,-90.59727,"","","~Withee","WI"],
-["n4430200083",44.59478,-90.96467,"","","~Fairchild","WI"],
-["n6180219243",44.95356,-90.80095,"BP","","~Thorp","WI"],
-["n6384667652",44.95479,-90.93735,"","","~Stanley","WI"],
-["n6384667654",44.9498,-90.93813,"BP","600 South Broadway Street","Stanley","WI"],
-["w1208641145",44.95921,-90.93681,"Kwik Trip","105 East Maple Street","Stanley","WI",1],
-["w501064008",44.55255,-90.59786,"BP","","~Neillsville","WI"],
-["w501064020",44.55226,-90.59574,"Kwik Trip","110 East Division Street","Neillsville","WI"],
-["w501064025",44.553,-90.59594,"Holiday","1 Hewett Street","Neillsville","WI"],
-["w501064028",44.5521,-90.58869,"","","~Neillsville","WI"],
-["w660086089",44.95298,-90.79962,"Kwik Trip","103 East Hill Street","Thorp","WI"]
+["n14158512233",44.95116,-90.59727,"","E Mill St & Division St","~Withee","WI"],
+["n4430200083",44.59478,-90.96467,"","US Highway 12 & US Highway 10","~Fairchild","WI"],
+["n6180219243",44.95356,-90.80095,"BP","W Hill St & S Washington St","~Thorp","WI"],
+["n6384667652",44.95479,-90.93735,"","S Broadway St & Pine St","~Stanley","WI"],
+["n6384667654",44.9498,-90.93813,"BP","600 S Broadway St","Stanley","WI"],
+["w1208641145",44.95921,-90.93681,"Kwik Trip","105 E Maple St","Stanley","WI",1],
+["w501064008",44.55255,-90.59786,"BP","W Division St & State Highway 73","~Neillsville","WI"],
+["w501064020",44.55226,-90.59574,"Kwik Trip","110 E Division St","Neillsville","WI"],
+["w501064025",44.553,-90.59594,"Holiday","1 Hewett St","Neillsville","WI"],
+["w501064028",44.5521,-90.58869,"","E Division St & Willow St","~Neillsville","WI"],
+["w660086089",44.95298,-90.79962,"Kwik Trip","103 E Hill St","Thorp","WI"]
 ]

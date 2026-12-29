@@ -1,8 +1,8 @@
 [
-["n13609596101",44.17721,-96.09803,"Mobil","","~Ruthton","MN"],
-["n2487634309",44.00029,-96.30777,"BP","","~Pipestone","MN"],
-["n2487634340",44.00209,-96.30776,"Casey's General Store","","~Pipestone","MN"],
-["n9807285416",44.26137,-96.28607,"Cenex","117 East Benton Street","Lake Benton","MN",1],
-["r17489812",44.45896,-96.26153,"Sinclair","","~Ivanhoe","MN"],
-["w324102720",44.26764,-96.48703,"","","~Elkton","SD"]
+["n13609596101",44.17721,-96.09803,"Mobil","MN Highway 23 & Aetna St","~Ruthton","MN"],
+["n2487634309",44.00029,-96.30777,"BP","8th Ave SE & Main St E","~Pipestone","MN"],
+["n2487634340",44.00209,-96.30776,"Casey's General Store","8th Ave NE & 2nd St NE","~Pipestone","MN"],
+["n9807285416",44.26137,-96.28607,"Cenex","117 E Benton St","Lake Benton","MN",1],
+["r17489812",44.45896,-96.26153,"Sinclair","US 75","~Ivanhoe","MN"],
+["w324102720",44.26764,-96.48703,"","SD Highway 13","~Elkton","SD"]
 ]

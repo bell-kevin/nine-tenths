@@ -1,15 +1,15 @@
 [
-["n11874912386",31.73429,-95.6699,"","","~Palestine","TX"],
-["n11874920934",31.69303,-95.72846,"","","~Palestine","TX"],
-["n11874925185",31.78987,-95.61863,"","","~Palestine","TX"],
-["n11874939216",31.58646,-95.84589,"","","~Oakwood","TX"],
-["n12346368824",31.73841,-95.66328,"Exxon","","~Palestine","TX"],
-["n6094078362",31.73565,-95.61072,"Brookshire's Gas","","Palestine","TX"],
-["w1322998168",31.7346,-95.61612,"","","~Palestine","TX"],
-["w1424201279",31.77729,-95.61832,"Shell","","~Palestine","TX"],
-["w1467489457",31.77655,-95.61798,"Valero","","~Palestine","TX"],
-["w504491031",31.74348,-95.6561,"Shell","","~Palestine","TX"],
-["w504491033",31.74509,-95.65542,"Chevron","","~Palestine","TX"],
-["w504491823",31.73189,-95.67492,"Exxon","","~Palestine","TX"],
-["w817273455",31.73062,-95.6758,"","","~Palestine","TX"]
+["n11874912386",31.73429,-95.6699,"","W Oak St","~Palestine","TX"],
+["n11874920934",31.69303,-95.72846,"","US Highway 79","~Palestine","TX"],
+["n11874925185",31.78987,-95.61863,"","State Highway 155 & Gardner Dr","~Palestine","TX"],
+["n11874939216",31.58646,-95.84589,"","Broad St","~Oakwood","TX"],
+["n12346368824",31.73841,-95.66328,"Exxon","W Oak St & W Point Tap Rd","~Palestine","TX"],
+["n6094078362",31.73565,-95.61072,"Brookshire's Gas","S Loop 256","Palestine","TX"],
+["w1322998168",31.7346,-95.61612,"","S Loop 256 & Trail Hollow Ln","~Palestine","TX"],
+["w1424201279",31.77729,-95.61832,"Shell","Loop 256 & E Palestine Ave","~Palestine","TX"],
+["w1467489457",31.77655,-95.61798,"Valero","E Palestine Ave & Newman St","~Palestine","TX"],
+["w504491031",31.74348,-95.6561,"Shell","W Oak St & 6th St","~Palestine","TX"],
+["w504491033",31.74509,-95.65542,"Chevron","W Oak St & 4th St","~Palestine","TX"],
+["w504491823",31.73189,-95.67492,"Exxon","W Oak St","~Palestine","TX"],
+["w817273455",31.73062,-95.6758,"","W Oak St & Tile Factory Rd","~Palestine","TX"]
 ]

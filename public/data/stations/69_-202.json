@@ -1,10 +1,10 @@
 [
-["n12250999994",34.72313,-100.53424,"","","~Memphis","TX"],
-["n12250999995",34.72325,-100.53353,"","","~Memphis","TX"],
-["w1067715160",34.94154,-100.89687,"Valero","805 West 2nd Street","Clarendon","TX"],
-["w1550956617",34.73323,-100.54255,"Valero","","~Memphis","TX"],
-["w815950804",34.94068,-100.89424,"Phillips 66","","~Clarendon","TX"],
-["w815950807",34.93928,-100.8903,"Valero","","~Clarendon","TX"],
-["w815956225",34.93472,-100.88017,"Alon","","~Clarendon","TX"],
-["w816053679",34.93967,-100.89207,"Conoco","","~Clarendon","TX"]
+["n12250999994",34.72313,-100.53424,"","4th St & Robertson St","~Memphis","TX"],
+["n12250999995",34.72325,-100.53353,"","Boykin Dr & 3rd St","~Memphis","TX"],
+["w1067715160",34.94154,-100.89687,"Valero","805 W 2nd St","Clarendon","TX"],
+["w1550956617",34.73323,-100.54255,"Valero","Boykin Dr & N 10th St","~Memphis","TX"],
+["w815950804",34.94068,-100.89424,"Phillips 66","W 2nd St & Koogle St","~Clarendon","TX"],
+["w815950807",34.93928,-100.8903,"Valero","W 2nd St & S Jefferson St","~Clarendon","TX"],
+["w815956225",34.93472,-100.88017,"Alon","E 2nd St & S Orpe St","~Clarendon","TX"],
+["w816053679",34.93967,-100.89207,"Conoco","W 2nd St & Taylor St","~Clarendon","TX"]
 ]

@@ -1,14 +1,14 @@
 [
-["n12745313567",34.97044,-104.79125,"Sinclair","","~Santa Rosa","NM"],
-["w200081825",34.94459,-104.67035,"Valero","","~Santa Rosa","NM"],
-["w200081826",34.94484,-104.67542,"Shell","","~Santa Rosa","NM"],
-["w226328482",34.94468,-104.64056,"Shell","","~Santa Rosa","NM"],
-["w226328483",34.94441,-104.64003,"Shell","","~Santa Rosa","NM"],
+["n12745313567",34.97044,-104.79125,"Sinclair","County Road 4 H","~Santa Rosa","NM"],
+["w200081825",34.94459,-104.67035,"Valero","Historic Route 66","~Santa Rosa","NM"],
+["w200081826",34.94484,-104.67542,"Shell","Historic Route 66","~Santa Rosa","NM"],
+["w226328482",34.94468,-104.64056,"Shell","S US Highway 84","~Santa Rosa","NM"],
+["w226328483",34.94441,-104.64003,"Shell","S US Highway 84","~Santa Rosa","NM"],
 ["w226328495",34.94647,-104.63765,"Love's","","~Santa Rosa","NM",0,"Mo-Su 00:00-24:00"],
 ["w226328498",34.94706,-104.638,"Love's","","~Santa Rosa","NM",0,"PH,Mo-Su 00:00-24:00"],
-["w578628506",34.94516,-104.67125,"Chevron","","~Santa Rosa","NM"],
-["w784612771",34.94813,-104.64366,"Phillips 66","3630 Will Rogers Drive","Santa Rosa","NM"],
-["w784612775",34.94689,-104.65195,"Pilot","","~Santa Rosa","NM"],
-["w784612776",34.94677,-104.65083,"Pilot","","~Santa Rosa","NM"],
-["w784622305",34.93881,-104.69148,"Phillips 66","","~Santa Rosa","NM"]
+["w578628506",34.94516,-104.67125,"Chevron","Historic Route 66","~Santa Rosa","NM"],
+["w784612771",34.94813,-104.64366,"Phillips 66","3630 Will Rogers Dr","Santa Rosa","NM"],
+["w784612775",34.94689,-104.65195,"Pilot","Historic Route 66","~Santa Rosa","NM"],
+["w784612776",34.94677,-104.65083,"Pilot","Historic Route 66","~Santa Rosa","NM"],
+["w784622305",34.93881,-104.69148,"Phillips 66","Historic Route 66 & Serrano Ave","~Santa Rosa","NM"]
 ]

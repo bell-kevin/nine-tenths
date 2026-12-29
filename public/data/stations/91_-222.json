@@ -1,9 +1,9 @@
 [
-["w455950043",45.64246,-110.57327,"Cenex","","~Livingston","MT"],
-["w455950044",45.64186,-110.57384,"Exxon","","~Livingston","MT",1],
-["w455950066",45.65306,-110.59872,"Cenex","","~Wineglass","MT",1],
-["w455950072",45.6413,-110.57491,"Conoco","","~Livingston","MT",1],
-["w455950079",45.66296,-110.55951,"Sinclair","","~Livingston","MT"],
-["w455950083",45.66603,-110.55387,"Exxon","","~Livingston","MT",1],
-["w562582485",45.88528,-110.60452,"","","~Clyde Park","MT"]
+["w455950043",45.64246,-110.57327,"Cenex","Centennial Dr & US 89","~Livingston","MT"],
+["w455950044",45.64186,-110.57384,"Exxon","US 89 & Centennial Dr","~Livingston","MT",1],
+["w455950066",45.65306,-110.59872,"Cenex","I 90 Business","~Wineglass","MT",1],
+["w455950072",45.6413,-110.57491,"Conoco","US 89","~Livingston","MT",1],
+["w455950079",45.66296,-110.55951,"Sinclair","E Park St & N B St","~Livingston","MT"],
+["w455950083",45.66603,-110.55387,"Exxon","E Park St & N G St","~Livingston","MT",1],
+["w562582485",45.88528,-110.60452,"","First Ave N & Third St W","~Clyde Park","MT"]
 ]

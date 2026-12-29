@@ -1,13 +1,13 @@
 [
-["n3634944607",45.27712,-123.8259,"Shell","24485 Oregon Coast Highway","Beaver","OR",0,"09:00-17:00"],
-["n455865393",45.45615,-123.84297,"Shell","","~Tillamook","OR"],
-["w1047327298",45.45538,-123.84301,"Chevron","","~Tillamook","OR"],
-["w1047327780",45.47436,-123.84376,"Chevron","2525 North Main Street","Tillamook","OR"],
-["w1076721075",45.20201,-123.96159,"Shell","","~Pacific City","OR"],
-["w1196026069",45.05818,-123.61535,"American Market","Salmon River Highway","Grand Ronde","OR"],
-["w1225341956",45.01901,-123.94942,"Otis Fuel And Market","1264 Salmon River Highway","Otis","OR",0,"Mo-Su 06:00-21:00"],
-["w1386104215",45.40684,-123.82006,"","","~Pleasant Valley","OR"],
-["w160662278",45.47366,-123.84482,"Fred Meyer","","~Tillamook","OR",1],
-["w496715875",45.46808,-123.84466,"Sinclair","","~Tillamook","OR"],
-["w563479544",45.05986,-123.57897,"Shell","","~Fort Hill","OR"]
+["n3634944607",45.27712,-123.8259,"Shell","24485 Oregon Coast Hwy","Beaver","OR",0,"09:00-17:00"],
+["n455865393",45.45615,-123.84297,"Shell","Pacific Ave & 3rd St","~Tillamook","OR"],
+["w1047327298",45.45538,-123.84301,"Chevron","Pacific Ave & 4th St","~Tillamook","OR"],
+["w1047327780",45.47436,-123.84376,"Chevron","2525 N Main St","Tillamook","OR"],
+["w1076721075",45.20201,-123.96159,"Shell","Brooten Rd & Pacific Ave","~Pacific City","OR"],
+["w1196026069",45.05818,-123.61535,"American Market","Salmon River Hwy","Grand Ronde","OR"],
+["w1225341956",45.01901,-123.94942,"Otis Fuel And Market","1264 Salmon River Hwy","Otis","OR",0,"Mo-Su 06:00-21:00"],
+["w1386104215",45.40684,-123.82006,"","S Prairie Rd & Oregon Coast Hwy","~Pleasant Valley","OR"],
+["w160662278",45.47366,-123.84482,"Fred Meyer","N Main St & Wilson River Loop","~Tillamook","OR",1],
+["w496715875",45.46808,-123.84466,"Sinclair","N Main Ave","~Tillamook","OR"],
+["w563479544",45.05986,-123.57897,"Shell","Salmon River Hwy","~Fort Hill","OR"]
 ]

@@ -1,10 +1,10 @@
 [
-["n10983413503",41.28954,-94.56957,"Coop","","~Fontanelle","IA"],
-["n10983428910",41.24489,-94.66864,"Sinclair","","~Bridgewater","IA"],
-["n13272367008",41.49572,-94.64316,"","","~Adair","IA"],
-["n2861524906",41.40401,-94.99295,"","","~Atlantic","IA"],
+["n10983413503",41.28954,-94.56957,"Coop","State Highway 92 & Washington St","~Fontanelle","IA"],
+["n10983428910",41.24489,-94.66864,"Sinclair","N Main St & NE 2nd St","~Bridgewater","IA"],
+["n13272367008",41.49572,-94.64316,"","5th St & Flag Rd","~Adair","IA"],
+["n2861524906",41.40401,-94.99295,"","E 7th St","~Atlantic","IA"],
 ["w1182960456",41.25772,-94.767,"Cenex","7415 Richland Rd","Massena","IA"],
-["w1231313474",41.40353,-94.98615,"Murphy USA","1905 East 7th Street","Atlantic","IA"],
-["w233319251",41.49574,-94.64374,"Kum & Go","","~Adair","IA"],
-["w681194922",41.28976,-94.56361,"Casey's General Store","","~Fontanelle","IA"]
+["w1231313474",41.40353,-94.98615,"Murphy USA","1905 E 7th St","Atlantic","IA"],
+["w233319251",41.49574,-94.64374,"Kum & Go","5th St & Flag Rd","~Adair","IA"],
+["w681194922",41.28976,-94.56361,"Casey's General Store","Washington St & 3rd St","~Fontanelle","IA"]
 ]

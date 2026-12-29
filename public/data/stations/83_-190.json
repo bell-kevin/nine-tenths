@@ -1,12 +1,12 @@
 [
-["n10577656501",41.59093,-94.88676,"Exira Fuel 24","","~Exira","IA"],
-["n10742404695",41.70505,-94.92594,"Cenex","","~Audubon","IA"],
-["n10742404696",41.70579,-94.92626,"Cenex","","~Audubon","IA"],
-["n12168329260",41.91312,-94.93676,"","","~Templeton","IA"],
-["n12168329261",41.91234,-94.93671,"","","~Templeton","IA"],
-["n5703715698",41.59139,-94.87996,"","","~Exira","IA"],
-["n9859115379",41.84897,-94.55699,"","","~Bayard","IA"],
-["w1062528484",41.8485,-94.55108,"Sinclair","","~Bayard","IA"],
-["w1074940779",41.86568,-94.67838,"","","~Coon Rapids","IA"],
-["w690972957",41.71999,-94.93361,"Casey's General Store","","~Audubon","IA"]
+["n10577656501",41.59093,-94.88676,"Exira Fuel 24","W Washington St & Broadway St S","~Exira","IA"],
+["n10742404695",41.70505,-94.92594,"Cenex","Highway 71","~Audubon","IA"],
+["n10742404696",41.70579,-94.92626,"Cenex","Highway 71","~Audubon","IA"],
+["n12168329260",41.91312,-94.93676,"","Ivy Ave & 305th St","~Templeton","IA"],
+["n12168329261",41.91234,-94.93671,"","Ivy Ave","~Templeton","IA"],
+["n5703715698",41.59139,-94.87996,"","W Washington St & Factory St","~Exira","IA"],
+["n9859115379",41.84897,-94.55699,"","George P. Soumas Memorial Hwy & 3rd Ave","~Bayard","IA"],
+["w1062528484",41.8485,-94.55108,"Sinclair","George P. Soumas Memorial Hwy & State Highway 25","~Bayard","IA"],
+["w1074940779",41.86568,-94.67838,"","George P. Soumas Memorial Hwy & County Highway N50","~Coon Rapids","IA"],
+["w690972957",41.71999,-94.93361,"Casey's General Store","S Market St & Broadway St","~Audubon","IA"]
 ]

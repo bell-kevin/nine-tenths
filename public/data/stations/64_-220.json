@@ -1,13 +1,13 @@
 [
-["n12008950151",32.2664,-109.84726,"Love's","","~Willcox","AZ"],
-["n14356037639",32.26888,-109.84611,"Valero","","~Willcox","AZ"],
-["n5084582244",32.33004,-109.5028,"","","~Bowie","AZ"],
-["r9677381",32.26572,-109.84216,"Texaco","","~Willcox","AZ",1],
-["w1155342943",32.24795,-109.83556,"Circle K","","~Willcox","AZ"],
-["w1295974544",32.26723,-109.84733,"Love's","","~Willcox","AZ"],
-["w1330225805",32.26837,-109.84814,"Shell","","~Willcox","AZ"],
-["w188282453",32.2645,-109.84044,"Circle K","","~Willcox","AZ"],
-["w188363429",32.26391,-109.84121,"Marathon","","~Willcox","AZ"],
-["w295758731",32.22245,-109.8733,"Chevron","","~Willcox","AZ"],
-["w992569813",32.25378,-109.83145,"Speedway","201 North Haskell Avenue","Willcox","AZ"]
+["n12008950151",32.2664,-109.84726,"Love's","Virginia Ave","~Willcox","AZ"],
+["n14356037639",32.26888,-109.84611,"Valero","N Virginia Ave","~Willcox","AZ"],
+["n5084582244",32.33004,-109.5028,"","I 10 BUS","~Bowie","AZ"],
+["r9677381",32.26572,-109.84216,"Texaco","W Rex Allen Dr & N Bisbee Ave","~Willcox","AZ",1],
+["w1155342943",32.24795,-109.83556,"Circle K","S Haskell Ave & W Soto St","~Willcox","AZ"],
+["w1295974544",32.26723,-109.84733,"Love's","Fort Grant Rd & Virginia Ave","~Willcox","AZ"],
+["w1330225805",32.26837,-109.84814,"Shell","Fort Grant Rd","~Willcox","AZ"],
+["w188282453",32.2645,-109.84044,"Circle K","W Rex Allen Dr & Cochise Ave","~Willcox","AZ"],
+["w188363429",32.26391,-109.84121,"Marathon","N Bisbee Ave & W Rex Allen Dr","~Willcox","AZ"],
+["w295758731",32.22245,-109.8733,"Chevron","S Haskell Ave","~Willcox","AZ"],
+["w992569813",32.25378,-109.83145,"Speedway","201 N Haskell Ave","Willcox","AZ"]
 ]

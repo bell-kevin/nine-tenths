@@ -1,15 +1,15 @@
 [
-["n10146421851",28.39743,-97.75903,"Shell","","~Beeville","TX"],
-["n13564557870",28.38774,-97.73362,"","","~Beeville","TX"],
-["n5986206664",28.42348,-97.75462,"Murphy USQ","500 East FM 351","Beeville","TX",2],
-["n805510431",28.11227,-97.81952,"Shell","","~Mathis","TX"],
-["w1124295763",28.3899,-97.77118,"Exxon","","~Blue Berry Hill","TX"],
-["w1222310184",28.11149,-97.819,"Exxon","","~Mathis","TX"],
-["w1222310188",28.11105,-97.81906,"","","~Mathis","TX"],
-["w1227865917",28.42982,-97.74188,"Sunoco","","~Beeville","TX"],
-["w1228047570",28.01129,-97.53292,"Love's","","~Del Sol","TX"],
-["w1228047571",28.01161,-97.53232,"Love's","","~Del Sol","TX"],
-["w256608059",28.40128,-97.74681,"H-E-B","100 East Houston Street","Beeville","TX",1,"07:00-23:00"],
-["w524225809",28.03647,-97.50898,"","","~Sinton","TX"],
-["w634279961",28.42345,-97.75764,"Circle K","2501 North Saint Mary's Street","Beeville","TX"]
+["n10146421851",28.39743,-97.75903,"Shell","N Minnesota St & W Corpus Christi St","~Beeville","TX"],
+["n13564557870",28.38774,-97.73362,"","S Tyler St & S Washington St","~Beeville","TX"],
+["n5986206664",28.42348,-97.75462,"Murphy USQ","500 E FM 351","Beeville","TX",2],
+["n805510431",28.11227,-97.81952,"Shell","State Highway 359 & TX 359","~Mathis","TX"],
+["w1124295763",28.3899,-97.77118,"Exxon","US Highway 59 W & W FM 351","~Blue Berry Hill","TX"],
+["w1222310184",28.11149,-97.819,"Exxon","State Highway 359 & Interstate 37 Access Rd","~Mathis","TX"],
+["w1222310188",28.11105,-97.81906,"","State Highway 359","~Mathis","TX"],
+["w1227865917",28.42982,-97.74188,"Sunoco","US Highway 181 N & E FM 351","~Beeville","TX"],
+["w1228047570",28.01129,-97.53292,"Love's","FM 1945","~Del Sol","TX"],
+["w1228047571",28.01161,-97.53232,"Love's","FM 1945","~Del Sol","TX"],
+["w256608059",28.40128,-97.74681,"H-E-B","100 E Houston St","Beeville","TX",1,"07:00-23:00"],
+["w524225809",28.03647,-97.50898,"","E Sinton St & N Vineyard Ave","~Sinton","TX"],
+["w634279961",28.42345,-97.75764,"Circle K","2501 N Saint Mary's St","Beeville","TX"]
 ]

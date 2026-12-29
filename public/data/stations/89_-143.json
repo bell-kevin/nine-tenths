@@ -1,9 +1,9 @@
 [
-["n10609003184",44.93199,-71.33271,"","","~Stewartstown","NH"],
-["n12207903050",44.88184,-71.43512,"CNBrown Energy","","~Colebrook","NH"],
-["n12207903053",44.78065,-71.13806,"Great North Woods One Stop","","~Errol","NH"],
-["w1133905723",44.8714,-71.37944,"","","~Colebrook","NH"],
-["w1585572522",44.90829,-71.49066,"Northwoods Truck Stop","","~Colebrook","VT",1],
-["w432827571",44.78129,-71.13771,"Irving","","~Errol","NH"],
-["w725907113",44.89312,-71.49754,"Citgo","","~Colebrook","NH",1]
+["n10609003184",44.93199,-71.33271,"","Diamond Pond Rd","~Stewartstown","NH"],
+["n12207903050",44.88184,-71.43512,"CNBrown Energy","Mohawk Rd","~Colebrook","NH"],
+["n12207903053",44.78065,-71.13806,"Great North Woods One Stop","Berlin Rd & Main St","~Errol","NH"],
+["w1133905723",44.8714,-71.37944,"","Mohawk Rd & Roaring Brook Rd","~Colebrook","NH"],
+["w1585572522",44.90829,-71.49066,"Northwoods Truck Stop","Daniel Webster Hwy","~Colebrook","VT",1],
+["w432827571",44.78129,-71.13771,"Irving","Main St & Berlin Rd","~Errol","NH"],
+["w725907113",44.89312,-71.49754,"Citgo","Main St & Parsons St","~Colebrook","NH",1]
 ]

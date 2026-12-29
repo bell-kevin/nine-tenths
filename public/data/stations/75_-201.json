@@ -1,11 +1,11 @@
 [
-["n12760078840",37.75326,-100.01198,"Love's","400 East Wyatt Earp Boulevard","Dodge City","KS"],
-["n13978877415",37.75333,-100.02304,"","","~Dodge City","KS"],
-["n2336107175",37.59783,-100.44657,"Cenex","","~Montezuma","KS"],
-["n2338822218",37.7531,-100.01599,"Sinclair","","~Dodge City","KS"],
-["n2906575204",37.59705,-100.449,"Presto","","~Montezuma","KS"],
-["w1235092018",37.76521,-100.03248,"","","~Dodge City","KS"],
-["w1257113036",37.75371,-100.0287,"Love's","","~Dodge City","KS"],
-["w98084178",37.82837,-100.45374,"Ingalls COOP","","~Ingalls","KS"],
-["w995984468",37.77392,-100.03338,"","","~Dodge City","KS"]
+["n12760078840",37.75326,-100.01198,"Love's","400 E Wyatt Earp Blvd","Dodge City","KS"],
+["n13978877415",37.75333,-100.02304,"","W Wyatt Earp Blvd & 5th Ave","~Dodge City","KS"],
+["n2336107175",37.59783,-100.44657,"Cenex","W Texcoco St & US 56","~Montezuma","KS"],
+["n2338822218",37.7531,-100.01599,"Sinclair","E Wyatt Earp Blvd & Central Ave","~Dodge City","KS"],
+["n2906575204",37.59705,-100.449,"Presto","US 56 & Kennedy Dr","~Montezuma","KS"],
+["w1235092018",37.76521,-100.03248,"","N 14th Ave & W Comanche St","~Dodge City","KS"],
+["w1257113036",37.75371,-100.0287,"Love's","W Wyatt Earp Blvd & 11th Ave","~Dodge City","KS"],
+["w98084178",37.82837,-100.45374,"Ingalls COOP","Main St & Santa Fe St","~Ingalls","KS"],
+["w995984468",37.77392,-100.03338,"","N 14th Ave & Soule St","~Dodge City","KS"]
 ]

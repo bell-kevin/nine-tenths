@@ -1,10 +1,10 @@
 [
-["n2903191281",38.85697,-98.1113,"D & S Oil Company","","~Ellsworth","KS"],
-["n4373115504",38.82429,-98.47457,"Stop 2 Shop","","~Wilson","KS"],
-["n4373115513",38.8512,-98.46716,"Conoco","","~Wilson","KS"],
-["n4478296807",38.84644,-98.22477,"Conoco","","~Ellsworth","KS"],
-["n4548786873",38.59229,-98.41299,"Ellsworth Coop","","~Holyrood","KS"],
-["w438743555",38.7378,-98.2163,"Cenex","","~Ellsworth","KS"],
-["w438744884",38.7397,-98.21632,"Casey's General Store","","~Ellsworth","KS"],
-["w457767587",38.73267,-98.22795,"Kwik Shop","","~Ellsworth","KS"]
+["n2903191281",38.85697,-98.1113,"D & S Oil Company","KS 156","~Ellsworth","KS"],
+["n4373115504",38.82429,-98.47457,"Stop 2 Shop","27th St & Avenue E","~Wilson","KS"],
+["n4373115513",38.8512,-98.46716,"Conoco","2nd Rd","~Wilson","KS"],
+["n4478296807",38.84644,-98.22477,"Conoco","Highway 14","~Ellsworth","KS"],
+["n4548786873",38.59229,-98.41299,"Ellsworth Coop","KS 156 & N Charles St","~Holyrood","KS"],
+["w438743555",38.7378,-98.2163,"Cenex","Foster Rd & Highway 156","~Ellsworth","KS"],
+["w438744884",38.7397,-98.21632,"Casey's General Store","15th St & Highway 156","~Ellsworth","KS"],
+["w457767587",38.73267,-98.22795,"Kwik Shop","N Douglas Ave & Stanberry St","~Ellsworth","KS"]
 ]

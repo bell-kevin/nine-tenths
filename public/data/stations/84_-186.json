@@ -1,14 +1,14 @@
 [
-["n10580062577",42.3672,-92.76869,"","","~Grundy Center","IA"],
-["n11115251593",42.43643,-92.92486,"","","~Wellsburg","IA"],
-["n1912317250",42.03847,-92.92129,"Kwik Star","","~Marshalltown","IA"],
-["n1978975436",42.01538,-92.91189,"Kwik Star","","~Marshalltown","IA"],
-["n2064176736",42.03175,-92.89297,"Casey's General Store","","~Marshalltown","IA"],
-["n3384383612",42.46596,-92.76759,"BP","","~Holland","IA"],
-["n3951887246",42.46643,-92.76742,"BP","","~Holland","IA"],
-["w1134368460",42.1099,-92.99061,"","","~Albion","IA"],
-["w1530671183",42.00653,-92.91658,"Casey's General Store","","~Marshalltown","IA"],
-["w575115328",42.00687,-92.78465,"Phillips 66","","~Le Grand","IA"],
-["w894283841",42.36114,-92.77046,"Casey's General Store","","~Grundy Center","IA"],
-["w923574736",42.00631,-92.91154,"","","~Marshalltown","IA"]
+["n10580062577",42.3672,-92.76869,"","4th St & A Ave","~Grundy Center","IA"],
+["n11115251593",42.43643,-92.92486,"","N Washington St & 1st St","~Wellsburg","IA"],
+["n1912317250",42.03847,-92.92129,"Kwik Star","3rd-6th St & S 6th St","~Marshalltown","IA"],
+["n1978975436",42.01538,-92.91189,"Kwik Star","S Center St & Nicholas Dr","~Marshalltown","IA"],
+["n2064176736",42.03175,-92.89297,"Casey's General Store","S 12th Ave","~Marshalltown","IA"],
+["n3384383612",42.46596,-92.76759,"BP","IA 14","~Holland","IA"],
+["n3951887246",42.46643,-92.76742,"BP","IA 14","~Holland","IA"],
+["w1134368460",42.1099,-92.99061,"","S Main St & W Marshall St","~Albion","IA"],
+["w1530671183",42.00653,-92.91658,"Casey's General Store","Iowa Ave W & S 2nd St","~Marshalltown","IA"],
+["w575115328",42.00687,-92.78465,"Phillips 66","W Main St & Zeller Ave","~Le Grand","IA"],
+["w894283841",42.36114,-92.77046,"Casey's General Store","G Ave & 5th St","~Grundy Center","IA"],
+["w923574736",42.00631,-92.91154,"","S Center St & Iowa Ave E","~Marshalltown","IA"]
 ]

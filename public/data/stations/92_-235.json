@@ -1,10 +1,10 @@
 [
-["n12301858250",46.42686,-117.00541,"","","~Clarkston","ID"],
-["n2619818994",46.41963,-117.05512,"Cenex","","~Clarkston","WA"],
-["n9838866406",46.422,-117.04391,"Costco","","~Clarkston","WA",8],
-["n9941224837",46.4065,-117.00226,"Chevron","","~Lewiston","ID"],
-["w1300175273",46.40342,-117.05837,"Highland Gas","","~West Clarkston-Highland","WA"],
-["w1316715362",46.40964,-117.0024,"","","~Lewiston","ID"],
-["w447940102",46.42331,-117.00115,"Liberty Mart North","","~Lewiston","ID",1],
-["w447940108",46.34084,-117.05293,"Cenex","","~Asotin","WA",1]
+["n12301858250",46.42686,-117.00541,"","Down River Rd & 6th Ave N","~Clarkston","ID"],
+["n2619818994",46.41963,-117.05512,"Cenex","Bridge St & Burns St","~Clarkston","WA"],
+["n9838866406",46.422,-117.04391,"Costco","5th St & Fair St","~Clarkston","WA",8],
+["n9941224837",46.4065,-117.00226,"Chevron","21st St & 14th Ave","~Lewiston","ID"],
+["w1300175273",46.40342,-117.05837,"Highland Gas","13th St & Highland Ave","~West Clarkston-Highland","WA"],
+["w1316715362",46.40964,-117.0024,"","11th Ave & 21st St","~Lewiston","ID"],
+["w447940102",46.42331,-117.00115,"Liberty Mart North","22nd St N & Nez Perce National Historic Trail","~Lewiston","ID",1],
+["w447940108",46.34084,-117.05293,"Cenex","1st St & Filmore St","~Asotin","WA",1]
 ]

@@ -1,12 +1,12 @@
 [
-["w1019542459",28.03195,-97.04597,"Valero","","~Rockport","TX",1],
-["w1330245183",28.13926,-97.00649,"Exxon","","~Lamar","TX"],
-["w257578127",28.30329,-97.2759,"H-E-B","","~Refugio","TX"],
+["w1019542459",28.03195,-97.04597,"Valero","Rath St & Lady Claire St","~Rockport","TX",1],
+["w1330245183",28.13926,-97.00649,"Exxon","State Highway 35 N & Seagun Ave","~Lamar","TX"],
+["w257578127",28.30329,-97.2759,"H-E-B","S Alamo St & W King St","~Refugio","TX"],
 ["w257578744",28.0395,-97.04291,"H-E-B","TX 35 - L Business","Rockport","TX"],
-["w524447199",28.31548,-97.27153,"","","~Refugio","TX",1],
-["w524447200",28.31563,-97.27225,"Mobil","","~Refugio","TX"],
-["w524447226",28.3079,-97.27489,"Circle K","","~Refugio","TX"],
-["w524447227",28.30624,-97.27466,"Sunoco","","~Refugio","TX"],
-["w725225265",28.06105,-97.04158,"Exxon","","~Fulton","TX"],
-["w725225273",28.04647,-97.04302,"Murphy USA","","~Rockport","TX"]
+["w524447199",28.31548,-97.27153,"","N Alamo St","~Refugio","TX",1],
+["w524447200",28.31563,-97.27225,"Mobil","Alamo St","~Refugio","TX"],
+["w524447226",28.3079,-97.27489,"Circle K","N Alamo St & W West St","~Refugio","TX"],
+["w524447227",28.30624,-97.27466,"Sunoco","N Alamo St & E Depot St","~Refugio","TX"],
+["w725225265",28.06105,-97.04158,"Exxon","State Highway 35 N & FM 3036","~Fulton","TX"],
+["w725225273",28.04647,-97.04302,"Murphy USA","Rath St & W Colorado Ave","~Rockport","TX"]
 ]

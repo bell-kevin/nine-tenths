@@ -1,16 +1,16 @@
 [
-["n12255374138",28.52117,-98.18566,"","","~Three Rivers","TX"],
+["n12255374138",28.52117,-98.18566,"","US 281","~Three Rivers","TX"],
 ["n12255374139",28.52126,-98.1848,"","","~Three Rivers","TX"],
-["n6379401528",28.66466,-98.00248,"","","~Pawnee","TX"],
-["w1134652421",28.99405,-98.42917,"Exxon","","~Pleasanton","TX"],
+["n6379401528",28.66466,-98.00248,"","TX 72 & County Road 158","~Pawnee","TX"],
+["w1134652421",28.99405,-98.42917,"Exxon","E State Highway 97 & I-37 Frontage Rd","~Pleasanton","TX"],
 ["w1134652422",28.99359,-98.42855,"Exxon","","~Pleasanton","TX"],
-["w1134652424",28.99545,-98.42914,"Chevron","","~Pleasanton","TX"],
-["w1134655499",28.90461,-98.42577,"Valero","","~Pleasanton","TX"],
-["w1134660523",28.74646,-98.30279,"Valero","","~Christine","TX"],
-["w1134660525",28.74598,-98.30264,"Valero","","~Christine","TX"],
-["w593895913",28.95669,-98.4852,"H-E-B","219 West Oaklawn Road","Pleasanton","TX"],
-["w619251855",28.66417,-98.25287,"Shell","","~Three Rivers","TX"],
+["w1134652424",28.99545,-98.42914,"Chevron","E State Highway 97","~Pleasanton","TX"],
+["w1134655499",28.90461,-98.42577,"Valero","I-37 Frontage Rd","~Pleasanton","TX"],
+["w1134660523",28.74646,-98.30279,"Valero","Commerce St & Sabine Rd","~Christine","TX"],
+["w1134660525",28.74598,-98.30264,"Valero","Commerce St & Trinity St","~Christine","TX"],
+["w593895913",28.95669,-98.4852,"H-E-B","219 W Oaklawn Rd","Pleasanton","TX"],
+["w619251855",28.66417,-98.25287,"Shell","Farm to Market Road 99","~Three Rivers","TX"],
 ["w619251858",28.66173,-98.2555,"Chevron","868 FM 99","Whitsett","TX",2],
-["w734939359",28.98281,-98.01823,"Chevron","201 Front Street","Falls City","TX"],
-["w734939366",28.98327,-98.01925,"Valero","303 Front Street","Falls City","TX",1]
+["w734939359",28.98281,-98.01823,"Chevron","201 Front St","Falls City","TX"],
+["w734939366",28.98327,-98.01925,"Valero","303 Front St","Falls City","TX",1]
 ]

@@ -1,12 +1,12 @@
 [
-["n12286300321",25.92624,-97.51174,"","","~Cameron Park","TX"],
-["n13208261001",25.93632,-97.50341,"Valero","","~Cameron Park","TX"],
-["n13208637801",25.93975,-97.51011,"Sunoco","","~Cameron Park","TX"],
-["n13567429273",25.96565,-97.51438,"","","~Cameron Park","TX"],
-["w171236544",25.95864,-97.50735,"Rudy's Gas","","~Cameron Park","TX"],
-["w256648498",25.92693,-97.51085,"H-E-B","1628 Central Boulevard","Brownsville","TX"],
-["w736677682",25.97861,-97.51894,"Sunoco","","~Brownsville","TX"],
-["w736677684",25.97743,-97.51838,"Sam's Club","","~Brownsville","TX"],
-["w736677687",25.97852,-97.5173,"Exxon","","~Brownsville","TX"],
-["w736677702",25.94865,-97.50556,"Exxon","","~Cameron Park","TX"]
+["n12286300321",25.92624,-97.51174,"","Boca Chica Blvd & Central Blvd","~Cameron Park","TX"],
+["n13208261001",25.93632,-97.50341,"Valero","W Price Rd & Barnard Rd","~Cameron Park","TX"],
+["n13208637801",25.93975,-97.51011,"Sunoco","Central Blvd & Wild Rose Ln","~Cameron Park","TX"],
+["n13567429273",25.96565,-97.51438,"","McAllen Rd & Morrison Rd","~Cameron Park","TX"],
+["w171236544",25.95864,-97.50735,"Rudy's Gas","North Expy","~Cameron Park","TX"],
+["w256648498",25.92693,-97.51085,"H-E-B","1628 Central Blvd","Brownsville","TX"],
+["w736677682",25.97861,-97.51894,"Sunoco","W Alton Gloor Blvd & North Expy","~Brownsville","TX"],
+["w736677684",25.97743,-97.51838,"Sam's Club","North Expy & W Alton Gloor Blvd","~Brownsville","TX"],
+["w736677687",25.97852,-97.5173,"Exxon","North Expy & E Alton Gloor Blvd","~Brownsville","TX"],
+["w736677702",25.94865,-97.50556,"Exxon","North Expy & Central Blvd","~Cameron Park","TX"]
 ]

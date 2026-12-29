@@ -1,14 +1,14 @@
 [
-["n13055142672",37.11056,-96.50843,"Conoco","","~Cedar Vale","KS"],
-["n2085300846",37.23559,-96.99683,"Conoco Phillips","","~Winfield","KS"],
-["n2085300848",37.22615,-96.99477,"Dillons","","~Winfield","KS"],
-["n2085300884",37.23393,-96.99669,"Valero","","~Winfield","KS"],
-["n2115171369",37.22804,-96.99643,"Valero","","~Winfield","KS"],
-["n2128652535",37.24133,-96.97419,"Conoco","","~Winfield","KS"],
-["n2128652551",37.24456,-96.96776,"Petro Stop","","~Winfield","KS"],
-["n2128685335",37.24019,-96.99479,"Phillips 66","","~Winfield","KS"],
-["n2128685357",37.2401,-96.99949,"Casey's General Store","","~Winfield","KS"],
-["n2128828832",37.23429,-96.99679,"Felts Gas & Car Wash","","~Winfield","KS"],
-["n2128829198",37.24635,-96.99767,"Haley's","","~Winfield","KS"],
-["w942628534",37.31637,-96.75249,"","","~Burden","KS"]
+["n13055142672",37.11056,-96.50843,"Conoco","Marsh St & Kingman St","~Cedar Vale","KS"],
+["n2085300846",37.23559,-96.99683,"Conoco Phillips","Main St & W 14th Ave","~Winfield","KS"],
+["n2085300848",37.22615,-96.99477,"Dillons","Pike Rd & Main St","~Winfield","KS"],
+["n2085300884",37.23393,-96.99669,"Valero","Main St & E 15th Ave","~Winfield","KS"],
+["n2115171369",37.22804,-96.99643,"Valero","Main St & Pike Rd","~Winfield","KS"],
+["n2128652535",37.24133,-96.97419,"Conoco","E 9th Ave & Central Ave","~Winfield","KS"],
+["n2128652551",37.24456,-96.96776,"Petro Stop","E 9th Ave & Simpson Ave","~Winfield","KS"],
+["n2128685335",37.24019,-96.99479,"Phillips 66","E 9th Ave & Loomis St","~Winfield","KS"],
+["n2128685357",37.2401,-96.99949,"Casey's General Store","W 9th Ave & Menor St","~Winfield","KS"],
+["n2128828832",37.23429,-96.99679,"Felts Gas & Car Wash","Main St & E 15th Ave","~Winfield","KS"],
+["n2128829198",37.24635,-96.99767,"Haley's","N Welfelt Dr & Main St","~Winfield","KS"],
+["w942628534",37.31637,-96.75249,"","E 5th St & Oak St","~Burden","KS"]
 ]

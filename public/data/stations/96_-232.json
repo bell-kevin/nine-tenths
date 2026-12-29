@@ -1,12 +1,12 @@
 [
-["n7053705234",48.40471,-115.53173,"Mac's Market","","Libby","MT",1],
-["w1007847392",48.46229,-115.89507,"Sinclair","","~Troy","MT"],
-["w1015285555",48.39442,-115.5669,"Conoco","","~Libby","MT"],
-["w1416620959",48.46355,-115.89573,"Exxon","","~Troy","MT"],
-["w1416620960",48.46425,-115.89602,"Exxon","","~Troy","MT"],
-["w1416620961",48.46317,-115.89539,"Exxon","","~Troy","MT"],
-["w802971601",48.38831,-115.55538,"Cenex","","~Libby","MT"],
-["w908555093",48.38234,-115.54791,"Exxon","","~Libby","MT"],
-["w984944472",48.34825,-115.51767,"Cenex","","~White Haven","MT"],
-["w984944473",48.34774,-115.51763,"Cenex","","~White Haven","MT"]
+["n7053705234",48.40471,-115.53173,"Mac's Market","MT 37","Libby","MT",1],
+["w1007847392",48.46229,-115.89507,"Sinclair","E Missoula Ave & N 3rd St","~Troy","MT"],
+["w1015285555",48.39442,-115.5669,"Conoco","US 2 & 9th St","~Libby","MT"],
+["w1416620959",48.46355,-115.89573,"Exxon","E Missoula Ave & N 2nd St","~Troy","MT"],
+["w1416620960",48.46425,-115.89602,"Exxon","E Missoula Ave & N 1st St","~Troy","MT"],
+["w1416620961",48.46317,-115.89539,"Exxon","E Missoula Ave & N 2nd St","~Troy","MT"],
+["w802971601",48.38831,-115.55538,"Cenex","W 9th St & California Ave","~Libby","MT"],
+["w908555093",48.38234,-115.54791,"Exxon","Minnesota Ave & E Poplar St","~Libby","MT"],
+["w984944472",48.34825,-115.51767,"Cenex","Farm To Market Rd & US 2","~White Haven","MT"],
+["w984944473",48.34774,-115.51763,"Cenex","US 2 & Farm To Market Rd","~White Haven","MT"]
 ]

@@ -1,14 +1,14 @@
 [
-["n2322793776",47.38879,-88.27808,"","","~Eagle River","MI",1],
+["n2322793776",47.38879,-88.27808,"","US 41 & M 26","~Eagle River","MI",1],
 ["n2338824017",47.22598,-88.45459,"Shell","25664 Copper King Way","Calumet","MI"],
-["n7747504415",47.38168,-88.01936,"Bear Belly Pit Stop","","~Eagle Harbor","MI"],
-["n7747586382",47.38125,-88.29613,"","","~Eagle River","MI"],
-["n7750431165",47.22706,-88.1641,"","","~Mohawk","MI"],
-["n7751469225",47.19188,-88.40908,"","","~Lake Linden","MI"],
-["n7752527274",47.23934,-88.45383,"BP","","~Calumet","MI"],
-["n7752527280",47.25131,-88.45402,"Marathon","","~Calumet","MI"],
+["n7747504415",47.38168,-88.01936,"Bear Belly Pit Stop","Superior St & Mendota Ln","~Eagle Harbor","MI"],
+["n7747586382",47.38125,-88.29613,"","US 41","~Eagle River","MI"],
+["n7750431165",47.22706,-88.1641,"","2nd St & Lake St","~Mohawk","MI"],
+["n7751469225",47.19188,-88.40908,"","Calumet St & 4th St","~Lake Linden","MI"],
+["n7752527274",47.23934,-88.45383,"BP","6th Street Extension & Stope Dr","~Calumet","MI"],
+["n7752527280",47.25131,-88.45402,"Marathon","Sixth St & Spruce St","~Calumet","MI"],
 ["w225129015",47.28649,-88.40672,"BP","2503 US 41","~Copper City","MI",1],
-["w604263370",47.22854,-88.45465,"Holiday","","~Laurium","MI"],
+["w604263370",47.22854,-88.45465,"Holiday","County Rd & Church St","~Laurium","MI"],
 ["w830351651",47.18712,-88.41368,"Shell","53115 M-26","Lake Linden","MI"],
-["w830411066",47.24549,-88.45349,"Keweenaw CO-OP","","~Calumet","MI"]
+["w830411066",47.24549,-88.45349,"Keweenaw CO-OP","Sixth St & Portland St","~Calumet","MI"]
 ]

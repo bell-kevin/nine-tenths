@@ -1,9 +1,9 @@
 [
-["n14094606747",36.9974,-91.01066,"Cenex","Forest Avenue","Van Buren","MO",1],
+["n14094606747",36.9974,-91.01066,"Cenex","Forest Ave","Van Buren","MO",1],
 ["n4440565692",36.69773,-91.39921,"Quick Connection","US-169","~Alton","MO"],
 ["n4440595790",36.69761,-91.39949,"Fuel Express","1 E. Highway 160","~Alton","MO",0,"Mo-Th 05:00-22:00; Fr-Su 05:00-23:00"],
 ["n4440666190",36.69845,-91.39983,"Quick Connection","509 Highway 160","Alton","MO"],
-["n4440979452",36.69785,-91.40025,"Fuel Express","","~Alton","MO"],
-["n6203468617",36.99808,-91.49363,"Lucky's Gas Station","","~Birch Tree","MO"],
-["w1432649509",36.50819,-91.26202,"Valero","","~Warm Springs","MO"]
+["n4440979452",36.69785,-91.40025,"Fuel Express","US 160 & MO P","~Alton","MO"],
+["n6203468617",36.99808,-91.49363,"Lucky's Gas Station","Ozark St & Trail St","~Birch Tree","MO"],
+["w1432649509",36.50819,-91.26202,"Valero","MO BB & MO V","~Warm Springs","MO"]
 ]

@@ -1,13 +1,13 @@
 [
-["n10083665852",32.60327,-83.24877,"Chevron","","~Danville","GA"],
-["n1869551602",32.62067,-83.37064,"Exxon","","~Jeffersonville","GA"],
-["n1869551618",32.62611,-83.37013,"Marathon","","~Jeffersonville","GA"],
+["n10083665852",32.60327,-83.24877,"Chevron","US 80 & Jail Street Alley","~Danville","GA"],
+["n1869551602",32.62067,-83.37064,"Exxon","GA 96 & New Hope-Richland Church Rd","~Jeffersonville","GA"],
+["n1869551618",32.62611,-83.37013,"Marathon","GA 96","~Jeffersonville","GA"],
 ["n1869552086",32.86052,-83.34661,"Gulf","2433 GA 57","Gordon","GA"],
-["n9915310671",32.57156,-83.23857,"","","~Allentown","GA"],
-["n9915310672",32.57121,-83.23803,"Chevron","","~Allentown","GA"],
-["w1180568259",32.61809,-83.08586,"","","~Montrose","GA"],
-["w533742730",32.68728,-83.34659,"","","~Jeffersonville","GA"],
-["w533742732",32.6875,-83.34707,"","","~Jeffersonville","GA"],
-["w652193781",32.81206,-83.177,"","","~Irwinton","GA"],
-["w971270193",32.85014,-83.48428,"","","~Gordon","GA"]
+["n9915310671",32.57156,-83.23857,"","Captain Burnham Rd","~Allentown","GA"],
+["n9915310672",32.57121,-83.23803,"Chevron","Captain Burnham Rd","~Allentown","GA"],
+["w1180568259",32.61809,-83.08586,"","Old Macon Rd & Fletcher Stanley Rd","~Montrose","GA"],
+["w533742730",32.68728,-83.34659,"","US 80 & GA 96","~Jeffersonville","GA"],
+["w533742732",32.6875,-83.34707,"","GA 96 & S Railroad St","~Jeffersonville","GA"],
+["w652193781",32.81206,-83.177,"","W Main St & Allen St","~Irwinton","GA"],
+["w971270193",32.85014,-83.48428,"","Ridge Rd & Irwinton Rd","~Gordon","GA"]
 ]

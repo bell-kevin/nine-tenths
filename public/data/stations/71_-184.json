@@ -1,15 +1,15 @@
 [
-["n11155498517",35.79111,-91.62143,"Phillips 66","","~Batesville","AR"],
-["n12750678523",35.94777,-91.54824,"Citgo","","~Cave City","AR"],
-["n12750678617",35.94095,-91.54847,"","","~Cave City","AR"],
-["n12752163197",35.95406,-91.54899,"Phillips 66","","~Cave City","AR"],
-["n13392107502",35.55799,-91.62234,"Shell","5726 Blackland Road","Pleasant Plains","AR",2],
-["n13914625908",35.63326,-91.9473,"","","~Drasco","AR"],
-["n4809433889",35.79175,-91.78679,"White River Bethesda Grocery","6435 Bethesda Lane","Batesville","AR"],
-["w1249789813",35.76211,-91.63984,"","","~Batesville","AR"],
-["w1249789816",35.76455,-91.64091,"Citgo","1509 South Saint Louis Street","Batesville","AR",3],
-["w1415438797",35.70738,-91.63056,"Harps","1740 Batesville Boulevard","Batesville","AR"],
-["w1447936447",35.73594,-91.63919,"","","~Southside","AR"],
-["w563390057",35.76475,-91.61303,"Murphy USA","","~Batesville","AR"],
-["w565909834",35.78802,-91.64181,"","","~Batesville","AR"]
+["n11155498517",35.79111,-91.62143,"Phillips 66","General St & White Dr","~Batesville","AR"],
+["n12750678523",35.94777,-91.54824,"Citgo","N Main St","~Cave City","AR"],
+["n12750678617",35.94095,-91.54847,"","S Main St & E Center St","~Cave City","AR"],
+["n12752163197",35.95406,-91.54899,"Phillips 66","N Main St & Woodland Dr","~Cave City","AR"],
+["n13392107502",35.55799,-91.62234,"Shell","5726 Blackland Rd","Pleasant Plains","AR",2],
+["n13914625908",35.63326,-91.9473,"","Heber Springs Rd N & Greers Ferry Rd","~Drasco","AR"],
+["n4809433889",35.79175,-91.78679,"White River Bethesda Grocery","6435 Bethesda Ln","Batesville","AR"],
+["w1249789813",35.76211,-91.63984,"","Myers St & Chaney Dr","~Batesville","AR"],
+["w1249789816",35.76455,-91.64091,"Citgo","1509 S Saint Louis St","Batesville","AR",3],
+["w1415438797",35.70738,-91.63056,"Harps","1740 Batesville Blvd","Batesville","AR"],
+["w1447936447",35.73594,-91.63919,"","Batesville Blvd","~Southside","AR"],
+["w563390057",35.76475,-91.61303,"Murphy USA","Eagle Mountain Dr & Harrison St","~Batesville","AR"],
+["w565909834",35.78802,-91.64181,"","Barnett Dr & N Saint Louis St","~Batesville","AR"]
 ]

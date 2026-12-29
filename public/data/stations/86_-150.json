@@ -1,11 +1,11 @@
 [
-["n2606329038",43.0204,-74.99137,"Sunoco","","~Herkimer","NY"],
-["n9370878710",43.02265,-74.98901,"Stewart's","","~Herkimer","NY"],
-["w1227243643",43.02411,-74.98767,"Fastrac","","~Herkimer","NY"],
-["w1393111431",43.13903,-74.96967,"Stewart's","","~Middleville","NY"],
+["n2606329038",43.0204,-74.99137,"Sunoco","S Caroline St & Mohawk St","~Herkimer","NY"],
+["n9370878710",43.02265,-74.98901,"Stewart's","Mohawk St & S Bellinger St","~Herkimer","NY"],
+["w1227243643",43.02411,-74.98767,"Fastrac","W State St & Mohawk St","~Herkimer","NY"],
+["w1393111431",43.13903,-74.96967,"Stewart's","Bridge St & N Main St","~Middleville","NY"],
 ["w320092766",43.01581,-74.80279,"Mobil","","~Danube","NY",2],
 ["w320092769",43.01706,-74.80345,"Mobil","","~Danube","NY",2],
-["w743542542",43.0437,-74.85993,"Sunoco","","~Little Falls","NY"],
-["w816011877",43.10508,-74.77036,"Stewart's","99 North Main Street","Dolgeville","NY"],
-["w816015146",43.09418,-74.78574,"Sunoco","","~Dolgeville","NY"]
+["w743542542",43.0437,-74.85993,"Sunoco","N Ann St & Church St","~Little Falls","NY"],
+["w816011877",43.10508,-74.77036,"Stewart's","99 N Main St","Dolgeville","NY"],
+["w816015146",43.09418,-74.78574,"Sunoco","NY 167 & Brockett Rd","~Dolgeville","NY"]
 ]

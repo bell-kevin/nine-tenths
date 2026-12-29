@@ -1,11 +1,11 @@
 [
-["n11889849769",31.01056,-96.51047,"Valero","","~Franklin","TX"],
-["n11914601271",31.30797,-96.63223,"CEFCO","","~Kosse","TX"],
-["n2375482325",31.08054,-96.71268,"Exxon","","~Bremond","TX"],
-["w1041739218",31.46972,-96.92426,"Exxon","","~Riesel","TX"],
-["w1463540480",31.47464,-96.92523,"CEFCO","","~Riesel","TX"],
-["w1463542868",31.3204,-96.88362,"Valero","","~Marlin","TX"],
-["w1463544475",31.3054,-96.87557,"CEFCO","","~Marlin","TX"],
-["w1582983002",31.07285,-96.97822,"","","~Rosebud","TX"],
-["w1585021817",31.07311,-96.9791,"Casey's General Store","107 5th Street","Rosebud","TX"]
+["n11889849769",31.01056,-96.51047,"Valero","US 79","~Franklin","TX"],
+["n11914601271",31.30797,-96.63223,"CEFCO","N Mignonette St & W Washington St","~Kosse","TX"],
+["n2375482325",31.08054,-96.71268,"Exxon","N State Highway 6","~Bremond","TX"],
+["w1041739218",31.46972,-96.92426,"Exxon","S Memorial St","~Riesel","TX"],
+["w1463540480",31.47464,-96.92523,"CEFCO","W Frederick St & S Memorial St","~Riesel","TX"],
+["w1463542868",31.3204,-96.88362,"Valero","Mc Clanahan Rd & State Highway 6 N","~Marlin","TX"],
+["w1463544475",31.3054,-96.87557,"CEFCO","State Highway 6 S & Live Oak St","~Marlin","TX"],
+["w1582983002",31.07285,-96.97822,"","5th St & Main St","~Rosebud","TX"],
+["w1585021817",31.07311,-96.9791,"Casey's General Store","107 5th St","Rosebud","TX"]
 ]

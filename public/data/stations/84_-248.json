@@ -1,8 +1,8 @@
 [
-["n2417346583",42.06647,-123.7041,"Oregon discount gas","","~O'Brien","OR"],
-["w1059731807",42.16687,-123.64662,"76","","~Cave Junction","OR"],
-["w1071441024",42.27905,-123.61637,"76","","~Selma","OR"],
-["w1533469167",42.17418,-123.64585,"Shell","","~Cave Junction","OR"],
-["w1570526487",42.28942,-123.61266,"Selma Auto Serv","","~Selma","OR"],
-["w203096382",42.16217,-123.64664,"Chevron","","~Cave Junction","OR"]
+["n2417346583",42.06647,-123.7041,"Oregon discount gas","Redwood Hwy & Lone Mountain Rd","~O'Brien","OR"],
+["w1059731807",42.16687,-123.64662,"76","S Redwood Hwy & S Hussey Ave","~Cave Junction","OR"],
+["w1071441024",42.27905,-123.61637,"76","Redwood Hwy & County Highway 5070","~Selma","OR"],
+["w1533469167",42.17418,-123.64585,"Shell","Redwood Hwy & Hanby Ln","~Cave Junction","OR"],
+["w1570526487",42.28942,-123.61266,"Selma Auto Serv","Redwood Hwy","~Selma","OR"],
+["w203096382",42.16217,-123.64664,"Chevron","S Redwood Hwy & Caves Hwy","~Cave Junction","OR"]
 ]

@@ -1,13 +1,13 @@
 [
-["n11291079111",42.63525,-95.18594,"","","~Storm Lake","IA"],
-["n11291079140",42.64772,-95.19888,"Casey's General Store","","~Storm Lake","IA"],
-["n11291839063",42.63429,-95.2399,"Sinclair","","~Storm Lake","IA"],
-["n11300507803",42.67549,-95.30188,"","","~Alta","IA"],
-["n11300507804",42.67578,-95.30379,"","","~Alta","IA"],
-["n12503282808",42.63465,-95.18309,"Kwik Star","1317 East Lakeshore Drive","Storm Lake","IA",5],
+["n11291079111",42.63525,-95.18594,"","Flindt Dr & E Lakeshore Dr","~Storm Lake","IA"],
+["n11291079140",42.64772,-95.19888,"Casey's General Store","E Milwaukee Ave & Erie St","~Storm Lake","IA"],
+["n11291839063",42.63429,-95.2399,"Sinclair","State Highway 110 & 610th St","~Storm Lake","IA"],
+["n11300507803",42.67549,-95.30188,"","E Highway 7","~Alta","IA"],
+["n11300507804",42.67578,-95.30379,"","E Highway 7 & N Main St","~Alta","IA"],
+["n12503282808",42.63465,-95.18309,"Kwik Star","1317 E Lakeshore Dr","Storm Lake","IA",5],
 ["w1096401984",42.74957,-95.15019,"Sinclair","5292 Highway 71","Storm Lake","IA"],
-["w114732072",42.91854,-95.34545,"B & J Service","","~Peterson","IA"],
-["w1161949629",42.65323,-95.2013,"Hy-Vee Gas","","~Storm Lake","IA"],
-["w116588507",42.92039,-95.34807,"Ampride","","~Peterson","IA"],
-["w116588520",42.9177,-95.34357,"","","~Peterson","IA"]
+["w114732072",42.91854,-95.34545,"B & J Service","W Front St & Elm St","~Peterson","IA"],
+["w1161949629",42.65323,-95.2013,"Hy-Vee Gas","N Lake Ave & E 12th St","~Storm Lake","IA"],
+["w116588507",42.92039,-95.34807,"Ampride","W Front St & W 4th St","~Peterson","IA"],
+["w116588520",42.9177,-95.34357,"","W 2nd St & Main St","~Peterson","IA"]
 ]

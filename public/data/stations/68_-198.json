@@ -1,12 +1,12 @@
 [
-["n11682600869",34.07789,-98.55691,"Valero","","~Burkburnett","TX"],
-["n14524366401",34.04377,-98.91826,"","","~Electra","TX"],
-["r13092730",34.11528,-98.51323,"","","~Burkburnett","OK"],
-["w1014965511",34.03958,-98.90221,"","","~Electra","TX"],
-["w1229887800",34.42272,-98.66123,"COOP","","Chattanooga","OK"],
-["w1229899463",34.42226,-98.65731,"Alon","","~Chattanooga","OK"],
-["w709082429",34.07911,-98.55829,"Alon","","~Burkburnett","TX"],
-["w709082431",34.08058,-98.56001,"","","~Burkburnett","TX"],
-["w858907208",34.08718,-98.56924,"Gulf","","~Burkburnett","TX"],
-["w941776209",34.03184,-98.92435,"Alon","","~Electra","TX"]
+["n11682600869",34.07789,-98.55691,"Valero","S Red River Expy & Sheppard Rd","~Burkburnett","TX"],
+["n14524366401",34.04377,-98.91826,"","W US Highway 287 & N Bailey St","~Electra","TX"],
+["r13092730",34.11528,-98.51323,"","CR E2000","~Burkburnett","OK"],
+["w1014965511",34.03958,-98.90221,"","E US Highway 287 & E Sunshine Hill Rd","~Electra","TX"],
+["w1229887800",34.42272,-98.66123,"COOP","3rd St & Adams Ave","Chattanooga","OK"],
+["w1229899463",34.42226,-98.65731,"Alon","3rd St & Thompson Ave","~Chattanooga","OK"],
+["w709082429",34.07911,-98.55829,"Alon","S Red River Expy & Sheppard Rd","~Burkburnett","TX"],
+["w709082431",34.08058,-98.56001,"","Sheppard Rd & S Berry St","~Burkburnett","TX"],
+["w858907208",34.08718,-98.56924,"Gulf","Davy Dr & Sheppard Rd","~Burkburnett","TX"],
+["w941776209",34.03184,-98.92435,"Alon","S Bailey St & W Front Ave","~Electra","TX"]
 ]

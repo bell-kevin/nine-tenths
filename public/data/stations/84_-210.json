@@ -1,10 +1,10 @@
 [
-["n5044133460",42.04633,-104.96841,"","","~Wheatland","WY"],
-["n5044133461",42.04692,-104.96836,"","","~Wheatland","WY"],
-["n5044133486",42.05118,-104.96403,"","","~Wheatland","WY"],
-["w324588990",42.07393,-104.96398,"Sinclair","","~Wheatland","WY"],
-["w516761353",42.05193,-104.96349,"Maverik","","~Wheatland","WY"],
-["w516761354",42.04729,-104.96263,"Conoco","","~Wheatland","WY"],
-["w534051428",42.26969,-104.74462,"Exxon","","~Guernsey","WY"],
-["w534051537",42.26955,-104.74911,"Sinclair","","~Guernsey","WY"]
+["n5044133460",42.04633,-104.96841,"","W Mariposa Pkwy & 19th St","~Wheatland","WY"],
+["n5044133461",42.04692,-104.96836,"","W Mariposa Pkwy & 19th St","~Wheatland","WY"],
+["n5044133486",42.05118,-104.96403,"","South St & 16th St","~Wheatland","WY"],
+["w324588990",42.07393,-104.96398,"Sinclair","Swanson Rd & 16th St","~Wheatland","WY"],
+["w516761353",42.05193,-104.96349,"Maverik","South St & 16th St","~Wheatland","WY"],
+["w516761354",42.04729,-104.96263,"Conoco","16th St & Loomis St","~Wheatland","WY"],
+["w534051428",42.26969,-104.74462,"Exxon","W Whalen St & S Nebraska Ave","~Guernsey","WY"],
+["w534051537",42.26955,-104.74911,"Sinclair","W Whalen St & W Sunrise St","~Guernsey","WY"]
 ]

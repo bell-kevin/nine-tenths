@@ -1,8 +1,8 @@
 [
-["n12292448586",39.15453,-89.4937,"","","~Schram City","IL"],
-["n14345703219",39.29985,-89.28678,"","","~Nokomis","IL"],
-["w1114781368",39.42318,-89.45092,"Casey's General Store","","~Morrisonville","IL",2],
-["w1395035935",39.3893,-89.08466,"Casey's General Store","","~Pana","IL"],
-["w543208003",39.15563,-89.47685,"Casey's General Store","1556 School Street","Hillsboro","IL"],
-["w665215518",39.15567,-89.49321,"","","~Schram City","IL"]
+["n12292448586",39.15453,-89.4937,"","S Main St & E Tremont St","~Schram City","IL"],
+["n14345703219",39.29985,-89.28678,"","W State St & S Cedar St","~Nokomis","IL"],
+["w1114781368",39.42318,-89.45092,"Casey's General Store","Sarpy St & Mohawk St","~Morrisonville","IL",2],
+["w1395035935",39.3893,-89.08466,"Casey's General Store","W 2nd St & S Chestnut St","~Pana","IL"],
+["w543208003",39.15563,-89.47685,"Casey's General Store","1556 School St","Hillsboro","IL"],
+["w665215518",39.15567,-89.49321,"","S Main St & School St","~Schram City","IL"]
 ]

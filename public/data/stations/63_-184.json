@@ -1,10 +1,10 @@
 [
-["n10967595163",31.62482,-91.58012,"Chevron","","~Ferriday","LA"],
-["n10967786949",31.72215,-91.54306,"Chevron","","~Clayton","LA"],
-["n12457758504",31.6302,-91.55987,"","","~Ferriday","LA"],
-["n12457758505",31.62983,-91.56045,"","","~Ferriday","LA"],
-["n7638846918",31.64371,-91.55507,"","","~Ferriday","LA"],
-["w1332107706",31.62628,-91.81991,"","","~Jonesville","LA"],
-["w1420062216",31.76674,-91.82848,"Citgo","","~Harrisonburg","LA"],
-["w1462079099",31.84722,-91.65742,"Short Stop","","~Sicily Island","LA"]
+["n10967595163",31.62482,-91.58012,"Chevron","Louisiana Ave & Sequin Rd","~Ferriday","LA"],
+["n10967786949",31.72215,-91.54306,"Chevron","US 425 & State Route 566","~Clayton","LA"],
+["n12457758504",31.6302,-91.55987,"","Louisiana Ave & N 8th St","~Ferriday","LA"],
+["n12457758505",31.62983,-91.56045,"","Louisiana Ave & Martin Luther King Blvd","~Ferriday","LA"],
+["n7638846918",31.64371,-91.55507,"","E. E. Wallace Blvd N & Crescent Dr","~Ferriday","LA"],
+["w1332107706",31.62628,-91.81991,"","Main St & 5th St","~Jonesville","LA"],
+["w1420062216",31.76674,-91.82848,"Citgo","Bushley St & State Route 124","~Harrisonburg","LA"],
+["w1462079099",31.84722,-91.65742,"Short Stop","Newman Ave & US 425","~Sicily Island","LA"]
 ]

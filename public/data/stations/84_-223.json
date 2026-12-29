@@ -1,9 +1,9 @@
 [
-["n10900942907",42.11539,-111.38855,"","194 North Main Street","Saint Charles","ID"],
-["n13955980288",42.22222,-111.4008,"Sinclair","209 South Main Street","Paris","ID"],
+["n10900942907",42.11539,-111.38855,"","194 N Main St","Saint Charles","ID"],
+["n13955980288",42.22222,-111.4008,"Sinclair","209 S Main St","Paris","ID"],
 ["n5700614594",42.03641,-111.39631,"","2637 US 89","Fish Haven","ID"],
-["w718495191",42.32183,-111.29742,"Phillips 66","","~Montpelier","ID"],
-["w911411510",42.32015,-111.29741,"Exxon","","~Montpelier","ID"],
-["w956148123",42.31735,-111.29829,"Maverik","","~Montpelier","ID"],
-["w962498854",42.35674,-111.30349,"","","~Bennington","ID"]
+["w718495191",42.32183,-111.29742,"Phillips 66","US 89 & N 4th St","~Montpelier","ID"],
+["w911411510",42.32015,-111.29741,"Exxon","N 4th St & Lincoln St","~Montpelier","ID"],
+["w956148123",42.31735,-111.29829,"Maverik","Washington St & S 4th St","~Montpelier","ID"],
+["w962498854",42.35674,-111.30349,"","US 30","~Bennington","ID"]
 ]

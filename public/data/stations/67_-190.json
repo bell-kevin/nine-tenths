@@ -1,8 +1,8 @@
 [
-["n11388613884",33.95433,-94.93746,"","","~Garvin","OK"],
-["w1013598747",33.92386,-94.76851,"Gasquatch","","~Idabel","OK"],
-["w1056341160",33.89629,-94.80426,"Murphy USA","","~Idabel","OK"],
-["w1163576847",33.89525,-94.85116,"","","~Idabel","OK"],
-["w1163582105",33.88057,-94.80868,"Shell","","~Idabel","OK"],
-["w1510000771",33.58706,-94.91711,"Texaco","7089 Gateway Boulevard","Annona","TX"]
+["n11388613884",33.95433,-94.93746,"","US 70 & Johnson St","~Garvin","OK"],
+["w1013598747",33.92386,-94.76851,"Gasquatch","NE Lincoln Rd & Hamilton Rd","~Idabel","OK"],
+["w1056341160",33.89629,-94.80426,"Murphy USA","SE Washington St & Industrial Blvd","~Idabel","OK"],
+["w1163576847",33.89525,-94.85116,"","Martin Luther King Dr & SW Lincoln Rd","~Idabel","OK"],
+["w1163582105",33.88057,-94.80868,"Shell","E Lincoln Rd & Lynn Ln","~Idabel","OK"],
+["w1510000771",33.58706,-94.91711,"Texaco","7089 Gateway Blvd","Annona","TX"]
 ]

@@ -1,9 +1,9 @@
 [
 ["n4970971788",47.00139,-93.26399,"Mississippi Landing","68298 State Highway 65","Jacobson","MN"],
-["n7469280560",47.38068,-93.16833,"Sinclair","101 Central Avenue","Nashwauk","MN"],
-["w1201508804",47.31622,-93.30445,"","","~Marble","MN"],
-["w1202856382",47.37016,-93.17102,"Sinclair","","~Nashwauk","MN"],
-["w1328802936",47.08752,-93.19672,"Lucky Seven General Stores","","~Wawina","MN"],
-["w590303817",47.37945,-93.16883,"Lucky 7","121 1st Street","Nashwauk","MN",1],
-["w737075714",47.39851,-93.07511,"Sinclair","","~Keewatin","MN"]
+["n7469280560",47.38068,-93.16833,"Sinclair","101 Central Ave","Nashwauk","MN"],
+["w1201508804",47.31622,-93.30445,"","US 169 & County Road 69","~Marble","MN"],
+["w1202856382",47.37016,-93.17102,"Sinclair","1st St & US 169","~Nashwauk","MN"],
+["w1328802936",47.08752,-93.19672,"Lucky Seven General Stores","US 2","~Wawina","MN"],
+["w590303817",47.37945,-93.16883,"Lucky 7","121 1st St","Nashwauk","MN",1],
+["w737075714",47.39851,-93.07511,"Sinclair","1st St & Old Hwy 169","~Keewatin","MN"]
 ]

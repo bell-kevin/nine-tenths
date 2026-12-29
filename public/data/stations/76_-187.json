@@ -1,12 +1,12 @@
 [
 ["n14148785557",38.0967,-93.04653,"Phillips 66","14051 Hwy 7","Climax Springs","MO"],
 ["n14372218288",38.25398,-93.36672,"Phillips 66","1397 Longview Terrace","Warsaw","MO"],
-["n14416590753",38.39978,-93.32788,"MFA Oil","","~Lincoln","MO"],
-["w1328739962",38.17496,-93.31857,"","","~White Branch","MO"],
-["w1410490570",38.2399,-93.36688,"Phillips 66","","~Warsaw","MO"],
+["n14416590753",38.39978,-93.32788,"MFA Oil","US 65","~Lincoln","MO"],
+["w1328739962",38.17496,-93.31857,"","US 65 & MO 7","~White Branch","MO"],
+["w1410490570",38.2399,-93.36688,"Phillips 66","Main St & Elm Dr","~Warsaw","MO"],
 ["w1577330629",38.26565,-93.37021,"Casey's General Store","101 Progress Drivre","Warsaw","MO"],
-["w238894354",38.39047,-93.32866,"Bullseye","","~Lincoln","MO"],
-["w238894356",38.39103,-93.32858,"Casey's General Store","","~Lincoln","MO"],
-["w309650768",38.26322,-93.37082,"","","~Warsaw","MO"],
-["w939600983",38.25197,-93.36773,"","","~Warsaw","MO"]
+["w238894354",38.39047,-93.32866,"Bullseye","US 65 & Main St","~Lincoln","MO"],
+["w238894356",38.39103,-93.32858,"Casey's General Store","US 65 & Main St","~Lincoln","MO"],
+["w309650768",38.26322,-93.37082,"","Polk St & Commercial St","~Warsaw","MO"],
+["w939600983",38.25197,-93.36773,"","Commercial St","~Warsaw","MO"]
 ]

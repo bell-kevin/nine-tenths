@@ -2,12 +2,12 @@
 ["n12099595988",34.86418,-114.14353,"","","~Yucca","AZ"],
 ["n12099595993",34.86285,-114.1433,"","","~Yucca","AZ"],
 ["n12163968937",34.72824,-114.31516,"","","~Topock","AZ"],
-["n12263057587",34.72379,-114.31533,"","","~Topock","AZ"],
-["w1227893389",34.77855,-114.48318,"Chevron","","~Golden Shores","AZ"],
-["w1285837645",34.50333,-114.34996,"Circle K","","~Lake Havasu City","AZ"],
-["w1289449407",34.53634,-114.35206,"Circle K","","~Desert Hills","AZ",1],
+["n12263057587",34.72379,-114.31533,"","Quartzsite–Parker–Topock Hwy","~Topock","AZ"],
+["w1227893389",34.77855,-114.48318,"Chevron","Shore Pkwy & Golden Shores Pkwy","~Golden Shores","AZ"],
+["w1285837645",34.50333,-114.34996,"Circle K","Kiowa Ave & Quartzsite–Parker–Topock Hwy","~Lake Havasu City","AZ"],
+["w1289449407",34.53634,-114.35206,"Circle K","Quartzsite–Parker–Topock Hwy & Lake Dr","~Desert Hills","AZ",1],
 ["w1463886896",34.72672,-114.31543,"Chevron","14768 AZ 95","Lake Havasu City","AZ"],
 ["w223539704",34.72832,-114.316,"Pilot","14750 AZ 95","Lake Havasu City","AZ",1],
 ["w264993829",34.72445,-114.31538,"Love's","14875 AZ 95","Lake Havasu City","AZ",1],
-["w909480919",34.57377,-114.3659,"","","~Crystal Beach","AZ"]
+["w909480919",34.57377,-114.3659,"","Showplace Ave & Quartzsite–Parker–Topock Hwy","~Crystal Beach","AZ"]
 ]

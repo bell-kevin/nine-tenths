@@ -1,13 +1,13 @@
 [
-["n5067084493",28.74291,-97.12235,"Exxon","","~Quail Creek","TX"],
-["w1019994976",28.98148,-97.49976,"","","~Yorktown","TX"],
-["w1108068885",28.66879,-97.38618,"The Texan #7","534 East Pearl Street","~Goliad","TX",3],
-["w1307466634",28.70218,-97.04749,"Exxon","","~Quail Creek","TX"],
-["w1307466635",28.70252,-97.04712,"Exxon","","~Quail Creek","TX"],
-["w1515659328",28.85829,-97.02825,"","","~Victoria","TX"],
-["w1515659329",28.85801,-97.02744,"Shell","","~Victoria","TX"],
-["w520019380",28.50325,-97.01852,"","","~Tivoli","TX"],
-["w922349311",28.85833,-97.02575,"Valero","","~Victoria","TX"],
-["w923730811",28.79953,-97.00012,"Valero","","~Victoria","TX"],
-["w923748234",28.9224,-97.09948,"Shell","","~Victoria","TX"]
+["n5067084493",28.74291,-97.12235,"Exxon","Coletoville Rd & US 59","~Quail Creek","TX"],
+["w1019994976",28.98148,-97.49976,"","E Main St & S Gohmert St","~Yorktown","TX"],
+["w1108068885",28.66879,-97.38618,"The Texan #7","534 E Pearl St","~Goliad","TX",3],
+["w1307466634",28.70218,-97.04749,"Exxon","Matthews Rd & US Highway 77 S","~Quail Creek","TX"],
+["w1307466635",28.70252,-97.04712,"Exxon","US Highway 77 S & Matthews Rd","~Quail Creek","TX"],
+["w1515659328",28.85829,-97.02825,"","US Highway 87 N","~Victoria","TX"],
+["w1515659329",28.85801,-97.02744,"Shell","US Highway 87 N & NW Zac Lentz Pkwy","~Victoria","TX"],
+["w520019380",28.50325,-97.01852,"","State Highway 239 E","~Tivoli","TX"],
+["w922349311",28.85833,-97.02575,"Valero","Nursery Dr & NE Zac Lentz Pkwy","~Victoria","TX"],
+["w923730811",28.79953,-97.00012,"Valero","N Navarro St & E Goodwin Ave","~Victoria","TX"],
+["w923748234",28.9224,-97.09948,"Shell","US Highway 87 N & FM 447","~Victoria","TX"]
 ]

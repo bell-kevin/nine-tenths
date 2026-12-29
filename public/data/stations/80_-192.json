@@ -1,12 +1,12 @@
 [
-["n11301126379",40.06046,-95.60203,"Pump & Pantry","1521 Harlan Street","Falls City","NE"],
-["n12572224088",40.17391,-95.94021,"Sapp Bros","1142 Grand Avenue","Humboldt","NE",1],
-["n13171847765",40.40532,-95.55814,"","","~Rock Port","MO",1],
-["n2193590781",40.46765,-95.73344,"Casey's General Store","73416 644A Avenue","Peru","NE"],
-["n3301980102",40.48269,-95.73039,"","","~Peru","NE"],
-["w1483473469",40.40403,-95.55729,"","","~Rock Port","MO"],
+["n11301126379",40.06046,-95.60203,"Pump & Pantry","1521 Harlan St","Falls City","NE"],
+["n12572224088",40.17391,-95.94021,"Sapp Bros","1142 Grand Ave","Humboldt","NE",1],
+["n13171847765",40.40532,-95.55814,"","US 136 & G Ave","~Rock Port","MO",1],
+["n2193590781",40.46765,-95.73344,"Casey's General Store","73416 644A Ave","Peru","NE"],
+["n3301980102",40.48269,-95.73039,"","5th St & Main St","~Peru","NE"],
+["w1483473469",40.40403,-95.55729,"","US 136 & G Ave","~Rock Port","MO"],
 ["w556942314",40.41646,-95.51435,"Casey's General Store","102 US-136","Rock Port","MO",0,"04:00-23:00"],
-["w592479680",40.38208,-95.83902,"Casey's General Store","2208 J Street","Auburn","NE"],
-["w661019704",40.40561,-95.5577,"Phillips 66","","~Rock Port","MO"],
-["w698763846",40.05751,-95.602,"","","~Falls City","NE"]
+["w592479680",40.38208,-95.83902,"Casey's General Store","2208 J St","Auburn","NE"],
+["w661019704",40.40561,-95.5577,"Phillips 66","US 136 & Independence Ave","~Rock Port","MO"],
+["w698763846",40.05751,-95.602,"","Harlan St & E 13th St","~Falls City","NE"]
 ]

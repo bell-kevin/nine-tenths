@@ -1,10 +1,10 @@
 [
-["n3737901948",45.18319,-113.89643,"Sinclair","609 Riverfront Drive","Salmon","ID"],
-["n3738137065",45.17326,-113.88699,"Mobil","","~Salmon","ID"],
-["n3738137225",45.17344,-113.88745,"Phillips 66","","~Salmon","ID"],
-["n3738208402",45.16943,-113.89033,"Exxon","","~Salmon","ID"],
-["n4786457422",45.4067,-113.99524,"Sinclair","","North Fork","ID"],
-["w1063790693",45.17478,-113.89127,"Sinclair","","~Salmon","ID"],
-["w1063790694",45.17494,-113.89174,"Chevron","","~Salmon","ID"],
-["w1414966146",45.16918,-113.88971,"Sinclair","","~Salmon","ID"]
+["n3737901948",45.18319,-113.89643,"Sinclair","609 Riverfront Dr","Salmon","ID"],
+["n3738137065",45.17326,-113.88699,"Mobil","Main St & S Challis St","~Salmon","ID"],
+["n3738137225",45.17344,-113.88745,"Phillips 66","Main St & S Challis St","~Salmon","ID"],
+["n3738208402",45.16943,-113.89033,"Exxon","S Challis St & Mulkey St","~Salmon","ID"],
+["n4786457422",45.4067,-113.99524,"Sinclair","Lewis and Clark Trail & Salmon River Rd","North Fork","ID"],
+["w1063790693",45.17478,-113.89127,"Sinclair","Main St & Lillian St","~Salmon","ID"],
+["w1063790694",45.17494,-113.89174,"Chevron","Main St & N Church St","~Salmon","ID"],
+["w1414966146",45.16918,-113.88971,"Sinclair","S Challis St & Mulkey St","~Salmon","ID"]
 ]

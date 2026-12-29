@@ -1,8 +1,8 @@
 [
-["n11195599966",36.00953,-88.39902,"Shell","","~Huntingdon","TN"],
-["w1496452349",36.23434,-88.0873,"","","~Big Sandy","TN"],
-["w796693763",36.29209,-88.316,"Shell","","~Paris","TN"],
-["w798991334",36.28416,-88.30835,"Murphy Express","","~Paris","TN"],
-["w798991358",36.29032,-88.31559,"Casey's General Store","","~Paris","TN"],
-["w856290725",36.28639,-88.30959,"Kroger","","~Paris","TN"]
+["n11195599966",36.00953,-88.39902,"Shell","E Main St","~Huntingdon","TN"],
+["w1496452349",36.23434,-88.0873,"","SR 69A & Main St","~Big Sandy","TN"],
+["w796693763",36.29209,-88.316,"Shell","Tyson Ave & Mineral Wells Ave","~Paris","TN"],
+["w798991334",36.28416,-88.30835,"Murphy Express","Mineral Wells Ave","~Paris","TN"],
+["w798991358",36.29032,-88.31559,"Casey's General Store","Mineral Wells Ave & Spruce St","~Paris","TN"],
+["w856290725",36.28639,-88.30959,"Kroger","Mineral Wells Ave","~Paris","TN"]
 ]

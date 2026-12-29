@@ -1,12 +1,12 @@
 [
-["n1813128366",44.97144,-116.2817,"Chevron","","~New Meadows","ID"],
-["n2553792250",44.91757,-116.09017,"","","~McCall","ID"],
-["n3772317972",44.51942,-116.04565,"Shell","","~Cascade","ID"],
-["n3774297478",44.73071,-116.07868,"Sinclair","","~Donnelly","ID",0,"Mo-Su,PH 08:00-18:00+"],
-["n3775596778",44.8323,-116.08454,"Best Fuel","","~McCall","ID"],
-["w1595183602",44.9108,-116.09922,"Chevron","","~McCall","ID"],
-["w248934245",44.90813,-116.09803,"Maverik","622 North 3rd Street","McCall","ID"],
-["w321567064",44.90641,-116.09732,"Shell","507 North 3rd Street","McCall","ID",1],
-["w321567360",44.89917,-116.09694,"Sinclair","","~McCall","ID"],
-["w771494108",44.51497,-116.04067,"United Oil","","~Cascade","ID"]
+["n1813128366",44.97144,-116.2817,"Chevron","N Norris Ave & Virginia St","~New Meadows","ID"],
+["n2553792250",44.91757,-116.09017,"","Davis Ave & Suitor Ln E","~McCall","ID"],
+["n3772317972",44.51942,-116.04565,"Shell","ID 55 & Lake Cascade Pkwy","~Cascade","ID"],
+["n3774297478",44.73071,-116.07868,"Sinclair","ID 55 & W Roseberry Rd","~Donnelly","ID",0,"Mo-Su,PH 08:00-18:00+"],
+["n3775596778",44.8323,-116.08454,"Best Fuel","ID 55 & W Lake Fork Rd","~McCall","ID"],
+["w1595183602",44.9108,-116.09922,"Chevron","E Lake St & 2nd St","~McCall","ID"],
+["w248934245",44.90813,-116.09803,"Maverik","622 N 3rd St","McCall","ID"],
+["w321567064",44.90641,-116.09732,"Shell","507 N 3rd St","McCall","ID",1],
+["w321567360",44.89917,-116.09694,"Sinclair","N 3rd St & McBride St","~McCall","ID"],
+["w771494108",44.51497,-116.04067,"United Oil","S Main St & E Cascade St","~Cascade","ID"]
 ]

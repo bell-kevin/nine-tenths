@@ -1,13 +1,13 @@
 [
-["n14127200035",43.19863,-92.41719,"A. V. Express","","~Alta Vista","IA"],
-["n3048023544",43.06734,-92.32827,"Kwik Star","","~New Hampton","IA",2],
-["n9984493478",43.37139,-92.11189,"Kwik Star","","~Cresco","IA"],
-["w1191699380",43.05908,-92.31321,"Kwik Star","","~New Hampton","IA"],
-["w1296137905",43.06541,-92.31759,"Casey's General Store","","~New Hampton","IA",0,"Mo-Su,PH 04:00-22:00"],
-["w846821924",43.07589,-92.31845,"Cenex","","~New Hampton","IA"],
-["w849898781",43.45003,-92.29703,"Casey's General Store","","~Lime Springs","IA"],
-["w858658877",43.3702,-92.13414,"Fast Stop","","~Cresco","IA"],
-["w858658884",43.37073,-92.13123,"Hy-Vee Gas","","~Cresco","IA"],
-["w858658889",43.37088,-92.12558,"Casey's General Store","","~Cresco","IA"],
-["w859356887",43.4904,-92.35965,"Route 63 Travel Plaza","","~Chester","IA"]
+["n14127200035",43.19863,-92.41719,"A. V. Express","W Weber St & S White Ave","~Alta Vista","IA"],
+["n3048023544",43.06734,-92.32827,"Kwik Star","W Milwaukee St & Klenske Ave","~New Hampton","IA",2],
+["n9984493478",43.37139,-92.11189,"Kwik Star","2nd Ave SE & 1st Ave E","~Cresco","IA"],
+["w1191699380",43.05908,-92.31321,"Kwik Star","E Main St & S Water Ave","~New Hampton","IA"],
+["w1296137905",43.06541,-92.31759,"Casey's General Store","N Linn Ave & W Milwaukee St","~New Hampton","IA",0,"Mo-Su,PH 04:00-22:00"],
+["w846821924",43.07589,-92.31845,"Cenex","N Linn Ave","~New Hampton","IA"],
+["w849898781",43.45003,-92.29703,"Casey's General Store","W Mrill St","~Lime Springs","IA"],
+["w858658877",43.3702,-92.13414,"Fast Stop","2nd Ave SW","~Cresco","IA"],
+["w858658884",43.37073,-92.13123,"Hy-Vee Gas","2nd Ave SW & Stock Ave","~Cresco","IA"],
+["w858658889",43.37088,-92.12558,"Casey's General Store","2nd Ave SW & 3rd Ave SW","~Cresco","IA"],
+["w859356887",43.4904,-92.35965,"Route 63 Travel Plaza","Main St & Market St","~Chester","IA"]
 ]

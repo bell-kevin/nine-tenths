@@ -1,11 +1,11 @@
 [
-["n13443116246",32.24115,-92.71,"","","~Jonesboro","LA"],
-["n13700380602",32.45075,-92.9834,"","","~Bryceland","LA"],
+["n13443116246",32.24115,-92.71,"","E Main St","~Jonesboro","LA"],
+["n13700380602",32.45075,-92.9834,"","LA 9 & State Route 9","~Bryceland","LA"],
 ["n14016486669",32.01491,-92.90788,"The Store of Goldonna","647 Highway 156","Goldonna","LA",1],
-["n1510225441",32.24048,-92.71156,"Circle K","","~Jonesboro","LA",1],
-["n3390174963",32.34884,-92.72142,"","","~Quitman","LA"],
-["n3390290593",32.2555,-92.7233,"Chevron","","~Hodge","LA"],
-["n3390305121",32.22759,-92.70787,"","","~Jonesboro","LA"],
-["n3390305124",32.21906,-92.70926,"Exxon","","~Jonesboro","LA"],
-["n3390374678",32.26264,-92.57578,"Browns Landing","","~Chatham","LA"]
+["n1510225441",32.24048,-92.71156,"Circle K","E Main St & Old Winnfield Rd","~Jonesboro","LA",1],
+["n3390174963",32.34884,-92.72142,"","Quitman Hwy & Mount Olive Rd","~Quitman","LA"],
+["n3390290593",32.2555,-92.7233,"Chevron","Pershing Hwy","~Hodge","LA"],
+["n3390305121",32.22759,-92.70787,"","Old Winnfield Rd","~Jonesboro","LA"],
+["n3390305124",32.21906,-92.70926,"Exxon","S Hudson Ave & Lywanda Dr","~Jonesboro","LA"],
+["n3390374678",32.26264,-92.57578,"Browns Landing","LA 4","~Chatham","LA"]
 ]

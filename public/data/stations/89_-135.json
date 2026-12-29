@@ -1,10 +1,10 @@
 [
-["n3467958732",44.71746,-67.45317,"Irving","","~Machias","ME"],
-["n3468464378",44.73567,-67.39239,"","","~East Machias","ME"],
-["n3468464379",44.79141,-67.17411,"Gulf","","~Whiting","ME"],
-["n3469760785",44.94916,-67.17906,"Irving","","~Pembroke","ME"],
-["n3472235302",44.84092,-67.01505,"Shell","","~Lubec","ME"],
-["n7477424955",44.7019,-67.46856,"Gulf","211 Dublin Street","Machias","ME"],
-["w1323958071",44.71562,-67.4573,"","28 Main Street","Machias","ME"],
-["w1330163569",44.71438,-67.45798,"Shell","","~Machias","ME"]
+["n3467958732",44.71746,-67.45317,"Irving","Main St & Court St","~Machias","ME"],
+["n3468464378",44.73567,-67.39239,"","Main St & Willow St","~East Machias","ME"],
+["n3468464379",44.79141,-67.17411,"Gulf","Route 1 & Lubec Rd","~Whiting","ME"],
+["n3469760785",44.94916,-67.17906,"Irving","US Route 1 & Ayers Junction Rd","~Pembroke","ME"],
+["n3472235302",44.84092,-67.01505,"Shell","County Rd & N Lubec Rd","~Lubec","ME"],
+["n7477424955",44.7019,-67.46856,"Gulf","211 Dublin St","Machias","ME"],
+["w1323958071",44.71562,-67.4573,"","28 Main St","Machias","ME"],
+["w1330163569",44.71438,-67.45798,"Shell","Main St & Colonial Way","~Machias","ME"]
 ]

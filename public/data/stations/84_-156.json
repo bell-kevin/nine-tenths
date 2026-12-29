@@ -1,14 +1,14 @@
 [
-["n12950988102",42.12076,-77.5007,"Jasper Junction Mini Mart","","~Jasper","NY"],
-["n3430035121",42.1713,-77.97839,"Sunoco","","~Scio","NY"],
+["n12950988102",42.12076,-77.5007,"Jasper Junction Mini Mart","State Highway 417 & Preacher Rd","~Jasper","NY"],
+["n3430035121",42.1713,-77.97839,"Sunoco","Main St & Vandermark Rd","~Scio","NY"],
 ["n5419184344",42.14,-77.97624,"Kwik Fill","3283 State Route 19","Wellsville","NY"],
-["n8795802438",42.3216,-77.65848,"Stop and Shop","118 Loder Street","Hornell","NY",1],
-["n8846329117",42.36356,-77.66873,"Marathon","","~North Hornell","NY"],
-["w1027486529",42.31932,-77.66234,"Mobil","","~Hornell","NY"],
-["w552665200",42.35357,-77.65973,"Red Apple Kwik Fill","7270 Seneca Road","Hornell","NY"],
-["w560581020",42.12309,-77.95063,"","","~Wellsville","NY"],
+["n8795802438",42.3216,-77.65848,"Stop and Shop","118 Loder St","Hornell","NY",1],
+["n8846329117",42.36356,-77.66873,"Marathon","Seneca Rd N & State Highway 21","~North Hornell","NY"],
+["w1027486529",42.31932,-77.66234,"Mobil","Crosby St & Mill St","~Hornell","NY"],
+["w552665200",42.35357,-77.65973,"Red Apple Kwik Fill","7270 Seneca Rd","Hornell","NY"],
+["w560581020",42.12309,-77.95063,"","N Main St & E Genesse St","~Wellsville","NY"],
 ["w821686590",42.26641,-77.77769,"Crosby's","916 State Route 244","Alfred Station","NY"],
-["w821686647",42.32297,-77.73582,"7-Eleven","22 Main Street","Almond","NY"],
-["w822655532",42.15445,-77.79473,"","","~Andover","NY"],
-["w822732003",42.39376,-77.69591,"7-Eleven","26 Main Street","Arkport","NY"]
+["w821686647",42.32297,-77.73582,"7-Eleven","22 Main St","Almond","NY"],
+["w822655532",42.15445,-77.79473,"","E Chestnut St & Main St","~Andover","NY"],
+["w822732003",42.39376,-77.69591,"7-Eleven","26 Main St","Arkport","NY"]
 ]

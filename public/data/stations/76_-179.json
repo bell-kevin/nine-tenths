@@ -1,14 +1,14 @@
 [
-["n11413394597",38.09055,-89.05404,"Casey's General Store","","~Sesser","IL"],
-["n12108751817",38.0151,-89.24346,"Casey's General Store","","~Du Quoin","IL"],
-["n12110396502",38.13505,-89.23099,"Casey's General Store","","~Tamaroa","IL"],
-["n12110534332",38.20773,-89.04047,"","","~Waltonville","IL"],
-["n3235453333",38.00297,-89.23575,"","","~Du Quoin","IL"],
-["n4635867082",38.44241,-89.37093,"Kemp's Corner","","~New Minden","IL"],
-["n4635867084",38.38559,-89.37042,"Shell","","~Nashville","IL"],
-["n5447040034",38.37519,-89.37154,"Citgo","","~Nashville","IL"],
-["w1318844986",38.33371,-89.38134,"Casey's General Store","","~Nashville","IL"],
-["w293502634",38.07526,-89.38232,"","","~Pinckneyville","IL"],
-["w293505432",38.08063,-89.39193,"Casey's General Store","","~Pinckneyville","IL"],
-["w697611992",38.34404,-89.38009,"Circle K","150 North Mill Street","Nashville","IL"]
+["n11413394597",38.09055,-89.05404,"Casey's General Store","S Park St & W Mathew St","~Sesser","IL"],
+["n12108751817",38.0151,-89.24346,"Casey's General Store","N Hickory St & W North St","~Du Quoin","IL"],
+["n12110396502",38.13505,-89.23099,"Casey's General Store","S Walnut St & W 2nd South St","~Tamaroa","IL"],
+["n12110534332",38.20773,-89.04047,"","S Hirons St & IL 148","~Waltonville","IL"],
+["n3235453333",38.00297,-89.23575,"","S Washington St & Monroe St","~Du Quoin","IL"],
+["n4635867082",38.44241,-89.37093,"Kemp's Corner","IL 127 & IL 177","~New Minden","IL"],
+["n4635867084",38.38559,-89.37042,"Shell","IL 127","~Nashville","IL"],
+["n5447040034",38.37519,-89.37154,"Citgo","IL 127 & Mockingbird Rd","~Nashville","IL"],
+["w1318844986",38.33371,-89.38134,"Casey's General Store","IL 127 & E Student Dr","~Nashville","IL"],
+["w293502634",38.07526,-89.38232,"","Main St & W Roe St","~Pinckneyville","IL"],
+["w293505432",38.08063,-89.39193,"Casey's General Store","Kennedy Dr & W Water St","~Pinckneyville","IL"],
+["w697611992",38.34404,-89.38009,"Circle K","150 N Mill St","Nashville","IL"]
 ]

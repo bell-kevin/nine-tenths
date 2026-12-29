@@ -1,10 +1,10 @@
 [
-["n12813421822",21.97097,-159.37664,"Arco","","~Puhi","HI"],
-["n2910438247",21.97457,-159.36812,"Chevron","","~Lihue","HI"],
-["n4908304522",21.90355,-159.46652,"Chevron","","~Koloa","HI"],
-["n5541677516",21.97995,-159.36822,"Texaco","","~Lihue","HI"],
-["n5541677585",21.99484,-159.35382,"Shell","","~Hanamaulu","HI"],
-["n5541678484",21.96676,-159.39536,"Shell","","~Puhi","HI"],
-["w1462004975",21.96962,-159.38663,"Texaco","","~Puhi","HI"],
-["w327315316",21.96738,-159.38316,"Costco Gasoline","Nuhou Road","Lihue","HI"]
+["n12813421822",21.97097,-159.37664,"Arco","Kukui Grove St & Haleko Rd","~Puhi","HI"],
+["n2910438247",21.97457,-159.36812,"Chevron","Rice St & Waa Rd","~Lihue","HI"],
+["n4908304522",21.90355,-159.46652,"Chevron","Poipu Rd & Koloa Rd","~Koloa","HI"],
+["n5541677516",21.97995,-159.36822,"Texaco","Kuhio Hwy & Poinciana St","~Lihue","HI"],
+["n5541677585",21.99484,-159.35382,"Shell","Kuhio Hwy & Hoohana St","~Hanamaulu","HI"],
+["n5541678484",21.96676,-159.39536,"Shell","Kaumualiʻi Hwy & Puhi Rd","~Puhi","HI"],
+["w1462004975",21.96962,-159.38663,"Texaco","Kaumualiʻi Hwy & Kolopa St","~Puhi","HI"],
+["w327315316",21.96738,-159.38316,"Costco Gasoline","Nuhou Rd","Lihue","HI"]
 ]

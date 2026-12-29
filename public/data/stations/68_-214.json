@@ -1,11 +1,11 @@
 [
-["w112268708",34.07261,-106.89311,"Alon","1104 California Street","Socorro","NM"],
-["w133943432",34.07262,-106.89375,"Exxon","","~Socorro","NM"],
-["w133943437",34.0715,-106.89367,"Chevron","","~Socorro","NM"],
-["w203686937",34.15745,-106.92023,"","","~Lemitar","NM"],
-["w203686940",34.15712,-106.91989,"Phillips 66","","~Lemitar","NM"],
-["w271395537",34.04501,-106.89177,"Chevron","1007 California Street","Socorro","NM"],
+["w112268708",34.07261,-106.89311,"Alon","1104 California St","Socorro","NM"],
+["w133943432",34.07262,-106.89375,"Exxon","California St & Frontage Road 2040","~Socorro","NM"],
+["w133943437",34.0715,-106.89367,"Chevron","California St & Francisco de Avondo","~Socorro","NM"],
+["w203686937",34.15745,-106.92023,"","Lemitar Frontage Rd","~Lemitar","NM"],
+["w203686940",34.15712,-106.91989,"Phillips 66","Lemitar Frontage Rd & Frontage Rd","~Lemitar","NM"],
+["w271395537",34.04501,-106.89177,"Chevron","1007 California St","Socorro","NM"],
 ["w438929025",34.0477,-106.89183,"Shell","924 S Highway 85","Socorro","NM"],
-["w438929028",34.04907,-106.89217,"Conoco","721 California Street","Socorro","NM"],
-["w554343119",34.06715,-106.89311,"Valero","907 California Street","Socorro","NM"]
+["w438929028",34.04907,-106.89217,"Conoco","721 California St","Socorro","NM"],
+["w554343119",34.06715,-106.89311,"Valero","907 California St","Socorro","NM"]
 ]

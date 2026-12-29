@@ -1,14 +1,14 @@
 [
-["n2587453643",43.79724,-99.33852,"Sinclair","","~Chamberlain","SD"],
-["n2587459716",43.80966,-99.33157,"Ron's Service","","~Chamberlain","SD"],
-["n2587468287",43.81143,-99.33115,"Bottle Shop","","~Chamberlain","SD"],
-["n2587503100",43.77331,-99.31204,"Cenex","","~Chamberlain","SD"],
-["n2587515832",43.78652,-99.31283,"Amoco","","~Chamberlain","SD"],
-["n2587515834",43.76823,-99.31259,"Speedway","","~Chamberlain","SD"],
-["n2589808750",43.80983,-99.33291,"Cruzer's Pit Stop","","~Chamberlain","SD"],
-["n2589808756",43.81798,-99.32663,"North Park C-Store","","~Chamberlain","SD"],
-["n2591098153",43.80289,-99.39447,"Phillips 66","100 East Highway 16","Oacoma","SD"],
-["n2591098155",43.80295,-99.38409,"Clark","","~Oacoma","SD"],
-["w494800135",43.80876,-99.32997,"Casey's General Store","","~Chamberlain","SD"],
-["w497042700",43.80203,-99.39404,"Shell","","~Oacoma","SD"]
+["n2587453643",43.79724,-99.33852,"Sinclair","Lakeview Heights & S Main St","~Chamberlain","SD"],
+["n2587459716",43.80966,-99.33157,"Ron's Service","W King St & S Main St","~Chamberlain","SD"],
+["n2587468287",43.81143,-99.33115,"Bottle Shop","N Courtland St & W Lawler Ave","~Chamberlain","SD"],
+["n2587503100",43.77331,-99.31204,"Cenex","E King St & E 249th St","~Chamberlain","SD"],
+["n2587515832",43.78652,-99.31283,"Amoco","E King St","~Chamberlain","SD"],
+["n2587515834",43.76823,-99.31259,"Speedway","E King St & W 249th St","~Chamberlain","SD"],
+["n2589808750",43.80983,-99.33291,"Cruzer's Pit Stop","W King St & S Courtland St","~Chamberlain","SD"],
+["n2589808756",43.81798,-99.32663,"North Park C-Store","N Main St & E G St","~Chamberlain","SD"],
+["n2591098153",43.80289,-99.39447,"Phillips 66","100 E Highway 16","Oacoma","SD"],
+["n2591098155",43.80295,-99.38409,"Clark","E SD Highway 16 & Emmett Ave","~Oacoma","SD"],
+["w494800135",43.80876,-99.32997,"Casey's General Store","E King St & S Sanborn St","~Chamberlain","SD"],
+["w497042700",43.80203,-99.39404,"Shell","E SD Highway 16 & N Dougan Ave","~Oacoma","SD"]
 ]

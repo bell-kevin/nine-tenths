@@ -1,13 +1,13 @@
 [
-["n10001760441",33.85006,-82.74354,"Citgo","","~Tignall","GA"],
-["n10097980053",33.53251,-82.9103,"BP","","~Crawfordville","GA"],
-["n11794021438",33.73767,-82.74929,"","","~Washington","GA"],
-["n12899643434",33.50492,-82.50266,"Circle K","","~Thomson","GA"],
-["n12899643445",33.50682,-82.50234,"Chevron","","~Thomson","GA"],
-["w1078576085",33.50971,-82.50297,"BP","","~Thomson","GA"],
-["w1078576092",33.50848,-82.50231,"RaceWay","","~Thomson","GA"],
-["w1194852333",33.51318,-82.50289,"Sprint","","~Thomson","GA"],
-["w1444304605",33.50917,-82.50297,"76","","~Thomson","GA"],
+["n10001760441",33.85006,-82.74354,"Citgo","Tignall Rd","~Tignall","GA"],
+["n10097980053",33.53251,-82.9103,"BP","GA 22","~Crawfordville","GA"],
+["n11794021438",33.73767,-82.74929,"","N Mercer St & US 78 BUS","~Washington","GA"],
+["n12899643434",33.50492,-82.50266,"Circle K","Washington Rd & Westwood Dr NW","~Thomson","GA"],
+["n12899643445",33.50682,-82.50234,"Chevron","Washington Rd","~Thomson","GA"],
+["w1078576085",33.50971,-82.50297,"BP","Washington Rd & Bordeaux Dr NW","~Thomson","GA"],
+["w1078576092",33.50848,-82.50231,"RaceWay","Washington Rd & Dallas Dr NE","~Thomson","GA"],
+["w1194852333",33.51318,-82.50289,"Sprint","Washington Rd","~Thomson","GA"],
+["w1444304605",33.50917,-82.50297,"76","Washington Rd & Bordeaux Dr NW","~Thomson","GA"],
 ["w225050855",33.51416,-82.5041,"Love's","","~Thomson","GA"],
-["w225050857",33.51422,-82.50319,"Love's","","~Thomson","GA",1]
+["w225050857",33.51422,-82.50319,"Love's","Washington Rd","~Thomson","GA",1]
 ]

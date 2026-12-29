@@ -1,9 +1,9 @@
 [
-["n10266828181",31.50703,-87.38863,"","","~Monroeville","AL"],
-["n13908549870",31.51179,-87.31728,"","","~Monroeville","AL"],
-["w1070373287",31.52274,-87.32366,"Cannon Oil","","~Monroeville","AL"],
-["w1070373289",31.52283,-87.32318,"","","~Monroeville","AL"],
-["w1070373426",31.50368,-87.31804,"","","~Monroeville","AL"],
-["w1206738775",31.52961,-87.32473,"Chevron","","~Monroeville","AL",1],
-["w1525956714",31.51612,-87.49639,"Chevron","","~Frisco City","AL"]
+["n10266828181",31.50703,-87.38863,"","AL 47 & Old Salem Creek Rd","~Monroeville","AL"],
+["n13908549870",31.51179,-87.31728,"","AL 21 Bypass & Pike St","~Monroeville","AL"],
+["w1070373287",31.52274,-87.32366,"Cannon Oil","S Alabama Ave & Oak St","~Monroeville","AL"],
+["w1070373289",31.52283,-87.32318,"","S Alabama Ave & Ivy St","~Monroeville","AL"],
+["w1070373426",31.50368,-87.31804,"","AL 21 Bypass & S Alabama Ave","~Monroeville","AL"],
+["w1206738775",31.52961,-87.32473,"Chevron","N Mount Pleasant Ave & Lula St","~Monroeville","AL",1],
+["w1525956714",31.51612,-87.49639,"Chevron","US 84 & Dales Ferry Rd","~Frisco City","AL"]
 ]

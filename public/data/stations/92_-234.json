@@ -1,12 +1,12 @@
 [
-["n1448533373",46.39874,-116.99779,"Safeway","2330 Nez Perce Drive","~Lewiston","ID"],
-["n8382050718",46.2397,-116.62433,"","","~Winchester","ID"],
-["w1184525447",46.37948,-116.97497,"Maverik","","~Lewiston","ID"],
-["w1184664355",46.38174,-116.97722,"","","~Lewiston","ID"],
-["w1184845346",46.3839,-116.98148,"Chevron","","~Lewiston","ID"],
-["w1184884714",46.38974,-116.98946,"Sinclair","","~Lewiston","ID"],
-["w1241766379",46.4304,-116.98568,"","","~Lewiston","ID"],
-["w875853879",46.40761,-116.80218,"Valley Gas","","~Lapwai","ID"],
-["w884022113",46.23991,-116.58235,"","","~Winchester","ID"],
-["w975338793",46.43412,-116.91156,"Conoco","","~Lewiston","ID"]
+["n1448533373",46.39874,-116.99779,"Safeway","2330 Nez Perce Dr","~Lewiston","ID"],
+["n8382050718",46.2397,-116.62433,"","Joseph Ave & Camas St","~Winchester","ID"],
+["w1184525447",46.37948,-116.97497,"Maverik","Thain Rd & 11th St","~Lewiston","ID"],
+["w1184664355",46.38174,-116.97722,"","Thain Rd & Linden Ave","~Lewiston","ID"],
+["w1184845346",46.3839,-116.98148,"Chevron","Thain Rd & 10th St","~Lewiston","ID"],
+["w1184884714",46.38974,-116.98946,"Sinclair","Thain Rd & 8th St C","~Lewiston","ID"],
+["w1241766379",46.4304,-116.98568,"","Nez Perce National Historic Trail & Frontage Rd","~Lewiston","ID"],
+["w875853879",46.40761,-116.80218,"Valley Gas","Nez Perce National Historic Trail & Main St N","~Lapwai","ID"],
+["w884022113",46.23991,-116.58235,"","US 95 Business & Nez Perce National Historic Trail","~Winchester","ID"],
+["w975338793",46.43412,-116.91156,"Conoco","Nez Perce Rd & Nez Perce National Historic Trail","~Lewiston","ID"]
 ]

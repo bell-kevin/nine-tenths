@@ -1,7 +1,7 @@
 [
-["n1299955095",22.21343,-159.47433,"Chevron","5-4280 Kuhio Highway","Princeville","HI"],
-["n4763013844",22.20749,-159.41169,"Shell","","~Kilauea","HI"],
-["w100759956",22.06599,-159.31906,"Chevron","","~Wailua","HI"],
-["w100759958",22.06947,-159.31981,"Shell","","~Wailua","HI"],
-["w499415379",22.05143,-159.33372,"Shell","","~Wailua","HI",2]
+["n1299955095",22.21343,-159.47433,"Chevron","5-4280 Kuhio Hwy","Princeville","HI"],
+["n4763013844",22.20749,-159.41169,"Shell","Kuhio Hwy & Kolo Rd","~Kilauea","HI"],
+["w100759956",22.06599,-159.31906,"Chevron","Kuhio Hwy & Keaka Rd","~Wailua","HI"],
+["w100759958",22.06947,-159.31981,"Shell","Kuhio Hwy & Kaloloku Rd","~Wailua","HI"],
+["w499415379",22.05143,-159.33372,"Shell","Kuhio Hwy & Papaloa Rd","~Wailua","HI",2]
 ]

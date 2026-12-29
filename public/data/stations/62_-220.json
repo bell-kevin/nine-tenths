@@ -1,14 +1,14 @@
 [
-["n13444771778",31.33753,-109.55922,"Shell","","Douglas","AZ"],
-["n1812916824",31.44433,-109.9235,"Circle K","","~Bisbee","AZ"],
-["n6970637811",31.33904,-109.55864,"Chevron","","~Pirtleville","AZ"],
-["n6970637823",31.34289,-109.55803,"Circle K","","~Pirtleville","AZ"],
-["n6970637824",31.35034,-109.56043,"Speedway","101 East 16th Street","Douglas","AZ"],
-["n6970637835",31.35298,-109.54563,"Speedway","1060 18th Street","Douglas","AZ"],
-["n6970637840",31.34467,-109.5459,"Conoco","1050 East 10th Street","Douglas","AZ"],
-["n9159799968",31.3442,-109.53354,"Speedway","1807 East 10th Street","Douglas","AZ"],
-["n9160953524",31.40218,-109.91828,"Speedway","906 West Highway 92","Bisbee","AZ"],
-["w315620369",31.41122,-109.8786,"Conoco","","~Bisbee","AZ"],
-["w734701051",31.39712,-109.92891,"","","~Bisbee","AZ"],
-["w734701056",31.39842,-109.92638,"","","~Bisbee","AZ"]
+["n13444771778",31.33753,-109.55922,"Shell","Pan-American Ave & 3rd St","Douglas","AZ"],
+["n1812916824",31.44433,-109.9235,"Circle K","Tombstone Canyon Rd & Art Ave","~Bisbee","AZ"],
+["n6970637811",31.33904,-109.55864,"Chevron","5th St & Pan-American Ave","~Pirtleville","AZ"],
+["n6970637823",31.34289,-109.55803,"Circle K","Pan-American Ave & 8th St","~Pirtleville","AZ"],
+["n6970637824",31.35034,-109.56043,"Speedway","101 E 16th St","Douglas","AZ"],
+["n6970637835",31.35298,-109.54563,"Speedway","1060 18th St","Douglas","AZ"],
+["n6970637840",31.34467,-109.5459,"Conoco","1050 E 10th St","Douglas","AZ"],
+["n9159799968",31.3442,-109.53354,"Speedway","1807 E 10th St","Douglas","AZ"],
+["n9160953524",31.40218,-109.91828,"Speedway","906 W Highway 92","Bisbee","AZ"],
+["w315620369",31.41122,-109.8786,"Conoco","Ruppe Ave & S Arizona St","~Bisbee","AZ"],
+["w734701051",31.39712,-109.92891,"","Sierra Vista–Bisbee Hwy & Greenlee Dr","~Bisbee","AZ"],
+["w734701056",31.39842,-109.92638,"","Sierra Vista–Bisbee Hwy & Navajo Dr","~Bisbee","AZ"]
 ]

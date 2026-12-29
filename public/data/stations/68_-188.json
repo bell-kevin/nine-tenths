@@ -1,10 +1,10 @@
 [
-["n11133375823",34.0318,-93.50678,"","","~Delight","AR"],
-["n11143451797",34.3222,-93.55049,"Valero","","~Glenwood","AR"],
-["n11144447561",34.07046,-93.68863,"Exxon","","~Murfreesboro","AR"],
-["n1937981877",34.32644,-93.55141,"Exxon","","~Glenwood","AR"],
-["n1937981883",34.32798,-93.53522,"Shell","","~Glenwood","AR"],
-["n1938122757",34.45401,-93.67948,"","","~Norman","AR"],
-["n1938122764",34.45445,-93.6798,"","","~Norman","AR"],
-["w1595181002",34.06729,-93.68979,"E-Z Mart","807 North Washington Avenue","Murfreesboro","AR"]
+["n11133375823",34.0318,-93.50678,"","Antioch St & Michigan St","~Delight","AR"],
+["n11143451797",34.3222,-93.55049,"Valero","Elm St & US 70","~Glenwood","AR"],
+["n11144447561",34.07046,-93.68863,"Exxon","E 13th St & Park St","~Murfreesboro","AR"],
+["n1937981877",34.32644,-93.55141,"Exxon","N 1st St & Broadway St","~Glenwood","AR"],
+["n1937981883",34.32798,-93.53522,"Shell","US 70 & Steve Baker Rd","~Glenwood","AR"],
+["n1938122757",34.45401,-93.67948,"","E Main St & Thomas St","~Norman","AR"],
+["n1938122764",34.45445,-93.6798,"","E Main St & Golf Course Rd","~Norman","AR"],
+["w1595181002",34.06729,-93.68979,"E-Z Mart","807 N Washington Ave","Murfreesboro","AR"]
 ]

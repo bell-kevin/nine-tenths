@@ -1,13 +1,13 @@
 [
-["n13340662334",37.34015,-95.24238,"Casey's General Store","","~Parsons","KS"],
-["n1388181220",37.49365,-95.47089,"Shell","","~Thayer","KS"],
-["n1388186433",37.36462,-95.25795,"Shell","","~Parsons","KS"],
-["n1671373832",37.33274,-95.25945,"Phillips 66","","~Parsons","KS",1],
-["n1798886738",37.34005,-95.2851,"Pump 'N Pete's","","~Parsons","KS"],
-["n1798886745",37.33961,-95.28518,"Pump 'N Pete's","","~Parsons","KS"],
+["n13340662334",37.34015,-95.24238,"Casey's General Store","Main St","~Parsons","KS"],
+["n1388181220",37.49365,-95.47089,"Shell","US 169 & Watermelon St","~Thayer","KS"],
+["n1388186433",37.36462,-95.25795,"Shell","Osborne Rd","~Parsons","KS"],
+["n1671373832",37.33274,-95.25945,"Phillips 66","S 16th St & Thornton Ave","~Parsons","KS",1],
+["n1798886738",37.34005,-95.2851,"Pump 'N Pete's","Main St & S 32nd St","~Parsons","KS"],
+["n1798886745",37.33961,-95.28518,"Pump 'N Pete's","S 32nd St & Main St","~Parsons","KS"],
 ["n1799573556",37.36465,-95.25714,"","","~Parsons","KS"],
-["w1204802464",37.34041,-95.01393,"Phillips 66","","~McCune","KS"],
-["w479424288",37.03733,-95.09839,"","","~Chetopa","KS"],
-["w479424300",37.0366,-95.08568,"Jumpstart","","~Chetopa","KS"],
-["w945907139",37.34034,-95.25728,"","","~Parsons","KS"]
+["w1204802464",37.34041,-95.01393,"Phillips 66","24000 Road & Hickory St","~McCune","KS"],
+["w479424288",37.03733,-95.09839,"","US 59 & 10th St","~Chetopa","KS"],
+["w479424300",37.0366,-95.08568,"Jumpstart","3rd St & Maple St","~Chetopa","KS"],
+["w945907139",37.34034,-95.25728,"","Main St & S 15th St","~Parsons","KS"]
 ]

@@ -1,14 +1,14 @@
 [
-["n14212468178",39.26296,-114.85683,"","","~Ely","NV"],
-["n2565723964",39.40563,-114.77869,"","","~McGill","NV"],
-["n8316417842",39.24431,-114.87006,"Sinclair","","~Ely","NV",0,"Mo-Su,PH 12:00+"],
-["n9833627805",39.25766,-114.86037,"Mobil","1490 East Aultman Street","Ely","NV",2],
-["w436552093",39.24918,-114.88651,"Shell","1100 Aultman Street","Ely","NV",0,"Mo-Su 12:00-12:00"],
-["w436683555",39.25507,-114.86973,"Shell","909 Aultman Street","Ely","NV"],
-["w436683573",39.25722,-114.86329,"Chevron","1301 Aultman Street","Ely","NV"],
-["w436686270",39.23542,-114.86441,"Chevron","963 South Pioche Highway","Ely","NV",2],
-["w436686274",39.23563,-114.86376,"","","~Ely","NV"],
-["w894694544",39.24158,-114.8692,"Love's","","~Ely","NV",1],
-["w934096639",39.24383,-114.86874,"Shell","1670 Great Basin Boulevard","Ely","NV",3],
-["w934096646",39.24342,-114.86837,"Shell","1670 Great Basin Boulevard","Ely","NV",3]
+["n14212468178",39.26296,-114.85683,"","Aultman St & Golf Course Dr","~Ely","NV"],
+["n2565723964",39.40563,-114.77869,"","N 4th St & N Fifth St","~McGill","NV"],
+["n8316417842",39.24431,-114.87006,"Sinclair","Great Basin Blvd & Bristlecone Ave","~Ely","NV",0,"Mo-Su,PH 12:00+"],
+["n9833627805",39.25766,-114.86037,"Mobil","1490 E Aultman St","Ely","NV",2],
+["w436552093",39.24918,-114.88651,"Shell","1100 Aultman St","Ely","NV",0,"Mo-Su 12:00-12:00"],
+["w436683555",39.25507,-114.86973,"Shell","909 Aultman St","Ely","NV"],
+["w436683573",39.25722,-114.86329,"Chevron","1301 Aultman St","Ely","NV"],
+["w436686270",39.23542,-114.86441,"Chevron","963 S Pioche Hwy","Ely","NV",2],
+["w436686274",39.23563,-114.86376,"","Great Basin Hwy","~Ely","NV"],
+["w894694544",39.24158,-114.8692,"Love's","Great Basin Blvd & Pinion Rd","~Ely","NV",1],
+["w934096639",39.24383,-114.86874,"Shell","1670 Great Basin Blvd","Ely","NV",3],
+["w934096646",39.24342,-114.86837,"Shell","1670 Great Basin Blvd","Ely","NV",3]
 ]

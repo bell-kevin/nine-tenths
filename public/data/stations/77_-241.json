@@ -1,10 +1,10 @@
 [
-["n1379256765",38.81445,-120.37433,"","","~Pollock Pines","CA"],
-["n1929121204",38.70288,-120.07329,"Kirkwood Station","","~Kirkwood","CA"],
-["w1077582007",38.85693,-120.01203,"Shell","","~Meyers","CA"],
-["w1284652334",38.76861,-120.31488,"76","","~Pollock Pines","CA"],
-["w222790949",38.90889,-120.00246,"Mobil","","~South Lake Tahoe","CA"],
-["w223413272",38.91583,-120.00693,"Swiss Mart Food and Gas","","~South Lake Tahoe","CA"],
-["w235418534",38.85577,-120.01404,"Chevron","","~Meyers","CA"],
-["w777761883",38.9125,-120.00467,"Raley's aisle 1","","~South Lake Tahoe","CA"]
+["n1379256765",38.81445,-120.37433,"","Ice House Rd","~Pollock Pines","CA"],
+["n1929121204",38.70288,-120.07329,"Kirkwood Station","CA 88","~Kirkwood","CA"],
+["w1077582007",38.85693,-120.01203,"Shell","Apache Ave & Route 50","~Meyers","CA"],
+["w1284652334",38.76861,-120.31488,"76","Route 50 & Road To Mandalay","~Pollock Pines","CA"],
+["w222790949",38.90889,-120.00246,"Mobil","Emerald Bay Rd","~South Lake Tahoe","CA"],
+["w223413272",38.91583,-120.00693,"Swiss Mart Food and Gas","Emerald Bay Rd & 5th St","~South Lake Tahoe","CA"],
+["w235418534",38.85577,-120.01404,"Chevron","Route 50","~Meyers","CA"],
+["w777761883",38.9125,-120.00467,"Raley's aisle 1","Emerald Bay Rd & Lake Tahoe Blvd","~South Lake Tahoe","CA"]
 ]

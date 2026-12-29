@@ -1,8 +1,8 @@
 [
-["w1133559930",30.41761,-99.67222,"Valero","","~Junction","TX"],
-["w682345759",30.48951,-99.77157,"Alon","","~Junction","TX"],
-["w682753816",30.49587,-99.77836,"Conoco","","~Junction","TX"],
-["w682753821",30.49439,-99.77799,"Alon","","~Junction","TX"],
-["w682765782",30.49382,-99.74902,"Sunoco","","~Junction","TX"],
-["w692835187",30.48913,-99.77215,"Exxon","","~Junction","TX"]
+["w1133559930",30.41761,-99.67222,"Valero","S Segovia Access Rd & E FM 2169","~Junction","TX"],
+["w682345759",30.48951,-99.77157,"Alon","Main St & N 11th St","~Junction","TX"],
+["w682753816",30.49587,-99.77836,"Conoco","Main St & Hickory St","~Junction","TX"],
+["w682753821",30.49439,-99.77799,"Alon","Main St & Holt Smith St","~Junction","TX"],
+["w682765782",30.49382,-99.74902,"Sunoco","Morales St & Martinez St","~Junction","TX"],
+["w692835187",30.48913,-99.77215,"Exxon","Main St & N 11th St","~Junction","TX"]
 ]

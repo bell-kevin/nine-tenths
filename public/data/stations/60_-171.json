@@ -1,15 +1,15 @@
 [
-["n11304504331",30.4334,-85.42809,"Valero","","~Panama City","FL"],
-["n11304504345",30.3664,-85.43852,"Chevron","","~Panama City","FL"],
-["n12687067875",30.43371,-85.42857,"","","~Panama City","FL"],
+["n11304504331",30.4334,-85.42809,"Valero","US 231","~Panama City","FL"],
+["n11304504345",30.3664,-85.43852,"Chevron","US 231 & E Highway 388","~Panama City","FL"],
+["n12687067875",30.43371,-85.42857,"","US 231","~Panama City","FL"],
 ["n2508814136",30.45217,-85.05479,"Big Bend Sporting Goods","1407","~Blountstown","FL"],
 ["n2508884733",30.45229,-85.04777,"Sunoco","17881","~Blountstown","FL"],
-["n2508884734",30.4546,-85.04517,"Texaco","17590 North Pear Street","~Blountstown","FL"],
-["n2508884736",30.44328,-85.05749,"Quick Pic","19937 West Central Ave","~Blountstown","FL"],
-["n2508884737",30.44336,-85.05802,"Chevron","19895 West Central Ave","~Blountstown","FL"],
-["n2508884739",30.44358,-85.06433,"Sunoco","19545 West Central Avenue","~Blountstown","FL"],
-["n2508884741",30.44283,-85.04018,"Chevron","20961 East Central Avenue","~Blountstown","FL"],
-["n3255908974",30.1565,-85.20969,"","","~Wewahitchka","FL"],
-["n8765061703",30.40633,-85.43194,"","","~Panama City","FL"],
-["w980607835",30.44352,-85.04962,"Texaco","20406 West Central Ave","Blountstown","FL"]
+["n2508884734",30.4546,-85.04517,"Texaco","17590 N Pear St","~Blountstown","FL"],
+["n2508884736",30.44328,-85.05749,"Quick Pic","19937 W Central Ave","~Blountstown","FL"],
+["n2508884737",30.44336,-85.05802,"Chevron","19895 W Central Ave","~Blountstown","FL"],
+["n2508884739",30.44358,-85.06433,"Sunoco","19545 W Central Ave","~Blountstown","FL"],
+["n2508884741",30.44283,-85.04018,"Chevron","20961 E Central Ave","~Blountstown","FL"],
+["n3255908974",30.1565,-85.20969,"","N 2nd St & Stone Mill Creek Rd","~Wewahitchka","FL"],
+["n8765061703",30.40633,-85.43194,"","US 231 & E Linger Longer Rd","~Panama City","FL"],
+["w980607835",30.44352,-85.04962,"Texaco","20406 W Central Ave","Blountstown","FL"]
 ]

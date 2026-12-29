@@ -1,8 +1,8 @@
 [
-["w1449298841",47.4367,-114.17217,"","","~Charlo","MT"],
-["w279109210",47.00345,-114.47981,"independent","","~Alberton","MT",1],
-["w449496090",47.01521,-114.23146,"Conoco","","~Frenchtown","MT",1],
-["w707072837",47.16368,-114.08672,"Conoco","","~Arlee","MT"],
-["w897654430",47.01534,-114.22842,"","","~Frenchtown","MT"],
-["w993565248",47.32095,-114.09954,"Cenex","","~St. Ignatius","MT"]
+["w1449298841",47.4367,-114.17217,"","Main St N & 1st St E","~Charlo","MT"],
+["w279109210",47.00345,-114.47981,"independent","Railroad Ave & 4th St N","~Alberton","MT",1],
+["w449496090",47.01521,-114.23146,"Conoco","Beckwith St & Demer St","~Frenchtown","MT",1],
+["w707072837",47.16368,-114.08672,"Conoco","Culloyah St & US 93","~Arlee","MT"],
+["w897654430",47.01534,-114.22842,"","Beckwith St","~Frenchtown","MT"],
+["w993565248",47.32095,-114.09954,"Cenex","Mountain View Dr & Six Tracts Way","~St. Ignatius","MT"]
 ]

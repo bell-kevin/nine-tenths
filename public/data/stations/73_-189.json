@@ -1,15 +1,15 @@
 [
-["n12249875115",36.87993,-94.42907,"","","~Neosho","MO"],
+["n12249875115",36.87993,-94.42907,"","I 49 Business","~Neosho","MO"],
 ["n12249875116",36.87905,-94.42915,"","","~Neosho","MO"],
-["n1388673510",36.96877,-94.43179,"Phillips 66","","~Saginaw","MO",1],
-["n1388698495",36.50426,-94.27695,"Phillips 66","","~Bella Vista","MO"],
-["n1388698497",36.50364,-94.27779,"Shell","","~Bella Vista","MO"],
-["w1028843522",36.74538,-94.41616,"Casey's General Store","","~Goodman","MO"],
-["w1028843523",36.74473,-94.41604,"","","~Goodman","MO"],
-["w1224790349",36.83614,-94.39467,"","","~Neosho","MO"],
-["w1224803364",36.84127,-94.40927,"Kum & Go","","~Neosho","MO"],
-["w1230544372",36.84054,-94.39467,"Murphy USA","3022 Lusk Drive","Neosho","MO"],
-["w395713277",36.66935,-94.44168,"","","~Anderson","MO"],
-["w395713279",36.66104,-94.44326,"","","~Anderson","MO"],
-["w577878612",36.50825,-94.28,"Walmart","342 Commercial Drive","Pineville","MO",1]
+["n1388673510",36.96877,-94.43179,"Phillips 66","Gateway Dr & Trout Farm Rd","~Saginaw","MO",1],
+["n1388698495",36.50426,-94.27695,"Phillips 66","US Highway 71 & MO OO","~Bella Vista","MO"],
+["n1388698497",36.50364,-94.27779,"Shell","US Highway 71 & MO OO","~Bella Vista","MO"],
+["w1028843522",36.74538,-94.41616,"Casey's General Store","W Garner Ave & MO 59","~Goodman","MO"],
+["w1028843523",36.74473,-94.41604,"","MO 59 & W Garner Ave","~Goodman","MO"],
+["w1224790349",36.83614,-94.39467,"","I 49 Business & Industrial Dr","~Neosho","MO"],
+["w1224803364",36.84127,-94.40927,"Kum & Go","US 60 & Kodiak Rd","~Neosho","MO"],
+["w1230544372",36.84054,-94.39467,"Murphy USA","3022 Lusk Dr","Neosho","MO"],
+["w395713277",36.66935,-94.44168,"","US 71 Business","~Anderson","MO"],
+["w395713279",36.66104,-94.44326,"","US 71 Business & Park St","~Anderson","MO"],
+["w577878612",36.50825,-94.28,"Walmart","342 Commercial Dr","Pineville","MO",1]
 ]

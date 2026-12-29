@@ -1,8 +1,8 @@
 [
-["n3467955846",44.64189,-67.76373,"Citgo","","~Columbia","ME"],
-["n3467962336",44.62025,-67.79885,"Irving","","~Harrington","ME"],
-["n3472102020",44.51053,-67.95187,"Sunoco","","~Steuben","ME"],
-["n3472102953",44.53794,-67.88131,"Millbridge Gulf","","~Milbridge","ME"],
-["n3472125535",44.5334,-67.59672,"","","~Jonesport","ME"],
-["w1191422618",44.64924,-67.70927,"Shell","","~Columbia Falls","ME"]
+["n3467955846",44.64189,-67.76373,"Citgo","Route 1 & Addison Rd","~Columbia","ME"],
+["n3467962336",44.62025,-67.79885,"Irving","Main St","~Harrington","ME"],
+["n3472102020",44.51053,-67.95187,"Sunoco","US Highway 1","~Steuben","ME"],
+["n3472102953",44.53794,-67.88131,"Millbridge Gulf","Main St & Water St","~Milbridge","ME"],
+["n3472125535",44.5334,-67.59672,"","Main St & Cranberry Ln","~Jonesport","ME"],
+["w1191422618",44.64924,-67.70927,"Shell","Route 1","~Columbia Falls","ME"]
 ]

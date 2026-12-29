@@ -1,11 +1,11 @@
 [
-["n11341723072",39.03747,-92.27014,"MFA Oil","7701 Roanoke Drive","Columbia","MO"],
-["n11341732642",39.01509,-92.32256,"Flying Tiger Convenience Store","1210 East Prathersville Road","Columbia","MO"],
-["n12292242924",39.43535,-92.43272,"","","~Moberly","MO"],
-["n13978124932",39.11697,-92.22021,"","","~Hallsville","MO"],
-["n1829826678",39.08474,-92.33182,"Sinclair","","~Hallsville","MO"],
-["n189113953",39.05297,-92.33168,"Phillips 66","520 East Hinton Road","Columbia","MO"],
-["w1474555556",39.39459,-92.41109,"MFA Oil","1750 East Urbandale Drive","Moberly","MO",1],
-["w678893181",39.44609,-92.42032,"Murphy USA","","~Moberly","MO"],
-["w888735207",39.21111,-92.13451,"Sinclair","327 East Singleton Street","Centralia","MO"]
+["n11341723072",39.03747,-92.27014,"MFA Oil","7701 Roanoke Dr","Columbia","MO"],
+["n11341732642",39.01509,-92.32256,"Flying Tiger Convenience Store","1210 E Prathersville Rd","Columbia","MO"],
+["n12292242924",39.43535,-92.43272,"","N Morley St & Austin St","~Moberly","MO"],
+["n13978124932",39.11697,-92.22021,"","MO 124 & MO OO","~Hallsville","MO"],
+["n1829826678",39.08474,-92.33182,"Sinclair","E Dripping Springs Rd","~Hallsville","MO"],
+["n189113953",39.05297,-92.33168,"Phillips 66","520 E Hinton Rd","Columbia","MO"],
+["w1474555556",39.39459,-92.41109,"MFA Oil","1750 E Urbandale Dr","Moberly","MO",1],
+["w678893181",39.44609,-92.42032,"Murphy USA","US 24 & Outer Rd","~Moberly","MO"],
+["w888735207",39.21111,-92.13451,"Sinclair","327 E Singleton St","Centralia","MO"]
 ]

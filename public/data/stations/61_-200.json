@@ -1,14 +1,14 @@
 [
-["w1133581412",30.50727,-99.77641,"Exxon","","~Junction","TX"],
-["w1133980548",30.93965,-99.78294,"Valero","","~Menard","TX"],
-["w192667588",30.93651,-99.78255,"Pic-N-Pac","","~Menard","TX"],
-["w691257011",30.5069,-99.77605,"Phillips 66","","~Junction","TX"],
-["w842829884",30.50931,-99.77315,"Shell","","~Junction","TX"],
-["w842829885",30.50941,-99.7726,"Shell","","~Junction","TX"],
-["w842829887",30.50939,-99.77401,"Chevron","","~Junction","TX"],
-["w842829890",30.51067,-99.77251,"Alon","","~Junction","TX"],
-["w843261061",30.90889,-99.78811,"Alon","","~Menard","TX"],
-["w843261091",30.91374,-99.78769,"Phillips 66","","~Menard","TX"],
-["w995768099",30.50606,-99.77674,"Pilot","","~Junction","TX"],
-["w995768100",30.50552,-99.77692,"Pilot","","~Junction","TX"]
+["w1133581412",30.50727,-99.77641,"Exxon","N Main St & Dos Rios Dr","~Junction","TX"],
+["w1133980548",30.93965,-99.78294,"Valero","Texas Vietnam Veterans Memorial Hwy & E US Highway 190","~Menard","TX"],
+["w192667588",30.93651,-99.78255,"Pic-N-Pac","Frisco Ave & Mesquite St","~Menard","TX"],
+["w691257011",30.5069,-99.77605,"Phillips 66","N Main St & Dos Rios Dr","~Junction","TX"],
+["w842829884",30.50931,-99.77315,"Shell","N Main St","~Junction","TX"],
+["w842829885",30.50941,-99.7726,"Shell","N Main St","~Junction","TX"],
+["w842829887",30.50939,-99.77401,"Chevron","N Main St & Interstate 10 W","~Junction","TX"],
+["w842829890",30.51067,-99.77251,"Alon","N Main St & Texas Vietnam Veterans Memorial Hwy","~Junction","TX"],
+["w843261061",30.90889,-99.78811,"Alon","Ellis St & W 2nd St","~Menard","TX"],
+["w843261091",30.91374,-99.78769,"Phillips 66","Ellis St & W Travis St","~Menard","TX"],
+["w995768099",30.50606,-99.77674,"Pilot","N Main St & Dos Rios Dr","~Junction","TX"],
+["w995768100",30.50552,-99.77692,"Pilot","N Main St","~Junction","TX"]
 ]

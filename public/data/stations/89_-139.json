@@ -1,13 +1,13 @@
 [
-["n11392608212",44.83493,-69.27091,"Shell","","~Newport","ME"],
-["n12361097327",44.83688,-69.28809,"","","~Newport","ME"],
-["n3468543873",44.6567,-69.2976,"","","~Troy","ME"],
-["n4728281680",44.78425,-69.38159,"Citgo","","~Pittsfield","ME"],
-["n4728559518",44.77551,-69.38932,"CN Brown","","~Pittsfield","ME"],
-["n5724530621",44.53213,-69.27015,"Kenoco","","~Knox","ME"],
-["n7504107026",44.77487,-69.35421,"","337 River Road","Detroit","ME"],
-["n8273939599",44.83662,-69.28743,"Irving","","~Newport","ME"],
-["w1424378909",44.83938,-69.2826,"Sunoco","","~Newport","ME"],
+["n11392608212",44.83493,-69.27091,"Shell","Elm St & Main St","~Newport","ME"],
+["n12361097327",44.83688,-69.28809,"","US 2 & Ox Bow Rd","~Newport","ME"],
+["n3468543873",44.6567,-69.2976,"","Bangor Rd","~Troy","ME"],
+["n4728281680",44.78425,-69.38159,"Citgo","Somerset Ave & N Main St","~Pittsfield","ME"],
+["n4728559518",44.77551,-69.38932,"CN Brown","Main St","~Pittsfield","ME"],
+["n5724530621",44.53213,-69.27015,"Kenoco","Belfast Rd & Knox Ridge S","~Knox","ME"],
+["n7504107026",44.77487,-69.35421,"","337 River Rd","Detroit","ME"],
+["n8273939599",44.83662,-69.28743,"Irving","Ox Bow Rd & Banks Rd","~Newport","ME"],
+["w1424378909",44.83938,-69.2826,"Sunoco","Moosehead Trail","~Newport","ME"],
 ["w378031062",44.8356,-69.28833,"Fosters On the Run Mobil / Freshies Deli","3 Moosehead Trail","Newport","ME",3],
-["w914685556",44.78506,-69.40015,"Irving","","~Pittsfield","ME"]
+["w914685556",44.78506,-69.40015,"Irving","Somerset Ave & Pittsfield Industrial Park","~Pittsfield","ME"]
 ]

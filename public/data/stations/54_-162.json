@@ -1,9 +1,9 @@
 [
-["n12300465683",27.24409,-80.81981,"","","~Okeechobee","FL"],
-["n12300465684",27.24486,-80.8198,"","","~Okeechobee","FL"],
-["n5469659047",27.20989,-80.79161,"","","~Taylor Creek","FL"],
-["n5583793123",27.1829,-80.73676,"Marathon","","~Taylor Creek","FL"],
-["n5583793124",27.24077,-80.78799,"Marathon","","~Taylor Creek","FL"],
-["n5583793128",27.27818,-80.82907,"Shell","","~Cypress Quarters","FL"],
-["n6856289027",27.29079,-80.69708,"","","~Cypress Quarters","FL"]
+["n12300465683",27.24409,-80.81981,"","Park St & SE 10th Ave","~Okeechobee","FL"],
+["n12300465684",27.24486,-80.8198,"","NE 3rd St","~Okeechobee","FL"],
+["n5469659047",27.20989,-80.79161,"","US 98 & SE 36th Ave","~Taylor Creek","FL"],
+["n5583793123",27.1829,-80.73676,"Marathon","US 98 & SE 86th Blvd","~Taylor Creek","FL"],
+["n5583793124",27.24077,-80.78799,"Marathon","SR 710 & SE 40th Ave","~Taylor Creek","FL"],
+["n5583793128",27.27818,-80.82907,"Shell","US 441 & NW 36th St","~Cypress Quarters","FL"],
+["n6856289027",27.29079,-80.69708,"","Berman Rd & SR 70","~Cypress Quarters","FL"]
 ]

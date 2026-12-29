@@ -1,10 +1,10 @@
 [
-["n12050233307",31.31018,-89.92269,"Kat's Grocery","","~Foxworth","MS"],
-["n12361482718",31.23676,-89.82586,"","","~Columbia","MS"],
-["n12361482719",31.23723,-89.82623,"","","~Columbia","MS"],
-["n13595759191",31.19503,-89.97985,"Reagan's Corner","","~Kokomo","MS"],
+["n12050233307",31.31018,-89.92269,"Kat's Grocery","Morgantown Rd","~Foxworth","MS"],
+["n12361482718",31.23676,-89.82586,"","Lumberton Rd & US 98","~Columbia","MS"],
+["n12361482719",31.23723,-89.82623,"","Lumberton Rd","~Columbia","MS"],
+["n13595759191",31.19503,-89.97985,"Reagan's Corner","New Hope-Kokomo Rd & Old Hwy 24","~Kokomo","MS"],
 ["n9387257090",31.24184,-89.81335,"Murphy USA","955 Highway 98 Bypass","Columbia","MS"],
-["w1119628494",31.25247,-89.7863,"Marathon","","~Columbia","MS",3],
+["w1119628494",31.25247,-89.7863,"Marathon","US 98 & Old Hwy 98 E","~Columbia","MS",3],
 ["w886720470",31.4191,-89.54643,"Shell","1170 MS 42","Sumrall","MS",1],
-["w895042656",31.49498,-89.74192,"","","~Bassfield","MS"]
+["w895042656",31.49498,-89.74192,"","MS 42 & Hawkins Ave","~Bassfield","MS"]
 ]

@@ -1,14 +1,14 @@
 [
-["n12817784104",32.83421,-109.70402,"","","~Safford","AZ"],
-["n13831718578",32.84072,-109.73936,"Chevron","","~Safford","AZ"],
-["n3783619525",32.82427,-109.70779,"Circle K","","Safford","AZ"],
-["n4148340351",32.83541,-109.72986,"Speedway","1780 West Thatcher Boulevard","Safford","AZ"],
-["n4501753012",32.83414,-109.70754,"Speedway","105 East US 70","Safford","AZ"],
-["n5123838654",32.84892,-109.74947,"","","~Central","AZ"],
-["n5123838655",32.84878,-109.74897,"","","~Central","AZ"],
-["n5123838670",32.83908,-109.7365,"Speedway","2211 West US 70","Thatcher","AZ"],
-["n6836021209",32.89303,-109.82028,"Speedway","325 East US 70","Pima","AZ"],
-["n6836021224",32.84892,-109.76367,"Speedway","3775 West Main Street","Thatcher","AZ"],
-["n6836021234",32.8315,-109.71636,"Speedway","750 South 8th Avenue","Safford","AZ"],
-["w231458950",32.7255,-109.71915,"Mt. Graham Grocery & Deli","1000 West State Route 366","Safford","AZ",0,"Mo-Sa 05:30-21:00; Su 06:00-21:00"]
+["n12817784104",32.83421,-109.70402,"","US 70 & Kay Ln","~Safford","AZ"],
+["n13831718578",32.84072,-109.73936,"Chevron","W Thatcher Blvd","~Safford","AZ"],
+["n3783619525",32.82427,-109.70779,"Circle K","S 1st Ave & W Relation St","Safford","AZ"],
+["n4148340351",32.83541,-109.72986,"Speedway","1780 W Thatcher Blvd","Safford","AZ"],
+["n4501753012",32.83414,-109.70754,"Speedway","105 E US 70","Safford","AZ"],
+["n5123838654",32.84892,-109.74947,"","W Thatcher Blvd & W Main St","~Central","AZ"],
+["n5123838655",32.84878,-109.74897,"","W Thatcher Blvd & W Main St","~Central","AZ"],
+["n5123838670",32.83908,-109.7365,"Speedway","2211 W US 70","Thatcher","AZ"],
+["n6836021209",32.89303,-109.82028,"Speedway","325 E US 70","Pima","AZ"],
+["n6836021224",32.84892,-109.76367,"Speedway","3775 W Main St","Thatcher","AZ"],
+["n6836021234",32.8315,-109.71636,"Speedway","750 S 8th Ave","Safford","AZ"],
+["w231458950",32.7255,-109.71915,"Mt. Graham Grocery & Deli","1000 W State Route 366","Safford","AZ",0,"Mo-Sa 05:30-21:00; Su 06:00-21:00"]
 ]

@@ -1,9 +1,9 @@
 [
-["n11028488425",41.45282,-70.59804,"Shell","86 Beach Road","Tisbury","MA"],
-["n11028488426",41.45346,-70.6006,"Mobil","19 Beach Road","~Vineyard Haven","MA"],
-["n12158358782",41.35442,-70.76632,"Texaco","","~Aquinnah","MA"],
-["n14273620201",41.392,-70.52258,"Mobil","","~Edgartown","MA"],
-["n9064860314",41.45758,-70.55823,"Phillips 66","","~Oak Bluffs","MA"],
-["n9069068663",41.46066,-70.56906,"Shell","","~Oak Bluffs","MA"],
-["w212982903",41.39373,-70.60256,"Shell","3 North Line Road","Edgartown","MA"]
+["n11028488425",41.45282,-70.59804,"Shell","86 Beach Rd","Tisbury","MA"],
+["n11028488426",41.45346,-70.6006,"Mobil","19 Beach Rd","~Vineyard Haven","MA"],
+["n12158358782",41.35442,-70.76632,"Texaco","Basin Rd","~Aquinnah","MA"],
+["n14273620201",41.392,-70.52258,"Mobil","Main St & Cooke St","~Edgartown","MA"],
+["n9064860314",41.45758,-70.55823,"Phillips 66","Lake Ave & Oak Bluffs Ave","~Oak Bluffs","MA"],
+["n9069068663",41.46066,-70.56906,"Shell","New York Ave & Munroe Ave","~Oak Bluffs","MA"],
+["w212982903",41.39373,-70.60256,"Shell","3 N Line Rd","Edgartown","MA"]
 ]

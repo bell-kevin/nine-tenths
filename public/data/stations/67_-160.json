@@ -1,15 +1,15 @@
 [
-["n12077698979",33.93844,-79.92473,"","","~Olanta","SC"],
-["n3160536226",33.87422,-79.76118,"Leroy's Service Station","","~Lake City","SC"],
-["n3160536229",33.87568,-79.76082,"Exxon","136 North Ron McNair Boulevard","Lake City","SC"],
-["n3160536231",33.87606,-79.76066,"Busy Corner","","~Lake City","SC"],
-["n3160536233",33.87647,-79.76003,"BP","","~Lake City","SC"],
-["n3160536238",33.87761,-79.76027,"Westoil","","~Lake City","SC"],
-["n3160542260",33.66731,-79.83458,"Sav-Way","","~Kingstree","SC"],
-["n9680449864",33.58125,-79.82271,"Cooper's Country Store","","~Lane","SC"],
-["w1021248558",33.88974,-79.75527,"Murphy USA","","~Lake City","SC"],
-["w1080107678",33.8507,-79.83859,"Cliff's Country Store","","~Lake City","SC"],
-["w1304353684",33.94583,-79.92575,"El Cheapo","","~Olanta","SC"],
-["w688440073",33.58125,-79.94214,"","","~Greeleyville","SC"],
-["w823267735",33.99618,-79.57037,"Sunoco","","~Pamplico","SC"]
+["n12077698979",33.93844,-79.92473,"","E Hampton St & Canal St","~Olanta","SC"],
+["n3160536226",33.87422,-79.76118,"Leroy's Service Station","S Ron McNair Blvd & S Morris St","~Lake City","SC"],
+["n3160536229",33.87568,-79.76082,"Exxon","136 N Ron McNair Blvd","Lake City","SC"],
+["n3160536231",33.87606,-79.76066,"Busy Corner","S Ron McNair Blvd & W Main St","~Lake City","SC"],
+["n3160536233",33.87647,-79.76003,"BP","W Main St & N Ron McNair Blvd","~Lake City","SC"],
+["n3160536238",33.87761,-79.76027,"Westoil","N Ron McNair Blvd & Sumter St","~Lake City","SC"],
+["n3160542260",33.66731,-79.83458,"Sav-Way","Longstreet St & W Brooks St","~Kingstree","SC"],
+["n9680449864",33.58125,-79.82271,"Cooper's Country Store","US Highway 521 & Martin Luther King Jr Ave","~Lane","SC"],
+["w1021248558",33.88974,-79.75527,"Murphy USA","W Loop Rd & N Ron McNair Blvd","~Lake City","SC"],
+["w1080107678",33.8507,-79.83859,"Cliff's Country Store","Green Rd & New Zion Rd","~Lake City","SC"],
+["w1304353684",33.94583,-79.92575,"El Cheapo","N Jones Rd & Jimlyn Rd","~Olanta","SC"],
+["w688440073",33.58125,-79.94214,"","S Williamsburg County Hwy & US Highway 521","~Greeleyville","SC"],
+["w823267735",33.99618,-79.57037,"Sunoco","N Pamplico Hwy & N Walnut St","~Pamplico","SC"]
 ]

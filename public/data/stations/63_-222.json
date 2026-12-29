@@ -1,9 +1,9 @@
 [
-["n12630748931",31.85066,-110.99561,"Chevron","171 West Continental Road","Green Valley","AZ"],
-["w1071393803",31.67898,-110.65546,"Shell","","~Sonoita","AZ"],
-["w1086564774",31.90117,-110.99423,"Safeway","1365 West Duval Mine Road","Sahuarita","AZ",0,"02:00-23:00"],
-["w409489014",31.86986,-110.98897,"Shell","80 East Esperanza Boulevard","Green Valley","AZ",2],
-["w642987980",31.96257,-110.77207,"","","~Corona de Tucson","AZ"],
-["w740818137",31.95752,-110.98251,"Speedway","","~Sahuarita","AZ"],
-["w740818139",31.95845,-110.98126,"Kroger","","~Sahuarita","AZ"]
+["n12630748931",31.85066,-110.99561,"Chevron","171 W Continental Rd","Green Valley","AZ"],
+["w1071393803",31.67898,-110.65546,"Shell","State Route 83 & Nogales-Tombstone Hwy","~Sonoita","AZ"],
+["w1086564774",31.90117,-110.99423,"Safeway","1365 W Duval Mine Rd","Sahuarita","AZ",0,"02:00-23:00"],
+["w409489014",31.86986,-110.98897,"Shell","80 E Esperanza Blvd","Green Valley","AZ",2],
+["w642987980",31.96257,-110.77207,"","S Houghton Rd & E Sahuarita Rd","~Corona de Tucson","AZ"],
+["w740818137",31.95752,-110.98251,"Speedway","W Sahuarita Rd & S Rancho Sahuarita Blvd","~Sahuarita","AZ"],
+["w740818139",31.95845,-110.98126,"Kroger","W Sahuarita Rd & W Via Rancho Sahuarita","~Sahuarita","AZ"]
 ]

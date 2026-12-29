@@ -1,11 +1,11 @@
 [
-["n9733418402",42.09893,-111.87695,"Conoco","","~Preston","ID"],
-["w1017621377",42.09397,-111.87693,"Chevron","","~Preston","ID"],
-["w1029864395",42.11041,-111.87639,"Sinclair","","~Preston","ID"],
-["w1029875153",42.09004,-111.87696,"Tesoro","","~Preston","ID"],
-["w1031384240",42.03746,-111.97818,"Sinclair","42 East Depot Street","Weston","ID",2],
-["w1032349049",42.00635,-111.80968,"Maverik","150 Legacy Drive","Franklin","ID",1],
-["w1059108043",42.10014,-111.87703,"76","","~Preston","ID"],
-["w1059431279",42.01691,-111.80468,"Shell","","~Franklin","ID"],
-["w1064666438",42.08365,-111.86718,"Sinclair","","~Preston","ID"]
+["n9733418402",42.09893,-111.87695,"Conoco","N State St & Preston Ave","~Preston","ID"],
+["w1017621377",42.09397,-111.87693,"Chevron","S State St & W 1st S","~Preston","ID"],
+["w1029864395",42.11041,-111.87639,"Sinclair","State Highway 36 & N State St","~Preston","ID"],
+["w1029875153",42.09004,-111.87696,"Tesoro","S State St","~Preston","ID"],
+["w1031384240",42.03746,-111.97818,"Sinclair","42 E Depot St","Weston","ID",2],
+["w1032349049",42.00635,-111.80968,"Maverik","150 Legacy Dr","Franklin","ID",1],
+["w1059108043",42.10014,-111.87703,"76","N State St & W 2nd N","~Preston","ID"],
+["w1059431279",42.01691,-111.80468,"Shell","S State St & W Main St","~Franklin","ID"],
+["w1064666438",42.08365,-111.86718,"Sinclair","US 91 & S 4th E","~Preston","ID"]
 ]

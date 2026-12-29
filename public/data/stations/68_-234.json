@@ -1,15 +1,15 @@
 [
-["n10167404318",34.24304,-116.888,"7-Eleven","41901 Big Bear Boulevard","~Big Bear Lake","CA"],
-["n1451274576",34.24117,-116.91737,"Chevron","","~Big Bear Lake","CA"],
-["n1456532193",34.2435,-116.9111,"Valero","","~Big Bear Lake","CA"],
-["n2172772054",34.25614,-116.88296,"Arco","","~Big Bear Lake","CA"],
-["n2697279642",34.24444,-116.88373,"Moonridge Fuel","","~Big Bear Lake","CA"],
-["n2710524754",34.25988,-116.85478,"Circle K","","~Big Bear Lake","CA"],
-["n2710528611",34.26133,-116.84583,"Best Gas","","~Big Bear City","CA"],
-["n3269931779",34.04378,-116.58441,"Valero","","~Morongo Valley","CA"],
-["n3269935791",34.0448,-116.58327,"Circle K","","~Morongo Valley","CA"],
-["w238817804",34.24331,-116.90031,"Shell","41339 Big Bear Boulevard","Big Bear Lake","CA"],
-["w249778794",34.04675,-116.58049,"Chevron","49709 29 Palms Highway","~Morongo Valley","CA"],
-["w712559141",34.44351,-116.95007,"Sinclair","","~Lucerne Valley","CA",2],
-["w712559146",34.44365,-116.95089,"Valero","","~Lucerne Valley","CA"]
+["n10167404318",34.24304,-116.888,"7-Eleven","41901 Big Bear Blvd","~Big Bear Lake","CA"],
+["n1451274576",34.24117,-116.91737,"Chevron","Big Bear Blvd & Village Dr","~Big Bear Lake","CA"],
+["n1456532193",34.2435,-116.9111,"Valero","Big Bear Blvd & Pine Knot Ave","~Big Bear Lake","CA"],
+["n2172772054",34.25614,-116.88296,"Arco","N Big Bear Blvd & Starvation Flats Rd","~Big Bear Lake","CA"],
+["n2697279642",34.24444,-116.88373,"Moonridge Fuel","Big Bear Blvd & Moonridge Rd","~Big Bear Lake","CA"],
+["n2710524754",34.25988,-116.85478,"Circle K","W Big Bear Blvd & Sherwood Blvd","~Big Bear Lake","CA"],
+["n2710528611",34.26133,-116.84583,"Best Gas","Greenway Dr & W Big Bear Blvd","~Big Bear City","CA"],
+["n3269931779",34.04378,-116.58441,"Valero","29 Palms Hwy & Adeline Way","~Morongo Valley","CA"],
+["n3269935791",34.0448,-116.58327,"Circle K","29 Palms Hwy & Rosella Dr","~Morongo Valley","CA"],
+["w238817804",34.24331,-116.90031,"Shell","41339 Big Bear Blvd","Big Bear Lake","CA"],
+["w249778794",34.04675,-116.58049,"Chevron","49709 29 Palms Hwy","~Morongo Valley","CA"],
+["w712559141",34.44351,-116.95007,"Sinclair","CA 18 & Old Woman Springs Rd","~Lucerne Valley","CA",2],
+["w712559146",34.44365,-116.95089,"Valero","CA 18 & Old Woman Springs Rd","~Lucerne Valley","CA"]
 ]

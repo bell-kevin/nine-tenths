@@ -1,7 +1,7 @@
 [
-["n11036435593",31.83776,-99.42711,"Alon","716 North Neches Street","Coleman","TX"],
+["n11036435593",31.83776,-99.42711,"Alon","716 N Neches St","Coleman","TX"],
 ["w1046354008",31.68705,-99.00024,"Sunoco","US-377","Brownwood","TX",1],
-["w1186648339",31.84466,-99.42758,"Alon","","~Coleman","TX"],
-["w1268221205",31.74486,-99.00465,"Valero","","~Brownwood","TX"],
-["w1393352568",31.81201,-99.42278,"","","~Coleman","TX"]
+["w1186648339",31.84466,-99.42758,"Alon","N Neches St & US 84","~Coleman","TX"],
+["w1268221205",31.74486,-99.00465,"Valero","Belle Plain Ave & State Highway 279","~Brownwood","TX"],
+["w1393352568",31.81201,-99.42278,"","S Commercial Ave & Santa Anna Ave","~Coleman","TX"]
 ]

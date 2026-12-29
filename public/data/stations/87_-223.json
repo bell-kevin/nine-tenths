@@ -1,8 +1,8 @@
 [
-["n5964831427",43.60344,-111.11101,"Mobil","40 North Main Street","Victor","ID"],
-["w625985946",43.72831,-111.1107,"Chevron","","~Driggs","ID"],
-["w998307460",43.81271,-111.16044,"Sinclair","206 Main Street","Tetonia","ID"],
-["w998307461",43.7377,-111.11057,"","","~Driggs","ID"],
-["w998307462",43.72474,-111.11081,"Phillips 66","","~Driggs","ID"],
-["w998307465",43.59455,-111.10712,"","","~Victor","ID"]
+["n5964831427",43.60344,-111.11101,"Mobil","40 N Main St","Victor","ID"],
+["w625985946",43.72831,-111.1107,"Chevron","N Main St & E Harper Ave","~Driggs","ID"],
+["w998307460",43.81271,-111.16044,"Sinclair","206 Main St","Tetonia","ID"],
+["w998307461",43.7377,-111.11057,"","N Highway 33 & Huntsman Springs Dr","~Driggs","ID"],
+["w998307462",43.72474,-111.11081,"Phillips 66","N Main St & E Wallace Ave","~Driggs","ID"],
+["w998307465",43.59455,-111.10712,"","ID 33","~Victor","ID"]
 ]

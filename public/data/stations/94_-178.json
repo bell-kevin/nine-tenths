@@ -1,15 +1,15 @@
 [
-["n1804502862",47.11361,-88.59017,"Shell","1000 West Sharon Avenue","Houghton","MI"],
-["n2305659810",47.12638,-88.59199,"Krist","706 Quincy Street","Hancock","MI"],
-["n2337462607",47.12621,-88.57741,"BP","","~Houghton","MI"],
-["n2337692652",47.07188,-88.64034,"BP","","~South Range","MI"],
+["n1804502862",47.11361,-88.59017,"Shell","1000 W Sharon Ave","Houghton","MI"],
+["n2305659810",47.12638,-88.59199,"Krist","706 Quincy St","Hancock","MI"],
+["n2337462607",47.12621,-88.57741,"BP","Front St & Dunstan St","~Houghton","MI"],
+["n2337692652",47.07188,-88.64034,"BP","Baltic Ave & Third St","~South Range","MI"],
 ["n4953804969",47.10471,-88.59579,"","47401 M 26","Houghton","MI"],
-["n5688581135",47.02325,-88.52701,"Krist","","~Chassell","MI"],
+["n5688581135",47.02325,-88.52701,"Krist","Wilson Memorial Dr & 6th St","~Chassell","MI"],
 ["n8681417935",47.10901,-88.52953,"Krist","47775 US Highway 41","Houghton","MI"],
-["w325803398",47.12101,-88.57404,"Freedom Station Store","","~Houghton","MI"],
-["w409895027",47.11208,-88.57431,"Mobil","","~Hurontown","MI"],
-["w428051806",47.108,-88.58899,"Murphy USA","997 Razorback Drive","Houghton","MI"],
-["w707965995",47.10582,-88.52261,"BP","","~Dollar Bay","MI"],
-["w830422226",47.12602,-88.5793,"Circle K","100 Hancock Street","Hancock","MI"],
-["w830430098",47.12201,-88.56324,"Krist","824 Shelden Avenue","Houghton","MI"]
+["w325803398",47.12101,-88.57404,"Freedom Station Store","W Montezuma Ave & M 26","~Houghton","MI"],
+["w409895027",47.11208,-88.57431,"Mobil","W Sharon Ave & Main St","~Hurontown","MI"],
+["w428051806",47.108,-88.58899,"Murphy USA","997 Razorback Dr","Houghton","MI"],
+["w707965995",47.10582,-88.52261,"BP","US 41 & GSEngineering St","~Dollar Bay","MI"],
+["w830422226",47.12602,-88.5793,"Circle K","100 Hancock St","Hancock","MI"],
+["w830430098",47.12201,-88.56324,"Krist","824 Shelden Ave","Houghton","MI"]
 ]

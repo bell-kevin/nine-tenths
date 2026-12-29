@@ -1,12 +1,12 @@
 [
-["n13373178198",36.05475,-118.98629,"Pemex","1391 East Springville Avenue","Porterville","CA"],
-["n14203270224",36.06916,-118.99922,"Shell","","~East Porterville","CA"],
-["n2379767827",36.44273,-118.90377,"Chevron","Sierra Drive","Three Rivers","CA"],
-["n3556741124",36.43955,-118.90485,"Shell","","~Three Rivers","CA"],
+["n13373178198",36.05475,-118.98629,"Pemex","1391 E Springville Ave","Porterville","CA"],
+["n14203270224",36.06916,-118.99922,"Shell","E Putnam Ave & N Leggett St","~East Porterville","CA"],
+["n2379767827",36.44273,-118.90377,"Chevron","Sierra Dr","Three Rivers","CA"],
+["n3556741124",36.43955,-118.90485,"Shell","Sierra Dr","~Three Rivers","CA"],
 ["w1079637252",36.09136,-118.88241,"Eagle Feather Trading Post","31071 CA-190","~Springville","CA"],
-["w1287051061",36.13065,-118.81771,"","","~Springville","CA"],
-["w1551663505",36.05817,-118.99992,"Omega","","~East Porterville","CA"],
-["w1551663508",36.05868,-118.9991,"Valero","","~East Porterville","CA"],
-["w1560990434",36.06096,-118.99978,"8-10 GAS","","~East Porterville","CA"],
-["w1564582197",36.04798,-118.93682,"","","~East Porterville","CA"]
+["w1287051061",36.13065,-118.81771,"","Highway 190 & Tule River Dr","~Springville","CA"],
+["w1551663505",36.05817,-118.99992,"Omega","E Date Ave & S Leggett St","~East Porterville","CA"],
+["w1551663508",36.05868,-118.9991,"Valero","E Date Ave & S Leggett St","~East Porterville","CA"],
+["w1560990434",36.06096,-118.99978,"8-10 GAS","S Leggett St & E Orange Ave","~East Porterville","CA"],
+["w1564582197",36.04798,-118.93682,"","Road 284 & CA 190","~East Porterville","CA"]
 ]

@@ -1,8 +1,8 @@
 [
-["n12694643802",40.62803,-87.69813,"","","~Milford","IL"],
-["n2384916408",40.92812,-87.9351,"Huey's One Stop Fuel","","~Clifton","IL"],
+["n12694643802",40.62803,-87.69813,"","S Chicago St & W Jones St","~Milford","IL"],
+["n2384916408",40.92812,-87.9351,"Huey's One Stop Fuel","E 2900 North Rd & 8th Ave","~Clifton","IL"],
 ["n4650498614",40.88413,-87.95329,"BP","951","~Ashkum","IL"],
-["n5010329614",40.92773,-87.93258,"Phillips 66","","~Clifton","IL"],
-["w1484703921",40.56913,-87.89322,"BP","434 North 2nd Street","Cissna Park","IL"],
-["w887770672",40.77591,-87.70953,"Shell","","~Watseka","IL"]
+["n5010329614",40.92773,-87.93258,"Phillips 66","E 2900 North Rd","~Clifton","IL"],
+["w1484703921",40.56913,-87.89322,"BP","434 N 2nd St","Cissna Park","IL"],
+["w887770672",40.77591,-87.70953,"Shell","E Walnut St & N Veterans Pkwy","~Watseka","IL"]
 ]

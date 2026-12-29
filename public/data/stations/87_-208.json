@@ -1,10 +1,10 @@
 [
-["w231519945",43.76379,-103.60869,"Exxon","","~Custer","SD"],
-["w232088215",43.76355,-103.61105,"Sinclair","","~Custer","SD"],
-["w232147135",43.76702,-103.6011,"","","~Custer","SD"],
-["w232283034",43.76591,-103.60223,"Conoco","349 Mount Rushmore Road","Custer","SD"],
-["w361450165",43.92615,-103.5774,"","","~Hill City","SD"],
-["w387213125",43.95074,-103.51269,"","","~Hill City","SD"],
-["w510595785",43.93394,-103.5754,"Exxon","201 Main Street","Hill City","SD",3],
-["w884811550",43.76744,-103.59423,"","","~Custer","SD"]
+["w231519945",43.76379,-103.60869,"Exxon","W Mount Rushmore Rd & Centennial Dr","~Custer","SD"],
+["w232088215",43.76355,-103.61105,"Sinclair","W Mount Rushmore Rd & Centennial Dr","~Custer","SD"],
+["w232147135",43.76702,-103.6011,"","N 5th St & Crook St","~Custer","SD"],
+["w232283034",43.76591,-103.60223,"Conoco","349 Mount Rushmore Rd","Custer","SD"],
+["w361450165",43.92615,-103.5774,"","Main St & Pond Ct","~Hill City","SD"],
+["w387213125",43.95074,-103.51269,"","Highway 385 & S Highway 16","~Hill City","SD"],
+["w510595785",43.93394,-103.5754,"Exxon","201 Main St","Hill City","SD",3],
+["w884811550",43.76744,-103.59423,"","Mount Rushmore Rd & S 9th St","~Custer","SD"]
 ]

@@ -1,15 +1,15 @@
 [
-["n12271973596",35.12271,-95.36963,"Phillips 66","","~Quinton","OK"],
-["n14016534067",35.47943,-95.30717,"Sinclair","","~Warner","OK"],
-["n14016534068",35.47915,-95.30676,"Sinclair","","~Warner","OK",1],
-["n4006757215",35.25598,-95.13235,"EZ Mart","","~Stigler","OK"],
-["n4006763378",35.25262,-95.12007,"Total Express","","~Stigler","OK"],
-["n4006763379",35.25219,-95.11759,"Mainstreet Service Station","","~Stigler","OK"],
-["w1033642267",35.23012,-95.38068,"Shell","","~Enterprise","OK"],
-["w1254374135",35.48665,-95.14827,"Love's","214 South Highway 100","Webbers Falls","OK",1],
+["n12271973596",35.12271,-95.36963,"Phillips 66","Main St & L St","~Quinton","OK"],
+["n14016534067",35.47943,-95.30717,"Sinclair","US 266","~Warner","OK"],
+["n14016534068",35.47915,-95.30676,"Sinclair","US 266","~Warner","OK",1],
+["n4006757215",35.25598,-95.13235,"EZ Mart","W Main St & NW 7th St","~Stigler","OK"],
+["n4006763378",35.25262,-95.12007,"Total Express","E Main St & SE 6th St","~Stigler","OK"],
+["n4006763379",35.25219,-95.11759,"Mainstreet Service Station","E Main St & NE 8th St","~Stigler","OK"],
+["w1033642267",35.23012,-95.38068,"Shell","OK 9 & OK 71","~Enterprise","OK"],
+["w1254374135",35.48665,-95.14827,"Love's","214 S Highway 100","Webbers Falls","OK",1],
 ["w188440319",35.1175,-95.24139,"E-Z Mart","209 W Broadway","Kinta","OK",2],
-["w226297129",35.48639,-95.14921,"Love's","214 South Highway 100","Webbers Falls","OK",2],
-["w499677142",35.12341,-95.36493,"Shell","","~Quinton","OK"],
-["w524772282",35.34775,-95.26283,"J & J","","~Porum","OK"],
-["w524779965",35.36273,-95.26463,"","","~Porum","OK"]
+["w226297129",35.48639,-95.14921,"Love's","214 S Highway 100","Webbers Falls","OK",2],
+["w499677142",35.12341,-95.36493,"Shell","Main St & H St","~Quinton","OK"],
+["w524772282",35.34775,-95.26283,"J & J","OK 2 & CR E1150","~Porum","OK"],
+["w524779965",35.36273,-95.26463,"","Ute St & N Maple St","~Porum","OK"]
 ]
