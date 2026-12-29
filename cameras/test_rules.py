@@ -68,7 +68,7 @@ class Rules(unittest.TestCase):
 
     def test_faint_looks_at_the_same_price_keep_it(self):
         # Beach Park on Dec 29: 3.45 all along, with 8.45 close behind.
-        looks = [look(245, "345", 0.9), look(215, "345", 0.32), *(look(m, "345", 0.21, _845=0.154) for m in (95, 65, 5))]
+        looks = [look(245, "345", 0.9), look(215, "345", 0.32), *(look(m, "345", 0.21, _845=0.154) for m in (125, 95, 65, 5))]
         self.assertEqual(settle(looks, 3686, NOW)["tenths"], 3459)
 
     def test_prices_that_take_turns_on_one_sign(self):
