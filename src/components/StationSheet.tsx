@@ -3,13 +3,14 @@ import { milesText } from '../engine/geo.ts';
 import { FUELS, FUEL_NAMES, againstAverage, ageText, centsFrom, plainPrice } from '../engine/prices.ts';
 import type { Fuel, Prices } from '../engine/prices.ts';
 import type { LocalAverage } from '../engine/averages.ts';
+import { sourceText } from '../engine/open.ts';
 import { addressText, hoursText } from '../engine/stations.ts';
 import type { Station } from '../engine/stations.ts';
 import { OLDER, pricesShown } from '../engine/trust.ts';
 import type { Shown } from '../engine/trust.ts';
 import { directionsTo, osmPage } from '../lib/directions.ts';
 import type { Mine } from '../net/board.ts';
-import { CheckIcon, RouteIcon } from './Icons.tsx';
+import { CameraIcon, CheckIcon, RouteIcon } from './Icons.tsx';
 import { Dot, Sign } from './Sign.tsx';
 
 interface Props {
@@ -20,13 +21,15 @@ interface Props {
   mine: Mine | null;
   now: number;
   onAdd: (fuel?: Fuel) => void;
+  onCamera: () => void;
   onStillRight: (prices: Prices) => void;
   onTakeBack: () => void;
 }
 
-export function StationSheet({ station, distance, shown, averages, mine, now, onAdd, onStillRight, onTakeBack }: Props) {
+export function StationSheet({ station, distance, shown, averages, mine, now, onAdd, onCamera, onStillRight, onTakeBack }: Props) {
   const facts = [hoursText(station), station.diesel && 'Diesel', station.e85 && 'E85', station.members && 'Members only'].filter((fact) => typeof fact === 'string' && fact !== '') as string[];
   const prices = FUELS.flatMap((fuel) => (shown[fuel] ? [shown[fuel]] : []));
+  const source = prices.find((p) => p.open)?.open;
   const newest = Math.max(0, ...prices.map((p) => p.at));
   const current = pricesShown(shown);
   // Worth asking once the newest price has had time to change, and only while it's recent enough to be likely.
@@ -66,13 +69,15 @@ export function StationSheet({ station, distance, shown, averages, mine, now, on
                     <Sign tenths={price.tenths} tone={price.odd ? 'unsure' : now - price.at > OLDER ? 'faded' : 'plain'} />
                     <span className="fuel-note">
                       {ageText(now - price.at)}
+                      {price.open && <Dot />}
+                      {price.open && sourceText(price.open)}
                       {price.reports > 1 && <Dot />}
                       {price.reports > 1 && `${price.reports} reports agree`}
                     </span>
                     {price.odd ? (
                       <span className="fuel-note over">Far from normal here. It needs a second report.</span>
                     ) : price.rival ? (
-                      <span className="fuel-note over">A newer report says {plainPrice(price.rival.tenths)}</span>
+                      <span className="fuel-note over">{price.rival.open ? 'A traffic camera' : 'A newer report'} says {plainPrice(price.rival.tenths)}</span>
                     ) : (
                       average && (
                         <span className={`fuel-note ${centsFrom(price.tenths, average.tenths) <= -2 ? 'under' : ''}`}>
@@ -96,14 +101,30 @@ export function StationSheet({ station, distance, shown, averages, mine, now, on
         </button>
       )}
       <div className="pair">
-        <button type="button" className="big" onClick={() => onAdd()}>
-          {prices.length > 0 ? 'Update prices' : 'Add prices'}
+        <button type="button" className="big" onClick={onCamera}>
+          <CameraIcon /> Snap the sign
+        </button>
+        <button type="button" className="big second" onClick={() => onAdd()}>
+          Type prices
         </button>
         <a className="big second" href={directionsTo(station)} target="_blank" rel="noreferrer">
           <RouteIcon /> Directions
         </a>
       </div>
 
+      {source && (
+        <p className="small">
+          {source.kind === 'camera' ? 'A computer read this off a picture from a public road camera. It can be wrong. Camera: ' : 'Posted openly by: '}
+          {source.link ? (
+            <a href={source.link} target="_blank" rel="noreferrer">
+              {source.name}
+            </a>
+          ) : (
+            source.name
+          )}
+          .
+        </p>
+      )}
       {mine && (
         <p className="small">
           {mine.sent ? `You shared prices here ${ageText(now - mine.at)}.` : 'Your prices here are saved and go out when you have a signal.'}{' '}

@@ -8,14 +8,21 @@ import type { Fuel, Prices } from './engine/prices.ts';
 import type { Place } from './engine/search.ts';
 import type { Station } from './engine/stations.ts';
 import type { Shown } from './engine/trust.ts';
+import type { OpenPrices } from './engine/open.ts';
 import { useRows } from './hooks/useRows.ts';
 import type { Row } from './hooks/useRows.ts';
+import { Fixes } from './lib/fixes.ts';
+import type { Fix } from './lib/fixes.ts';
 import { read, write } from './lib/storage.ts';
 import { Board } from './net/board.ts';
 import { loadAverages, loadStations } from './net/data.ts';
+import { loadOpenPrices } from './net/open.ts';
+import { warmUp } from './reader/client.ts';
 import { AboutSheet } from './components/AboutSheet.tsx';
 import { FuelTabs } from './components/FuelTabs.tsx';
-import { InfoIcon, LocateIcon } from './components/Icons.tsx';
+import { CameraIcon, InfoIcon, LocateIcon } from './components/Icons.tsx';
+import { CameraSheet } from './components/CameraSheet.tsx';
+import { PhotoSheet } from './components/PhotoSheet.tsx';
 import { PostSheet } from './components/PostSheet.tsx';
 import { SearchBox } from './components/SearchBox.tsx';
 import { Sheet } from './components/Sheet.tsx';
@@ -34,8 +41,17 @@ const MOST_REACH = 25;
 const FEW = 4;
 const COUNTRY_REACH = 80;
 const FAR_FROM_STATION = 2;
+/** How often to look for new prices from road cameras. */
+const OPEN_EVERY_MS = 10 * 60 * 1000;
 
-type Panel = { kind: 'station'; id: string } | { kind: 'post'; id: string; fuel: Fuel } | { kind: 'about' } | null;
+type Panel =
+  | { kind: 'station'; id: string }
+  | { kind: 'post'; id: string; fuel: Fuel }
+  | { kind: 'about' }
+  /** The first time only: what the camera button does. "id" is set when it came from a station's own page. */
+  | { kind: 'camera'; id: string | null }
+  | { kind: 'photo'; id: string | null; file: File; count: number }
+  | null;
 interface Notice {
   text: string;
   undo?: () => void;
@@ -46,6 +62,8 @@ interface Target extends Spot {
 
 // The browser tests build with their own stand-in relays, so they never post to the real ones.
 const board = new Board((import.meta.env.VITE_RELAYS as string | undefined)?.split(' ') ?? relayUrls);
+
+const fixes = new Fixes();
 
 /** A link such as #at=39.8,-89.6 opens the map there. */
 function fromLink(): Target | null {
@@ -69,12 +87,18 @@ export function App() {
     return FUELS.includes(kept) ? kept : 'regular';
   });
   const [averages, setAverages] = useState<Averages | null>(null);
-  const [stations, setStations] = useState<{ list: Station[]; failed: boolean; loading: boolean }>({ list: [], failed: false, loading: true });
+  const [stations, setStations] = useState<{ list: Station[]; failed: boolean; loading: boolean; around: Spot | null }>({ list: [], failed: false, loading: true, around: null });
   const [panel, setPanel] = useState<Panel>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [mapWorks, setMapWorks] = useState(true);
   const [now, setNow] = useState(seconds);
   const [retry, setRetry] = useState(0);
+  /** Where the latest picture was taken: undefined while the phone works it out, null when it can't say. */
+  const [photoFix, setPhotoFix] = useState<Fix | null | undefined>(undefined);
+  const camera = useRef<HTMLInputElement>(null);
+  const cameraFor = useRef<string | null>(null);
+  const pictures = useRef(0);
+  const [openPrices, setOpenPrices] = useState<OpenPrices>(() => new Map());
   const version = useSyncExternalStore(board.subscribe, board.snapshot);
 
   const middle: Spot | null = view ?? target;
@@ -86,7 +110,15 @@ export function App() {
     loadAverages().then(setAverages, () => {});
     void board.sendWaiting();
     const timer = setInterval(() => setNow(seconds()), 30000);
-    return () => clearInterval(timer);
+    const refresh = () => {
+      if (document.visibilityState === 'visible') void loadOpenPrices().then((prices) => prices && setOpenPrices(prices));
+    };
+    refresh();
+    const again = setInterval(refresh, OPEN_EVERY_MS);
+    return () => {
+      clearInterval(timer);
+      clearInterval(again);
+    };
   }, []);
 
   // Stations and prices for wherever the map is looking.
@@ -100,10 +132,10 @@ export function App() {
     };
     load().then(
       (list) => {
-        if (!stale) setStations({ list, failed: false, loading: false });
+        if (!stale) setStations({ list, failed: false, loading: false, around: spot });
       },
       () => {
-        if (!stale) setStations({ list: [], failed: true, loading: false });
+        if (!stale) setStations({ list: [], failed: true, loading: false, around: spot });
       },
     );
     return () => {
@@ -128,7 +160,7 @@ export function App() {
     return me && miles(me, spot) < 60 ? me : spot;
   }, [me, lat, lng]);
 
-  const { rows, prices } = useRows(nearby, from, fuel, averages, board, version, now);
+  const { rows, prices } = useRows(nearby, from, fuel, averages, board, version, openPrices, now);
   const state = nearby[0]?.state ?? '';
   const average = middle && state ? averageFor(averages, fuel, middle, state) : null;
 
@@ -198,8 +230,37 @@ export function App() {
     return () => removeEventListener('online', again);
   }, []);
 
+  const openCamera = (id: string | null) => {
+    cameraFor.current = id;
+    if (!read('camera-known', false) && panel?.kind !== 'camera') {
+      setPanel({ kind: 'camera', id });
+      return;
+    }
+    write('camera-known', true);
+    // Fetch the reader and listen for the location while the person lines up the sign.
+    warmUp();
+    if (id === null) void fixes.start();
+    camera.current?.click();
+  };
+  const onPicture = (file: File) => {
+    const id = cameraFor.current;
+    pictures.current++;
+    const count = pictures.current;
+    setPhotoFix(undefined);
+    setPanel({ kind: 'photo', id, file, count });
+    if (id !== null) return;
+    void fixes.at(Math.min(file.lastModified || Date.now(), Date.now())).then((fix) => {
+      if (count !== pictures.current) return;
+      setPhotoFix(fix);
+      if (!fix) return;
+      setMe(fix);
+      setPlaceName('');
+      goTo(fix, 14);
+    });
+  };
+
   const find = (id: string) => stations.list.find((s) => s.id === id) ?? null;
-  const open = panel && panel.kind !== 'about' ? find(panel.id) : null;
+  const open = panel && panel.kind !== 'about' && panel.id !== null ? find(panel.id) : null;
   const shownAt = (id: string) => Object.fromEntries(FUELS.map((f) => [f, prices[f].get(id) ?? null])) as Record<Fuel, Shown | null>;
   const averagesAt = (s: Station) => Object.fromEntries(FUELS.map((f) => [f, averageFor(averages, f, s, s.state)])) as Record<Fuel, LocalAverage | null>;
 
@@ -267,9 +328,41 @@ export function App() {
 
   const sheets = (
     <>
-      {panel && (panel.kind === 'about' || open) && (
-        <Sheet label={panel.kind === 'about' ? 'About Nine Tenths' : (open?.name ?? '')} onClose={() => setPanel(null)}>
+      <input
+        ref={camera}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          // Empty it, so taking the same picture twice still counts.
+          e.target.value = '';
+          if (file) onPicture(file);
+        }}
+      />
+      {panel && (panel.kind === 'about' || panel.kind === 'camera' || panel.kind === 'photo' || open) && (
+        <Sheet label={panel.kind === 'about' ? 'About Nine Tenths' : panel.kind === 'camera' || panel.kind === 'photo' ? 'Prices from a picture' : (open?.name ?? '')} onClose={() => setPanel(null)}>
           {panel.kind === 'about' && <AboutSheet relays={relays} onShare={() => void share()} />}
+          {panel.kind === 'camera' && <CameraSheet onOpen={() => openCamera(panel.id)} />}
+          {panel.kind === 'photo' && (
+            <PhotoSheet
+              key={panel.count}
+              file={panel.file}
+              known={open}
+              fix={photoFix}
+              stations={stations.list}
+              stationsLoading={!!photoFix && !(stations.around && miles(photoFix, stations.around) < 1)}
+              middle={middle}
+              averages={averages}
+              onPlace={(p: Place) => {
+                setPlaceName(p.label);
+                goTo(p, 12);
+              }}
+              onAgain={() => openCamera(panel.id)}
+              onPost={(station, given) => void post(station, given)}
+            />
+          )}
           {panel.kind === 'station' && open && (
             <StationSheet
               station={open}
@@ -279,6 +372,7 @@ export function App() {
               mine={board.myReport(open.id)}
               now={now}
               onAdd={(f) => setPanel({ kind: 'post', id: open.id, fuel: f ?? fuel })}
+              onCamera={() => openCamera(open.id)}
               onStillRight={(current) => void post(open, current)}
               onTakeBack={() => {
                 void board.takeBack(open);
@@ -312,9 +406,12 @@ export function App() {
         <button type="button" className="big wide" onClick={() => locate(true)} disabled={locating}>
           <LocateIcon /> {locating ? 'Finding you…' : 'Use my location'}
         </button>
+        <button type="button" className="big wide amber" onClick={() => openCamera(null)}>
+          <CameraIcon /> Snap a gas sign
+        </button>
         <p className="or">or</p>
         {search}
-        <p className="small">Your exact location stays on this phone.</p>
+        <p className="small">Your exact location and your pictures stay on this phone.</p>
         <button type="button" className="link" onClick={() => setPanel({ kind: 'about' })}>
           How it works
         </button>
@@ -357,7 +454,7 @@ export function App() {
         )}
         {cutOff && <p className="hint">Can’t reach the shared prices right now. Stations and averages still work.</p>}
         {!cutOff && !anyPrice && rows.length > 0 && relays.caughtUp > 0 && (
-          <p className="hint hint-late">Nobody has shared a price here this week. Driving past one? Tap Add and type what’s on the sign.</p>
+          <p className="hint hint-late">Nobody has shared a price here this week. Be the first: snap a gas sign, or tap Add to type one.</p>
         )}
         {stations.failed ? (
           <p className="hint">
@@ -380,6 +477,9 @@ export function App() {
           />
         )}
       </main>
+      <button type="button" className="big amber snap" onClick={() => openCamera(null)}>
+        <CameraIcon /> Snap a gas sign
+      </button>
       {sheets}
     </div>
   );

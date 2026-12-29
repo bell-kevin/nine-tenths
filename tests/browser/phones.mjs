@@ -14,7 +14,7 @@ import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { chromium, webkit } from 'playwright';
 import { startRelay } from './relay.mjs';
-import { SPOT, moveIn } from './town.mjs';
+import { SPOT, cameraPrices, drawSign, moveIn, outside } from './town.mjs';
 
 const root = join(import.meta.dirname, '../..');
 const dist = join(root, 'dist-test');
@@ -25,14 +25,17 @@ const relays = [await startRelay({ port: 7801 }), await startRelay({ port: 7802 
 const built = spawnSync('npx', ['vite', 'build', '--outDir', 'dist-test', '--emptyOutDir', '--logLevel', 'warn'], {
   cwd: root,
   stdio: 'inherit',
-  env: { ...process.env, VITE_RELAYS: relays.map((r) => r.url).join(' ') },
+  env: { ...process.env, VITE_RELAYS: relays.map((r) => r.url).join(' '), VITE_OPEN_PRICES: './open-prices.json' },
 });
 assert.equal(built.status, 0);
 moveIn(dist);
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+/** The road cameras' prices. Missing at first, which the app has to take in its stride. */
+let openPrices = null;
 const server = createServer((req, res) => {
   const path = new URL(req.url, 'http://x').pathname.replace(/^\/nine-tenths\//, '') || 'index.html';
+  if (path === 'open-prices.json') return openPrices ? res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(openPrices)) : res.writeHead(404).end();
   const file = join(dist, path);
   if (!file.startsWith(dist) || !existsSync(file)) return res.writeHead(404).end();
   res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
@@ -190,6 +193,65 @@ try {
   await two.locator('.list .sign[aria-label="$3.05"]').waitFor({ timeout: 60000 });
   await two.locator('.list .sign[aria-label="$3.15"]').waitFor({ state: 'detached', timeout: 60000 });
 
+  step('a picture of a sign: the station and the prices fill themselves in, and one tap shares them');
+  const snap = async (page, button, file) => {
+    const chooser = page.waitForEvent('filechooser');
+    await button.click();
+    await (await chooser).setFiles(file);
+  };
+  const loads = [];
+  one.on('request', (r) => r.url().includes('/reader/') && loads.push(r.url()));
+  await oneContext.setGeolocation(outside('Lakeside Gas'));
+  await one.getByRole('button', { name: 'Snap a gas sign' }).click();
+  await one.getByText('The picture stays on your phone.').waitFor();
+  await checkAccess(one, 'before the first picture');
+  await picture(one, '14-first-picture');
+  assert.equal(loads.length, 0, 'the reader waits until the camera is used');
+  await snap(one, one.getByRole('button', { name: 'Open the camera' }), await drawSign(android, 'Lakeside Gas', [['Regular', '2.76'], ['Plus', '3.06'], ['Premium', '3.46'], ['Diesel', '3.38']]));
+  await one.getByRole('button', { name: 'Share 4 prices' }).waitFor({ timeout: 60000 });
+  await one.getByRole('heading', { name: 'Lakeside Gas' }).waitFor();
+  await one.waitForTimeout(400);
+  await picture(one, '15-read-from-a-picture');
+  await checkAccess(one, 'read from a picture');
+  await fits(one, 'read from a picture');
+  assert.equal(loads.length, 3);
+  await one.getByRole('button', { name: 'Share 4 prices' }).click();
+  await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
+  assert.ok([...relays[0].events.values()].some((e) => e.content === '{"regular":2.769,"midgrade":3.069,"premium":3.469,"diesel":3.389}'));
+  await one.getByRole('button', { name: 'Close' }).click();
+
+  step('an iPhone that keeps its location to itself: the person picks the station');
+  await two.getByRole('button', { name: 'Snap a gas sign' }).click();
+  await snap(two, two.getByRole('button', { name: 'Open the camera' }), await drawSign(android, 'Corner Fuel', [['Unleaded', '2.81'], ['Diesel', '3.42']]));
+  await two.getByRole('heading', { name: 'Which station is this?' }).waitFor({ timeout: 60000 });
+  await two.waitForTimeout(400);
+  await picture(two, '16-which-station-dark');
+  await checkAccess(two, 'which station, dark');
+  await two.locator('.choice', { hasText: 'Corner Fuel' }).click();
+  await two.getByRole('button', { name: 'Share 2 prices' }).waitFor();
+  await picture(two, '17-read-on-an-iphone-dark');
+  await two.getByRole('button', { name: 'Close' }).click();
+
+  step('a picture with no sign in it');
+  await snap(one, one.getByRole('button', { name: 'Snap a gas sign' }), await drawSign(android, 'Lakeside Gas', []));
+  await one.getByText('No prices could be read from that one').waitFor({ timeout: 60000 });
+  await picture(one, '18-nothing-to-read');
+  await one.getByRole('button', { name: 'Close' }).click();
+
+  step('a price read by a road camera shows up, says so, and gives way to a person');
+  const at = Math.floor(Date.now() / 1000) - 600;
+  openPrices = cameraPrices({ 'Main Street Service': { regular: 2799 }, 'Lakeside Gas': { regular: 2999 } }, at);
+  await one.reload();
+  const seen = one.locator('.row', { hasText: 'Main Street Service' });
+  await seen.getByText('Traffic camera').waitFor({ timeout: 30000 });
+  assert.equal(await seen.locator('.sign').getAttribute('aria-label'), '$2.79');
+  assert.equal(await one.locator('.row', { hasText: 'Lakeside Gas' }).locator('.sign').getAttribute('aria-label'), '$2.76', "a person's newer price wins");
+  await seen.locator('.row-main').click();
+  await one.getByText('A computer read this off a picture').waitFor();
+  await picture(one, '19-from-a-road-camera');
+  await checkAccess(one, 'from a road camera');
+  await one.getByRole('button', { name: 'Close' }).click();
+
   step('about, large text and a small screen');
   await one.getByRole('button', { name: 'About Nine Tenths' }).click();
   await one.getByText('2 of 2 answering now').waitFor({ timeout: 60000 });
@@ -218,7 +280,7 @@ try {
   await wide.locator('.row-main').first().click();
   await picture(wide, '13-computer');
   await wide.getByRole('button', { name: 'Close' }).click();
-  assert.equal(await wide.locator('.pill').count(), 4);
+  assert.equal(await wide.locator('.pill').count(), 6);
 
   console.log(`shared from: ${label}`);
 } finally {

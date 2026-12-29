@@ -28,6 +28,11 @@ export function AboutSheet({ relays, onShare }: { relays: { open: number; total:
         Your exact location stays on this phone. The map and the price relays do see which area you’re looking at and your internet address, the way every website does.
       </p>
 
+      <h3>Prices from a picture</h3>
+      <p>
+        Snap a gas sign and your phone reads it, right there in the browser. The picture is never uploaded. You see the prices before anything is shared, and a digit it can’t make out is left for you. Leave it to a passenger, or do it once you’re parked.
+      </p>
+
       <h3>Can someone post a fake price?</h3>
       <p>
         Yes, so every price shows its age and how many reports agree. A lone price that’s far from normal can’t be the cheapest until a second report backs it up. That stops slips and pranks, not someone determined. If a price is wrong, share the right one: the newest report counts.
@@ -35,7 +40,7 @@ export function AboutSheet({ relays, onShare }: { relays: { open: number; total:
 
       <h3>Where it all comes from</h3>
       <p>
-        Prices travel through public Nostr relays run by volunteers ({relays.open} of {relays.total} answering now) and disappear after a week. Weekly averages are from the U.S. Energy Information Administration. Stations are from{' '}
+        Prices travel through public Nostr relays run by volunteers ({relays.open} of {relays.total} answering now) and disappear after a week. A few come from elsewhere, and say so: read by a computer from public road cameras with a gas sign in view, or posted online by whoever runs the stations. Weekly averages are from the U.S. Energy Information Administration. Stations are from{' '}
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
           OpenStreetMap
         </a>

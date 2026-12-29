@@ -15,3 +15,4 @@ export const CheckIcon = () => <Icon d="M5 12.5l4.5 4.5L19 7.5" />;
 export const EraseIcon = () => <Icon d="M9 6h11v12H9l-6-6 6-6ZM12 10l4 4M16 10l-4 4" />;
 export const PlusIcon = () => <Icon d="M12 5v14M5 12h14" />;
 export const ShareIcon = () => <Icon d="M12 15V4M8 7.5 12 3.5l4 4M5 12v7h14v-7" />;
+export const CameraIcon = () => <Icon d="M4 8h3.5L9 5.5h6L16.5 8H20a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1ZM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />;

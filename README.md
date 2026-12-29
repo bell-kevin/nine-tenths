@@ -6,7 +6,7 @@ Find and share gas prices near you, anywhere in the United States. It runs in th
 
 <p>
   <img src="docs/pictures/list.png" width="240" alt="A map with price signs on it and a list of stations from cheapest up">
-  <img src="docs/pictures/typing.png" width="240" alt="Typing prices on a big number pad">
+  <img src="docs/pictures/photo.png" width="240" alt="A picture of a gas sign with the four prices read from it, ready to share">
   <img src="docs/pictures/station-dark.png" width="240" alt="One station's prices in dark mode">
 </p>
 
@@ -16,9 +16,11 @@ The prices in these pictures are made up for testing.
 
 1. **Say where you are.** Use your location, or type a town or ZIP code.
 2. **Pick your fuel.** The list runs from the cheapest up, and every price shows how old it is.
-3. **Share what you see.** Tap a station and type the three big digits on its sign. The point and the nine tenths fill themselves in, and the next fuel comes up. If a price is already right, tap **Still right**.
+3. **Share what you see.** Tap **Snap a gas sign** and take a picture. The site works out the station from where you are, reads the prices, and shows them next to the picture. One tap shares them. You can also tap a station and type the three big digits yourself. If a price is already right, tap **Still right**.
 
-The app starts with no prices and never fills the gap with guesses. Until people near you share some, it still shows the stations around you, directions to them, and the government's weekly average for your area, so you can tell a good price when you drive past one. The quickest way to get it going is to invite a few neighbors: there's a button for that behind the **i**.
+The camera is for a passenger, or for once you're parked. Please don't use it while driving.
+
+A few prices come from elsewhere and say so: read by a computer from [public road cameras](cameras/README.md) that have a gas sign in view, or posted online by whoever runs the stations. Everywhere else the app starts with no prices, and it never fills the gap with guesses. Until people near you share some, it still shows the stations around you, directions to them, and the government's weekly average for your area, so you can tell a good price when you drive past one. The quickest way to get it going is to invite a few neighbors: there's a button for that behind the **i**.
 
 ## How it works without a server
 
@@ -30,14 +32,31 @@ What goes out is the station, the prices and the time. Your exact location stays
 
 [How prices are shared](docs/sharing.md) has the details, for the curious and for anyone who wants another app to read and post the same prices.
 
+## Reading a sign from a picture
+
+The picture is read on the phone, in the browser, and never uploaded. Two small open text models find and read the letters, and plain rules match each price to its fuel. They load the first time you use the camera, about 8 MB, and stay on the phone after that, so it works without a signal too.
+
+It was tried on 96 openly licensed photos of real American gas signs, from close up to across the road:
+
+| | Signs | All prices right | Some left for you | Nothing read | A wrong price |
+| --- | --- | --- | --- | --- | --- |
+| Day | 87 | 70 | 14 | 3 | 0 |
+| Night | 9 | 7 | 1 | 1 | 0 |
+
+Most of those photos also helped to build it, so expect a little less from a sign it has never seen: the last 24 were new to it, and on the first try it got 15 right and 2 wrong, before those mistakes were fixed. That's why you always see the prices beside the picture before you share them. A digit it isn't sure of shows as a question mark for you to fill in.
+
+[How the reading works](docs/reading-signs.md) has the details and what it finds hard.
+
 ## Where the data comes from
 
 | What | Source | Refreshed |
 | --- | --- | --- |
 | Prices | People, through public relays | As they're shared |
+| A few more prices | [Road cameras and station operators](cameras/README.md) | Twice an hour |
 | Weekly averages by region | U.S. Energy Information Administration, public domain | Every week |
 | Stations | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Open Database License | Every month |
 | Towns and ZIP codes | U.S. Census Bureau, public domain | Every month |
+| Text models | [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) PP-OCRv6 small, Apache License 2.0 | |
 | The map | [OpenFreeMap](https://openfreemap.org), from OpenStreetMap | |
 
 No keys, accounts or paid services are involved. A workflow in this repository fetches the data and commits it to [`public/data`](public/data). The list holds about 106,000 stations, roughly three in four of those in the country. If one is missing or closed, anyone can [fix it on OpenStreetMap](https://www.openstreetmap.org/fixthemap), and it shows up here within a month or so.
@@ -63,14 +82,16 @@ Every push to `main` runs the tests and the build, then publishes the site to Gi
 
 ### How the code is laid out
 
-- `src/engine`: the rules, with no browser code. `post.ts` makes and checks a report, `trust.ts` decides which price to show, `averages.ts` picks the average for a spot, and `search.ts` finds towns.
-- `src/net`: `relays.ts` talks to the relays, `worker.ts` does the slow arithmetic off the page, `board.ts` keeps what's been heard, and `data.ts` loads the open data.
+- `src/engine`: the rules, with no browser code. `post.ts` makes and checks a report, `trust.ts` decides which price to show, `where.ts` works out which station a picture is of, `averages.ts` picks the average for a spot, and `search.ts` finds towns.
+- `src/net`: `relays.ts` talks to the relays, `worker.ts` does the slow arithmetic off the page, `board.ts` keeps what's been heard, `data.ts` loads the open data, and `open.ts` the road cameras' prices.
+- `src/reader`: reads a sign from a picture. `ocr.ts` finds and reads text, `signs.ts` works out what it means, and `worker.ts` runs it all off the page.
 - `src/components`: one file per part of the screen.
 - `src/sw.js`: the offline copy. The build fills in its file list.
 - `scripts/data`: fetches stations, their corners, towns and averages.
+- `scripts/reader`: shrinks the text models, and scores the reader on real photos.
 - `tests`: the rules' tests, run with Node's built-in test runner, and the two-phone browser test.
 
-Built with React, TypeScript, Vite and MapLibre. The typeface is [Overpass](https://overpassfont.org), drawn after American highway signs.
+Built with React, TypeScript, Vite, MapLibre and ONNX Runtime Web. The typeface is [Overpass](https://overpassfont.org), drawn after American highway signs.
 
 ## Contributing
 

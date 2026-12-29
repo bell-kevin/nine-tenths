@@ -324,7 +324,7 @@ svg {
 .fuel-note.over { color: var(--stop); }
 .fuel-empty { margin: auto 0; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
 .pair { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.pair > * { flex: 1 1 9rem; }
+.pair > * { flex: 1 1 9rem; padding-inline: 0.7rem; }
 
 /* Typing a price */
 .post { display: flex; flex-direction: column; gap: 0.8rem; }
@@ -358,6 +358,20 @@ svg {
   .key { min-height: 2.9rem; }
   .entry-help { min-height: 0; }
 }
+
+/* Prices from a picture */
+.amber { background: var(--amber); border-color: var(--amber); color: #15181d; }
+.snap { position: fixed; z-index: 3; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 3.6rem; padding-inline: 1.5rem; white-space: nowrap; box-shadow: 0 0.35rem 1.4rem var(--shade); }
+.photo-title { padding-right: 3.2rem; font-size: 1.5rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; }
+.picture { display: block; width: auto; max-width: 100%; height: auto; max-height: 34svh; margin-inline: auto; border-radius: var(--round); background: var(--press); }
+.picture-small { max-height: 18svh; }
+.facts-list { display: grid; gap: 0.7rem; }
+.choices { display: grid; gap: 0.5rem; }
+.choice { display: flex; flex-direction: column; width: 100%; min-height: 3.4rem; justify-content: center; padding: 0.6rem 1rem 0.45rem; border-radius: var(--round); border: 2px solid var(--line); background: var(--card); text-align: left; }
+.choice:active { background: var(--press); }
+.which { display: grid; gap: 0.7rem; }
+.entry-unsure { border-color: var(--stop); border-style: dashed; }
+.quiet { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
 
 /* About */
 .about { display: flex; flex-direction: column; gap: 0.8rem; }

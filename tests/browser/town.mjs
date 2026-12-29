@@ -37,3 +37,34 @@ export function moveIn(dist) {
     areas: { NUS: { regular: [2.9, 2.87] }, R20: { regular: [2.95, 2.91], midgrade: [3.2, 3.19], premium: [3.6, 3.6], diesel: [3.5, 3.49] } },
   });
 }
+
+/** Across the road from one of the made-up stations. */
+export function outside(name) {
+  const [, latitude, longitude] = rows.find((r) => r[3] === name);
+  return { latitude: latitude + 0.0004, longitude, accuracy: 12 };
+}
+
+/** A made-up price sign, leaning the way signs do in a picture taken from a car. */
+export async function drawSign(browser, name, prices) {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 1600 } });
+  await page.setContent(`<style>
+    body { margin: 0; height: 100vh; background: linear-gradient(#8fb7dc 70%, #6d7d5a 70%); display: grid; place-items: center; font-family: Arial, sans-serif; }
+    div.sign { width: 560px; padding: 30px; background: #14427c; color: white; transform: perspective(1400px) rotateY(24deg) rotate(-3deg); border: 14px solid #ddd; }
+    h1 { text-align: center; font-size: 62px; margin: 0 0 24px; }
+    p { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; font-size: 46px; font-weight: bold; }
+    b { background: black; color: #ff4a2e; padding: 6px 16px; font-size: 92px; display: flex; align-items: flex-start; } sup { font-size: 40px; line-height: 1.2; }
+  </style><div class="sign"><h1>${name}</h1>${prices.map(([fuel, price]) => `<p>${fuel}<b>${price}<sup>9</sup></b></p>`).join('')}</div>`);
+  const picture = await page.screenshot({ type: 'jpeg', quality: 80 });
+  await page.close();
+  return { name: 'sign.jpg', mimeType: 'image/jpeg', buffer: picture };
+}
+
+/** The file a road camera workflow would publish, for stations picked by name. */
+export function cameraPrices(byName, at) {
+  const stations = {};
+  for (const [name, prices] of Object.entries(byName)) {
+    const [id] = rows.find((r) => r[3] === name);
+    stations[id] = { source: 'roads', place: 'Main St', prices: Object.fromEntries(Object.entries(prices).map(([fuel, tenths]) => [fuel, { tenths, at, until: at + 86400, looks: 3 }])) };
+  }
+  return { v: 1, made: at, sources: { roads: { kind: 'camera', name: 'Springfield Road Department', link: 'https://example.gov/cameras' } }, stations };
+}

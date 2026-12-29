@@ -14,6 +14,7 @@
 import { FUELS } from './prices.ts';
 import type { Fuel, Prices } from './prices.ts';
 import type { Report } from './post.ts';
+import type { OpenSource } from './open.ts';
 
 const HOUR = 3600;
 export const FRESH = 24 * HOUR;
@@ -36,7 +37,9 @@ export interface Shown {
   /** A lone report far from normal: shown, but never ranked. */
   odd: boolean;
   /** A newer lone report that disagrees with a settled price. */
-  rival: { tenths: number; at: number } | null;
+  rival: { tenths: number; at: number; open?: OpenSource } | null;
+  /** Set when no person posted it: a road camera's reading, or the station's own page. */
+  open?: OpenSource;
 }
 
 interface Say {

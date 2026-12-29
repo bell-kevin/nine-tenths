@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { milesText } from '../engine/geo.ts';
+import { sourceText } from '../engine/open.ts';
 import { ageText, plainPrice } from '../engine/prices.ts';
 import { addressText } from '../engine/stations.ts';
 import type { Standing } from '../engine/trust.ts';
@@ -57,9 +58,10 @@ export function StationList({ rows, now, onPick, onAdd }: Props) {
                     <span className="row-line row-age">
                       {ageText(now - price.at)}
                       {[
+                        price.open && sourceText(price.open),
                         price.reports > 1 && `${price.reports} reports agree`,
                         price.odd && 'needs a second report',
-                        price.rival && `a newer report says ${plainPrice(price.rival.tenths)}`,
+                        price.rival && `a ${price.rival.open ? 'traffic camera' : 'newer report'} says ${plainPrice(price.rival.tenths)}`,
                       ]
                         .filter((note) => typeof note === 'string')
                         .map((note) => (

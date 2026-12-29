@@ -1,0 +1,53 @@
+# How a sign is read
+
+Everything here happens in the browser on the phone. The picture is never uploaded.
+
+## The steps
+
+1. **Where.** The phone's location, taken as close as possible to the moment of the picture, gives the stations in sight. The brand on the sign settles it when there's more than one. If it still isn't clear, the app asks.
+2. **Find the text.** A small model marks where there is text, first in the whole picture and then closer in, around whatever looks like a price sign. If nothing turns up, it looks at each quarter of the picture.
+3. **Read it.** A second model reads each piece. Prices are read three times, cut slightly differently each time. A digit counts only when the readings agree.
+4. **Make sense of it.** Rules in [`signs.ts`](../src/reader/signs.ts) turn the picture level, find the numbers shaped like prices, and give each one the fuel name that fits best: beside it, above it or below it. They know the raised nine in its many forms, cash and card prices, names in two lines, and brands that call their fuels something else. If a fuel is named and its price wasn't found, they look where the price should be.
+5. **Check it.** Regular can't cost more than premium, and a price far from the area's average isn't trusted. Those digits are left for the person.
+
+When no fuel names can be read, the prices are filled in from regular up, and the app says that's a guess and asks for a check.
+
+## How well it does
+
+[`photos.json`](../scripts/reader/photos.json) lists 96 openly licensed photos of American gas signs with what each sign says, who took it and its license. The photos themselves stay where their makers put them.
+
+```bash
+npm install --no-save onnxruntime-node sharp
+node scripts/reader/score.mjs
+```
+
+| | Signs | All prices right | Some left for the person | Nothing read | A wrong price |
+| --- | --- | --- | --- | --- | --- |
+| Used while building, day | 63 | 54 | 8 | 1 | 0 |
+| Used while building, night | 9 | 7 | 1 | 1 | 0 |
+| New at the end, day | 24 | 16 | 6 | 2 | 0 |
+
+The last row was the honest test: photos it had never seen, mostly of whole stations from across the road. On the first try 15 were right, 4 were partly read, 3 not at all, and 2 had a wrong price. The table shows them after the fixes that followed, so a new sign will do a little worse than the table says.
+
+Two other free readers got the same 72 photos and the same rules. PP-OCRv3 read 54 fully right and 5 with a wrong price. Tesseract read 2 fully right and 6 with a wrong price; it isn't made for signs.
+
+## What it finds hard
+
+- **Glowing digits in bright sun.** They flicker faster than the eye sees, and a quick picture catches them half lit. A second picture often works.
+- **Digits half hidden** behind a pole, a branch or glare.
+- **Signs far away.** Below about 24 pixels tall, a digit is close to a guess, and the app asks more often.
+- **Small or sideways fuel names**, such as UNL down the side of the price.
+
+## The models
+
+They are PP-OCRv6 small, from [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), in the ONNX form that [RapidOCR](https://github.com/RapidAI/RapidOCR) ships, under the Apache License 2.0. [`shrink.py`](../scripts/reader/shrink.py) takes the reading model from 18,710 characters down to the 73 a sign can have and stores the weights of both in 8 bits. That takes them from 31 MB to under 5 MB with no loss on the photos above.
+
+```bash
+pip install onnx numpy rapidocr
+python scripts/reader/shrink.py <rapidocr>/models/PP-OCRv6_det_small.onnx <rapidocr>/models/PP-OCRv6_rec_small.onnx out
+gzip -9 -n -c out/find.onnx > public/reader/find.onnx.gz
+gzip -9 -n -c out/read.onnx > public/reader/read.onnx.gz
+cp out/letters.json src/reader/letters.json
+```
+
+[ONNX Runtime Web](https://onnxruntime.ai) runs them, another 4 MB. A browser from 2023 or later can do it.

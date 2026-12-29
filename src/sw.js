@@ -5,6 +5,8 @@ const CACHE = PREFIX + '__VERSION__';
 // Stations, averages and towns, kept as they're used. They change far less often than the app.
 const DATA = PREFIX + 'data';
 const FILES = ['__FILES__'];
+// The sign reader, kept the first time someone uses the camera.
+const READER = PREFIX + 'reader';
 const PATIENCE_MS = 3000;
 
 self.addEventListener('install', (event) => {
@@ -21,7 +23,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE && k !== DATA).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && ![CACHE, DATA, READER].includes(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -33,6 +35,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') event.respondWith(newest(request, CACHE, './index.html'));
   else if (url.pathname.endsWith('/data/averages.json')) event.respondWith(newest(request, DATA, request));
   else if (url.pathname.includes('/data/')) event.respondWith(savedFirst(event));
+  else if (url.pathname.includes('/reader/')) event.respondWith(kept(request, url));
   else event.respondWith(caches.open(CACHE).then((cache) => cache.match(request)).then((saved) => saved ?? fetch(request)));
 });
 
@@ -61,4 +64,17 @@ async function savedFirst(event) {
   if (!saved) return fresh;
   event.waitUntil(fresh.catch(() => {}));
   return saved;
+}
+
+/** The reader's address changes when the reader does, so a saved copy is always right, and an older one can go. */
+async function kept(request, url) {
+  const cache = await caches.open(READER);
+  const saved = await cache.match(request);
+  if (saved) return saved;
+  const res = await fetch(request);
+  if (res.ok) {
+    for (const old of await cache.keys()) if (new URL(old.url).pathname === url.pathname) await cache.delete(old);
+    void cache.put(request, res.clone()).catch(() => {});
+  }
+  return res;
 }
