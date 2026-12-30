@@ -1,15 +1,16 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { averageFor } from './engine/averages.ts';
 import type { Averages, LocalAverage } from './engine/averages.ts';
-import { cellsNear, geohash, miles, nearest, tilesNear } from './engine/geo.ts';
+import { cellsNear, geohash, inBox, miles, nearest, tilesNear } from './engine/geo.ts';
 import type { Spot } from './engine/geo.ts';
-import { FUELS, plainPrice } from './engine/prices.ts';
+import { FUELS } from './engine/prices.ts';
 import type { Fuel, Prices } from './engine/prices.ts';
 import type { Place } from './engine/search.ts';
 import type { Station } from './engine/stations.ts';
 import type { Shown } from './engine/trust.ts';
 import type { OpenPrices } from './engine/open.ts';
 import { useBack } from './hooks/useBack.ts';
+import { useFar } from './hooks/useFar.ts';
 import { useRows } from './hooks/useRows.ts';
 import type { Row } from './hooks/useRows.ts';
 import { Fixes } from './lib/fixes.ts';
@@ -21,12 +22,14 @@ import { Board } from './net/board.ts';
 import type { SendResult } from './net/board.ts';
 import { loadAverages, loadStations } from './net/data.ts';
 import { loadOpenPrices } from './net/open.ts';
+import { EVERYWHERE } from './net/relays.ts';
 import { readText, warmUp } from './reader/client.ts';
 import { Trip } from './reader/trip.ts';
 import type { Snap } from './reader/trip.ts';
 import { AboutSheet } from './components/AboutSheet.tsx';
 import { FuelTabs } from './components/FuelTabs.tsx';
-import { CameraIcon, CheckIcon, InfoIcon, LocateIcon } from './components/Icons.tsx';
+import { Handle } from './components/Handle.tsx';
+import { CameraIcon, CheckIcon, LocateIcon } from './components/Icons.tsx';
 import { CameraSheet } from './components/CameraSheet.tsx';
 import { Finder } from './components/Finder.tsx';
 import { PostSheet } from './components/PostSheet.tsx';
@@ -100,7 +103,6 @@ function fromLink(): Target | null {
   return Math.abs(lat) <= 85 && Math.abs(lng) <= 180 ? { lat, lng, zoom: 11 } : null;
 }
 
-const dayText = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const seconds = () => Math.floor(Date.now() / 1000);
 
 export function App() {
@@ -118,6 +120,8 @@ export function App() {
   const [panel, setPanel] = useState<Panel>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [mapWorks, setMapWorks] = useState(true);
+  /** The map has the whole screen. Every visit starts with the list showing. */
+  const [wide, setWide] = useState(false);
   const [now, setNow] = useState(seconds);
   const [retry, setRetry] = useState(0);
   const camera = useRef<HTMLInputElement>(null);
@@ -129,10 +133,13 @@ export function App() {
   const middle: Spot | null = view ?? target;
   const lat = middle?.lat ?? null;
   const lng = middle?.lng ?? null;
-  useEffect(() => {
-    mapMiddle = lat !== null && lng !== null ? { lat, lng } : null;
-  }, [lat, lng]);
   const reach = Math.min(MOST_REACH, Math.max(LEAST_REACH, view?.reach ?? LEAST_REACH));
+  /** The map shows more than the towns around its middle, so it's about every price in view, not every station. */
+  const box = view && view.reach > MOST_REACH ? view.box : null;
+  const far = box !== null;
+  useEffect(() => {
+    mapMiddle = lat !== null && lng !== null && !far ? { lat, lng } : null;
+  }, [lat, lng, far]);
 
   useEffect(() => {
     loadAverages().then(
@@ -157,7 +164,7 @@ export function App() {
 
   // Stations and prices for wherever the map is looking.
   useEffect(() => {
-    if (lat === null || lng === null) return;
+    if (lat === null || lng === null || far) return;
     let stale = false;
     const spot = { lat, lng };
     const load = async () => {
@@ -175,7 +182,7 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [lat, lng, retry]);
+  }, [lat, lng, far, retry]);
 
   const nearby = useMemo(() => {
     if (lat === null || lng === null) return [];
@@ -185,17 +192,23 @@ export function App() {
   // Listen for prices in every square on the map, and at each station in the list.
   useEffect(() => {
     if (lat === null || lng === null) return;
+    if (far) {
+      board.relays.watch(EVERYWHERE);
+      return;
+    }
     board.relays.watch([...new Set([...cellsNear({ lat, lng }, reach), ...nearby.map((s) => geohash(s))])].sort());
-  }, [lat, lng, reach, nearby]);
+  }, [lat, lng, reach, nearby, far]);
+
+  const distant = useFar(box, board, version, openPrices);
 
   // Distances are from the person when they're around here, and from the middle of the map when they're looking elsewhere.
   const from = useMemo<Spot>(() => {
     const spot = { lat: lat ?? 0, lng: lng ?? 0 };
-    return me && miles(me, spot) < 60 ? me : spot;
-  }, [me, lat, lng]);
+    return me && (box ? inBox(me, box) : miles(me, spot) < 60) ? me : spot;
+  }, [me, lat, lng, box]);
 
-  const { rows, prices } = useRows(nearby, from, fuel, averages, board, version, openPrices, now);
-  const state = nearby[0]?.state ?? '';
+  const { rows, prices } = useRows(far ? distant.list : nearby, from, fuel, averages, board, version, openPrices, now);
+  const state = far ? '' : (nearby[0]?.state ?? '');
   const average = middle && state ? averageFor(averages, fuel, middle, state) : null;
 
   const goTo = useCallback((spot: Spot, zoom: number) => {
@@ -253,7 +266,8 @@ export function App() {
 
   const onMove = useCallback((next: View) => {
     setView((before) => (before && miles(before, next) < 0.05 && Math.abs(before.reach - next.reach) < 0.1 ? before : next));
-    write('place', { lat: Number(next.lat.toFixed(3)), lng: Number(next.lng.toFixed(3)), zoom: 12 });
+    // Coming back to the middle of a whole state would show nothing.
+    if (next.reach <= MOST_REACH) write('place', { lat: Number(next.lat.toFixed(3)), lng: Number(next.lng.toFixed(3)), zoom: 12 });
   }, []);
   const pickStation = useCallback((id: string) => setPanel({ kind: 'station', id }), []);
   const mapFailed = useCallback(() => setMapWorks(false), []);
@@ -300,25 +314,39 @@ export function App() {
     setPanel({ kind: 'check', sign: same });
   };
 
-  const find = (id: string) => stations.list.find((s) => s.id === id) ?? null;
+  const find = (id: string) => stations.list.find((s) => s.id === id) ?? distant.list.find((s) => s.id === id) ?? null;
   const open = panel && 'id' in panel && panel.id !== null ? find(panel.id) : null;
   const { signs } = trip;
   const inList = panel?.kind === 'check' ? (trip.find(panel.sign ?? -1) ?? (signs.length === 1 ? signs[0] : null)) : null;
   const again = panel?.kind === 'finder' && panel.again !== null ? trip.find(panel.again) : null;
   const sheetOpen = panel !== null && (panel.kind === 'about' || panel.kind === 'camera' || (panel.kind === 'check' && signs.length > 0) || ((panel.kind === 'station' || panel.kind === 'post') && open !== null));
+  const full = wide && mapWorks && target !== null;
   /** Closes what's on top. True when there's something under it. */
   const goBack = () => {
     if (panel?.kind === 'finder') {
       closeFinder(again ? { kind: 'check', sign: again.id } : null);
-      return again !== null;
+      return again !== null || full;
+    }
+    if (!sheetOpen) {
+      setWide(false);
+      return false;
     }
     const toList = panel?.kind === 'check' && panel.sign !== null && signs.length > 1;
     // A picture with nothing in it isn't worth coming back to.
     if (panel?.kind === 'check' && inList && signs.length === 1 && trip.empty(inList)) trip.remove(inList.id);
     setPanel(toList ? { kind: 'check', sign: null } : null);
-    return toList;
+    return toList || full;
   };
-  useBack(sheetOpen || panel?.kind === 'finder', goBack);
+  useBack(sheetOpen || panel?.kind === 'finder' || full, goBack);
+  // Signs that wait to be checked have their button at the top of the list, so that's what a closed camera comes back to.
+  const waiting = signs.length > 0 && panel === null;
+  useEffect(() => {
+    if (waiting) scrollTo(0, 0);
+  }, [waiting]);
+  const showFull = (next: boolean) => {
+    scrollTo(0, 0);
+    setWide(next);
+  };
 
   const shownAt = (id: string) => Object.fromEntries(FUELS.map((f) => [f, prices[f].get(id) ?? null])) as Record<Fuel, Shown | null>;
   const averagesAt = (s: Station) => Object.fromEntries(FUELS.map((f) => [f, averageFor(averages, f, s, s.state)])) as Record<Fuel, LocalAverage | null>;
@@ -509,7 +537,7 @@ export function App() {
           <LocateIcon /> {locating ? 'Finding you…' : 'Use my location'}
         </button>
         <button type="button" className="big wide amber" onClick={() => openCamera(null)}>
-          <CameraIcon /> Snap a gas sign
+          <CameraIcon /> Snap a sign
         </button>
         {signs.length > 0 && <Waiting count={signs.length} onOpen={() => setPanel({ kind: 'check', sign: null })} />}
         <p className="or">or</p>
@@ -524,68 +552,60 @@ export function App() {
   }
 
   return (
-    <div className="app">
-      <div className={slidUp ? 'bar bar-solid' : 'bar'}>
+    <div className={full ? 'app app-map' : 'app'}>
+      <div className={slidUp && !full ? 'bar bar-solid' : 'bar'}>
         {search}
         <button type="button" className="round" onClick={() => locate(true)} aria-label="Go to my location" disabled={locating}>
           <LocateIcon />
         </button>
-        <button type="button" className="round" onClick={() => setPanel({ kind: 'about' })} aria-label="About Nine Tenths">
-          <InfoIcon />
+        <button type="button" className="bar-snap" onClick={() => openCamera(null)} aria-label="Snap a sign">
+          <CameraIcon /> <span>Snap</span>
         </button>
       </div>
 
       {mapWorks && (
         <Suspense fallback={<div className="map" />}>
-          <MapView target={target} me={me} rows={rows} selected={open?.id ?? null} onMove={onMove} onPick={pickStation} onFail={mapFailed} />
+          <MapView target={target} me={me} rows={rows} far={far} selected={open?.id ?? null} onMove={onMove} onPick={pickStation} onFail={mapFailed} />
         </Suspense>
       )}
 
-      <main className={mapWorks ? 'panel' : 'panel panel-alone'}>
+      <main id="list" className={mapWorks ? 'panel' : 'panel panel-alone'}>
         <div ref={panelTop} />
         <h1 className="hidden">Gas prices near {placeName || 'you'}</h1>
-        <FuelTabs fuel={fuel} onPick={pickFuel} />
-        {average && (
-          <p className="average">
-            {average.area} average on {dayText(average.week)}: <strong>{plainPrice(average.tenths)}</strong>
-            {average.change !== null && average.change !== 0 && (
-              <span className={average.change < 0 ? 'under' : 'over'}>
-                , {average.change < 0 ? 'down' : 'up'} {Math.abs(average.change)}¢ in a week
-              </span>
-            )}
-          </p>
-        )}
-        {cutOff && <p className="hint">Can’t reach the shared prices right now. Stations and averages still work.</p>}
-        {!cutOff && !anyPrice && rows.length > 0 && relays.caughtUp > 0 && (
-          <p className="hint hint-late">Nobody has shared a price here this week. Be the first: snap a gas sign, or tap Add to type one.</p>
-        )}
-        {stations.failed ? (
-          <p className="hint">
-            The list of stations didn’t load.{' '}
-            <button type="button" className="link" onClick={() => setRetry(retry + 1)}>
-              Try again
-            </button>
-          </p>
-        ) : stations.loading ? (
-          <p className="hint">Looking for stations…</p>
-        ) : rows.length === 0 ? (
-          <p className="hint">No gas stations on the map within {COUNTRY_REACH} miles. Nine Tenths covers the United States for now.</p>
-        ) : (
-          <StationList
-            key={`${target.lat},${target.lng},${fuel}`}
-            rows={rows}
-            now={now}
-            onPick={(row: Row) => pickStation(row.station.id)}
-            onAdd={(row: Row) => setPanel({ kind: 'post', id: row.station.id, fuel })}
-          />
-        )}
-      </main>
-      <div className="snap-row">
+        <Handle full={full} movable={mapWorks} onFull={showFull} onAbout={() => setPanel({ kind: 'about' })} />
         {signs.length > 0 && <Waiting count={signs.length} onOpen={() => setPanel({ kind: 'check', sign: null })} />}
-        <button type="button" className="big amber" onClick={() => openCamera(null)}>
-          <CameraIcon /> {signs.length > 0 ? 'Snap a sign' : 'Snap a gas sign'}
-        </button>
-      </div>
+        <FuelTabs fuel={fuel} onPick={pickFuel} />
+        <div className="panel-rest" hidden={full}>
+          {cutOff && <p className="hint">Can’t reach the shared prices right now. Stations and averages still work.</p>}
+          {!cutOff && !far && !anyPrice && rows.length > 0 && relays.caughtUp > 0 && (
+            <p className="hint hint-late">Nobody has shared a price here this week. Be the first: snap a gas sign, or tap Add to type one.</p>
+          )}
+          {far && rows.length === 0 ? (
+            <p className="hint hint-late">{distant.loading || relays.caughtUp === 0 ? 'Looking for prices…' : 'No prices on this part of the map yet. Zoom in to see the stations.'}</p>
+          ) : !far && stations.failed ? (
+            <p className="hint">
+              The list of stations didn’t load.{' '}
+              <button type="button" className="link" onClick={() => setRetry(retry + 1)}>
+                Try again
+              </button>
+            </p>
+          ) : !far && stations.loading ? (
+            <p className="hint">Looking for stations…</p>
+          ) : rows.length === 0 ? (
+            <p className="hint">No gas stations on the map within {COUNTRY_REACH} miles. Nine Tenths covers the United States for now.</p>
+          ) : (
+            <StationList
+              key={`${target.lat},${target.lng},${fuel},${far}`}
+              rows={rows}
+              now={now}
+              average={average}
+              far={far}
+              onPick={(row: Row) => pickStation(row.station.id)}
+              onAdd={(row: Row) => setPanel({ kind: 'post', id: row.station.id, fuel })}
+            />
+          )}
+        </div>
+      </main>
       {sheets}
     </div>
   );
@@ -603,7 +623,7 @@ function signLine(count: number, sign: Snap): string {
 /** Signs that were taken but not shared yet. */
 function Waiting({ count, onOpen }: { count: number; onOpen: () => void }) {
   return (
-    <button type="button" className="big second" onClick={onOpen}>
+    <button type="button" className="big second waiting" onClick={onOpen}>
       <CheckIcon /> {count === 1 ? 'Check 1 sign' : `Check ${count} signs`}
     </button>
   );

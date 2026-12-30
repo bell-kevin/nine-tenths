@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FUELS, FUEL_NAMES, againstAverage, fromDigits, plainPrice } from '../engine/prices.ts';
+import { FUELS, FUEL_NAMES, FUEL_PAIRS, againstAverage, fromDigits, plainPrice } from '../engine/prices.ts';
 import type { Fuel, Prices } from '../engine/prices.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import { pressDigit, eraseDigit } from '../engine/typing.ts';
@@ -81,9 +81,10 @@ export function PriceEntry({ given, start, averages, farAway, help, caution = fa
 
   return (
     <>
-      <div className="holder">
-        <div className="entries" role="radiogroup" aria-label="Which price are you typing?">
-          {FUELS.map((f) => {
+      <div className="entries" role="radiogroup" aria-label="Which price are you typing?">
+        {FUEL_PAIRS.map((pair) => (
+          <div key={pair[0]} className="two">
+          {pair.map((f) => {
             const digits = typed[f].padEnd(3, '-');
             return (
               <button
@@ -102,7 +103,8 @@ export function PriceEntry({ given, start, averages, farAway, help, caution = fa
               </button>
             );
           })}
-        </div>
+          </div>
+        ))}
       </div>
 
       <p className="entry-help" aria-live="polite">

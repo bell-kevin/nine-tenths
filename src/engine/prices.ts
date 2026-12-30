@@ -6,6 +6,8 @@
 
 export const FUELS = ['regular', 'midgrade', 'premium', 'diesel'] as const;
 export type Fuel = (typeof FUELS)[number];
+/** In twos, so a row of four breaks evenly when there's no room for it. */
+export const FUEL_PAIRS: Fuel[][] = [['regular', 'midgrade'], ['premium', 'diesel']];
 export type Prices = Partial<Record<Fuel, number>>;
 
 export const FUEL_NAMES: Record<Fuel, string> = {

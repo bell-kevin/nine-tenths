@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { defineConfig } from 'vite';
@@ -81,8 +81,41 @@ function signReader(): Plugin {
   };
 }
 
+/**
+ * data/open-stations.json: which station file holds each station that the road
+ * cameras and the operators' pages give prices for. A price file names only the
+ * station, which is all a phone needs nearby. Zoomed out, this saves it from
+ * loading the whole country to find out where they are.
+ */
+function openStations(): Plugin {
+  const root = import.meta.dirname;
+  const make = () => {
+    // Any station named in the list counts, wherever in it that is.
+    const wanted = new Set([...readFileSync(join(root, 'cameras/cameras.json'), 'utf8').matchAll(/\b[nwr]\d{4,}\b/g)].map(([id]) => id));
+    const found: Record<string, string> = {};
+    const files = join(root, 'public/data/stations');
+    for (const f of existsSync(files) ? readdirSync(files) : []) {
+      for (const [id] of JSON.parse(readFileSync(join(files, f), 'utf8')) as [string][]) if (wanted.has(id)) found[id] = f.replace('.json', '');
+    }
+    return JSON.stringify(found);
+  };
+  return {
+    name: 'nine-tenths-open-stations',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (!req.url?.includes('/data/open-stations.json')) return next();
+        res.setHeader('content-type', 'application/json');
+        res.end(make());
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'data/open-stations.json', source: make() });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), signReader(), offlineCopy()],
+  plugins: [react(), openStations(), signReader(), offlineCopy()],
   // Relative asset paths, so the same build works at
   // bell-kevin.github.io/nine-tenths/ or at a domain's root.
   base: './',

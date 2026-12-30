@@ -16,7 +16,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node --test tests/*.test.ts tests/*.test.mjs",
-    "test:browser": "node tests/browser/phones.mjs"
+    "test:browser": "node tests/browser/phones.mjs",
+    "test:layout": "node tests/browser/layout.mjs"
   },
   "dependencies": {
     "@fontsource-variable/overpass": "^6.0.1",

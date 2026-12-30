@@ -22,15 +22,34 @@ const rows = NAMES.map((name, i) => {
   ];
 });
 
+/** The same town with a station on every corner and the longest names and addresses, for looking at the layout. */
+export const busyRows = Array.from({ length: 44 }, (_, i) => {
+  const names = ['Corner Fuel', 'Prairie Gas & Go', "Smitherson's Fuel Center", 'QuickWay', 'Big Oak Truck Stop', 'Lakeside', 'Old Road Filling Station', 'Farmers Co-op'];
+  const streets = ['W Meadowlark Way', 'N Martin Luther King Jr Dr', 'S 6th St', 'County Road 12', 'E Cook St & S Main St'];
+  const ring = 0.004 + (i % 11) * 0.0045;
+  return [`n${2000 + i}`, Number((SPOT.latitude + Math.sin(i * 2.4) * ring).toFixed(5)), Number((SPOT.longitude + Math.cos(i * 2.4) * ring * 1.3).toFixed(5)), names[i % 8], i % 7 === 6 ? '' : `${i % 5 === 4 ? '' : `${1200 + i * 37} `}${streets[i % 5]}`, i % 7 === 6 ? '~Springfield' : 'Springfield', 'IL', 1, ''];
+});
+
+/** Stations far from it: in the next city over, across the country, and a toll road whose owner sets one price for all of its stops. */
+export const farRows = [
+  ['n3001', 40.69, -89.59, 'River Fuel', '12 Main St', 'Peoria', 'IL', 1, ''],
+  ['n3002', 40.71, -89.61, 'Hilltop Gas', '480 Hill Rd', 'Peoria', 'IL', 1, ''],
+  ['n3003', 36.16, -86.78, 'Banjo Fuel', '77 Broad St', 'Nashville', 'TN', 1, ''],
+  ['n3004', 47.6, -122.33, 'Harbor Gas', '9 Pier Ave', 'Seattle', 'WA', 1, ''],
+  ...Array.from({ length: 7 }, (_, i) => [`w${4001 + i}`, 40.1 + i * 0.11, -74.9 + i * 0.13, 'Pike Fuel', '', '~Trenton', 'NJ', 1, '']),
+];
+
 /** Swaps the real open data in a built site for the made-up town. */
-export function moveIn(dist) {
+export function moveIn(dist, stations = rows) {
   const data = join(dist, 'data');
   rmSync(data, { recursive: true, force: true });
   const save = (path, value) => writeFileSync(join(data, path), JSON.stringify(value));
   mkdirSync(join(data, 'stations'), { recursive: true });
   mkdirSync(join(data, 'places'), { recursive: true });
-  save('stations/79_-180.json', rows);
-  save('stations.json', { made: '2026-12-29', count: rows.length, tiles: ['79_-180'] });
+  const files = Map.groupBy(stations, ([, lat, lng]) => `${Math.floor(lat * 2)}_${Math.floor(lng * 2)}`);
+  for (const [name, list] of files) save(`stations/${name}.json`, list);
+  save('open-stations.json', Object.fromEntries([...files].flatMap(([name, list]) => list.map(([id]) => [id, name]))));
+  save('stations.json', { made: '2026-12-29', count: stations.length, tiles: [...files.keys()] });
   save('places/s.json', [['Springfield', 'MO', 37.195, -93.286], ['Springfield', 'IL', 39.782, -89.65]]);
   save('averages.json', {
     weeks: ['2026-12-14', '2026-12-21'],
@@ -39,8 +58,8 @@ export function moveIn(dist) {
 }
 
 /** Across the road from one of the made-up stations. */
-export function outside(name) {
-  const [, latitude, longitude] = rows.find((r) => r[3] === name);
+export function outside(name, stations = rows) {
+  const [, latitude, longitude] = stations.find((r) => r[3] === name);
   return { latitude: latitude + 0.0004, longitude, accuracy: 12 };
 }
 

@@ -40,7 +40,7 @@ To take a report back, post an empty one (`{}`) with the same key and station, t
 ## What it gives away
 
 - **In the report:** the station, the prices and the time. Each station gets its own key, made up on the phone, reused only to correct that report and dropped after a week. So one person's reports can't be strung together into a trail.
-- **To the relays:** the internet address of the phone and which squares it asks about, the way any website sees its visitors.
+- **To the relays:** the internet address of the phone and which squares it asks about, or that it asked for the whole country, the way any website sees its visitors.
 - **To nobody:** the person's own location. Distances are worked out on the phone.
 
 A public note can be copied before it expires. Taking it back asks the relays to drop it; it can't make every copy vanish.
@@ -55,7 +55,7 @@ Every phone checks every report by the same rules (`src/engine/post.ts` and `src
 4. A lone report can't push aside a price that two or more reports agreed on in the last six hours, unless it's within 6% of it.
 5. A phone gets one report per station. A new one replaces it.
 
-"Normal nearby" is the middle of the prices at other stations on the map once four have one, and the government's weekly average for the area until then.
+"Normal nearby" is the middle of the prices at other stations within 50 miles once four have one, and the government's weekly average for the area until then.
 
 **What this doesn't stop.** Keys are free to make. Someone determined can post two matching lies, or write a program that posts many. The proof of work slows that down without preventing it, and there's no moderator who can delete a report for everyone. If that becomes a real problem, the next steps are to raise `WORK_BITS`, to run a relay with its own limits, or to move sharing to a small hosted database that someone looks after.
 

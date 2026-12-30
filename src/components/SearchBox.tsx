@@ -66,7 +66,7 @@ export function SearchBox({ near, here, onPick }: Props) {
           ref={input}
           type="text"
           value={text}
-          placeholder={here || 'Town or ZIP code'}
+          placeholder={here || 'Town or ZIP'}
           aria-label="Town or ZIP code"
           autoComplete="off"
           autoCorrect="off"

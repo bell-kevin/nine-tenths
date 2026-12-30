@@ -17,21 +17,39 @@ export function miles(a: Spot, b: Spot): number {
   return 7917.6 * Math.asin(Math.sqrt(h));
 }
 
+export interface Box {
+  south: number;
+  north: number;
+  west: number;
+  east: number;
+}
+
+export const inBox = (s: Spot, box: Box) => s.lat >= box.south && s.lat <= box.north && s.lng >= box.west && s.lng <= box.east;
+export const touch = (a: Box, b: Box) => a.south <= b.north && a.north >= b.south && a.west <= b.east && a.east >= b.west;
+
 /** A box that reaches this many miles from a spot in every direction. */
-export function around(spot: Spot, reach: number) {
+export function around(spot: Spot, reach: number): Box {
   const dLat = reach / MILES_PER_DEGREE;
   const dLng = dLat / Math.max(0.2, Math.cos(spot.lat * RAD));
   return { south: spot.lat - dLat, north: spot.lat + dLat, west: spot.lng - dLng, east: spot.lng + dLng };
 }
 
 /** The names of the half-degree station files that a circle touches. */
-export function tilesNear(spot: Spot, reach: number): string[] {
-  const box = around(spot, reach);
+export const tilesNear = (spot: Spot, reach: number): string[] => tilesIn(around(spot, reach));
+
+/** The names of the half-degree station files that a box touches. */
+export function tilesIn(box: Box): string[] {
   const names: string[] = [];
   for (let y = Math.floor(box.south / TILE); y <= Math.floor(box.north / TILE); y++) {
     for (let x = Math.floor(box.west / TILE); x <= Math.floor(box.east / TILE); x++) names.push(`${y}_${x}`);
   }
   return names;
+}
+
+/** The box that a station file covers, from its name. */
+export function tileBox(name: string): Box {
+  const [y, x] = name.split('_').map(Number);
+  return { south: y * TILE, north: (y + 1) * TILE, west: x * TILE, east: (x + 1) * TILE };
 }
 
 const LETTERS = '0123456789bcdefghjkmnpqrstuvwxyz';
@@ -58,6 +76,22 @@ export function geohash(spot: Spot, length = 4): string {
     }
   }
   return code;
+}
+
+/** The rectangle that a geohash stands for. */
+export function cellBox(code: string): Box {
+  const box: Box = { south: -90, north: 90, west: -180, east: 180 };
+  let even = true;
+  for (const letter of code) {
+    const value = LETTERS.indexOf(letter);
+    for (let bit = 16; bit >= 1; bit /= 2) {
+      const above = (value & bit) > 0;
+      if (even) box[above ? 'west' : 'east'] = (box.west + box.east) / 2;
+      else box[above ? 'south' : 'north'] = (box.south + box.north) / 2;
+      even = !even;
+    }
+  }
+  return box;
 }
 
 // A four-letter geohash is this many degrees tall and wide.
@@ -90,5 +124,5 @@ export function nearest<T extends Spot>(all: T[], spot: Spot, reach: number, few
 /** "0.4 mi", "12 mi": short, and no more exact than it's worth. */
 export function milesText(d: number): string {
   if (d < 0.1) return 'right here';
-  return d < 9.95 ? `${d.toFixed(1)} mi` : `${Math.round(d)} mi`;
+  return d < 9.95 ? `${d.toFixed(1)} mi` : `${Math.round(d).toLocaleString('en-US')} mi`;
 }

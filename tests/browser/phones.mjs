@@ -8,65 +8,13 @@
  * Pictures go to test-results/.
  */
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { extname, join } from 'node:path';
 import { chromium, webkit } from 'playwright';
-import { startRelay } from './relay.mjs';
-import { SPOT, cameraPrices, drawSign, fakeCamera, moveIn, outside } from './town.mjs';
+import { SITE, openStage, spotProblems } from './stage.mjs';
+import { SPOT, cameraPrices, drawSign, fakeCamera, outside } from './town.mjs';
 
-const root = join(import.meta.dirname, '../..');
-const dist = join(root, 'dist-test');
-const out = join(root, 'test-results');
-mkdirSync(out, { recursive: true });
-
-const relays = [await startRelay({ port: 7801 }), await startRelay({ port: 7802 })];
-const built = spawnSync('npx', ['vite', 'build', '--outDir', 'dist-test', '--emptyOutDir', '--logLevel', 'warn'], {
-  cwd: root,
-  stdio: 'inherit',
-  env: { ...process.env, VITE_RELAYS: relays.map((r) => r.url).join(' '), VITE_OPEN_PRICES: './open-prices.json' },
-});
-assert.equal(built.status, 0);
-moveIn(dist);
-
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
-/** The road cameras' prices. Missing at first, which the app has to take in its stride. */
-let openPrices = null;
-const server = createServer((req, res) => {
-  const path = new URL(req.url, 'http://x').pathname.replace(/^\/nine-tenths\//, '') || 'index.html';
-  if (path === 'open-prices.json') return openPrices ? res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(openPrices)) : res.writeHead(404).end();
-  const file = join(dist, path);
-  if (!file.startsWith(dist) || !existsSync(file)) return res.writeHead(404).end();
-  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
-  createReadStream(file).pipe(res);
-});
-await new Promise((r) => server.listen(7800, '127.0.0.1', r));
-const SITE = 'http://127.0.0.1:7800/nine-tenths/';
-const ALLOWED = new Set(['127.0.0.1:7800', 'tiles.openfreemap.org']);
-const axe = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
-
-const problems = [];
-const watch = (page, who) => {
-  page.on('pageerror', (e) => problems.push(`${who}: ${e.message}`));
-  page.on('console', (m) => {
-    if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED|Failed to load resource|WebSocket|offline/i.test(m.text())) problems.push(`${who} console: ${m.text()}`);
-  });
-  page.on('request', (r) => {
-    const url = new URL(r.url());
-    if (url.protocol.startsWith('http') && !ALLOWED.has(url.host)) problems.push(`${who} called ${url.host}`);
-  });
-};
-const checkAccess = async (page, what) => {
-  await page.evaluate(axe);
-  const found = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] }));
-  for (const v of found.violations) problems.push(`${what}: ${v.id} on ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`);
-};
-const fits = async (page, what) => {
-  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  if (wide > 0) problems.push(`${what}: ${wide}px wider than the screen`);
-};
-const picture = (page, name) => page.screenshot({ path: join(out, `${name}.png`) });
+const stage = await openStage();
+const { relays, picture } = stage;
+const { problems, watch, checkAccess, fits } = spotProblems();
 const mapIsIn = (page) => page.waitForTimeout(3500);
 const began = Date.now();
 const step = (text) => console.log(`- ${text} (${Math.round((Date.now() - began) / 1000)} s)`);
@@ -210,7 +158,7 @@ try {
   one.on('request', (r) => r.url().includes('/reader/') && loads.push(r.url()));
   await oneContext.setGeolocation(outside('Lakeside Gas'));
   await holdUp('Lakeside Gas', [['Regular', '2.76'], ['Plus', '3.06'], ['Premium', '3.46'], ['Diesel', '3.38']]);
-  await one.getByRole('button', { name: 'Snap a gas sign' }).click();
+  await one.getByRole('button', { name: 'Snap a sign' }).click();
   await one.getByText('The pictures stay on your phone.').waitFor();
   await checkAccess(one, 'before the first picture');
   await picture(one, '14-first-picture');
@@ -238,7 +186,7 @@ try {
   assert.equal(relays[0].events.size, before + 1);
   assert.ok([...relays[0].events.values()].some((e) => e.content === '{"regular":2.769,"midgrade":3.069,"premium":3.469,"diesel":3.389}'));
   await one.getByRole('button', { name: 'Close' }).click();
-  await one.getByRole('button', { name: 'Snap a gas sign' }).waitFor();
+  await one.getByRole('button', { name: 'Snap a sign' }).waitFor();
 
   step('a drive past three stations: one press each, the first one twice, and all shared at the end');
   const drive = [
@@ -248,7 +196,7 @@ try {
   ];
   await oneContext.setGeolocation(outside('Corner Fuel'));
   await holdUp(...drive[0]);
-  await one.getByRole('button', { name: 'Snap a gas sign' }).click();
+  await one.getByRole('button', { name: 'Snap a sign' }).click();
   const times = [];
   for (const [i, [name, prices]] of drive.entries()) {
     await oneContext.setGeolocation(outside(name));
@@ -288,6 +236,8 @@ try {
   step('closed by accident, page and all: the signs are still there');
   await one.getByRole('button', { name: 'Close' }).click();
   await one.getByRole('button', { name: 'Check 3 signs' }).waitFor();
+  await one.waitForTimeout(300);
+  assert.ok((await one.getByRole('button', { name: 'Check 3 signs' }).boundingBox()).y > 0, 'the waiting signs are in view');
   await picture(one, '24-signs-waiting');
   await one.reload();
   await one.getByRole('button', { name: 'Check 3 signs' }).click();
@@ -302,7 +252,7 @@ try {
   await one.getByRole('button', { name: /^Check \d/ }).waitFor({ state: 'detached' });
 
   step('an iPhone that keeps its location to itself: the person picks the station');
-  await two.getByRole('button', { name: 'Snap a gas sign' }).click();
+  await two.getByRole('button', { name: 'Snap a sign' }).click();
   // This stand-in iPhone has no camera of its own, so the page falls back to the phone's camera app.
   const itsApp = two.waitForEvent('filechooser');
   await two.getByRole('button', { name: 'Open the camera' }).click();
@@ -333,18 +283,18 @@ try {
   step('a picture with no sign in it');
   await oneContext.setGeolocation(outside('Lakeside Gas'));
   await holdUp('Lakeside Gas', []);
-  await one.getByRole('button', { name: 'Snap a gas sign' }).click();
+  await one.getByRole('button', { name: 'Snap a sign' }).click();
   await shutter.click();
   await one.getByText('Sign 1: no prices in that one').waitFor({ timeout: 60000 });
   await one.getByRole('button', { name: 'Check it' }).click();
   await one.getByText('No prices could be read from that one').waitFor({ timeout: 60000 });
   await picture(one, '18-nothing-to-read');
   await one.getByRole('button', { name: 'Close' }).click();
-  await one.getByRole('button', { name: 'Snap a gas sign' }).waitFor();
+  await one.getByRole('button', { name: 'Snap a sign' }).waitFor();
 
   step('a price read by a road camera shows up, says so, and gives way to a person');
   const at = Math.floor(Date.now() / 1000) - 600;
-  openPrices = cameraPrices({ 'Main Street Service': { regular: 2799 }, 'Lakeside Gas': { regular: 2999 } }, at);
+  stage.openPrices = cameraPrices({ 'Main Street Service': { regular: 2799 }, 'Lakeside Gas': { regular: 2999 } }, at);
   await one.reload();
   const seen = one.locator('.row', { hasText: 'Main Street Service' });
   await seen.getByText('Traffic camera').waitFor({ timeout: 30000 });
@@ -389,11 +339,10 @@ try {
   console.log(`shared from: ${label}`);
 } catch (error) {
   // What was on the two phones when it went wrong.
-  await Promise.all(pages.map((page, i) => page.screenshot({ path: join(out, `failed-${i + 1}.png`), timeout: 10000 }).catch(() => console.error(`phone ${i + 1} is stuck`))));
+  await Promise.all(pages.map((page, i) => page.screenshot({ path: stage.file(`failed-${i + 1}`), timeout: 10000 }).catch(() => console.error(`phone ${i + 1} is stuck`))));
   throw error;
 } finally {
-  await Promise.all([android.close(), iphone.close(), ...relays.map((r) => r.stop())]);
-  server.close();
+  await Promise.all([android.close(), iphone.close(), stage.close()]);
 }
 if (problems.length > 0) {
   console.error(`\nProblems:\n${[...new Set(problems)].join('\n')}`);

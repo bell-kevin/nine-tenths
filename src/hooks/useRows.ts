@@ -13,6 +13,9 @@ import { byPrice, judge, standing, usualPrice } from '../engine/trust.ts';
 import type { Shown, Standing } from '../engine/trust.ts';
 import type { Board } from '../net/board.ts';
 
+/** Prices farther away than this say nothing about what's normal at a station. */
+const NEIGHBORS = 50;
+
 export interface Row {
   station: Station;
   distance: number;
@@ -27,13 +30,42 @@ export function judgeAll(reported: { station: Station; reports: Report[] }[], op
   const steady = first.filter((f) => f.shown && !f.shown.odd);
   const result = new Map<string, Shown>();
   for (const { station, reports } of first) {
-    const others = steady.filter((f) => f.station.id !== station.id).map((f) => (f.shown as Shown).tenths);
+    const others = steady.filter((f) => f.station.id !== station.id && miles(f.station, station) <= NEIGHBORS).map((f) => (f.shown as Shown).tenths);
     const usual = usualPrice(others, average(station));
     const shown = withOpen(judge(reports, fuel, usual), open.get(station.id)?.[fuel], usual, now);
     if (shown) result.set(station.id, shown);
   }
   return result;
 }
+
+/** This many stations with the same price from the same owner are worth putting together. */
+const ENOUGH = 3;
+
+/**
+ * A toll road's owner sets one price for all of its gas stations. Those come
+ * as one group, headed by its first station; everything else stays by itself.
+ * A price that a person or a camera saw is about that one station, so it's
+ * never part of a group.
+ */
+export function together(rows: Row[]): Row[][] {
+  const groups = new Map<string, Row[]>();
+  const list: Row[][] = [];
+  for (const row of rows) {
+    const open = row.shown?.open;
+    const key = open?.kind === 'published' ? JSON.stringify([open.name, row.station.name, row.shown?.tenths, row.standing]) : '';
+    const group = groups.get(key);
+    if (key && group) group.push(row);
+    else {
+      const fresh = [row];
+      list.push(fresh);
+      if (key) groups.set(key, fresh);
+    }
+  }
+  return list.flatMap((group) => (group.length >= ENOUGH ? [group] : group.map((row) => [row])));
+}
+
+/** Whether this is the lowest price of the last day, or tied with it. */
+export const isBest = (row: Row, rows: Row[]) => row.standing === 'today' && row.shown?.tenths === rows[0].shown?.tenths;
 
 export function useRows(stations: Station[], from: Spot, fuel: Fuel, averages: Averages | null, board: Board, version: number, open: OpenPrices, now: number) {
   const reported = useMemo(() => {

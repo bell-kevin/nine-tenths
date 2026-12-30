@@ -45,6 +45,9 @@ export function addressText(s: Station): string {
   return '';
 }
 
+/** The same without the town, for a list where they're all around the same place. */
+export const streetText = (s: Station): string => s.street || addressText(s);
+
 const DAY_NAMES: Record<string, string> = { Mo: 'Mon', Tu: 'Tue', We: 'Wed', Th: 'Thu', Fr: 'Fri', Sa: 'Sat', Su: 'Sun' };
 
 const clock = (text: string) => {

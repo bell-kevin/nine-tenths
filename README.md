@@ -16,8 +16,8 @@ The prices in these pictures are made up for testing.
 ## How to use it
 
 1. **Say where you are.** Use your location, or type a town or ZIP code.
-2. **Pick your fuel.** The list runs from the cheapest up, and every price shows how old it is.
-3. **Share what you see.** Tap **Snap a gas sign** and tap once for each sign you pass. The site works out each station from where you were, reads the prices, and shows them next to the picture. Check them, and one tap shares them all. It's for a passenger, or once you're parked. You can also tap a station and type the three big digits yourself. If a price is already right, tap **Still right**.
+2. **Pick your fuel.** The list runs from the cheapest up, and every price shows how old it is. **Full map** gives the map the whole screen, and pulling the list down does the same. Zoom out as far as the whole country to see every price there is. A price with **+5** on it has five more under it, and a tap goes closer.
+3. **Share what you see.** Tap the camera button at the top and tap once for each sign you pass. The site works out each station from where you were, reads the prices, and shows them next to the picture. Check them, and one tap shares them all. It's for a passenger, or once you're parked. You can also tap a station and type the three big digits yourself. If a price is already right, tap **Still right**.
 
 The camera is for a passenger, or for once you're parked. Please don't use it while driving.
 
@@ -79,7 +79,7 @@ npm test        # run the rules tests
 npm run build   # type check, then build the site into dist/
 ```
 
-`npm run dev` talks to the real relays. To try things without posting in public, start it with `VITE_RELAYS="ws://127.0.0.1:7801"` and a relay of your own. `npm run test:browser` does that for you: it runs two phones in real browsers against stand-in relays. It needs `npx playwright install chromium webkit` once.
+`npm run dev` talks to the real relays. To try things without posting in public, start it with `VITE_RELAYS="ws://127.0.0.1:7801"` and a relay of your own. `npm run test:browser` does that for you: it runs two phones in real browsers against stand-in relays. `npm run test:layout` looks at every screen on small and large phones with small and large text, the way Android enlarges it. They need `npx playwright install chromium webkit` once.
 
 Every push to `main` runs the tests and the build, then publishes the site to GitHub Pages.
 
@@ -92,7 +92,7 @@ Every push to `main` runs the tests and the build, then publishes the site to Gi
 - `src/sw.js`: the offline copy. The build fills in its file list.
 - `scripts/data`: fetches stations, their corners, towns and averages.
 - `scripts/reader`: shrinks the text models, and scores the reader on real photos.
-- `tests`: the rules' tests, run with Node's built-in test runner, and the two-phone browser test.
+- `tests`: the rules' tests, run with Node's built-in test runner, and the two browser tests.
 
 Built with React, TypeScript, Vite, MapLibre and ONNX Runtime Web. The typeface is [Overpass](https://overpassfont.org), drawn after American highway signs.
 

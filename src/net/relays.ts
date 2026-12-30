@@ -45,6 +45,9 @@ const FIRST_RETRY_MS = 1500;
 const LONGEST_RETRY_MS = 60000;
 const MOST_EVENTS = 500;
 
+/** Instead of a list of squares: the newest prices from the whole country. */
+export const EVERYWHERE = ['*'];
+
 export class Relays {
   private relays: Relay[];
   private cells: string[] = [];
@@ -71,7 +74,7 @@ export class Relays {
     };
   }
 
-  /** Ask for everything posted in these squares, and keep listening for more. */
+  /** Ask for everything posted in these squares, or EVERYWHERE, and keep listening for more. */
   watch(cells: string[]) {
     if (cells.length === 0 || cells.join() === this.cells.join()) return;
     this.cells = cells;
@@ -178,7 +181,8 @@ export class Relays {
   private ask(relay: Relay) {
     if (this.cells.length === 0) return;
     const since = Math.floor(Date.now() / 1000) - KEEP_SECONDS;
-    relay.socket?.send(JSON.stringify(['REQ', 'prices', { kinds: [KIND], '#g': this.cells, since, limit: MOST_EVENTS }]));
+    const where = this.cells[0] === EVERYWHERE[0] ? {} : { '#g': this.cells };
+    relay.socket?.send(JSON.stringify(['REQ', 'prices', { kinds: [KIND], ...where, since, limit: MOST_EVENTS }]));
   }
 
   private hear(relay: Relay, data: unknown) {

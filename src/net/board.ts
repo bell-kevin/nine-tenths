@@ -84,6 +84,13 @@ export class Board {
     return latestByKey(list);
   }
 
+  /** Every station with a report this phone knows of, and the square of the map it's in. */
+  reported(): { station: string; cell: string }[] {
+    const oldest = now() - KEEP_SECONDS;
+    const heard = [...this.reports.values()].flatMap((list) => [...list.values()].filter((r) => r.at > oldest).map(({ station, cell }) => ({ station, cell })));
+    return [...heard, ...Object.entries(this.mine).map(([station, { cell }]) => ({ station, cell }))];
+  }
+
   myReport = (station: string): Mine | null => this.mine[station] ?? null;
 
   /**

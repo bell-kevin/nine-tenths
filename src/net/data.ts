@@ -32,6 +32,10 @@ const tile = once(async (name: string): Promise<Station[]> => {
   return (await load<StationRow[]>(`stations/${name}.json`)).map(toStation);
 });
 
+/** Which station file each camera's or operator's station is in, by station. The build works it out (see vite.config.ts). */
+const openStations = once(() => load<Record<string, string>>('open-stations.json'));
+export const loadOpenStations = () => openStations('');
+
 export const loadStations = async (tiles: string[]) => (await Promise.all(tiles.map(tile))).flat();
 export const loadSummary = () => summary('');
 const averages = once(() => load<Averages>('averages.json'));

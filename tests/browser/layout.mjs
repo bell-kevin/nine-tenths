@@ -1,0 +1,238 @@
+/**
+ * Looks at every screen the way different phones draw it. Android lets people
+ * make the text bigger without making anything else bigger, which breaks any
+ * box that was measured for smaller text, so that's what this copies: every
+ * font size grows and nothing else does.
+ *
+ *   npm run test:layout           needs: npx playwright install chromium
+ */
+import { chromium } from 'playwright';
+import { geohash } from '../../src/engine/geo.ts';
+import { makeReport, newKey } from '../../src/engine/post.ts';
+import { SITE, openStage, spotProblems } from './stage.mjs';
+import { SPOT, busyRows, cameraPrices, drawSign, fakeCamera, farRows, outside } from './town.mjs';
+
+const everyRow = [...busyRows, ...farRows];
+const stage = await openStage(everyRow);
+const { problems, watch, checkAccess, fits } = spotProblems();
+
+// Prices of every kind and age, so there's a list with something to line up.
+const now = Math.floor(Date.now() / 1000);
+const { secret } = newKey();
+const MINUTES = [4, 25, 70, 190, 340, 610, 1300, 1500, 2300, 2900, 5000, 7300];
+[...busyRows.slice(0, 26), ...farRows.slice(0, 4)].forEach(([id, lat, lng], i) => {
+  const regular = 2809 + ((i * 7) % 26) * 10;
+  const event = makeReport(secret, id, geohash({ lat, lng }), { regular, ...(i % 2 ? { diesel: regular + 730 } : { midgrade: regular + 200, premium: regular + 400 }) }, now - MINUTES[i % 12] * 60);
+  for (const relay of stage.relays) relay.events.set(id, event);
+});
+stage.openPrices = cameraPrices({}, now);
+for (const [i, row] of busyRows.slice(26, 29).entries()) stage.openPrices.stations[row[0]] = { source: 'roads', place: 'Main St', prices: { regular: { tenths: 2839 + i * 10, at: now - 1200, until: now + 80000, looks: 3 } } };
+
+stage.openPrices.sources.pike = { kind: 'published', name: 'Garden State Pike Authority', link: 'https://example.gov/prices' };
+for (const row of farRows.slice(4)) stage.openPrices.stations[row[0]] = { source: 'pike', place: 'Pike', prices: { regular: { tenths: 3479, at: now - 7000, until: now + 80000 } } };
+
+/** Finds words that stick out of the screen or their box, and words or prices lying on top of each other. */
+const untidy = () => {
+  const found = [];
+  const BOXES = 'button, .sign, .pill, .tabs, .fuel, .card, .entry, .search-box, .toast, .choice, .bar';
+  const shown = (el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !el.closest('.hidden');
+  const name = (text) => JSON.stringify(text.trim().slice(0, 30));
+  const top = [...document.querySelectorAll('dialog[open]')].pop() ?? document.body;
+  const words = [];
+  const walk = document.createTreeWalker(top, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const node = walk.currentNode;
+    const el = node.parentElement;
+    if (!node.data.trim() || !shown(el) || el.closest('.maplibregl-ctrl, style, script')) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const lines = [...range.getClientRects()].filter((r) => r.width > 1);
+    if (lines.length === 0) continue;
+    const cut = getComputedStyle(el).textOverflow === 'ellipsis';
+    const holder = el.closest('.results') ? null : el.closest(BOXES);
+    const box = holder?.getBoundingClientRect();
+    // Words a button hides on purpose, whole, are fine. The map's prices may leave the screen like the map itself.
+    if (holder?.matches('.bar-snap') && lines.every((r) => r.top >= box.bottom - 1)) continue;
+    const onMap = el.closest('.map') !== null;
+    for (const r of lines) {
+      const right = cut ? Math.min(r.right, el.getBoundingClientRect().right) : r.right;
+      if (!onMap && (r.left < -1 || right > innerWidth + 1)) found.push(`${name(node.data)} runs off the screen`);
+      // Letters are drawn smaller than their line, so a few pixels up or down are fine.
+      if (box && box.width > 0 && getComputedStyle(holder).display !== 'contents' && (r.left < box.left - 1 || right > box.right + 1 || r.top < box.top - 5 || r.bottom > box.bottom + 5)) found.push(`${name(node.data)} sticks out of its box`);
+      words.push({ text: node.data, el, layer: el.closest('.bar, .map, .toast') ?? top, left: r.left, right, top: r.top + 3, bottom: r.bottom - 3 });
+    }
+  }
+  const boxes = [...top.querySelectorAll('.pill, .sign, .add, .round')].filter(shown).map((el) => {
+    const r = el.getBoundingClientRect();
+    return { text: el.getAttribute('aria-label') ?? el.textContent, el, layer: el.closest('.bar, .map, .toast') ?? top, left: r.left + 1, right: r.right - 1, top: r.top + 1, bottom: r.bottom - 1 };
+  });
+  const all = [...words, ...boxes];
+  for (let i = 0; i < all.length; i++) {
+    for (let j = i + 1; j < all.length; j++) {
+      const [a, b] = [all[i], all[j]];
+      if (a.layer !== b.layer || a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) found.push(`${name(a.text)} lies on ${name(b.text)}`);
+    }
+  }
+  // Nothing on the map may touch the search box.
+  const bar = document.querySelector('.bar .search-box')?.getBoundingClientRect();
+  if (bar && top === document.body && innerWidth < 896) for (const b of boxes) if (b.el.matches('.pill') && b.top < bar.bottom && b.bottom > 0) found.push(`${name(b.text)} touches the search box`);
+  return [...new Set(found)];
+};
+
+/** Every font size bigger, and nothing else, which is what Android does. */
+const grow = (css, scale) =>
+  `${css.replace(/font-size:\s*([^;}]+)/g, (all, size) => (/^(inherit|100%|[\d.]+em)$/.test(size.trim()) ? all : `font-size:calc(${scale}*(${size}))`))}\nbody{font-size:calc(${scale}*1rem)}`;
+
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const signs = await Promise.all([['Corner Fuel', [['Regular', '2.76'], ['Plus', '3.06'], ['Premium', '3.46'], ['Diesel', '3.38']]], ['QuickWay', [['Regular', '2.71'], ['Diesel', '3.32']]]].map(([name, prices]) => drawSign(browser, name, prices)));
+
+async function look({ width, height, scale, scheme, all }) {
+  const who = `${width}-${scale}-${scheme}`;
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: all ? 2.25 : 1.5, hasTouch: true, isMobile: true, reducedMotion: 'reduce', colorScheme: scheme, geolocation: SPOT, permissions: ['geolocation'], locale: 'en-US', serviceWorkers: 'block' });
+  await context.addInitScript(fakeCamera);
+  const page = await context.newPage();
+  watch(page, who);
+  await page.route('**/*.css', async (route) => {
+    const got = await route.fetch();
+    await route.fulfill({ response: got, body: grow(await got.text(), scale) });
+  });
+  const see = async (what) => {
+    await page.waitForTimeout(350);
+    await stage.picture(page, `${who}-${what}`);
+    for (const p of await page.evaluate(untidy)) problems.push(`${who} ${what}: ${p}`);
+    await fits(page, `${who} ${what}`);
+    if (all) await checkAccess(page, `${who} ${what}`);
+  };
+  try {
+    await page.goto(SITE);
+    await page.locator('.list .sign').nth(20).waitFor({ timeout: 30000 });
+    await page.waitForTimeout(3500);
+    await see('1-list');
+    const first = await page.locator('.list .sign').first().boundingBox();
+    console.log(`${who}: the first price starts ${Math.round(first.y)} of ${height} down`);
+    if (first.y > height * (scale > 1.6 || height < 700 ? 0.68 : 0.52)) problems.push(`${who}: the first station starts ${Math.round((first.y / height) * 100)}% down the screen`);
+    await page.evaluate(() => scrollTo(0, 420));
+    await see('2-scrolled');
+    await page.evaluate(() => scrollTo(0, 0));
+    // Pulled down, pulled up, and then with the button.
+    const pull = async (by) => {
+      const edge = await page.locator('.handle').boundingBox();
+      const [x, y] = [edge.x + edge.width / 2, edge.y + edge.height / 2];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      for (let i = 1; i <= 6; i++) await page.mouse.move(x, y + (by * i) / 6);
+      await page.mouse.up();
+    };
+    await pull(120);
+    await page.getByRole('button', { name: 'Show list' }).waitFor({ timeout: 5000 });
+    await page.waitForTimeout(400);
+    await pull(-120);
+    await page.getByRole('button', { name: 'Full map' }).click({ timeout: 5000 });
+    await page.waitForTimeout(1500);
+    await see('3-full-map');
+    // Zoomed out, where the prices used to pile up.
+    await page.locator('.maplibregl-canvas').focus();
+    await page.keyboard.press('-');
+    await page.keyboard.press('-');
+    await page.waitForTimeout(2500);
+    await see('4-zoomed-out');
+    // The whole country, where every price there is has to be on the map or counted on another one.
+    for (let i = 0; i < 10; i++) await page.keyboard.press('-');
+    await page.locator('.pill[aria-label^="Harbor Gas"]:visible').waitFor({ timeout: 15000 });
+    await page.waitForTimeout(2000);
+    await see('4-whole-country');
+    const counted = await page.locator('.pill:visible').evaluateAll((all) => all.reduce((sum, p) => sum + 1 + Number(p.dataset.more ?? 0), 0));
+    const known = 26 + 3 + farRows.length;
+    if (counted !== known) problems.push(`${who}: ${counted} of ${known} prices are on the map of the whole country`);
+    await page.getByRole('button', { name: 'Show list' }).click();
+    await page.getByText(`${known} prices on this map`).waitFor();
+    await see('4-whole-country-list');
+    const pike = page.getByRole('button', { name: /Pike Fuel, 7 stops/ });
+    while (!(await pike.isVisible())) await page.getByRole('button', { name: 'Show more stations' }).click();
+    await pike.click();
+    await page.getByText('One price at all of them').scrollIntoViewIfNeeded();
+    if ((await page.locator('.row-name', { hasText: /^Pike Fuel$/ }).count()) !== 7) problems.push(`${who}: the seven stops didn't open`);
+    await see('4-one-owner');
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.getByRole('button', { name: 'Full map' }).click();
+    // A tap on a pile goes closer; a tap on one price opens its station.
+    const pile = page.locator('.pill[data-more]:visible').first();
+    const before = await page.locator('.pill[data-more]').count();
+    await pile.click();
+    await page.waitForTimeout(2500);
+    if ((await page.locator('dialog').count()) > 0 || before === 0) problems.push(`${who}: a pile of prices opened a station`);
+    await see('4-closer');
+    await page.getByRole('button', { name: 'Go to my location' }).click();
+    await page.waitForTimeout(3000);
+    await page.locator('.pill:not([data-more]):visible').first().click();
+    await page.locator('dialog').waitFor();
+    await see('5-station');
+    await page.goBack();
+    await page.getByRole('button', { name: 'Show list' }).click();
+    await page.locator('.list .sign').first().waitFor();
+    if (!all) return;
+    await page.locator('.row-main').nth(1).click();
+    await page.locator('.fuel').first().click();
+    for (const key of '289') await page.locator('.key', { hasText: key }).click();
+    await see('6-typing');
+    await page.getByRole('button', { name: 'Close' }).click();
+    const holdUp = (sign) => page.evaluate((jpeg) => window.holdUp(jpeg), sign.buffer.toString('base64'));
+    await context.setGeolocation(outside('Corner Fuel', busyRows));
+    await holdUp(signs[0]);
+    await page.getByRole('button', { name: 'Snap a sign' }).click();
+    await see('7-before-the-camera');
+    await page.getByRole('button', { name: 'Open the camera' }).click();
+    await page.locator('.shutter:enabled').waitFor();
+    await page.waitForTimeout(500);
+    await page.locator('.shutter').click();
+    await page.getByRole('button', { name: 'Check it' }).waitFor({ timeout: 60000 });
+    await see('8-camera');
+    await context.setGeolocation(outside('QuickWay', busyRows));
+    await holdUp(signs[1]);
+    await page.waitForTimeout(1500);
+    await page.locator('.shutter:enabled').click();
+    await page.getByRole('button', { name: 'Check 2', exact: true }).click({ timeout: 60000 });
+    await page.getByRole('button', { name: /^Share/ }).waitFor({ timeout: 60000 });
+    await see('9-two-signs');
+    await page.locator('.card-open').first().click();
+    await see('10-one-sign');
+    await page.goBack();
+    await page.getByRole('button', { name: 'Close' }).click();
+    await see('11-signs-waiting');
+    await page.getByRole('button', { name: 'About Nine Tenths' }).click();
+    await see('12-about');
+    await page.getByRole('button', { name: 'Close' }).click();
+    await page.getByRole('combobox').fill('springfield');
+    await page.getByRole('option').first().waitFor();
+    await see('13-search');
+  } catch (error) {
+    problems.push(`${who}: ${error.message.split('\n')[0]}`);
+    await stage.picture(page, `${who}-failed`).catch(() => {});
+  } finally {
+    await context.close();
+  }
+}
+
+const PHONES = [
+  { width: 427, height: 860, scale: 1.5, scheme: 'dark', all: true },
+  { width: 412, height: 860, scale: 1, scheme: 'light', all: true },
+  { width: 427, height: 860, scale: 1.3, scheme: 'light' },
+  { width: 427, height: 860, scale: 2, scheme: 'dark', all: true },
+  { width: 340, height: 660, scale: 1, scheme: 'dark' },
+  { width: 340, height: 660, scale: 1.5, scheme: 'light', all: true },
+];
+try {
+  await Promise.all([0, 1].map(async (lane) => {
+    for (const [i, phone] of PHONES.entries()) if (i % 2 === lane) await look(phone);
+  }));
+} finally {
+  await browser.close();
+  await stage.close();
+}
+if (problems.length > 0) {
+  console.error(`\nProblems:\n${[...new Set(problems)].join('\n')}`);
+  process.exit(1);
+}
+console.log('All good.');
+process.exit(0);

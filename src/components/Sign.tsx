@@ -11,8 +11,8 @@ export function Sign({ tenths, tone = 'plain' }: { tenths: number; tone?: 'plain
   );
 }
 
-/** The dot between two facts on one line. */
-export const Dot = () => <span className="dot">·</span>;
+/** The dot between two facts on one line. The spaces are real ones, so they grow with the text when a phone enlarges it. */
+export const Dot = () => <span className="dot"> · </span>;
 
 /** The app's mark: nine tenths. */
 export const Mark = () => <img className="mark" src="./icon.svg" alt="" width="64" height="64" />;

@@ -1,11 +1,13 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { milesText } from '../engine/geo.ts';
 import { sourceText } from '../engine/open.ts';
 import { ageText, plainPrice } from '../engine/prices.ts';
-import { addressText } from '../engine/stations.ts';
-import type { Standing } from '../engine/trust.ts';
+import { addressText, streetText } from '../engine/stations.ts';
+import type { LocalAverage } from '../engine/averages.ts';
+import type { Shown, Standing } from '../engine/trust.ts';
+import { isBest, together } from '../hooks/useRows.ts';
 import type { Row } from '../hooks/useRows.ts';
-import { PlusIcon } from './Icons.tsx';
+import { ArrowIcon, PlusIcon } from './Icons.tsx';
 import { Dot, Sign } from './Sign.tsx';
 
 const HEADINGS: Record<Standing, string> = {
@@ -16,80 +18,159 @@ const HEADINGS: Record<Standing, string> = {
 };
 const PAGE = 30;
 
+const dayText = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+/** What else there is to know about a price, in a few words each. */
+const notesOn = (price: Shown): string[] =>
+  [
+    price.open && sourceText(price.open),
+    price.reports > 1 && `${price.reports} reports agree`,
+    price.odd && 'needs a second report',
+    price.rival && `a ${price.rival.open ? 'traffic camera' : 'newer report'} says ${plainPrice(price.rival.tenths)}`,
+  ].filter((note) => typeof note === 'string');
+
 interface Props {
   rows: Row[];
   now: number;
+  average: LocalAverage | null;
+  /** The map shows more than one town, so the list has only stations with a price. */
+  far: boolean;
   onPick: (row: Row) => void;
   onAdd: (row: Row) => void;
 }
 
-export function StationList({ rows, now, onPick, onAdd }: Props) {
+export function StationList({ rows, now, average, far, onPick, onAdd }: Props) {
   const [most, setMost] = useState(PAGE);
-  const shown = rows.slice(0, most);
+  const [opened, setOpened] = useState<string[]>([]);
+  const groups = useMemo(() => together(rows), [rows]);
+  const shown = groups.slice(0, most);
+  const one = (row: Row) => <StationRow key={row.station.id} row={row} best={isBest(row, rows)} now={now} onPick={onPick} onAdd={onAdd} />;
   return (
     <>
       <ul className="list">
-        {shown.map((row, i) => {
-          const { station, shown: price, standing } = row;
-          const first = i === 0 || shown[i - 1].standing !== standing;
+        {shown.map((group, i) => {
+          const [row] = group;
+          const first = i === 0 || shown[i - 1][0].standing !== row.standing;
+          const isOpen = opened.includes(row.station.id);
           return (
-            <li key={station.id}>
-              {first && <h2 className="list-heading">{HEADINGS[standing]}</h2>}
-              <div className="row">
-                {price ? (
-                  <Sign tenths={price.tenths} tone={standing === 'unsure' ? 'unsure' : standing === 'older' ? 'faded' : i === 0 ? 'best' : 'plain'} />
-                ) : (
-                  <button type="button" className="add" onClick={() => onAdd(row)} aria-label={`Add a price at ${station.name}, ${addressText(station)}`}>
-                    <PlusIcon /> Add
-                  </button>
-                )}
-                <button type="button" className="row-main" onClick={() => onPick(row)}>
-                  <span className="row-name">{station.name}</span>
-                  <span className="row-line">
-                    {milesText(row.distance)}
-                    {addressText(station) && (
-                      <>
-                        <Dot />
-                        {addressText(station)}
-                      </>
-                    )}
-                  </span>
-                  {price && (
-                    <span className="row-line row-age">
-                      {ageText(now - price.at)}
-                      {[
-                        price.open && sourceText(price.open),
-                        price.reports > 1 && `${price.reports} reports agree`,
-                        price.odd && 'needs a second report',
-                        price.rival && `a ${price.rival.open ? 'traffic camera' : 'newer report'} says ${plainPrice(price.rival.tenths)}`,
-                      ]
-                        .filter((note) => typeof note === 'string')
-                        .map((note) => (
-                          <Fragment key={note}>
-                            <Dot />
-                            {note}
-                          </Fragment>
-                        ))}
-                    </span>
+            <Fragment key={row.station.id}>
+              {first && (
+                <li className="list-top">
+                  <h2 className="list-heading">{HEADINGS[row.standing]}</h2>
+                  {i === 0 && far && <p>{rows.length === 1 ? '1 price' : `${rows.length} prices`} on this map</p>}
+                  {i === 0 && average && (
+                    <p className="average">
+                      Average <strong>{plainPrice(average.tenths)}</strong>
+                      {average.change !== null && average.change !== 0 && (
+                        <span className={average.change < 0 ? 'under' : 'over'}>
+                          {' '}
+                          {average.change < 0 ? 'down' : 'up'} {Math.abs(average.change)}¢
+                        </span>
+                      )}
+                    </p>
                   )}
-                </button>
-              </div>
-            </li>
+                </li>
+              )}
+              {group.length === 1 ? (
+                one(row)
+              ) : (
+                <>
+                  <GroupRow group={group} best={isBest(row, rows)} now={now} open={isOpen} onToggle={() => setOpened(isOpen ? opened.filter((id) => id !== row.station.id) : [...opened, row.station.id])} />
+                  {isOpen && group.map(one)}
+                </>
+              )}
+            </Fragment>
           );
         })}
       </ul>
-      {rows.length > most && (
+      {groups.length > most && (
         <button type="button" className="quiet wide" onClick={() => setMost(most + PAGE)}>
           Show more stations
         </button>
       )}
+      {far && <p className="list-end">Zoom in to see the stations that don't have a price yet.</p>}
       <p className="small list-end">
         A station missing?{' '}
         <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">
           Add it on OpenStreetMap
         </a>{' '}
         and it shows up here the next month.
+        {average && ` The average is for the ${average.area} area on ${dayText(average.week)}, from the U.S. Energy Information Administration. "Up" and "down" are since the week before.`}
       </p>
     </>
+  );
+}
+
+function RowPrice({ price, standing, best, now }: { price: Shown; standing: Standing; best: boolean; now: number }) {
+  return (
+    <>
+      <Sign tenths={price.tenths} tone={standing === 'unsure' ? 'unsure' : standing === 'older' ? 'faded' : best ? 'best' : 'plain'} />
+      <span className="row-age">{ageText(now - price.at)}</span>
+    </>
+  );
+}
+
+function StationRow({ row, best, now, onPick, onAdd }: { row: Row; best: boolean; now: number; onPick: (row: Row) => void; onAdd: (row: Row) => void }) {
+  const { station, shown: price, standing } = row;
+  const notes = price ? notesOn(price) : [];
+  return (
+    <li className="row">
+      <div className="row-price">
+        {price ? (
+          <RowPrice price={price} standing={standing} best={best} now={now} />
+        ) : (
+          <button type="button" className="add" onClick={() => onAdd(row)} aria-label={`Add a price at ${station.name}, ${addressText(station)}`}>
+            <PlusIcon /> Add
+          </button>
+        )}
+      </div>
+      <button type="button" className="row-main" onClick={() => onPick(row)}>
+        <span className="row-name">{station.name}</span>
+        <span className="row-line">
+          {milesText(row.distance)}
+          {streetText(station) && (
+            <>
+              <Dot />
+              {streetText(station)}
+            </>
+          )}
+        </span>
+        {notes.length > 0 && (
+          <span className="row-note">
+            {notes.map((note, n) => (
+              <Fragment key={note}>
+                {n > 0 && <Dot />}
+                {note}
+              </Fragment>
+            ))}
+          </span>
+        )}
+      </button>
+    </li>
+  );
+}
+
+/** Several stations whose owner sets one price: one line, which opens to show each of them. */
+function GroupRow({ group, best, now, open, onToggle }: { group: Row[]; best: boolean; now: number; open: boolean; onToggle: () => void }) {
+  const [{ station, shown: price, standing }] = group;
+  if (!price) return null;
+  return (
+    <li className="row row-group">
+      <div className="row-price">
+        <RowPrice price={price} standing={standing} best={best} now={now} />
+      </div>
+      <button type="button" className="row-main" aria-expanded={open} onClick={onToggle}>
+        <span className="row-name">
+          {station.name}, {group.length} stops
+        </span>
+        <span className="row-line">
+          Nearest {milesText(Math.min(...group.map((r) => r.distance)))}
+        </span>
+        <span className="row-note">
+          One price at all of them
+        </span>
+        <ArrowIcon />
+      </button>
+    </li>
   );
 }
