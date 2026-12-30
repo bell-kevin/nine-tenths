@@ -413,6 +413,31 @@ try {
   await two.getByRole('button', { name: 'Remove' }).click();
   await two.locator('dialog').waitFor({ state: 'detached' });
 
+  step('the whole map: a drag still moves it when the browser changes the page’s height under the finger');
+  await one.getByRole('button', { name: 'Full map' }).click();
+  await one.waitForTimeout(1500);
+  const finger = await oneContext.newCDPSession(one);
+  const tallest = one.viewportSize();
+  for (const height of [tallest.height - 64, tallest.height]) {
+    const pill = await one.locator('.pill-best').first().elementHandle();
+    const from = (await pill.boundingBox()).x;
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 400 }] });
+    await one.setViewportSize({ width: tallest.width, height });
+    await one.waitForTimeout(300);
+    for (const x of [190, 170, 150, 130, 110]) {
+      await finger.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: 400 }] });
+      await one.waitForTimeout(60);
+    }
+    await one.waitForTimeout(300);
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await one.waitForTimeout(700);
+    const moved = from - (await pill.boundingBox()).x;
+    assert.ok(moved > 60, `moved ${moved}`);
+    const [map, sheet] = [await one.locator('.map canvas').boundingBox(), one.viewportSize()];
+    assert.ok(Math.abs(map.height - sheet.height) < 2, `the map is ${map.height} high on a page of ${sheet.height}`);
+  }
+  await one.getByRole('button', { name: 'Show list' }).click();
+
   step('a sign far down the road: one tap or two fingers bring it closer, and it stays that close for the next one');
   await oneContext.setGeolocation(outside('Big Oak Truck Stop'));
   await holdUp('Big Oak Truck Stop', [['Regular', '2.88'], ['Diesel', '3.31']]);

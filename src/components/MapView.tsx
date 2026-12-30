@@ -72,6 +72,7 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
         attributionControl: { compact: true },
         dragRotate: false,
         pitchWithRotate: false,
+        trackResize: false,
       });
     } catch {
       // No WebGL here: the list does the whole job.
@@ -89,6 +90,26 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
     };
     clear();
     m.on('resize', clear);
+    // DuckDuckGo makes the page taller or shorter just as a finger lands on it, and a map that changes its size lets go
+    // of the finger. So it waits until the finger is gone and the map has come to rest.
+    const box = holder.current;
+    let fingers = 0;
+    let stale = false;
+    const fit = () => {
+      stale = fingers > 0 || m.isMoving();
+      if (!stale) m.resize();
+    };
+    const later = () => stale && fit();
+    const count = (e: TouchEvent) => {
+      fingers = e.touches.length;
+      // The map hears about it first, and may still glide a little.
+      if (fingers === 0) setTimeout(later);
+    };
+    const touches = ['touchstart', 'touchend', 'touchcancel'] as const;
+    for (const kind of touches) addEventListener(kind, count, { passive: true, capture: true });
+    m.on('moveend', () => setTimeout(later));
+    const sizes = new ResizeObserver(fit);
+    sizes.observe(box);
     m.touchZoomRotate.disableRotation();
 
     const dots = () => ({
@@ -229,6 +250,9 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
     const kept = pills.current;
     return () => {
       clearTimeout(fold);
+      stale = false;
+      sizes.disconnect();
+      for (const kind of touches) removeEventListener(kind, count, { capture: true });
       dark.removeEventListener('change', restyle);
       kept.clear();
       meMarker.current = null;

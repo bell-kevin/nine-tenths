@@ -436,7 +436,7 @@ svg {
 .entry-unsure { border-color: var(--stop); border-style: dashed; }
 .quiet { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
 
-.which-map .map, .which-map .map.maplibregl-map { position: relative; height: 44svh; border-radius: var(--round); overflow: hidden; }
+.which-map .map, .which-map .map.maplibregl-map { position: relative; height: min(44svh, 80vw, 22rem); border-radius: var(--round); overflow: hidden; }
 .pin-map { position: relative; }
 /* The tip of the pin is the middle of the map. */
 .pin { position: absolute; left: 50%; bottom: 50%; width: 2.25rem; height: 3rem; margin-left: -1.125rem; pointer-events: none; filter: drop-shadow(0 0.1rem 0.2rem rgb(0 0 0 / 0.5)); }
