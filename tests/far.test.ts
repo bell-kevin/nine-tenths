@@ -3,8 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { cellBox, geohash, inBox, milesText, tileBox, tilesIn, touch } from '../src/engine/geo.ts';
 import type { Station } from '../src/engine/stations.ts';
-import { isBest, judgeAll, together } from '../src/hooks/useRows.ts';
-import type { Row } from '../src/hooks/useRows.ts';
+import { isBest, judgeAll, otherAt, otherFuel, together } from '../src/hooks/useRows.ts';
+import type { AllPrices, Row } from '../src/hooks/useRows.ts';
 
 const NOW = 1_800_000_000;
 const station = (id: string, lat: number, lng: number, name = 'Fuel Stop'): Station => ({ id, lat, lng, name, street: '', town: 'Springfield', state: 'IL', diesel: false, allDay: false, e85: false, members: false, hours: '' });
@@ -56,4 +56,15 @@ test('every station a camera or an operator gives a price for is in the open dat
   assert.ok(wanted.size > 0);
   for (const file of readdirSync(new URL('../public/data/stations', import.meta.url))) for (const [id] of JSON.parse(read(`public/data/stations/${file}`)) as [string][]) wanted.delete(id);
   assert.deepEqual([...wanted], []);
+});
+
+test('a price for another fuel is never passed off as no price at all', () => {
+  const shown = (tenths: number) => ({ tenths, at: NOW, reports: 1, odd: false, rival: null });
+  const prices: AllPrices = { regular: new Map(), midgrade: new Map(), premium: new Map([['n1', shown(4649)]]), diesel: new Map([['n1', shown(4999)], ['n2', shown(5099)]]) };
+  const rows = [row('n1', null), row('n2', null), row('n3', null)];
+  assert.deepEqual(otherAt(prices, 'regular', 'n1'), { fuel: 'premium', shown: shown(4649) });
+  assert.equal(otherAt(prices, 'regular', 'n3'), undefined);
+  assert.deepEqual(otherFuel(rows, prices, 'regular'), { fuel: 'diesel', count: 2 }, 'the one with the most to show');
+  assert.equal(otherFuel([...rows, row('n4', 3099)], prices, 'regular'), null, 'there is a price to look at already');
+  assert.equal(otherFuel([row('n3', null)], prices, 'regular'), null);
 });

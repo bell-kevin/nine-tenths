@@ -6,7 +6,7 @@ export const SPOT = { latitude: 39.7817, longitude: -89.6501 };
 const NAMES = ['Corner Fuel', 'Prairie Gas & Go', 'Fuel Stop', 'Main Street Service', 'Big Oak Truck Stop', 'QuickWay', 'Sunny’s', '', 'Lakeside Gas', 'Fuel Stop', 'Old Road Filling Station', 'Farmers Co-op'];
 const STREETS = ['Main St', 'S 6th St', 'E Cook St'];
 
-const rows = NAMES.map((name, i) => {
+export const rows = NAMES.map((name, i) => {
   const ring = ((i % 5) + 1) * 0.0075;
   const known = i % 3 > 0;
   return [

@@ -21,6 +21,27 @@ export interface Row {
   distance: number;
   shown: Shown | null;
   standing: Standing;
+  /** Without a price for the chosen fuel: one that this station has for another fuel. */
+  other?: { fuel: Fuel; shown: Shown };
+}
+
+export type AllPrices = Record<Fuel, Map<string, Shown>>;
+
+/** What a station has when it has nothing for the chosen fuel. */
+export function otherAt(prices: AllPrices, fuel: Fuel, id: string): Row['other'] {
+  for (const f of FUELS) {
+    const shown = f === fuel ? undefined : prices[f].get(id);
+    if (shown) return { fuel: f, shown };
+  }
+  return undefined;
+}
+
+/** For rows that have no price at all for the chosen fuel: the other fuel with the most prices, so that they don't look like there's nothing. */
+export function otherFuel(rows: Row[], prices: AllPrices, fuel: Fuel): { fuel: Fuel; count: number } | null {
+  if (rows.some((r) => r.shown)) return null;
+  const counts = FUELS.filter((f) => f !== fuel).map((f) => ({ fuel: f, count: rows.filter((r) => prices[f].has(r.station.id)).length }));
+  const best = counts.sort((a, b) => b.count - a.count)[0];
+  return best.count > 0 ? best : null;
 }
 
 /** Judges every station with a price, for one fuel, against its neighbors and the area's average. */
@@ -74,7 +95,7 @@ export function useRows(stations: Station[], from: Spot, fuel: Fuel, averages: A
   }, [stations, board, version, open]);
 
   const prices = useMemo(() => {
-    const all = {} as Record<Fuel, Map<string, Shown>>;
+    const all = {} as AllPrices;
     for (const f of FUELS) all[f] = judgeAll(reported, open, f, averages, now);
     return all;
   }, [reported, open, averages, now]);
@@ -84,7 +105,7 @@ export function useRows(stations: Station[], from: Spot, fuel: Fuel, averages: A
       stations
         .map((station): Row => {
           const shown = prices[fuel].get(station.id) ?? null;
-          return { station, distance: miles(from, station), shown, standing: standing(shown, now) };
+          return { station, distance: miles(from, station), shown, standing: standing(shown, now), other: shown ? undefined : otherAt(prices, fuel, station.id) };
         })
         .sort((a, b) =>
           byPrice(

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { milesText } from '../engine/geo.ts';
 import type { From } from '../engine/geo.ts';
 import { sourceText } from '../engine/open.ts';
-import { ageText, plainPrice } from '../engine/prices.ts';
+import { FUEL_NAMES, ageText, plainPrice } from '../engine/prices.ts';
 import { addressText, streetText } from '../engine/stations.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import type { Shown, Standing } from '../engine/trust.ts';
@@ -56,6 +56,7 @@ export function StationList({ rows, now, average, far, from, locating, onMeasure
   const [opened, setOpened] = useState<string[]>([]);
   const groups = useMemo(() => together(rows), [rows]);
   const shown = groups.slice(0, most);
+  const priced = rows.filter((r) => r.shown).length;
   const one = (row: Row) => <StationRow key={row.station.id} row={row} here={from.exact} best={isBest(row, rows)} now={now} onPick={onPick} onAdd={onAdd} />;
   return (
     <>
@@ -78,8 +79,9 @@ export function StationList({ rows, now, average, far, from, locating, onMeasure
             <Fragment key={row.station.id}>
               {first && (
                 <li className="list-top">
-                  <h2 className="list-heading">{HEADINGS[row.standing]}</h2>
-                  {i === 0 && far && <p>{rows.length === 1 ? '1 price' : `${rows.length} prices`} on this map</p>}
+                  {/* Seen from far off, every station here has a price for something. */}
+                  <h2 className="list-heading">{far && row.standing === 'none' ? 'Other fuels' : HEADINGS[row.standing]}</h2>
+                  {i === 0 && far && priced > 0 && <p>{priced === 1 ? '1 price' : `${priced} prices`} on this map</p>}
                   {i === 0 && average && (
                     <p className="average">
                       Average <strong>{plainPrice(average.tenths)}</strong>
@@ -138,8 +140,8 @@ function RowPrice({ price, standing, best, now }: { price: Shown; standing: Stan
 }
 
 function StationRow({ row, here, best, now, onPick, onAdd }: { row: Row; here: boolean; best: boolean; now: number; onPick: (row: Row) => void; onAdd: (row: Row) => void }) {
-  const { station, shown: price, standing } = row;
-  const notes = price ? notesOn(price) : [];
+  const { station, shown: price, standing, other } = row;
+  const notes = price ? notesOn(price) : other ? [`${FUEL_NAMES[other.fuel]} ${plainPrice(other.shown.tenths)}`, ageText(now - other.shown.at)] : [];
   return (
     <li className="row">
       <div className="row-price">

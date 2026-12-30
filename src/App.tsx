@@ -5,7 +5,7 @@ import { alreadyAdded, askedNear, isAdded, isAgreed, nameKey, newStationId, sett
 import type { Said, Word } from './engine/changes.ts';
 import { cellsNear, geohash, measureFrom, miles, nearest, tilesNear } from './engine/geo.ts';
 import type { Me, Spot } from './engine/geo.ts';
-import { FUELS } from './engine/prices.ts';
+import { FUELS, FUEL_NAMES } from './engine/prices.ts';
 import type { Fuel, Prices } from './engine/prices.ts';
 import type { Place } from './engine/search.ts';
 import type { Station } from './engine/stations.ts';
@@ -13,7 +13,7 @@ import type { Shown } from './engine/trust.ts';
 import type { OpenPrices } from './engine/open.ts';
 import { useBack } from './hooks/useBack.ts';
 import { useFar } from './hooks/useFar.ts';
-import { useRows } from './hooks/useRows.ts';
+import { otherFuel, useRows } from './hooks/useRows.ts';
 import type { Row } from './hooks/useRows.ts';
 import { Fixes } from './lib/fixes.ts';
 import { keepSnap, keptSnaps } from './lib/keep.ts';
@@ -546,6 +546,7 @@ export function App() {
 
   const relays = board.relays.status();
   const anyPrice = rows.some((r) => r.shown);
+  const other = otherFuel(rows, prices, fuel);
   const { prices: stuck, stations: stuckStations } = board.stuck();
   const askOn = (s: Station) => {
     const { ask } = settle(wordOn(s.id));
@@ -776,6 +777,14 @@ export function App() {
         <Handle full={full} movable={mapWorks} onFull={showFull} onAbout={() => setPanel({ kind: 'about' })} />
         {signs.length > 0 && <Waiting count={signs.length} onOpen={() => setPanel({ kind: 'check', sign: null })} />}
         <FuelTabs fuel={fuel} onPick={pickFuel} />
+        {other && (
+          <p className="other-fuel">
+            {other.count === 1 ? `There’s one ${FUEL_NAMES[other.fuel].toLowerCase()} price here` : `There are ${other.count} ${FUEL_NAMES[other.fuel].toLowerCase()} prices here`}, but none for {FUEL_NAMES[fuel].toLowerCase()} yet.{' '}
+            <button type="button" className="link" onClick={() => pickFuel(other.fuel)}>
+              Show {FUEL_NAMES[other.fuel].toLowerCase()}
+            </button>
+          </p>
+        )}
         <div className="panel-rest" hidden={full}>
           {cutOff && <p className="hint hint-late">Can’t reach the shared prices right now. Stations and averages still work.</p>}
           {forgotten.length > 0 && (
@@ -795,7 +804,7 @@ export function App() {
             </p>
           )}
           {stuckStations > 0 && <p className="hint">What you said about {stuckStations === 1 ? 'a station' : `${stuckStations} stations`} isn’t out yet, so nobody else sees it. Keep this page open and it keeps trying.</p>}
-          {!cutOff && !far && !anyPrice && rows.length > 0 && relays.caughtUp > 0 && (
+          {!cutOff && !far && !anyPrice && !other && rows.length > 0 && relays.caughtUp > 0 && (
             <p className="hint hint-late">Nobody has shared a price here this week. Be the first: snap a gas sign, or tap Add to type one.</p>
           )}
           {far && rows.length === 0 ? (

@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
 import { SITE, openStage, spotProblems } from './stage.mjs';
 import { tagged } from '../tags.ts';
-import { SPOT, cameraPrices, drawSign, fakeCamera, outside } from './town.mjs';
+import { SPOT, cameraPrices, drawSign, fakeCamera, outside, rows } from './town.mjs';
 import { geohash } from '../../src/engine/geo.ts';
 import { makeChange, makeReport, newKey } from '../../src/engine/post.ts';
 
@@ -699,6 +699,51 @@ try {
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await nearRow.getByText('right here').waitFor({ timeout: 15000 });
+
+  step('the only price around is for premium: under Regular it says so, marks the station, and one tap shows it');
+  for (const relay of relays) relay.events.clear();
+  stage.openPrices = cameraPrices({}, 0);
+  const lakesideRow = rows.find((r) => r[3] === 'Lakeside Gas');
+  const premium = makeReport(newKey().secret, lakesideRow[0], geohash({ lat: lakesideRow[1], lng: lakesideRow[2] }), { premium: 4649 }, Math.floor(Date.now() / 1000) - 3600);
+  for (const relay of relays) relay.events.set('premium', premium);
+  const visitor = await android.newPage({ viewport: { width: 412, height: 860 }, reducedMotion: 'reduce', locale: 'en-US' });
+  pages.push(visitor);
+  watch(visitor, 'visitor');
+  await visitor.goto(`${SITE}#at=${lakesideRow[1]},${lakesideRow[2]}`);
+  await visitor.getByText('There’s one premium price here, but none for regular yet.').waitFor({ timeout: 30000 });
+  assert.equal(await visitor.getByText('Nobody has shared a price').count(), 0);
+  await visitor.locator('.row', { hasText: 'Lakeside Gas' }).getByText('Premium $4.64').waitFor();
+  await mapIsIn(visitor);
+  await visitor.getByRole('button', { name: 'Full map' }).click();
+  await visitor.waitForTimeout(1500);
+  await picture(visitor, '48-only-premium');
+  await checkAccess(visitor, 'only premium');
+  await fits(visitor, 'only premium');
+  /** How much of the map's yellow is around a point. */
+  const yellowAt = async ({ x, y }) => {
+    const shot = await visitor.screenshot({ clip: { x: x - 12, y: y - 12, width: 24, height: 24 } });
+    return visitor.evaluate(async (png) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+      const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d');
+      canvas.drawImage(image, 0, 0);
+      const { data } = canvas.getImageData(0, 0, image.width, image.height);
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i] > 230 && data[i + 1] > 170 && data[i + 1] < 220 && data[i + 2] < 100) count++;
+      return count;
+    }, shot.toString('base64'));
+  };
+  await visitor.getByRole('button', { name: 'Show premium' }).click();
+  const shownPill = visitor.locator('.pill', { hasText: '4.64' });
+  await shownPill.waitFor();
+  assert.equal(await visitor.getByRole('radio', { name: 'Premium' }).getAttribute('aria-checked'), 'true');
+  assert.equal(await visitor.getByText('but none for').count(), 0);
+  await picture(visitor, '49-premium-shown');
+  const pillBox = await shownPill.boundingBox();
+  await visitor.getByRole('radio', { name: 'Regular' }).click();
+  await shownPill.waitFor({ state: 'detached' });
+  await visitor.waitForTimeout(1200);
+  const yellow = await yellowAt({ x: pillBox.x + pillBox.width / 2, y: pillBox.y + pillBox.height + 6 });
+  assert.ok(yellow > 20, `${yellow} yellow dots of the screen where the station is`);
 
   console.log(`shared from: ${label}`);
 } catch (error) {

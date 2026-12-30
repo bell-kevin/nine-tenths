@@ -116,7 +116,7 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
       type: 'FeatureCollection' as const,
       features: latest.current.rows
         .filter((r) => !r.shown || tucked.current.has(r.station.id))
-        .map((r) => ({ type: 'Feature' as const, id: undefined, properties: { id: r.station.id, priced: r.shown !== null }, geometry: { type: 'Point' as const, coordinates: [r.station.lng, r.station.lat] } })),
+        .map((r) => ({ type: 'Feature' as const, id: undefined, properties: { id: r.station.id, priced: r.shown !== null || r.other !== undefined }, geometry: { type: 'Point' as const, coordinates: [r.station.lng, r.station.lat] } })),
     });
     /** Where the prices are, so that the map's own names keep clear of them. */
     const spots = () => ({

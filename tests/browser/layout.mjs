@@ -253,6 +253,18 @@ async function look({ width, height, scale, scheme, all }) {
     await page.getByText('Miles are from the middle of the map').waitFor({ state: 'detached' });
     await page.locator('.row-main').first().click();
     await see('21-station-from-me');
+    await page.getByRole('button', { name: 'Close' }).click();
+    // A town whose only price is for another fuel.
+    const [, lat, lng] = farRows[2];
+    await page.goto(`${SITE}#at=${lat},${lng}`);
+    await page.reload();
+    await page.getByRole('radio', { name: 'Diesel' }).click();
+    await page.getByRole('button', { name: 'Show regular' }).waitFor({ timeout: 30000 });
+    await page.waitForTimeout(1500);
+    await see('22-only-another-fuel');
+    await page.getByRole('button', { name: 'Full map' }).click();
+    await page.waitForTimeout(1000);
+    await see('23-only-another-fuel-full-map');
   } catch (error) {
     problems.push(`${who}: ${error.message.split('\n')[0]}`);
     await stage.picture(page, `${who}-failed`).catch(() => {});
