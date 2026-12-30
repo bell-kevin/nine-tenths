@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { milesText } from '../engine/geo.ts';
+import type { From } from '../engine/geo.ts';
 import { sourceText } from '../engine/open.ts';
 import { ageText, plainPrice } from '../engine/prices.ts';
 import { addressText, streetText } from '../engine/stations.ts';
@@ -37,6 +38,11 @@ interface Props {
   average: LocalAverage | null;
   /** The map shows more than one town, so the list has only stations with a price. */
   far: boolean;
+  from: From;
+  /** The phone is looking for where it is. */
+  locating: boolean;
+  /** Asks where the person is, and leaves the map alone. */
+  onMeasure: () => void;
   onPick: (row: Row) => void;
   onAdd: (row: Row) => void;
   /** A station isn't in the list. */
@@ -45,14 +51,24 @@ interface Props {
   children?: ReactNode;
 }
 
-export function StationList({ rows, now, average, far, onPick, onAdd, onMissing, children }: Props) {
+export function StationList({ rows, now, average, far, from, locating, onMeasure, onPick, onAdd, onMissing, children }: Props) {
   const [most, setMost] = useState(PAGE);
   const [opened, setOpened] = useState<string[]>([]);
   const groups = useMemo(() => together(rows), [rows]);
   const shown = groups.slice(0, most);
-  const one = (row: Row) => <StationRow key={row.station.id} row={row} best={isBest(row, rows)} now={now} onPick={onPick} onAdd={onAdd} />;
+  const one = (row: Row) => <StationRow key={row.station.id} row={row} here={from.exact} best={isBest(row, rows)} now={now} onPick={onPick} onAdd={onAdd} />;
   return (
     <>
+      {from.is !== 'me' && (
+        <p className="list-from">
+          Miles are from the middle of the map{from.is === 'away' && ', because you’re far from here'}.{' '}
+          {from.is === 'map' && (
+            <button type="button" className="link" disabled={locating} onClick={onMeasure}>
+              {locating ? 'Finding you…' : 'Measure from me'}
+            </button>
+          )}
+        </p>
+      )}
       <ul className="list">
         {shown.map((group, i) => {
           const [row] = group;
@@ -121,7 +137,7 @@ function RowPrice({ price, standing, best, now }: { price: Shown; standing: Stan
   );
 }
 
-function StationRow({ row, best, now, onPick, onAdd }: { row: Row; best: boolean; now: number; onPick: (row: Row) => void; onAdd: (row: Row) => void }) {
+function StationRow({ row, here, best, now, onPick, onAdd }: { row: Row; here: boolean; best: boolean; now: number; onPick: (row: Row) => void; onAdd: (row: Row) => void }) {
   const { station, shown: price, standing } = row;
   const notes = price ? notesOn(price) : [];
   return (
@@ -138,7 +154,7 @@ function StationRow({ row, best, now, onPick, onAdd }: { row: Row; best: boolean
       <button type="button" className="row-main" onClick={() => onPick(row)}>
         <span className="row-name">{station.name}</span>
         <span className="row-line">
-          {milesText(row.distance)}
+          {milesText(row.distance, here)}
           {streetText(station) && (
             <>
               <Dot />

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cellsNear, geohash, miles, milesText, nearest, tilesNear } from '../src/engine/geo.ts';
+import { cellsNear, geohash, measureFrom, miles, milesText, nearest, tilesNear } from '../src/engine/geo.ts';
 import { tileOf } from '../scripts/data/lib.mjs';
 
 const PARK = { lat: 40.7826, lng: -73.9656 };
@@ -35,7 +35,8 @@ test('the squares asked for cover every spot in the circle', () => {
 });
 
 test('distances read naturally', () => {
-  assert.equal(milesText(0.04), 'right here');
+  assert.equal(milesText(0.04, true), 'right here');
+  assert.equal(milesText(0.04), 'under 0.1 mi', 'the middle of a map is not where anyone is');
   assert.equal(milesText(1.24), '1.2 mi');
   assert.equal(milesText(9.97), '10 mi');
   assert.equal(milesText(12.4), '12 mi');
@@ -48,4 +49,15 @@ test('the list holds what is in reach, and stretches where there is little', () 
   assert.deepEqual(nearest(all, spot, 6, 1).map((s) => s.id), [2, 4]);
   assert.deepEqual(nearest(all, spot, 6, 4).map((s) => s.id), [2, 4, 5, 1]);
   assert.deepEqual(nearest([], spot, 6, 4), []);
+});
+
+test('distances start from the person while they are around, and say so when they do not', () => {
+  const me = { lat: 39.78, lng: -89.65, accuracy: 0.01, at: 0 };
+  const acrossTown = { lat: 39.8, lng: -89.62 };
+  const chicago = { lat: 41.88, lng: -87.63 };
+  assert.deepEqual(measureFrom(me, acrossTown, null), { spot: me, is: 'me', exact: true });
+  assert.deepEqual(measureFrom({ ...me, accuracy: 1.2 }, acrossTown, null).exact, false, 'a rough location is never "right here"');
+  assert.deepEqual(measureFrom(null, acrossTown, null), { spot: acrossTown, is: 'map', exact: false });
+  assert.deepEqual(measureFrom(me, chicago, null), { spot: chicago, is: 'away', exact: false });
+  assert.equal(measureFrom(me, chicago, { south: 36, north: 43, west: -92, east: -87 }).is, 'me', 'both are on the map');
 });

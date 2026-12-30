@@ -35,6 +35,8 @@ interface Props {
   onDone: (station: Station, prices: Prices, cash: Prices, typed: Typed) => void;
 }
 
+/** A sign is read from across the street. Only a picture from farther off is worth a word. */
+const NEXT_TO_IT = 0.1;
 const FAILED: Record<Why, string> = {
   loading: 'The sign reader didn’t load. Check your signal and take another picture, or type the prices.',
   picture: 'That picture won’t open here. Take another one, or type the prices.',
@@ -112,6 +114,7 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onMiss
   const guessed = reading?.guessedFuels ?? false;
   const failed = sign.shots.find((s) => s.failed)?.failed;
   const doubt = sign.checked || choosing ? null : trip.doubt(sign);
+  const away = fix && station ? miles(fix, station) : 0;
   const pointed = sign.shots.some((s) => s.sign);
   const tappable = !found && reading !== null && file !== null && !pointed;
   const twoPrices = reading?.twoPrices ?? false;
@@ -138,8 +141,8 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onMiss
         <header className="station-head">
           <h2>{station.name}</h2>
           <p>
-            {fix && milesText(miles(fix, station))}
-            {fix && addressText(station) && <Dot />}
+            {away >= NEXT_TO_IT && `${milesText(away)} from where it was taken`}
+            {away >= NEXT_TO_IT && addressText(station) && <Dot />}
             {addressText(station)}{' '}
             {!known && (
               <button type="button" className="link" onClick={() => setChoosing(true)}>

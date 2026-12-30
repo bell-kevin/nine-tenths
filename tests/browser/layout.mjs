@@ -239,6 +239,20 @@ async function look({ width, height, scale, scheme, all }) {
     await page.getByRole('button', { name: /^Save \w/ }).click();
     await page.getByText('You gave it its new name.').scrollIntoViewIfNeeded();
     await see('18-renamed');
+    await page.getByRole('button', { name: 'Close' }).click();
+    // A link to a place says nothing about where the person is.
+    await page.goto(`${SITE}#at=${SPOT.latitude},${SPOT.longitude}`);
+    await page.reload();
+    await page.getByText('Miles are from the middle of the map').waitFor({ timeout: 30000 });
+    await page.waitForTimeout(1500);
+    await see('19-from-the-map');
+    await page.locator('.row-main').first().click();
+    await see('20-station-from-the-map');
+    await page.getByRole('button', { name: 'Close' }).click();
+    await page.getByRole('button', { name: 'Measure from me' }).click();
+    await page.getByText('Miles are from the middle of the map').waitFor({ state: 'detached' });
+    await page.locator('.row-main').first().click();
+    await see('21-station-from-me');
   } catch (error) {
     problems.push(`${who}: ${error.message.split('\n')[0]}`);
     await stage.picture(page, `${who}-failed`).catch(() => {});

@@ -289,6 +289,7 @@ svg {
 @keyframes appear { from { opacity: 0; } }
 
 /* The list: price and its age on the left, the station on the right */
+.list-from { padding: 0.6rem 0.2rem 0; font-size: 0.875rem; color: var(--soft); }
 .list-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; padding: 0.7rem 0.2rem 0.2rem; font-size: 0.875rem; color: var(--soft); }
 .list-heading { font-size: inherit; font-weight: 700; }
 .average strong { color: var(--ink); }

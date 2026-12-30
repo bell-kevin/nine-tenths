@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { milesText } from '../engine/geo.ts';
+import type { From } from '../engine/geo.ts';
 import { FUELS, FUEL_NAMES, againstAverage, ageText, centsFrom, plainPrice } from '../engine/prices.ts';
 import type { Fuel, Prices } from '../engine/prices.ts';
 import type { LocalAverage } from '../engine/averages.ts';
@@ -12,11 +12,13 @@ import type { Shown } from '../engine/trust.ts';
 import { directionsTo, osmPage } from '../lib/directions.ts';
 import type { Mine } from '../net/board.ts';
 import { CameraIcon, CheckIcon, PicturesIcon, RouteIcon } from './Icons.tsx';
+import { Away } from './Away.tsx';
 import { Dot, Sign } from './Sign.tsx';
 
 interface Props {
   station: Station;
   distance: number;
+  from: From;
   shown: Partial<Record<Fuel, Shown | null>>;
   averages: Partial<Record<Fuel, LocalAverage | null>>;
   mine: Mine | null;
@@ -38,7 +40,7 @@ interface Props {
   onTakeBack: () => void;
 }
 
-export function StationSheet({ station, distance, shown, averages, mine, isOut, now, onAdd, onCamera, onSaved, ask, word, onRename, onAgree, onUnsay, onStillRight, onTakeBack }: Props) {
+export function StationSheet({ station, distance, from, shown, averages, mine, isOut, now, onAdd, onCamera, onSaved, ask, word, onRename, onAgree, onUnsay, onStillRight, onTakeBack }: Props) {
   const facts = [hoursText(station), station.diesel && 'Diesel', station.e85 && 'E85', station.members && 'Members only'].filter((fact) => typeof fact === 'string' && fact !== '') as string[];
   const prices = FUELS.flatMap((fuel) => (shown[fuel] ? [shown[fuel]] : []));
   const source = prices.find((p) => p.open)?.open;
@@ -52,7 +54,7 @@ export function StationSheet({ station, distance, shown, averages, mine, isOut, 
       <header className="station-head">
         <h2>{station.name}</h2>
         <p>
-          {milesText(distance)}
+          <Away distance={distance} from={from} />
           {addressText(station) && <Dot />}
           {addressText(station)}
         </p>

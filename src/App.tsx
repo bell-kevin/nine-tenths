@@ -3,8 +3,8 @@ import { averageFor } from './engine/averages.ts';
 import type { Averages, LocalAverage } from './engine/averages.ts';
 import { alreadyAdded, askedNear, isAdded, isAgreed, nameKey, newStationId, settle, withChanges } from './engine/changes.ts';
 import type { Said, Word } from './engine/changes.ts';
-import { cellsNear, geohash, inBox, miles, nearest, tilesNear } from './engine/geo.ts';
-import type { Spot } from './engine/geo.ts';
+import { cellsNear, geohash, measureFrom, miles, nearest, tilesNear } from './engine/geo.ts';
+import type { Me, Spot } from './engine/geo.ts';
 import { FUELS } from './engine/prices.ts';
 import type { Fuel, Prices } from './engine/prices.ts';
 import type { Place } from './engine/search.ts';
@@ -59,6 +59,10 @@ const MOST_REACH = 25;
 const FEW = 4;
 const COUNTRY_REACH = 80;
 const FAR_FROM_STATION = 2;
+const METRES_IN_MILE = 1609.344;
+/** People move on, so where they are is looked up again after this long, and forgotten when that keeps failing. */
+const MOVED_ON_MS = 2 * 60_000;
+const LOST_MS = 10 * 60_000;
 /** People this close to a station that someone added might know whether it's there. */
 const ASK_REACH = 5;
 /** With the map still this close to where the person is, a missing station is most likely right there. */
@@ -119,12 +123,14 @@ function fromLink(): Target | null {
 }
 
 const seconds = () => Math.floor(Date.now() / 1000);
+const meAt = ({ coords }: GeolocationPosition): Me => ({ lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy / METRES_IN_MILE, at: Date.now() });
 
 export function App() {
   const [target, setTarget] = useState<Target | null>(() => fromLink() ?? read<Target | null>('place', null));
   const [view, setView] = useState<View | null>(null);
   const [placeName, setPlaceName] = useState('');
-  const [me, setMe] = useState<Spot | null>(null);
+  /** Where the person is. It never leaves this page. */
+  const [me, setMe] = useState<Me | null>(null);
   const [locating, setLocating] = useState(false);
   const [fuel, setFuel] = useState<Fuel>(() => {
     const kept = read<Fuel>('fuel', 'regular');
@@ -225,13 +231,9 @@ export function App() {
 
   const distant = useFar(box, board, version, openPrices);
 
-  // Distances are from the person when they're around here, and from the middle of the map when they're looking elsewhere.
-  const from = useMemo<Spot>(() => {
-    const spot = { lat: lat ?? 0, lng: lng ?? 0 };
-    return me && (box ? inBox(me, box) : miles(me, spot) < 60) ? me : spot;
-  }, [me, lat, lng, box]);
+  const from = useMemo(() => measureFrom(me, { lat: lat ?? 0, lng: lng ?? 0 }, box), [me, lat, lng, box]);
 
-  const { rows, prices } = useRows(far ? distant.list : nearby, from, fuel, averages, board, version, openPrices, now);
+  const { rows, prices } = useRows(far ? distant.list : nearby, from.spot, fuel, averages, board, version, openPrices, now);
   const state = far ? '' : (nearby[0]?.state ?? '');
   const average = middle && state ? averageFor(averages, fuel, middle, state) : null;
 
@@ -243,8 +245,9 @@ export function App() {
     if (location.hash) history.replaceState(history.state, '', location.pathname);
   }, []);
 
+  /** "move" also takes the map there. */
   const locate = useCallback(
-    (asked: boolean) => {
+    (asked: boolean, move = true) => {
       if (!('geolocation' in navigator)) {
         if (asked) setNotice({ text: "This browser can't share a location. Type your town instead." });
         return;
@@ -253,8 +256,9 @@ export function App() {
       navigator.geolocation.getCurrentPosition(
         (p) => {
           setLocating(false);
-          const spot = { lat: p.coords.latitude, lng: p.coords.longitude };
+          const spot = meAt(p);
           setMe(spot);
+          if (!move) return;
           setPlaceName('');
           goTo(spot, 12.5);
         },
@@ -270,6 +274,29 @@ export function App() {
     },
     [goTo],
   );
+
+  // Someone who said yes may be a few miles on by now.
+  const asking = useRef(false);
+  useEffect(() => {
+    if (!me || asking.current || document.visibilityState !== 'visible' || now * 1000 - me.at < MOVED_ON_MS) return;
+    asking.current = true;
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        asking.current = false;
+        setMe(meAt(p));
+      },
+      (error) => {
+        asking.current = false;
+        if (error.code === error.PERMISSION_DENIED || Date.now() - me.at > LOST_MS) setMe(null);
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 },
+    );
+  }, [me, now]);
+  useEffect(() => {
+    const back = () => setNow(seconds());
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, []);
 
   // Someone who already said yes to location shouldn't have to press anything.
   useEffect(() => {
@@ -329,6 +356,8 @@ export function App() {
     void fixes.start();
   };
   const closeFinder = (next: Panel) => {
+    // The camera has just heard where the person is.
+    setMe(fixes.latest() ?? me);
     fixes.stop();
     setPanel(next);
   };
@@ -480,7 +509,8 @@ export function App() {
       setPanel({ kind: 'station', id });
     }
   };
-  const asks = middle && !far ? askedNear(words, me && miles(me, middle) < ASK_REACH ? me : middle, ASK_REACH).slice(0, MOST_ASKS) : [];
+  const askFrom = me && middle && miles(me, middle) < ASK_REACH ? from : { spot: middle, is: 'map' as const, exact: false };
+  const asks = askFrom.spot && !far ? askedNear(words, askFrom.spot, ASK_REACH).slice(0, MOST_ASKS) : [];
 
   const pickFuel = (next: Fuel) => {
     setFuel(next);
@@ -623,7 +653,8 @@ export function App() {
           {panel.kind === 'station' && open && (
             <StationSheet
               station={open}
-              distance={miles(from, open)}
+              distance={miles(from.spot, open)}
+              from={from}
               shown={shownAt(open.id)}
               averages={averagesAt(open)}
               mine={mine}
@@ -792,6 +823,9 @@ export function App() {
               now={now}
               average={average}
               far={far}
+              from={from}
+              locating={locating}
+              onMeasure={() => locate(true, false)}
               onPick={(row: Row) => pickStation(row.station.id)}
               onAdd={(row: Row) => setPanel({ kind: 'post', id: row.station.id, fuel })}
               onMissing={() => middle && setPanel({ kind: 'missing', start: me && miles(me, middle) < STAYED ? me : middle, sign: null })}
@@ -799,6 +833,7 @@ export function App() {
               {asks.length > 0 && (
                 <Asked
                   list={asks.map((a) => ({ ...a, name: isKnown(a.name) ? a.name : null }))}
+                  from={askFrom}
                   onYes={(a) => a.name && void say(a.station, a.spot, { name: a.name, spot: a.spot })}
                   onNo={(a) => void say(a.station, a.spot, { name: '', spot: null })}
                   onLook={(a) => setPanel({ kind: 'missing', start: a.spot, sign: null })}

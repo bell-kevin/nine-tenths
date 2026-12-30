@@ -1,5 +1,5 @@
-import { milesText } from '../engine/geo.ts';
-import type { Spot } from '../engine/geo.ts';
+import type { From, Spot } from '../engine/geo.ts';
+import { Away } from './Away.tsx';
 
 export interface Ask {
   station: string;
@@ -10,7 +10,7 @@ export interface Ask {
 }
 
 /** Stations one person added. A second one says whether they're there. */
-export function Asked({ list, onYes, onNo, onLook }: { list: Ask[]; onYes: (ask: Ask) => void; onNo: (ask: Ask) => void; onLook: (ask: Ask) => void }) {
+export function Asked({ list, from, onYes, onNo, onLook }: { list: Ask[]; from: Pick<From, 'is' | 'exact'>; onYes: (ask: Ask) => void; onNo: (ask: Ask) => void; onLook: (ask: Ask) => void }) {
   return (
     <section className="hint forgotten" aria-labelledby="asked">
       <h2 id="asked">{list.length === 1 ? 'Is this station there?' : 'Are these stations there?'}</h2>
@@ -18,7 +18,7 @@ export function Asked({ list, onYes, onNo, onLook }: { list: Ask[]; onYes: (ask:
       {list.map((ask) => (
         <div key={ask.station} className="forgotten-one">
           <p>
-            <strong>{ask.name ?? 'A station'}</strong>, {milesText(ask.distance)} from here{' '}
+            <strong>{ask.name ?? 'A station'}</strong>, <Away distance={ask.distance} from={from} />{' '}
             <button type="button" className="link" onClick={() => onLook(ask)}>
               See where
             </button>

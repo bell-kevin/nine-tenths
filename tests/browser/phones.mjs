@@ -669,6 +669,37 @@ try {
   // One more than the map has: the station that phone one added and phone two agreed to.
   assert.equal(await wide.locator('.pill').count(), 12);
 
+  step('miles are from the middle of the map, and it says so, until the person says where they are');
+  const note = wide.getByText('Miles are from the middle of the map');
+  await note.waitFor();
+  const [nearRow, nearSheet] = [wide.locator('.row', { hasText: 'Lakeside Gas' }).first(), wide.locator('.station-head p').first()];
+  const milesIn = async (place) => Number(/([\d.]+) mi\b/.exec(await place.innerText())?.[1]);
+  const fromMap = await milesIn(nearRow);
+  await nearRow.locator('.row-main').click();
+  assert.match(await nearSheet.innerText(), /mi from the middle of the map/);
+  await wide.getByRole('button', { name: 'Close' }).click();
+  assert.equal(await wide.getByText('right here').count(), 0);
+  const lakeside = outside('Lakeside Gas');
+  await wide.context().grantPermissions(['geolocation']);
+  await wide.context().setGeolocation({ latitude: lakeside.latitude + 0.0434, longitude: lakeside.longitude, accuracy: 10 });
+  const pinned = await wide.locator('.pill').first().boundingBox();
+  await wide.getByRole('button', { name: 'Measure from me' }).click();
+  await note.waitFor({ state: 'detached' });
+  assert.deepEqual(await wide.locator('.pill').first().boundingBox(), pinned, 'the map stays where it was');
+  assert.equal(await milesIn(nearRow), 3, `it was ${fromMap} from the map`);
+  await nearRow.locator('.row-main').click();
+  assert.match(await nearSheet.innerText(), /^3\.0 mi from you/);
+  await wide.getByRole('button', { name: 'Close' }).click();
+  // Three minutes later the person is at the pump.
+  await wide.waitForTimeout(5500);
+  await wide.context().setGeolocation({ ...lakeside, accuracy: 10 });
+  await wide.evaluate(() => {
+    const now = Date.now.bind(Date);
+    Date.now = () => now() + 180_000;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await nearRow.getByText('right here').waitFor({ timeout: 15000 });
+
   console.log(`shared from: ${label}`);
 } catch (error) {
   // What was on the two phones when it went wrong.

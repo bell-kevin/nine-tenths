@@ -112,6 +112,32 @@ export function cellsNear(spot: Spot, reach: number): string[] {
   return [...cells].sort();
 }
 
+/** Farther than this from the middle of the map, the person is looking at some other place. */
+const AROUND_MILES = 60;
+/** With a location rougher than this, nothing is "right here". */
+const EXACT_MILES = 0.1;
+
+export interface Me extends Spot {
+  /** How far off it can be, in miles. */
+  accuracy: number;
+  /** Milliseconds. */
+  at: number;
+}
+
+/** Where distances start. "me": where the person is. "map": the middle of the map, because the page doesn't know where they are. "away": the same, because they're looking at some other place. */
+export interface From {
+  spot: Spot;
+  is: 'me' | 'map' | 'away';
+  exact: boolean;
+}
+
+/** Distances are from the person when they're around here. "box" is what the map shows when that's more than a few towns. */
+export function measureFrom(me: Me | null, middle: Spot, box: Box | null): From {
+  if (!me) return { spot: middle, is: 'map', exact: false };
+  const around = box ? inBox(me, box) : miles(me, middle) < AROUND_MILES;
+  return around ? { spot: me, is: 'me', exact: me.accuracy <= EXACT_MILES } : { spot: middle, is: 'away', exact: false };
+}
+
 /** Everything in reach, closest first. Where that's hardly anything, the closest few from farther out join in. */
 export function nearest<T extends Spot>(all: T[], spot: Spot, reach: number, few: number): T[] {
   return all
@@ -121,8 +147,8 @@ export function nearest<T extends Spot>(all: T[], spot: Spot, reach: number, few
     .map(({ s }) => s);
 }
 
-/** "0.4 mi", "12 mi": short, and no more exact than it's worth. */
-export function milesText(d: number): string {
-  if (d < 0.1) return 'right here';
+/** "0.4 mi", "12 mi": short, and no more exact than it's worth. "here" is for a distance from where the person is right now. */
+export function milesText(d: number, here = false): string {
+  if (d < 0.1) return here ? 'right here' : 'under 0.1 mi';
   return d < 9.95 ? `${d.toFixed(1)} mi` : `${Math.round(d).toLocaleString('en-US')} mi`;
 }

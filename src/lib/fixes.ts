@@ -79,6 +79,12 @@ export class Fixes {
     this.watching = null;
   }
 
+  /** The newest location heard, while it's still worth something. */
+  latest(): Fix | null {
+    const fix = this.fixes.at(-1);
+    return fix && fix.accuracy <= ROUGH && Date.now() - fix.at < CLOSE_ENOUGH_MS ? fix : null;
+  }
+
   /** One picture needs one location. A drive needs them until it's over. */
   private rest() {
     if (!this.drive) this.stop();
