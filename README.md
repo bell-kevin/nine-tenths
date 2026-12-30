@@ -7,6 +7,7 @@ Find and share gas prices near you, anywhere in the United States. It runs in th
 <p>
   <img src="docs/pictures/list.png" width="240" alt="A map with price signs on it and a list of stations from cheapest up">
   <img src="docs/pictures/photo.png" width="240" alt="A picture of a gas sign with the four prices read from it, ready to share">
+  <img src="docs/pictures/drive.png" width="240" alt="Three signs from one drive, each with its picture, station and prices, and one button to share them all">
   <img src="docs/pictures/station-dark.png" width="240" alt="One station's prices in dark mode">
 </p>
 
@@ -16,7 +17,7 @@ The prices in these pictures are made up for testing.
 
 1. **Say where you are.** Use your location, or type a town or ZIP code.
 2. **Pick your fuel.** The list runs from the cheapest up, and every price shows how old it is.
-3. **Share what you see.** Tap **Snap a gas sign** and take a picture. The site works out the station from where you are, reads the prices, and shows them next to the picture. One tap shares them. You can also tap a station and type the three big digits yourself. If a price is already right, tap **Still right**.
+3. **Share what you see.** Tap **Snap a gas sign** and tap once for each sign you pass. The site works out each station from where you were, reads the prices, and shows them next to the picture. Check them, and one tap shares them all. It's for a passenger, or once you're parked. You can also tap a station and type the three big digits yourself. If a price is already right, tap **Still right**.
 
 The camera is for a passenger, or for once you're parked. Please don't use it while driving.
 
@@ -34,7 +35,7 @@ What goes out is the station, the prices and the time. Your exact location stays
 
 ## Reading a sign from a picture
 
-The picture is read on the phone, in the browser, and never uploaded. Two small open text models find and read the letters, and plain rules match each price to its fuel. They load the first time you use the camera, about 8 MB, and stay on the phone after that, so it works without a signal too.
+The pictures are read on the phone, in the browser, and never uploaded. Two small open text models find and read the letters, and plain rules match each price to its fuel. They load the first time you use the camera, about 8 MB, and stay on the phone after that, so it works without a signal too.
 
 It was tried on 96 openly licensed photos of real American gas signs, from close up to across the road:
 
@@ -42,6 +43,8 @@ It was tried on 96 openly licensed photos of real American gas signs, from close
 | --- | --- | --- | --- | --- | --- |
 | Day | 87 | 70 | 14 | 3 | 0 |
 | Night | 9 | 7 | 1 | 1 | 0 |
+
+One tap takes three quick pictures. Each is read by itself, and what they agree on counts, so a blurry or half-hidden one is filled in by the others. On shaky versions of those same photos, one picture got 48% of the signs fully right and three got 71%. Pictures that seem to show two different signs are never put together.
 
 Most of those photos also helped to build it, so expect a little less from a sign it has never seen: the last 24 were new to it, and on the first try it got 15 right and 2 wrong, before those mistakes were fixed. That's why you always see the prices beside the picture before you share them. A digit it isn't sure of shows as a question mark for you to fill in.
 
@@ -84,7 +87,7 @@ Every push to `main` runs the tests and the build, then publishes the site to Gi
 
 - `src/engine`: the rules, with no browser code. `post.ts` makes and checks a report, `trust.ts` decides which price to show, `where.ts` works out which station a picture is of, `averages.ts` picks the average for a spot, and `search.ts` finds towns.
 - `src/net`: `relays.ts` talks to the relays, `worker.ts` does the slow arithmetic off the page, `board.ts` keeps what's been heard, `data.ts` loads the open data, and `open.ts` the road cameras' prices.
-- `src/reader`: reads a sign from a picture. `ocr.ts` finds and reads text, `signs.ts` works out what it means, and `worker.ts` runs it all off the page.
+- `src/reader`: reads a sign from a picture. `ocr.ts` finds and reads text, `signs.ts` works out what it means, `together.ts` compares several pictures of one sign, `trip.ts` keeps the signs of one drive, and `worker.ts` runs it all off the page.
 - `src/components`: one file per part of the screen.
 - `src/sw.js`: the offline copy. The build fills in its file list.
 - `scripts/data`: fetches stations, their corners, towns and averages.

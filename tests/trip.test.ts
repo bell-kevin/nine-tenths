@@ -1,0 +1,246 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { Spot } from '../src/engine/geo.ts';
+import type { Station } from '../src/engine/stations.ts';
+import type { Fix } from '../src/lib/fixes.ts';
+import type { Line } from '../src/reader/ocr.ts';
+import { Trip } from '../src/reader/trip.ts';
+import type { Snap } from '../src/reader/trip.ts';
+import { sign } from './helpers.ts';
+
+const MILE = 1 / 69;
+const at = (id: string, name: string, miles: number): Station => ({ id, name, lat: 40 + miles * MILE, lng: -90, street: '', town: '', state: 'IL' }) as unknown as Station;
+/** One road going north: two stations across from each other, and two more farther on. */
+const TOWN = [at('shell', 'Shell', 0), at('chevron', 'Chevron', 0.03), at('mobil', 'Mobil', 2), at('sinclair', 'Sinclair', 4)];
+
+/** A phone whose pictures already hold what will be read in them. */
+function phone(where: (time: number) => Spot | null) {
+  const pictures = new Map<Blob, Line[] | Error>();
+  let reads = 0;
+  const kept = new Map<number, Snap>();
+  const trip = new Trip(
+    {
+      read: async (file) => {
+        reads++;
+        await Promise.resolve();
+        const lines = pictures.get(file);
+        if (lines instanceof Error) throw lines;
+        return { lines: lines ?? [], width: 1000, height: 1000 };
+      },
+      where: async (time) => {
+        const spot = where(time);
+        return spot && ({ ...spot, at: time, accuracy: 0.01 } satisfies Fix);
+      },
+      middle: () => null,
+      stationsNear: async () => TOWN,
+    },
+    (snap, id) => (snap ? kept.set(id, snap) : kept.delete(id)),
+  );
+  const picture = (lines: Line[] | Error) => {
+    const file = new Blob(['x']);
+    pictures.set(file, lines);
+    return file;
+  };
+  const rest = () => new Promise((r) => setTimeout(r, 20));
+  return { trip, picture, rest, kept, reads: () => reads };
+}
+const T = Date.now() - 600_000;
+const spot = (miles: number) => ({ lat: 40 + miles * MILE, lng: -90 });
+const SHELL = () => sign('Shell', [['Regular', '2.899'], ['Plus', '3.199'], ['Diesel', '3.499']]);
+const CHEVRON = () => sign('Chevron', [['Regular', '2.999'], ['Plus', '3.299'], ['Diesel', '3.599']]);
+const MOBIL = () => sign('Mobil', [['Regular', '3.099'], ['Diesel', '3.699']]);
+
+test('several signs in a row: each keeps its own station, prices and time', async () => {
+  const { trip, picture, rest } = phone((time) => spot(time < T + 60_000 ? 0.01 : 2.01));
+  trip.add([picture(SHELL()), picture(SHELL()), picture(SHELL())], T);
+  trip.add([picture(MOBIL()), picture(MOBIL())], T + 180_000);
+  await rest();
+  assert.deepEqual(trip.signs.map((s) => trip.needs(s)), ['nothing', 'nothing']);
+  const out = trip.finish(trip.signs.map((s) => s.id));
+  assert.deepEqual(out.map((o) => ({ station: o.station.id, prices: o.prices, at: o.at })), [
+    { station: 'shell', prices: { regular: 2899, midgrade: 3199, diesel: 3499 }, at: T },
+    { station: 'mobil', prices: { regular: 3099, diesel: 3699 }, at: T + 180_000 },
+  ]);
+  assert.equal(trip.signs.length, 0);
+});
+
+test('two stations on one corner stay two signs', async () => {
+  const { trip, picture, rest } = phone(() => spot(0.015));
+  trip.add([picture(SHELL())], T);
+  trip.add([picture(CHEVRON())], T + 4000);
+  await rest();
+  assert.deepEqual(trip.signs.map((s) => trip.stationOf(s)?.id), ['shell', 'chevron']);
+  assert.deepEqual(trip.signs.map((s) => trip.prices(s).regular), [2899, 2999]);
+});
+
+test('two signs with the same prices and no name are never put on one station by themselves', async () => {
+  const plain = () => sign('', [['Regular', '2.899']]);
+  const { trip, picture, rest } = phone(() => spot(2));
+  trip.add([picture(plain())], T);
+  trip.add([picture(sign('', [['Regular', '2.899'], ['Diesel', '3.499']]))], T + 5000);
+  await rest();
+  assert.equal(trip.signs.length, 2);
+  assert.deepEqual(trip.signs.map((s) => trip.needs(s)), ['nothing', 'station']);
+  // And not after the first one has gone out either.
+  trip.finish([trip.signs[0].id]);
+  assert.equal(trip.needs(trip.signs[0]), 'station');
+});
+
+test('the same sign pressed twice counts once', async () => {
+  const { trip, picture, rest } = phone((time) => spot(time > T ? 0.04 : 0));
+  trip.add([picture(sign('Shell', [['Regular', '2.899'], ['Plus', '3.1?9'], ['Diesel', '3.499']]))], T);
+  trip.add([picture(SHELL())], T + 3000);
+  await rest();
+  assert.equal(trip.signs.length, 1);
+  assert.deepEqual(trip.prices(trip.signs[0]), { regular: 2899, midgrade: 3199, diesel: 3499 });
+  assert.equal(trip.signs[0].at, T);
+});
+
+test('the same prices farther down the road are another sign', async () => {
+  const { trip, picture, rest } = phone((time) => spot(time > T ? 4 : 0));
+  trip.add([picture(SHELL())], T);
+  trip.add([picture(SHELL())], T + 20_000);
+  await rest();
+  assert.equal(trip.signs.length, 2);
+});
+
+test('"same sign again" fills in what was missing', async () => {
+  const { trip, picture, rest } = phone(() => spot(0));
+  const id = trip.add([picture(sign('Shell', [['Regular', '2.8?9'], ['Plus', '3.199'], ['Diesel', '3.499']]))], T);
+  await rest();
+  assert.equal(trip.needs(trip.signs[0]), 'digits');
+  trip.add([picture(SHELL())], T + 40_000, { same: id });
+  assert.equal(trip.needs(trip.signs[0]), 'wait');
+  assert.equal(trip.signs.length, 1);
+  await rest();
+  assert.equal(trip.signs.length, 1);
+  assert.equal(trip.needs(trip.signs[0]), 'nothing');
+  assert.equal(trip.prices(trip.signs[0]).regular, 2899);
+});
+
+test('"same sign again" on a different sign makes it a sign of its own', async () => {
+  const { trip, picture, rest } = phone(() => spot(0.015));
+  const id = trip.add([picture(SHELL())], T);
+  trip.add([picture(CHEVRON())], T + 4000, { same: id });
+  await rest();
+  assert.deepEqual(trip.signs.map((s) => trip.stationOf(s)?.id), ['shell', 'chevron']);
+  assert.deepEqual(trip.signs.map((s) => trip.prices(s).diesel), [3499, 3599]);
+});
+
+test('from a station page, another sign does not get that station', async () => {
+  const { trip, picture, rest } = phone(() => spot(0.015));
+  const id = trip.add([picture(SHELL())], T, { known: TOWN[0] });
+  trip.add([picture(CHEVRON())], T + 4000, { same: id });
+  await rest();
+  assert.deepEqual(trip.signs.map((s) => trip.stationOf(s)?.id), ['shell', 'chevron']);
+});
+
+test('a burst that swings from one sign to the next is not mixed, and asks for a look', async () => {
+  const { trip, picture, rest } = phone(() => spot(0.015));
+  trip.add([picture(SHELL()), picture(CHEVRON()), picture(SHELL())], T);
+  await rest();
+  assert.deepEqual(trip.prices(trip.signs[0]), { regular: 2899, midgrade: 3199, diesel: 3499 });
+  assert.equal(trip.needs(trip.signs[0]), 'look');
+  trip.check(trip.signs[0].id, trip.digits(trip.signs[0]));
+  assert.equal(trip.needs(trip.signs[0]), 'nothing');
+});
+
+test('picking a station that another sign here has: one sign if the prices fit, a warning if not', async () => {
+  const { trip, picture, rest } = phone(() => spot(2));
+  trip.add([picture(sign('', [['Regular', '3.099'], ['Diesel', '3.699']]))], T);
+  trip.add([picture(sign('', [['Regular', '3.099'], ['Diesel', '3.699']]))], T + 60_000);
+  await rest();
+  assert.equal(trip.signs.length, 2);
+  trip.pick(trip.signs[1].id, TOWN[2]);
+  assert.equal(trip.signs.length, 1);
+  trip.add([picture(sign('', [['Regular', '2.799'], ['Diesel', '3.399']]))], T + 90_000);
+  await rest();
+  trip.pick(trip.signs[1].id, TOWN[2]);
+  assert.equal(trip.signs.length, 2);
+  assert.equal(trip.needs(trip.signs[1]), 'twice');
+  assert.equal(trip.needs(trip.signs[0]), 'twice');
+});
+
+test('the third picture is only read when the first two leave something open', async () => {
+  const easy = phone(() => spot(0));
+  easy.trip.add([easy.picture(SHELL()), easy.picture(SHELL()), easy.picture(SHELL())], T);
+  await easy.rest();
+  assert.equal(easy.reads(), 2);
+  const hard = phone(() => spot(0));
+  hard.trip.add([hard.picture(sign('Shell', [['Regular', '2.8?9'], ['Diesel', '3.499']])), hard.picture(sign('Shell', [['Regular', '2.8?9'], ['Diesel', '3.499']])), hard.picture(SHELL())], T);
+  await hard.rest();
+  assert.equal(hard.reads(), 3);
+  assert.equal(hard.trip.prices(hard.trip.signs[0]).regular, 2899);
+});
+
+test('unshared signs are kept on the phone and come back; shared ones are not', async () => {
+  const { trip, picture, rest, kept } = phone(() => spot(0));
+  trip.add([picture(SHELL())], T);
+  await rest();
+  assert.equal(kept.size, 1);
+  const again = phone(() => null);
+  again.trip.bringBack([...kept.values()].map((s) => ({ ...s, around: undefined })));
+  await again.rest();
+  assert.equal(again.trip.stationOf(again.trip.signs[0])?.id, 'shell');
+  assert.equal(again.trip.needs(again.trip.signs[0]), 'nothing');
+  trip.finish([trip.signs[0].id]);
+  assert.equal(kept.size, 0);
+});
+
+test('a picture that will not open leaves the prices to type', async () => {
+  const { trip, picture, rest } = phone(() => spot(0));
+  trip.add([picture(Object.assign(new Error('x'), { why: 'picture' }))], T);
+  await rest();
+  assert.equal(trip.needs(trip.signs[0]), 'digits');
+  assert.equal(trip.empty(trip.signs[0]), true);
+  trip.pick(trip.signs[0].id, TOWN[0]);
+  trip.check(trip.signs[0].id, { regular: '289' });
+  assert.equal(trip.needs(trip.signs[0]), 'nothing');
+});
+
+test('no signal for the sign reader: it is tried again once there is one', async () => {
+  const { trip, picture, rest } = phone(() => spot(0));
+  let online = false;
+  const files = [picture(SHELL()), picture(SHELL())];
+  const real = trip['phone'].read;
+  trip['phone'].read = async (file, progress) => {
+    if (!online) throw Object.assign(new Error('x'), { why: 'loading' });
+    return real(file, progress);
+  };
+  trip.add(files, T);
+  await rest();
+  assert.equal(trip.empty(trip.signs[0]), true);
+  online = true;
+  trip.retry();
+  await rest();
+  assert.equal(trip.needs(trip.signs[0]), 'nothing');
+});
+
+test('a spare picture that was never read keeps nobody waiting', async () => {
+  const { trip, picture, rest } = phone(() => spot(0));
+  const id = trip.add([picture(SHELL()), picture(SHELL()), picture(SHELL())], T);
+  await rest();
+  trip.add([picture(SHELL()), picture(SHELL()), picture(SHELL())], T + 5000, { same: id });
+  await rest();
+  assert.equal(trip.signs.length, 1);
+  assert.equal(trip.needs(trip.signs[0]), 'nothing');
+  assert.ok(trip.shown(trip.signs[0]).file);
+});
+
+test('a long drive with forty signs stays quick', async () => {
+  const { trip, picture, rest } = phone((time) => spot((time - T) / 60_000));
+  for (let i = 0; i < 40; i++) trip.add([picture(SHELL())], T + i * 60_000);
+  await rest();
+  const start = performance.now();
+  for (const s of trip.signs) trip.needs(s);
+  assert.ok(performance.now() - start < 1000);
+});
+
+test('a rough location never picks a station, only where to look', async () => {
+  const { trip, picture, rest } = phone(() => spot(0));
+  trip['phone'].where = async (time) => ({ ...spot(0), at: time, accuracy: 3 });
+  trip.add([picture(SHELL())], T);
+  await rest();
+  assert.equal(trip.needs(trip.signs[0]), 'station');
+  assert.equal(trip.guess(trip.signs[0]).choices[0].id, 'shell');
+});

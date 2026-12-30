@@ -14,7 +14,7 @@ import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { chromium, webkit } from 'playwright';
 import { startRelay } from './relay.mjs';
-import { SPOT, cameraPrices, drawSign, moveIn, outside } from './town.mjs';
+import { SPOT, cameraPrices, drawSign, fakeCamera, moveIn, outside } from './town.mjs';
 
 const root = join(import.meta.dirname, '../..');
 const dist = join(root, 'dist-test');
@@ -68,15 +68,19 @@ const fits = async (page, what) => {
 };
 const picture = (page, name) => page.screenshot({ path: join(out, `${name}.png`) });
 const mapIsIn = (page) => page.waitForTimeout(3500);
-const step = (text) => console.log(`- ${text}`);
+const began = Date.now();
+const step = (text) => console.log(`- ${text} (${Math.round((Date.now() - began) / 1000)} s)`);
+const pages = [];
 
 const android = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const iphone = await webkit.launch();
 try {
   const oneContext = await android.newContext({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, reducedMotion: 'reduce', geolocation: SPOT, permissions: ['geolocation'], locale: 'en-US' });
   const twoContext = await iphone.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, colorScheme: 'dark', reducedMotion: 'reduce', locale: 'en-US' });
+  await oneContext.addInitScript(fakeCamera);
   const one = await oneContext.newPage();
   const two = await twoContext.newPage();
+  pages.push(one, two);
   watch(one, 'one');
   watch(two, 'two');
 
@@ -199,15 +203,28 @@ try {
     await button.click();
     await (await chooser).setFiles(file);
   };
+  /** Puts a sign in front of phone one's camera. */
+  const holdUp = async (name, prices) => one.evaluate((jpeg) => window.holdUp(jpeg), (await drawSign(android, name, prices)).buffer.toString('base64'));
+  const shutter = one.locator('.shutter');
   const loads = [];
   one.on('request', (r) => r.url().includes('/reader/') && loads.push(r.url()));
   await oneContext.setGeolocation(outside('Lakeside Gas'));
+  await holdUp('Lakeside Gas', [['Regular', '2.76'], ['Plus', '3.06'], ['Premium', '3.46'], ['Diesel', '3.38']]);
   await one.getByRole('button', { name: 'Snap a gas sign' }).click();
-  await one.getByText('The picture stays on your phone.').waitFor();
+  await one.getByText('The pictures stay on your phone.').waitFor();
   await checkAccess(one, 'before the first picture');
   await picture(one, '14-first-picture');
   assert.equal(loads.length, 0, 'the reader waits until the camera is used');
-  await snap(one, one.getByRole('button', { name: 'Open the camera' }), await drawSign(android, 'Lakeside Gas', [['Regular', '2.76'], ['Plus', '3.06'], ['Premium', '3.46'], ['Diesel', '3.38']]));
+  await one.getByRole('button', { name: 'Open the camera' }).click();
+  await one.locator('.shutter:enabled').waitFor();
+  await one.waitForTimeout(300);
+  await checkAccess(one, 'camera');
+  await fits(one, 'camera');
+  await picture(one, '20-camera');
+  await shutter.click();
+  await one.getByText('Sign 1: 4 prices at Lakeside Gas').waitFor({ timeout: 60000 });
+  await picture(one, '21-camera-one-sign');
+  await one.getByRole('button', { name: 'Check it' }).click();
   await one.getByRole('button', { name: 'Share 4 prices' }).waitFor({ timeout: 60000 });
   await one.getByRole('heading', { name: 'Lakeside Gas' }).waitFor();
   await one.waitForTimeout(400);
@@ -215,14 +232,83 @@ try {
   await checkAccess(one, 'read from a picture');
   await fits(one, 'read from a picture');
   assert.equal(loads.length, 3);
+  const before = relays[0].events.size;
   await one.getByRole('button', { name: 'Share 4 prices' }).click();
   await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
+  assert.equal(relays[0].events.size, before + 1);
   assert.ok([...relays[0].events.values()].some((e) => e.content === '{"regular":2.769,"midgrade":3.069,"premium":3.469,"diesel":3.389}'));
   await one.getByRole('button', { name: 'Close' }).click();
+  await one.getByRole('button', { name: 'Snap a gas sign' }).waitFor();
+
+  step('a drive past three stations: one press each, the first one twice, and all shared at the end');
+  const drive = [
+    ['Corner Fuel', [['Regular', '2.71'], ['Diesel', '3.32']]],
+    ['QuickWay', [['Regular', '2.71'], ['Plus', '3.01'], ['Diesel', '3.32']]],
+    ['Big Oak Truck Stop', [['Regular', '2.84'], ['Diesel', '3.27']]],
+  ];
+  await oneContext.setGeolocation(outside('Corner Fuel'));
+  await holdUp(...drive[0]);
+  await one.getByRole('button', { name: 'Snap a gas sign' }).click();
+  const times = [];
+  for (const [i, [name, prices]] of drive.entries()) {
+    await oneContext.setGeolocation(outside(name));
+    await holdUp(name, prices);
+    await one.waitForTimeout(1200);
+    times.push(Math.floor(Date.now() / 1000));
+    await shutter.click();
+    await one.locator('.shutter:enabled').waitFor();
+    if (i === 0) {
+      await one.getByRole('button', { name: 'Same sign again' }).click();
+      await one.locator('.shutter:enabled').waitFor();
+    }
+    // Long enough for the phone to hear where it is before the car moves on.
+    await one.waitForTimeout(1800);
+  }
+  await one.getByRole('button', { name: 'Check 3', exact: true }).click();
+  await one.getByRole('button', { name: 'Share all 3' }).waitFor({ timeout: 90000 });
+  assert.deepEqual(await one.locator('.card-name').allTextContents(), drive.map(([name]) => name));
+  await one.waitForTimeout(400);
+  await picture(one, '22-three-signs');
+  await checkAccess(one, 'three signs');
+  await fits(one, 'three signs');
+
+  step('one of them is wrong: it is fixed by hand, and Back goes to the list, not off the page');
+  await one.locator('.card-open').nth(2).click();
+  await one.locator('.entry', { hasText: 'Regular' }).click();
+  await type(one, '286');
+  await picture(one, '23-one-of-three');
+  await checkAccess(one, 'one of three signs');
+  await one.getByRole('button', { name: 'Looks right' }).click();
+  await one.locator('.card', { hasText: '$2.86' }).waitFor();
+  await one.locator('.card-open').first().click();
+  await one.getByRole('button', { name: 'Same sign again' }).waitFor();
+  await one.goBack();
+  await one.getByRole('button', { name: 'Share all 3' }).waitFor();
+
+  step('closed by accident, page and all: the signs are still there');
+  await one.getByRole('button', { name: 'Close' }).click();
+  await one.getByRole('button', { name: 'Check 3 signs' }).waitFor();
+  await picture(one, '24-signs-waiting');
+  await one.reload();
+  await one.getByRole('button', { name: 'Check 3 signs' }).click();
+  const already = new Set([...relays[0].events.values()].map((e) => e.id));
+  await one.getByRole('button', { name: 'Share all 3' }).click({ timeout: 90000 });
+  await one.getByText('Shared 3 stations. Thank you!').waitFor({ timeout: 60000 });
+  await picture(one, '25-shared-three');
+  const fresh = [...relays[0].events.values()].filter((e) => !already.has(e.id));
+  const near = (event) => times.findIndex((t) => Math.abs(event.created_at - t) <= 1);
+  assert.deepEqual(fresh.sort((a, b) => a.created_at - b.created_at).map((e) => e.content), ['{"regular":2.719,"diesel":3.329}', '{"regular":2.719,"midgrade":3.019,"diesel":3.329}', '{"regular":2.869,"diesel":3.279}']);
+  assert.deepEqual(fresh.map(near), [0, 1, 2], 'each price carries the time of its own picture');
+  await one.getByRole('button', { name: /^Check \d/ }).waitFor({ state: 'detached' });
 
   step('an iPhone that keeps its location to itself: the person picks the station');
   await two.getByRole('button', { name: 'Snap a gas sign' }).click();
-  await snap(two, two.getByRole('button', { name: 'Open the camera' }), await drawSign(android, 'Corner Fuel', [['Unleaded', '2.81'], ['Diesel', '3.42']]));
+  // This stand-in iPhone has no camera of its own, so the page falls back to the phone's camera app.
+  const itsApp = two.waitForEvent('filechooser');
+  await two.getByRole('button', { name: 'Open the camera' }).click();
+  const instead = two.getByRole('button', { name: 'Open the camera app' });
+  await Promise.race([itsApp, instead.click().catch(() => {})]);
+  await (await itsApp).setFiles(await drawSign(android, 'Corner Fuel', [['Unleaded', '2.81'], ['Diesel', '3.42']]));
   await two.getByRole('heading', { name: 'Which station is this?' }).waitFor({ timeout: 60000 });
   await two.waitForTimeout(400);
   await picture(two, '16-which-station-dark');
@@ -230,13 +316,31 @@ try {
   await two.locator('.choice', { hasText: 'Corner Fuel' }).click();
   await two.getByRole('button', { name: 'Share 2 prices' }).waitFor();
   await picture(two, '17-read-on-an-iphone-dark');
-  await two.getByRole('button', { name: 'Close' }).click();
+
+  step('and with its own camera app: the next sign joins the list');
+  await snap(two, two.getByRole('button', { name: 'Next sign' }), await drawSign(android, 'QuickWay', [['Unleaded', '2.79'], ['Diesel', '3.40']]));
+  await two.getByRole('heading', { name: '2 signs' }).waitFor();
+  await two.locator('.card-note', { hasText: 'Which station is it?' }).waitFor({ timeout: 60000 });
+  await two.getByRole('button', { name: 'Share 1 station' }).waitFor();
+  await two.waitForTimeout(400);
+  await picture(two, '26-two-signs-dark');
+  await checkAccess(two, 'two signs, dark');
+  await two.locator('.card-remove').first().click();
+  // Back to one sign, which needs no list.
+  await two.getByRole('button', { name: 'Remove', exact: true }).click();
+  await two.locator('dialog').waitFor({ state: 'detached' });
 
   step('a picture with no sign in it');
-  await snap(one, one.getByRole('button', { name: 'Snap a gas sign' }), await drawSign(android, 'Lakeside Gas', []));
+  await oneContext.setGeolocation(outside('Lakeside Gas'));
+  await holdUp('Lakeside Gas', []);
+  await one.getByRole('button', { name: 'Snap a gas sign' }).click();
+  await shutter.click();
+  await one.getByText('Sign 1: no prices in that one').waitFor({ timeout: 60000 });
+  await one.getByRole('button', { name: 'Check it' }).click();
   await one.getByText('No prices could be read from that one').waitFor({ timeout: 60000 });
   await picture(one, '18-nothing-to-read');
   await one.getByRole('button', { name: 'Close' }).click();
+  await one.getByRole('button', { name: 'Snap a gas sign' }).waitFor();
 
   step('a price read by a road camera shows up, says so, and gives way to a person');
   const at = Math.floor(Date.now() / 1000) - 600;
@@ -280,9 +384,13 @@ try {
   await wide.locator('.row-main').first().click();
   await picture(wide, '13-computer');
   await wide.getByRole('button', { name: 'Close' }).click();
-  assert.equal(await wide.locator('.pill').count(), 6);
+  assert.equal(await wide.locator('.pill').count(), 7);
 
   console.log(`shared from: ${label}`);
+} catch (error) {
+  // What was on the two phones when it went wrong.
+  await Promise.all(pages.map((page, i) => page.screenshot({ path: join(out, `failed-${i + 1}.png`), timeout: 10000 }).catch(() => console.error(`phone ${i + 1} is stuck`))));
+  throw error;
 } finally {
   await Promise.all([android.close(), iphone.close(), ...relays.map((r) => r.stop())]);
   server.close();

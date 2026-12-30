@@ -40,6 +40,17 @@ const oneSlip = (a: string, b: string) => {
   return wrong <= 1;
 };
 
+/** The same words are looked up for every station around, so they're taken apart only once. */
+const apart = new WeakMap<string[], { seen: string[]; together: string[] }>();
+function lookAt(signWords: string[]) {
+  let words = apart.get(signWords);
+  if (!words) {
+    words = { seen: signWords.flatMap(wordsIn), together: signWords.map((w) => w.toUpperCase().replace(/[^A-Z0-9]/g, '')) };
+    apart.set(signWords, words);
+  }
+  return words;
+}
+
 /** True when a word on the sign is part of the station's name. */
 export function namedOnSign(station: Pick<Station, 'name'>, signWords: string[]): boolean {
   // The one brand that is only a number.
@@ -47,10 +58,20 @@ export function namedOnSign(station: Pick<Station, 'name'>, signWords: string[])
   const name = wordsIn(station.name);
   // A two-word name such as "Circle K" or "Kwik Trip" can come out as one word, or the other way round.
   const joined = station.name.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const seen = signWords.flatMap(wordsIn);
-  const together = signWords.map((w) => w.toUpperCase().replace(/[^A-Z0-9]/g, ''));
+  const { seen, together } = lookAt(signWords);
   return name.some((w) => seen.some((s) => s === w || oneSlip(s, w))) || (joined.length >= 4 && together.some((t) => t === joined || oneSlip(t, joined)));
 }
+
+/** The big brands named in what was read off a sign. */
+export function brandsOn(signWords: string[]): string[] {
+  let found = brands.get(signWords);
+  if (!found) {
+    found = BRANDS.filter((b) => namedOnSign(b, signWords)).map((b) => b.name);
+    brands.set(signWords, found);
+  }
+  return found;
+}
+const brands = new WeakMap<string[], string[]>();
 
 /** "accuracy" is how far off the phone says its location can be, in miles. */
 export function whichStation(stations: Station[], spot: Spot, accuracy: number, signWords: string[]): Guess {
@@ -66,7 +87,7 @@ export function whichStation(stations: Station[], spot: Spot, accuracy: number, 
 
   let station: Station | null = null;
   if (named.length === 1) station = named[0].station;
-  else if (named.length === 0 && BRANDS.some((b) => namedOnSign(b, signWords))) station = null;
+  else if (named.length === 0 && brandsOn(signWords).length > 0) station = null;
   else if (named.length === 0 && inSight.length === 1) station = inSight[0].station;
   else if (named.length === 0 && inSight.length > 1) {
     // Right next to one, with the others well away.

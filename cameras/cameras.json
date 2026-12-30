@@ -60,8 +60,8 @@
       "station": "w1210471650",
       "brand": "Maverik",
       "signs": [
-        { "fuel": "regular", "corners": [[470, 243.5], [494.5, 243.5], [494.5, 256], [470, 256]] },
-        { "fuel": "diesel", "corners": [[470, 243.5], [494.5, 243.5], [494.5, 256], [470, 256]], "hold": "Twigs cross the middle digit, so 4.45 and 4.95 look the same." }
+        { "fuel": "regular", "corners": [[470, 239.5], [494.5, 239.5], [494.5, 252], [470, 252]] },
+        { "fuel": "diesel", "corners": [[470, 239.5], [494.5, 239.5], [494.5, 252], [470, 252]], "hold": "Twigs cross the middle digit, so 4.45 and 4.95 look the same." }
       ]
     },
     {

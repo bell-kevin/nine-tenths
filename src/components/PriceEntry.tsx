@@ -19,14 +19,16 @@ interface Props {
   caution?: boolean;
   /** Why it can't be shared yet, when that isn't about the prices. */
   blocked?: string;
-  onPost: (prices: Prices) => void;
+  /** One of several signs: these prices are only checked now, and shared with the others later. */
+  later?: boolean;
+  onPost: (prices: Prices, typed: Typed) => void;
 }
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 const NOTHING: Typed = { regular: '', midgrade: '', premium: '', diesel: '' };
 
 /** Three taps per price: the point and the nine tenths fill themselves in, and the next fuel comes up. */
-export function PriceEntry({ given, start, averages, farAway, help, caution = false, blocked, onPost }: Props) {
+export function PriceEntry({ given, start, averages, farAway, help, caution = false, blocked, later = false, onPost }: Props) {
   const [typed, setTyped] = useState<Typed>({ ...NOTHING, ...given });
   const unsure = FUELS.find((f) => typed[f].includes('?'));
   const [fuel, setFuel] = useState<Fuel | null>(() => (given ? (FUELS.find((f) => given[f]?.includes('?')) ?? null) : start));
@@ -66,7 +68,7 @@ export function PriceEntry({ given, start, averages, farAway, help, caution = fa
       if (e.target instanceof HTMLInputElement) return;
       if (/^\d$/.test(e.key)) press(e.key);
       else if (e.key === 'Backspace') erase();
-      else if (e.key === 'Enter' && ready && !(e.target instanceof HTMLButtonElement)) onPost(prices);
+      else if (e.key === 'Enter' && ready && !(e.target instanceof HTMLButtonElement)) onPost(prices, typed);
       else return;
       e.preventDefault();
     };
@@ -134,13 +136,15 @@ export function PriceEntry({ given, start, averages, farAway, help, caution = fa
         </div>
       )}
 
-      <button type="button" className="big wide" disabled={!ready} onClick={() => onPost(prices)}>
-        {blocked && count > 0 && !unfinished ? blocked : warnings.length > 0 || caution ? (count > 1 ? `Yes, share ${count} prices` : 'Yes, share it') : count > 1 ? `Share ${count} prices` : 'Share price'}
+      <button type="button" className="big wide" disabled={!ready} onClick={() => onPost(prices, typed)}>
+        {blocked && count > 0 && !unfinished ? blocked : later ? 'Looks right' : warnings.length > 0 || caution ? (count > 1 ? `Yes, share ${count} prices` : 'Yes, share it') : count > 1 ? `Share ${count} prices` : 'Share price'}
       </button>
-      <p className="small center">
-        {farAway && 'You’re not near this station right now, so share only what you saw there today. '}
-        Goes out in public: this station, the prices and the time. Nothing about you.
-      </p>
+      {!later && (
+        <p className="small center">
+          {farAway && 'You’re not near this station right now, so share only what you saw there today. '}
+          Goes out in public: this station, the prices and the time. Nothing about you.
+        </p>
+      )}
     </>
   );
 }

@@ -3,16 +3,8 @@ import { test } from 'node:test';
 import type { Line } from '../src/reader/ocr.ts';
 import { settle } from '../src/reader/picture.ts';
 import { nameOf, readSign, tiltOf } from '../src/reader/signs.ts';
+import { line } from './helpers.ts';
 
-/** A line of text as the reader would hand it over: its left, middle height, letter height, and letters. "unsure" lists the places of doubtful ones. */
-function line(text: string, left: number, y: number, height: number, unsure: number[] = []): Line {
-  const width = text.length * height * 0.6;
-  return {
-    box: { x: left + width / 2, y, width, height, angle: 0 },
-    text,
-    characters: [...text].map((c, i) => ({ text: c, sure: unsure.includes(i) ? 0.5 : 0.99, at: (i + 0.5) / text.length })),
-  };
-}
 const digits = (lines: Line[], usual = {}) => Object.fromEntries(readSign(lines, usual).prices.map((p) => [p.fuel, p.digits]));
 
 test('names beside their prices', () => {

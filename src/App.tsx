@@ -9,23 +9,31 @@ import type { Place } from './engine/search.ts';
 import type { Station } from './engine/stations.ts';
 import type { Shown } from './engine/trust.ts';
 import type { OpenPrices } from './engine/open.ts';
+import { useBack } from './hooks/useBack.ts';
 import { useRows } from './hooks/useRows.ts';
 import type { Row } from './hooks/useRows.ts';
 import { Fixes } from './lib/fixes.ts';
-import type { Fix } from './lib/fixes.ts';
+import { keepSnap, keptSnaps } from './lib/keep.ts';
+import { hasLens } from './lib/lens.ts';
+import type { NoLens } from './lib/lens.ts';
 import { read, write } from './lib/storage.ts';
 import { Board } from './net/board.ts';
+import type { SendResult } from './net/board.ts';
 import { loadAverages, loadStations } from './net/data.ts';
 import { loadOpenPrices } from './net/open.ts';
-import { warmUp } from './reader/client.ts';
+import { readText, warmUp } from './reader/client.ts';
+import { Trip } from './reader/trip.ts';
+import type { Snap } from './reader/trip.ts';
 import { AboutSheet } from './components/AboutSheet.tsx';
 import { FuelTabs } from './components/FuelTabs.tsx';
-import { CameraIcon, InfoIcon, LocateIcon } from './components/Icons.tsx';
+import { CameraIcon, CheckIcon, InfoIcon, LocateIcon } from './components/Icons.tsx';
 import { CameraSheet } from './components/CameraSheet.tsx';
-import { PhotoSheet } from './components/PhotoSheet.tsx';
+import { Finder } from './components/Finder.tsx';
 import { PostSheet } from './components/PostSheet.tsx';
 import { SearchBox } from './components/SearchBox.tsx';
 import { Sheet } from './components/Sheet.tsx';
+import { SignCheck } from './components/SignCheck.tsx';
+import { SignList } from './components/SignList.tsx';
 import { Mark } from './components/Sign.tsx';
 import { StationList } from './components/StationList.tsx';
 import { StationSheet } from './components/StationSheet.tsx';
@@ -50,7 +58,10 @@ type Panel =
   | { kind: 'about' }
   /** The first time only: what the camera button does. "id" is set when it came from a station's own page. */
   | { kind: 'camera'; id: string | null }
-  | { kind: 'photo'; id: string | null; file: File; count: number }
+  /** The camera on this page. "again" is the sign it's for, when that sign is already here. */
+  | { kind: 'finder'; id: string | null; again: number | null }
+  /** The signs taken so far, or one of them. */
+  | { kind: 'check'; sign: number | null }
   | null;
 interface Notice {
   text: string;
@@ -64,6 +75,22 @@ interface Target extends Spot {
 const board = new Board((import.meta.env.VITE_RELAYS as string | undefined)?.split(' ') ?? relayUrls);
 
 const fixes = new Fixes();
+/** Only a few miles around: enough for the stations in sight and the averages. */
+const SIGN_REACH = 2;
+/** Where the map is, for a picture with no location. */
+let mapMiddle: Spot | null = null;
+const trip = new Trip(
+  {
+    read: readText,
+    where: (time) => fixes.at(time),
+    middle: () => mapMiddle,
+    stationsNear: (spot) => loadStations(tilesNear(spot, SIGN_REACH)),
+  },
+  (snap, id) => void keepSnap(snap, id),
+);
+void keptSnaps().then((snaps) => snaps.length > 0 && trip.bringBack(snaps));
+/** Set when the camera on this page didn't work, so the next press goes straight to the phone's own. */
+let noLens = false;
 
 /** A link such as #at=39.8,-89.6 opens the map there. */
 function fromLink(): Target | null {
@@ -93,21 +120,28 @@ export function App() {
   const [mapWorks, setMapWorks] = useState(true);
   const [now, setNow] = useState(seconds);
   const [retry, setRetry] = useState(0);
-  /** Where the latest picture was taken: undefined while the phone works it out, null when it can't say. */
-  const [photoFix, setPhotoFix] = useState<Fix | null | undefined>(undefined);
   const camera = useRef<HTMLInputElement>(null);
-  const cameraFor = useRef<string | null>(null);
-  const pictures = useRef(0);
+  const cameraFor = useRef<{ known: Station | null; same: number | null }>({ known: null, same: null });
   const [openPrices, setOpenPrices] = useState<OpenPrices>(() => new Map());
   const version = useSyncExternalStore(board.subscribe, board.snapshot);
+  useSyncExternalStore(trip.subscribe, trip.snapshot);
 
   const middle: Spot | null = view ?? target;
   const lat = middle?.lat ?? null;
   const lng = middle?.lng ?? null;
+  useEffect(() => {
+    mapMiddle = lat !== null && lng !== null ? { lat, lng } : null;
+  }, [lat, lng]);
   const reach = Math.min(MOST_REACH, Math.max(LEAST_REACH, view?.reach ?? LEAST_REACH));
 
   useEffect(() => {
-    loadAverages().then(setAverages, () => {});
+    loadAverages().then(
+      (loaded) => {
+        setAverages(loaded);
+        trip.setAverages(loaded);
+      },
+      () => {},
+    );
     void board.sendWaiting();
     const timer = setInterval(() => setNow(seconds()), 30000);
     const refresh = () => {
@@ -225,13 +259,19 @@ export function App() {
   const mapFailed = useCallback(() => setMapWorks(false), []);
 
   useEffect(() => {
-    const again = () => setMapWorks(true);
+    const again = () => {
+      setMapWorks(true);
+      trip.retry();
+    };
     addEventListener('online', again);
     return () => removeEventListener('online', again);
   }, []);
 
-  const openCamera = (id: string | null) => {
-    cameraFor.current = id;
+  const phoneCamera = (known: Station | null, same: number | null) => {
+    cameraFor.current = { known, same };
+    camera.current?.click();
+  };
+  const openCamera = (id: string | null, again: number | null = null) => {
     if (!read('camera-known', false) && panel?.kind !== 'camera') {
       setPanel({ kind: 'camera', id });
       return;
@@ -239,44 +279,78 @@ export function App() {
     write('camera-known', true);
     // Fetch the reader and listen for the location while the person lines up the sign.
     warmUp();
-    if (id === null) void fixes.start();
-    camera.current?.click();
+    const own = hasLens() && !noLens && read<string>('lens', '') !== 'coarse';
+    void fixes.start(own);
+    if (own) setPanel({ kind: 'finder', id, again });
+    else phoneCamera(id === null ? null : find(id), again);
+  };
+  const lensFailed = (why: NoLens) => {
+    noLens = true;
+    if (why === 'coarse') write('lens', why);
+    void fixes.start();
+  };
+  const closeFinder = (next: Panel) => {
+    fixes.stop();
+    setPanel(next);
   };
   const onPicture = (file: File) => {
-    const id = cameraFor.current;
-    pictures.current++;
-    const count = pictures.current;
-    setPhotoFix(undefined);
-    setPanel({ kind: 'photo', id, file, count });
-    if (id !== null) return;
-    void fixes.at(Math.min(file.lastModified || Date.now(), Date.now())).then((fix) => {
-      if (count !== pictures.current) return;
-      setPhotoFix(fix);
-      if (!fix) return;
-      setMe(fix);
-      setPlaceName('');
-      goTo(fix, 14);
-    });
+    const { known, same } = cameraFor.current;
+    fixes.stop();
+    trip.add([file], file.lastModified, { known, same });
+    setPanel({ kind: 'check', sign: same });
   };
 
   const find = (id: string) => stations.list.find((s) => s.id === id) ?? null;
-  const open = panel && panel.kind !== 'about' && panel.id !== null ? find(panel.id) : null;
+  const open = panel && 'id' in panel && panel.id !== null ? find(panel.id) : null;
+  const { signs } = trip;
+  const inList = panel?.kind === 'check' ? (trip.find(panel.sign ?? -1) ?? (signs.length === 1 ? signs[0] : null)) : null;
+  const again = panel?.kind === 'finder' && panel.again !== null ? trip.find(panel.again) : null;
+  const sheetOpen = panel !== null && (panel.kind === 'about' || panel.kind === 'camera' || (panel.kind === 'check' && signs.length > 0) || ((panel.kind === 'station' || panel.kind === 'post') && open !== null));
+  /** Closes what's on top. True when there's something under it. */
+  const goBack = () => {
+    if (panel?.kind === 'finder') {
+      closeFinder(again ? { kind: 'check', sign: again.id } : null);
+      return again !== null;
+    }
+    const toList = panel?.kind === 'check' && panel.sign !== null && signs.length > 1;
+    // A picture with nothing in it isn't worth coming back to.
+    if (panel?.kind === 'check' && inList && signs.length === 1 && trip.empty(inList)) trip.remove(inList.id);
+    setPanel(toList ? { kind: 'check', sign: null } : null);
+    return toList;
+  };
+  useBack(sheetOpen || panel?.kind === 'finder', goBack);
+
   const shownAt = (id: string) => Object.fromEntries(FUELS.map((f) => [f, prices[f].get(id) ?? null])) as Record<Fuel, Shown | null>;
   const averagesAt = (s: Station) => Object.fromEntries(FUELS.map((f) => [f, averageFor(averages, f, s, s.state)])) as Record<Fuel, LocalAverage | null>;
 
-  const post = async (station: Station, given: Prices) => {
+  const sent = (results: SendResult[], places: Station[]) => {
+    setNow(seconds());
+    const undo = () => {
+      for (const station of places) void board.takeBack(station);
+      setNotice({ text: 'Taken back.' });
+    };
+    const many = places.length > 1;
+    if (results.includes('refused')) setNotice({ text: `The price relays didn't take ${many ? 'all of them' : 'it'}. Check that your phone's clock is right, then try again.`, undo });
+    else if (results.includes('waiting')) setNotice({ text: `No signal right now. ${many ? "They're saved and go out by themselves." : "It's saved and goes out by itself."}`, undo });
+    else setNotice({ text: many ? `Shared ${places.length} stations. Thank you!` : 'Shared. Thank you!', undo });
+  };
+  const post = async (station: Station, given: Prices, at?: number) => {
     setPanel({ kind: 'station', id: station.id });
     setNow(seconds());
     setNotice({ text: 'Sharing…' });
-    const result = await board.post(station, given);
-    setNow(seconds());
-    const undo = () => {
-      void board.takeBack(station);
-      setNotice({ text: 'Taken back.' });
-    };
-    if (result === 'shared') setNotice({ text: 'Shared. Thank you!', undo });
-    else if (result === 'waiting') setNotice({ text: "No signal right now. It's saved and goes out by itself.", undo });
-    else setNotice({ text: "The price relays didn't take it. Check that your phone's clock is right, then try again.", undo });
+    sent([await board.post(station, given, at)], [station]);
+  };
+  /** Shares signs that were photographed, each with the time of its own picture. */
+  const shareSigns = async (ready: Snap[]) => {
+    const out = trip.finish(ready.map((s) => s.id));
+    const last = out.at(-1);
+    if (!last) return;
+    setPlaceName('');
+    goTo(last.station, 14);
+    if (out.length === 1 && trip.signs.length === 0) return post(last.station, last.prices, Math.floor(last.at / 1000));
+    if (trip.signs.length === 0) setPanel(null);
+    setNotice({ text: 'Sharing…' });
+    sent(await Promise.all(out.map((o) => board.post(o.station, o.prices, Math.floor(o.at / 1000)))), out.map((o) => o.station));
   };
 
   const pickFuel = (next: Fuel) => {
@@ -341,26 +415,54 @@ export function App() {
           if (file) onPicture(file);
         }}
       />
-      {panel && (panel.kind === 'about' || panel.kind === 'camera' || panel.kind === 'photo' || open) && (
-        <Sheet label={panel.kind === 'about' ? 'About Nine Tenths' : panel.kind === 'camera' || panel.kind === 'photo' ? 'Prices from a picture' : (open?.name ?? '')} onClose={() => setPanel(null)}>
+      {panel?.kind === 'finder' && (
+        <Finder
+          count={again ? 0 : signs.length}
+          latest={again ? '' : signs.length > 0 ? signLine(signs.length, signs[signs.length - 1]) : ''}
+          again={again ? (trip.stationOf(again)?.name ?? 'the same sign') : null}
+          onTake={(files, at, same) => {
+            // From a station's own page, the first sign is that station's; after that they've driven on.
+            trip.add(files, at, { known: same ? null : open, same: again?.id ?? (same ? (signs.at(-1)?.id ?? null) : null) });
+            if (again) closeFinder({ kind: 'check', sign: again.id });
+            else if (panel.id !== null) setPanel({ ...panel, id: null });
+          }}
+          onDone={() => closeFinder({ kind: 'check', sign: null })}
+          onClose={goBack}
+          onReady={() => fixes.listen()}
+          onFail={lensFailed}
+          onPhoneCamera={() => phoneCamera(open, again?.id ?? null)}
+        />
+      )}
+      {panel && sheetOpen && (
+        <Sheet label={panel.kind === 'about' ? 'About Nine Tenths' : panel.kind === 'camera' || panel.kind === 'check' ? 'Prices from a picture' : (open?.name ?? '')} onClose={goBack}>
           {panel.kind === 'about' && <AboutSheet relays={relays} onShare={() => void share()} />}
           {panel.kind === 'camera' && <CameraSheet onOpen={() => openCamera(panel.id)} />}
-          {panel.kind === 'photo' && (
-            <PhotoSheet
-              key={panel.count}
-              file={panel.file}
-              known={open}
-              fix={photoFix}
-              stations={stations.list}
-              stationsLoading={!!photoFix && !(stations.around && miles(photoFix, stations.around) < 1)}
-              middle={middle}
-              averages={averages}
-              onPlace={(p: Place) => {
-                setPlaceName(p.label);
-                goTo(p, 12);
+          {panel.kind === 'check' && inList && (
+            <SignCheck
+              key={`${inList.id} ${trip.busy(inList)}`}
+              trip={trip}
+              sign={inList}
+              more={signs.length > 1}
+              onAgain={() => openCamera(null, inList.id)}
+              onNext={() => openCamera(null)}
+              onRemove={() => {
+                trip.remove(inList.id);
+                setPanel({ kind: 'check', sign: null });
               }}
-              onAgain={() => openCamera(panel.id)}
-              onPost={(station, given) => void post(station, given)}
+              onDone={(station, _, typed) => {
+                trip.pick(inList.id, station);
+                trip.check(inList.id, typed);
+                if (signs.length > 1) setPanel({ kind: 'check', sign: null });
+                else void shareSigns([inList]);
+              }}
+            />
+          )}
+          {panel.kind === 'check' && !inList && (
+            <SignList
+              trip={trip}
+              onOpen={(sign) => setPanel({ kind: 'check', sign: sign.id })}
+              onNext={() => openCamera(null)}
+              onShare={() => void shareSigns(signs.filter((s) => trip.needs(s) === 'nothing'))}
             />
           )}
           {panel.kind === 'station' && open && (
@@ -393,7 +495,7 @@ export function App() {
           {notice && <Toast notice={notice} onDone={() => setNotice(null)} />}
         </Sheet>
       )}
-      {notice && !panel && <Toast notice={notice} onDone={() => setNotice(null)} />}
+      {notice && !sheetOpen && <Toast notice={notice} onDone={() => setNotice(null)} />}
     </>
   );
 
@@ -409,6 +511,7 @@ export function App() {
         <button type="button" className="big wide amber" onClick={() => openCamera(null)}>
           <CameraIcon /> Snap a gas sign
         </button>
+        {signs.length > 0 && <Waiting count={signs.length} onOpen={() => setPanel({ kind: 'check', sign: null })} />}
         <p className="or">or</p>
         {search}
         <p className="small">Your exact location and your pictures stay on this phone.</p>
@@ -477,11 +580,32 @@ export function App() {
           />
         )}
       </main>
-      <button type="button" className="big amber snap" onClick={() => openCamera(null)}>
-        <CameraIcon /> Snap a gas sign
-      </button>
+      <div className="snap-row">
+        {signs.length > 0 && <Waiting count={signs.length} onOpen={() => setPanel({ kind: 'check', sign: null })} />}
+        <button type="button" className="big amber" onClick={() => openCamera(null)}>
+          <CameraIcon /> {signs.length > 0 ? 'Snap a sign' : 'Snap a gas sign'}
+        </button>
+      </div>
       {sheets}
     </div>
+  );
+}
+
+/** How the latest sign is coming along, for a glance while the camera is open. */
+function signLine(count: number, sign: Snap): string {
+  if (trip.busy(sign)) return `Sign ${count}: got it, reading…`;
+  const read = Object.values(trip.digits(sign)).filter((d) => d !== '').length;
+  if (read === 0) return `Sign ${count}: no prices in that one`;
+  const station = trip.stationOf(sign);
+  return `Sign ${count}: ${read === 1 ? '1 price' : `${read} prices`}${station ? ` at ${station.name}` : ''}`;
+}
+
+/** Signs that were taken but not shared yet. */
+function Waiting({ count, onOpen }: { count: number; onOpen: () => void }) {
+  return (
+    <button type="button" className="big second" onClick={onOpen}>
+      <CheckIcon /> {count === 1 ? 'Check 1 sign' : `Check ${count} signs`}
+    </button>
   );
 }
 

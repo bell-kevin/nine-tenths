@@ -86,12 +86,15 @@ export class Board {
 
   myReport = (station: string): Mine | null => this.mine[station] ?? null;
 
-  /** Posts prices for a station. The board shows them right away; the promise says how sending went. */
-  async post(station: Station, prices: Prices): Promise<SendResult> {
+  /**
+   * Posts prices for a station, as seen at that time (in seconds). The board shows them right away; the promise
+   * says how sending went.
+   */
+  async post(station: Station, prices: Prices, seen = now()): Promise<SendResult> {
     // The same key as last time replaces this phone's earlier report instead of adding a second voice.
     const before = this.mine[station.id];
     const { secret, key } = before ?? newKey();
-    const at = Math.max(now(), (before?.at ?? 0) + 1);
+    const at = Math.max(Math.min(seen, now()), (before?.at ?? 0) + 1);
     const mine: Mine = { secret, key, cell: geohash(station), prices, at, event: null, sent: false };
     this.keepMine(station.id, mine);
     return this.send(station.id, mine);
