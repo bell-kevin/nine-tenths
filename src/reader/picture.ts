@@ -89,15 +89,16 @@ const merge = (before: Line[], after: Line[]) => [...before.filter((old) => !aft
 const inside = (area: Box, { x, y }: Box) => Math.abs(x - area.x) < area.width / 2 && Math.abs(y - area.y) < area.height / 2;
 
 /**
- * Where to look when the whole picture showed no price, one part after another until one does. First the middle, where
- * people aim, then each quarter, then the middle again at almost every pixel there is.
+ * Where to look when the whole picture showed no price, one round after another until one does. First at each quarter,
+ * and all four of them, because a sign can lie across two. Then around the middle, where people aim, at almost every
+ * pixel there is.
  */
-export function closerLooks(width: number, height: number): Box[] {
+export function closerLooks(width: number, height: number): Box[][] {
   const part = (left: number, top: number, size: number) => boxOf(left * width, top * height, size * width, size * height);
   const detail = Math.max(width, height) / FIRST_LOOK;
   return [
-    ...(detail > 1.2 ? [part(0.25, 0.25, 0.5), ...[[0, 0], [0.42, 0], [0, 0.42], [0.42, 0.42]].map(([x, y]) => part(x, y, 0.58))] : []),
-    ...(detail > 2.2 ? [part(0.35, 0.35, 0.3), ...[[0.2, 0.2], [0.47, 0.2], [0.2, 0.47], [0.47, 0.47]].map(([x, y]) => part(x, y, 0.33))] : []),
+    ...(detail > 1.2 ? [[[0, 0], [0.42, 0], [0, 0.42], [0.42, 0.42]].map(([x, y]) => part(x, y, 0.58))] : []),
+    ...(detail > 2.2 ? [[part(0.35, 0.35, 0.3)], [[0.2, 0.2], [0.47, 0.2], [0.2, 0.47], [0.47, 0.47]].map(([x, y]) => part(x, y, 0.33))] : []),
   ];
 }
 
@@ -108,9 +109,9 @@ export function closerLooks(width: number, height: number): Box[] {
 export async function readPicture(models: Models, picture: Pixels): Promise<Line[]> {
   const { width, height } = picture;
   let lines = await look(models, picture, boxOf(0, 0, width, height), FIRST_LOOK);
-  for (const part of closerLooks(width, height)) {
+  for (const round of closerLooks(width, height)) {
     if (lines.some(looksLikePrice)) break;
-    lines = merge(lines, await look(models, picture, part, FIRST_LOOK));
+    for (const part of round) lines = merge(lines, await look(models, picture, part, FIRST_LOOK));
   }
   const signs = signsIn(lines.flatMap(anyPrices))
     .map((prices) => ({ prices, size: prices.reduce((sum, p) => sum + p.height, 0) }))

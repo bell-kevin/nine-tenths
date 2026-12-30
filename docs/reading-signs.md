@@ -5,7 +5,7 @@ Everything here happens in the browser on the phone. The pictures never leave it
 ## The steps
 
 1. **Where.** The phone's location, taken as close as possible to the moment of the picture, gives the stations in sight. The brand on the sign settles it when there's more than one. If it still isn't clear, or the phone knows only roughly where it is, the app asks.
-2. **Find the text.** A small model marks where there is text, first in the whole picture and then closer in, around whatever looks like a price sign. If nothing turns up, it looks at each quarter of the picture.
+2. **Find the text.** A small model marks where there is text, first in the whole picture and then closer in, around whatever looks like a price sign. If nothing turns up, it looks at each quarter of the picture, and then in a big picture at the middle, piece by piece at almost full sharpness.
 3. **Read it.** A second model reads each piece. Prices are read three times, cut slightly differently each time. A digit counts only when the readings agree.
 4. **Make sense of it.** Rules in [`signs.ts`](../src/reader/signs.ts) turn the picture level, find the numbers shaped like prices, and give each one the fuel name that fits best: beside it, above it or below it. They know the raised nine in its many forms, cash and card prices, names in two lines, and brands that call their fuels something else. If a fuel is named and its price wasn't found, they look where the price should be.
 5. **Check it.** Regular can't cost more than premium, and a price far from the area's average isn't trusted. Those digits are left for the person.

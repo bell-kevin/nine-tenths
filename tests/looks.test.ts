@@ -9,14 +9,18 @@ const line = (text: string, x: number, y: number, height: number): Line => ({
   characters: [...text].map((c, i) => ({ text: c, sure: 0.99, at: (i + 0.5) / text.length })),
 });
 
-test('a closer look goes from the middle out, and never leaves the picture', () => {
+test('a closer look takes all four quarters first, then the middle, and never leaves the picture', () => {
   for (const [width, height] of [[3840, 2160], [2160, 3840], [2000, 1500]]) {
-    const looks = closerLooks(width, height);
-    assert.deepEqual([looks[0].x, looks[0].y], [width / 2, height / 2]);
-    for (const b of looks) {
+    const rounds = closerLooks(width, height);
+    assert.equal(rounds[0].length, 4, 'a sign can lie across two of them');
+    const inOne = (x: number, y: number) => rounds[0].some((b) => Math.abs(b.x - x) < b.width / 2 + 1 && Math.abs(b.y - y) < b.height / 2 + 1);
+    for (const x of [0, 0.5, 1]) for (const y of [0, 0.5, 1]) assert.ok(inOne(x * width, y * height));
+    for (const b of rounds.flat()) {
       assert.ok(b.x - b.width / 2 > -1 && b.y - b.height / 2 > -1 && b.x + b.width / 2 < width + 1 && b.y + b.height / 2 < height + 1);
     }
   }
+  const [, middle] = closerLooks(3840, 2160);
+  assert.deepEqual(middle.map((b) => [b.x, b.y]), [[1920, 1080]]);
   assert.equal(closerLooks(1000, 700).length, 0, 'the first look already saw all there is');
   assert.ok(closerLooks(3840, 2160).length > closerLooks(2000, 1500).length);
 });
