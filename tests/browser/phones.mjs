@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
 import { SITE, openStage, spotProblems } from './stage.mjs';
+import { tagged } from '../tags.ts';
 import { SPOT, cameraPrices, drawSign, fakeCamera, outside } from './town.mjs';
 import { geohash } from '../../src/engine/geo.ts';
 import { makeReport, newKey } from '../../src/engine/post.ts';
@@ -208,6 +209,7 @@ try {
   await one.getByRole('button', { name: 'Open the camera' }).click();
   await one.locator('.shutter:enabled').waitFor();
   await one.waitForTimeout(300);
+  await one.getByRole('button', { name: 'Earlier pictures' }).waitFor();
   await checkAccess(one, 'camera');
   await fits(one, 'camera');
   await picture(one, '20-camera');
@@ -322,6 +324,69 @@ try {
   await two.getByRole('button', { name: 'Remove', exact: true }).click();
   await two.locator('dialog').waitFor({ state: 'detached' });
 
+  step('home again: pictures from earlier, one with its place, one whose place the phone took out, one too old');
+  const stamp = (ms) => new Date(ms).toISOString().slice(0, 19).replaceAll('-', ':').replace('T', ' ');
+  const hours = (n) => Math.floor(Date.now() / 1000) * 1000 - n * 3600_000;
+  const earlier = async (name, prices, tags) => {
+    const drawn = await drawSign(android, name, prices);
+    return { ...drawn, name: `${name}.jpg`, buffer: Buffer.from(tagged(drawn.buffer, { zone: '+00:00', ...tags })) };
+  };
+  const at = (name) => ({ lat: outside(name).latitude, lng: outside(name).longitude });
+  const [first, second] = [hours(5), hours(4)];
+  const gallery = [
+    await earlier('Farmers Co-op', [['Regular', '2.75'], ['Diesel', '3.35']], { taken: stamp(first), place: at('Farmers Co-op') }),
+    await earlier('Lakeside Gas', [['Regular', '2.66'], ['Diesel', '3.29']], { taken: stamp(second), place: at('Lakeside Gas'), blanked: true }),
+    await earlier('Corner Fuel', [['Regular', '2.59']], { taken: stamp(hours(100)), place: at('Corner Fuel') }),
+  ];
+  await oneContext.setGeolocation(outside('Corner Fuel'));
+  await one.getByRole('button', { name: 'Snap a sign' }).click();
+  await picture(one, '27-camera-with-earlier');
+  const chosen = one.waitForEvent('filechooser');
+  await one.getByRole('button', { name: 'Earlier pictures' }).click();
+  await (await chosen).setFiles(gallery);
+  await one.getByRole('button', { name: 'Share 1 station' }).waitFor({ timeout: 90000 });
+  await one.getByText('Too old to share').waitFor();
+  await picture(one, '28-from-earlier');
+  await checkAccess(one, 'pictures from earlier');
+  await fits(one, 'pictures from earlier');
+  await one.locator('.card', { hasText: 'Which station is it?' }).locator('.card-open').click();
+  await one.getByText('Your phone took the place out of this picture').waitFor();
+  assert.equal(await one.locator('.choice .row-name').first().textContent(), 'Lakeside Gas', 'the station named on the sign comes first');
+  await picture(one, '29-which-station');
+  await one.getByRole('button', { name: 'Pick on the map' }).click();
+  await one.locator('.which-map .maplibregl-canvas').waitFor();
+  await mapIsIn(one);
+  await picture(one, '30-which-station-map');
+  await checkAccess(one, 'station on the map');
+  await one.getByRole('button', { name: 'Pick from a list' }).click();
+  await one.locator('.choice').first().click();
+  await one.getByText(/^Taken /).waitFor();
+  await picture(one, '31-earlier-and-ready');
+  await one.getByRole('button', { name: 'Looks right' }).click();
+  const had = new Set([...relays[0].events.values()].map((e) => e.id));
+  await one.getByRole('button', { name: 'Share 2 stations' }).click();
+  await one.getByText('Shared').first().waitFor({ timeout: 60000 });
+  await one.waitForTimeout(3000);
+  const went = [...relays[0].events.values()].filter((e) => !had.has(e.id)).sort((a, b) => a.created_at - b.created_at);
+  // This phone's own newer price at Lakeside Gas stays, so only the other one goes out, with the time of its picture.
+  assert.deepEqual(went.map((e) => [e.content, e.created_at * 1000]), [['{"regular":2.759,"diesel":3.359}', first]]);
+  await one.getByRole('button', { name: 'Check 1 sign' }).click();
+  await one.getByText('That one is too old').waitFor();
+  await picture(one, '32-too-old');
+  await one.getByRole('button', { name: 'Remove' }).click();
+  await one.locator('dialog').waitFor({ state: 'detached' });
+
+  step('an iPhone picture that says nothing about itself: the person says when');
+  await two.getByRole('button', { name: 'Snap a sign' }).click();
+  const silent = two.waitForEvent('filechooser');
+  await two.getByRole('button', { name: 'Use pictures from earlier' }).click();
+  await (await silent).setFiles(await drawSign(android, 'Sunny’s', [['Unleaded', '2.77']]));
+  await two.getByLabel('When was it taken?').waitFor({ timeout: 60000 });
+  await picture(two, '33-when-dark');
+  await checkAccess(two, 'when was it taken, dark');
+  await two.getByRole('button', { name: 'Remove' }).click();
+  await two.locator('dialog').waitFor({ state: 'detached' });
+
   step('a picture with no sign in it');
   await oneContext.setGeolocation(outside('Lakeside Gas'));
   await holdUp('Lakeside Gas', []);
@@ -335,8 +400,8 @@ try {
   await one.getByRole('button', { name: 'Snap a sign' }).waitFor();
 
   step('a price read by a road camera shows up, says so, and gives way to a person');
-  const at = Math.floor(Date.now() / 1000) - 600;
-  stage.openPrices = cameraPrices({ 'Main Street Service': { regular: 2799 }, 'Lakeside Gas': { regular: 2999 } }, at);
+  const seenAt = Math.floor(Date.now() / 1000) - 600;
+  stage.openPrices = cameraPrices({ 'Main Street Service': { regular: 2799 }, 'Lakeside Gas': { regular: 2999 } }, seenAt);
   await one.reload();
   const seen = one.locator('.row', { hasText: 'Main Street Service' });
   await seen.getByText('Traffic camera').waitFor({ timeout: 30000 });

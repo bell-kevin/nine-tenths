@@ -1,24 +1,28 @@
 import { FUELS, FUEL_NAMES, plainPrice } from '../engine/prices.ts';
 import { addressText } from '../engine/stations.ts';
 import type { Needs, Snap, Trip } from '../reader/trip.ts';
-import { CameraIcon, CloseIcon } from './Icons.tsx';
+import { CameraIcon, CloseIcon, PicturesIcon } from './Icons.tsx';
 import { Dot } from './Sign.tsx';
 import { SignPicture } from './SignPicture.tsx';
+import { whenText } from './when.ts';
 
 interface Props {
   trip: Trip;
   onOpen: (sign: Snap) => void;
   onNext: () => void;
+  /** Pictures from the phone's gallery. */
+  onEarlier: () => void;
   onShare: () => void;
 }
 
 const NOTES: Record<Exclude<Needs, 'wait' | 'nothing' | 'digits'>, string> = {
+  old: 'Too old to share. Only the last 3 days count.',
+  when: 'When was it taken?',
+  newer: 'A later picture here has this station',
   station: 'Which station is it?',
   twice: 'Two signs for one station',
   look: 'Are these right?',
 };
-
-const clock = (at: number) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 function noteFor(trip: Trip, sign: Snap, needs: Needs): string {
   if (needs === 'nothing') return '';
@@ -28,11 +32,12 @@ function noteFor(trip: Trip, sign: Snap, needs: Needs): string {
 }
 
 /** Every sign from this drive, to check at a glance and share in one go. */
-export function SignList({ trip, onOpen, onNext, onShare }: Props) {
+export function SignList({ trip, onOpen, onNext, onEarlier, onShare }: Props) {
   const signs = trip.signs.map((sign) => ({ sign, needs: trip.needs(sign), station: trip.stationOf(sign) }));
   const ready = signs.filter((s) => s.needs === 'nothing').length;
   const waiting = signs.filter((s) => s.needs === 'wait').length;
-  const left = signs.length - ready - waiting;
+  const never = signs.filter((s) => s.needs === 'old' || s.needs === 'newer').length;
+  const left = signs.length - ready - waiting - never;
 
   return (
     <div className="post">
@@ -43,7 +48,7 @@ export function SignList({ trip, onOpen, onNext, onShare }: Props) {
           const digits = trip.digits(sign);
           const prices = trip.prices(sign);
           const note = noteFor(trip, sign, needs);
-          const name = station?.name ?? `Sign at ${clock(sign.at)}`;
+          const name = station?.name ?? (sign.undated ? 'A sign from earlier' : `Sign from ${whenText(sign.at)}`);
           return (
             <li key={sign.id} className={needs === 'nothing' || needs === 'wait' ? 'card' : 'card card-wants'}>
               <button type="button" className="card-open" onClick={() => onOpen(sign)} aria-label={`${name}. ${note || 'Ready to share.'} Open to change it.`}>
@@ -52,8 +57,8 @@ export function SignList({ trip, onOpen, onNext, onShare }: Props) {
                   <span className="card-name">{name}</span>
                   {station && (
                     <span className="row-line">
-                      {clock(sign.at)}
-                      {addressText(station) && <Dot />}
+                      {!sign.undated && whenText(sign.at)}
+                      {!sign.undated && addressText(station) && <Dot />}
                       {addressText(station)}
                     </span>
                   )}
@@ -76,12 +81,17 @@ export function SignList({ trip, onOpen, onNext, onShare }: Props) {
       </ul>
       {trip.part > 0 && trip.part < 1 && <p className="small center">Getting the sign reader, just this once: {Math.round(trip.part * 100)}%</p>}
       <button type="button" className="big wide" disabled={ready === 0} onClick={onShare}>
-        {ready === 0 ? (waiting > 0 ? 'Reading the signs…' : 'Tap a sign to finish it') : ready === signs.length ? `Share all ${ready}` : ready === 1 ? 'Share 1 station' : `Share ${ready} stations`}
+        {ready === 0 ? (waiting > 0 ? 'Reading the signs…' : left > 0 ? 'Tap a sign to finish it' : 'Nothing to share') : ready === signs.length ? `Share all ${ready}` : ready === 1 ? 'Share 1 station' : `Share ${ready} stations`}
       </button>
       {ready > 0 && left > 0 && <p className="center">{left === 1 ? 'The other one still needs a look.' : `${left} still need a look.`}</p>}
-      <button type="button" className="quiet" onClick={onNext}>
-        <CameraIcon /> Snap another sign
-      </button>
+      <div className="again">
+        <button type="button" className="quiet" onClick={onNext}>
+          <CameraIcon /> Snap another sign
+        </button>
+        <button type="button" className="quiet" onClick={onEarlier}>
+          <PicturesIcon /> Add pictures
+        </button>
+      </div>
       <p className="small center">Goes out in public: the stations, the prices and the times. Nothing about you.</p>
     </div>
   );

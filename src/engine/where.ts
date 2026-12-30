@@ -96,3 +96,12 @@ export function whichStation(stations: Station[], spot: Spot, accuracy: number, 
   }
   return { station, choices };
 }
+
+/** For a picture that doesn't say where it was taken: the stations around a town, the ones named on the sign first, each kind closest first. */
+export function stationsFor(stations: Station[], spot: Spot, signWords: string[], reach: number): Station[] {
+  return stations
+    .map((station) => ({ station, away: miles(spot, station), named: namedOnSign(station, signWords) ? 0 : 1 }))
+    .filter((s) => s.away <= reach)
+    .sort((a, b) => a.named - b.named || a.away - b.away)
+    .map((s) => s.station);
+}

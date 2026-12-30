@@ -1,7 +1,7 @@
 /**
  * Keeps signs that haven't been shared yet on this phone, pictures included, so
  * a long drive isn't lost when the browser closes the page to save memory. They
- * go away when they're shared, removed or a day old.
+ * go away when they're shared, removed or three days old.
  */
 import { KEEP_MS } from '../reader/trip.ts';
 import type { Snap } from '../reader/trip.ts';

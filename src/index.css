@@ -421,6 +421,12 @@ svg {
 .entry-unsure { border-color: var(--stop); border-style: dashed; }
 .quiet { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
 
+.which-map .map, .which-map .map.maplibregl-map { position: relative; height: 44svh; border-radius: var(--round); overflow: hidden; }
+.when { display: grid; gap: 0.6rem; }
+.when label { display: grid; gap: 0.3rem; }
+.when input { min-height: 3rem; padding: 0.4rem 0.9rem 0.25rem; border: 2px solid var(--line); border-radius: var(--round); background: var(--card); color-scheme: light dark; }
+.station-head .facts { color: var(--ink); }
+
 /* The camera on the page */
 .finder { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000000; color: #ffffff; overflow: hidden; }
 .finder:focus-visible { outline: none; }

@@ -13,12 +13,13 @@ import type { Spot } from '../engine/geo.ts';
 import { FUELS, fromDigits } from '../engine/prices.ts';
 import type { Fuel, Prices } from '../engine/prices.ts';
 import type { Station } from '../engine/stations.ts';
-import { isOdd } from '../engine/trust.ts';
+import { OLDER, isOdd } from '../engine/trust.ts';
 import type { Typed } from '../engine/typing.ts';
-import { whichStation } from '../engine/where.ts';
+import { stationsFor, whichStation } from '../engine/where.ts';
 import { ROUGH } from '../lib/fixes.ts';
 import type { Fix } from '../lib/fixes.ts';
 import type { PictureText } from './client.ts';
+import type { Taken } from './exif.ts';
 import { readSign } from './signs.ts';
 import type { SignReading } from './signs.ts';
 import { alike, clash, readTogether } from './together.ts';
@@ -37,10 +38,18 @@ export interface Snap {
   id: number;
   /** When it was taken, in milliseconds. */
   at: number;
+  /** The picture doesn't say when it was taken, so the person has to. Until then, "at" is when it was added. */
+  undated: boolean;
+  /** Taken earlier with the phone's own camera, and added from its pictures. */
+  earlier: boolean;
+  /** The phone took the place out of the picture before handing it over. */
+  hidden: boolean;
   /** undefined while the phone is still working it out, null when it can't or won't say. */
   fix: Fix | null | undefined;
   /** Without a location: where to look for the station instead, such as a town the person typed. */
   near: Spot | null;
+  /** That place came from the person, so it stays. */
+  told: boolean;
   /** The stations around it; undefined until they're loaded. */
   around: Station[] | undefined;
   /** Set when the picture was taken from a station's own page. */
@@ -61,7 +70,8 @@ export interface Snap {
 }
 
 /** What a sign needs from the person before it can go out. */
-export type Needs = 'wait' | 'station' | 'twice' | 'digits' | 'look' | 'nothing';
+/** "old": from too long ago to help anyone. "newer": another picture here shows the same station later on. */
+export type Needs = 'old' | 'wait' | 'digits' | 'station' | 'when' | 'twice' | 'newer' | 'look' | 'nothing';
 
 /** The parts of the phone a trip uses, so the tests can bring their own. */
 export interface Phone {
@@ -69,13 +79,23 @@ export interface Phone {
   where(time: number): Promise<Fix | null>;
   /** Somewhere to start looking when the phone won't say where it is. */
   middle(): Spot | null;
-  stationsNear(spot: Spot): Promise<Station[]>;
+  /** Stations around a place, at least this many miles out. */
+  stationsNear(spot: Spot, reach: number): Promise<Station[]>;
 }
 
 const SAME_SIGN_MS = 30_000;
 const SAME_SIGN_MILES = 0.2;
-/** Pictures left unshared this long are thrown away. */
-export const KEEP_MS = 24 * 3600 * 1000;
+/** Two pictures of one station this far apart are two visits, and only the later prices count. */
+const SAME_VISIT_MS = 3600_000;
+/** Signs from one drive are likely in the same part of the country. */
+const SAME_DRIVE_MS = 3 * 3600_000;
+/** A phone's clock can run a little fast. */
+const AHEAD_MS = 10 * 60_000;
+/** In sight of the phone, or a drive around a town. */
+const SIGHT = 2;
+const TOWN = 15;
+/** Signs wait this long to be shared. The board calls a price older than this one it's not sure of, so then it's too late. */
+export const KEEP_MS = OLDER * 1000;
 
 export class Trip {
   snaps: Snap[] = [];
@@ -112,7 +132,7 @@ export class Trip {
   /** Brings back signs that were never shared, from before the page was closed. */
   bringBack(snaps: Snap[]) {
     for (const snap of snaps) {
-      this.snaps.push({ ...snap, fix: snap.fix ?? null, near: snap.near ?? this.phone.middle(), around: snap.known ? [] : undefined });
+      this.snaps.push({ ...snap, fix: snap.fix ?? null, around: snap.known ? [] : undefined });
       if (!snap.known) void this.lookAround(this.snaps[this.snaps.length - 1]);
     }
     this.retry();
@@ -133,29 +153,60 @@ export class Trip {
     const target = same === null ? null : this.find(same);
     const place = target?.known ?? known;
     const now = Date.now();
-    // Different every time, also after the page was closed and opened again.
-    this.last = Math.max(this.last + 1, now);
-    const snap: Snap = {
-      id: this.last,
-      // Some phones don't say when a picture was taken.
-      at: Math.min(at || now, now),
-      fix: place ? null : undefined,
-      near: null,
-      around: place ? [] : undefined,
-      known: place,
-      shots: files.map((file): Shot => ({ file, text: null, failed: null })),
-      picked: null,
-      typed: null,
-      checked: false,
-      meant: target?.id ?? null,
-      apart: false,
-      not: null,
-    };
-    this.snaps.push(snap);
+    // Some phones don't say when a picture was taken.
+    const snap = this.make(files, { at: Math.min(at || now, now), known: place, fix: place ? null : undefined, around: place ? [] : undefined, meant: target?.id ?? null });
     this.changed();
     void this.readOn();
     if (!place) void this.locate(snap);
     return snap.id;
+  }
+
+  /** Pictures taken earlier, each with what it says about its own time and place. Any that are already here are skipped. */
+  addEarlier(pictures: { file: Blob; taken: Taken }[]) {
+    const now = Date.now();
+    const added: Snap[] = [];
+    for (const { file, taken } of [...pictures].sort((a, b) => (a.taken.at ?? Infinity) - (b.taken.at ?? Infinity))) {
+      // A time that's still to come is from a clock that was wrong, so it's as good as none.
+      const at = taken.at !== null && taken.at <= now + AHEAD_MS ? Math.min(taken.at, now) : null;
+      if (this.snaps.some((s) => s.earlier && (at === null ? s.undated : s.at === at) && s.shots.some((shot) => shot.file?.size === file.size))) continue;
+      const { place } = taken;
+      const exact = place !== null && place.accuracy <= ROUGH;
+      added.push(this.make([file], { at: at ?? now, undated: at === null, earlier: true, hidden: taken.hidden, fix: exact ? { ...place, at: at ?? now } : null, near: exact ? null : place }));
+    }
+    for (const snap of added) {
+      if (this.old(snap)) snap.around = [];
+      else void this.lookAround(snap);
+    }
+    this.changed();
+    void this.readOn();
+  }
+
+  private make(files: Blob[], more: Partial<Snap>): Snap {
+    // Different every time, also after the page was closed and opened again.
+    this.last = Math.max(this.last + 1, Date.now());
+    const snap: Snap = {
+      id: this.last,
+      at: this.last,
+      undated: false,
+      earlier: false,
+      hidden: false,
+      fix: undefined,
+      near: null,
+      told: false,
+      around: undefined,
+      known: null,
+      shots: files.map((file): Shot => ({ file, text: null, failed: null })),
+      picked: null,
+      typed: null,
+      checked: false,
+      meant: null,
+      apart: false,
+      not: null,
+      ...more,
+    };
+    this.snaps.push(snap);
+    this.keep(snap, snap.id);
+    return snap;
   }
 
   remove(id: number) {
@@ -164,22 +215,34 @@ export class Trip {
     this.changed();
   }
 
-  /** The person says which station it is. When another sign here already has that station, they're the same sign. */
+  /** The person says which station it is. When another sign here from the same visit already has that station, they're the same sign. */
   pick(id: number, station: Station | null) {
     const snap = this.find(id);
     if (!snap) return;
     snap.picked = station;
     this.touched(snap);
-    const twin = station && this.signs.find((s) => s !== snap && this.stationOf(s)?.id === station.id);
-    if (twin) this.join(twin, snap);
+    this.joinTwin(snap);
+    // The next picture without a place was likely taken not far from here.
+    for (const other of this.snaps) if (other !== snap && this.lost(other)) void this.lookAround(other);
   }
 
-  /** The person typed a town, for a picture with no location. */
+  /** The person says when it was taken. */
+  date(id: number, at: number) {
+    const snap = this.find(id);
+    if (!snap) return;
+    snap.at = Math.min(at, Date.now());
+    snap.undated = false;
+    this.touched(snap);
+    this.joinTwin(snap);
+  }
+
+  /** The person typed a town, for a picture with no location. It goes for the others without one too. */
   async lookNear(id: number, spot: Spot) {
     const snap = this.find(id);
     if (!snap) return;
     snap.near = spot;
-    await this.lookAround(snap);
+    snap.told = true;
+    await Promise.all([snap, ...this.snaps.filter((s) => s !== snap && this.lost(s))].map((s) => this.lookAround(s)));
   }
 
   /** These went out: what's needed to share them, and they leave the list. */
@@ -190,14 +253,15 @@ export class Trip {
       return snap && station ? [{ id, station, prices: this.prices(snap), at: snap.at }] : [];
     });
     // A sign that was held back because its station was taken must not get that station now.
+    const late = this.signs.filter((s) => !ids.includes(s.id) && this.needs(s) === 'newer' && out.some((o) => o.station.id === this.stationOf(s)?.id));
     for (const snap of this.snaps) {
       const guess = this.guess(snap).station;
-      if (guess && !snap.picked && !ids.includes(snap.id) && out.some((o) => o.station.id === guess.id)) {
+      if (guess && !snap.picked && !ids.includes(snap.id) && out.some((o) => o.station.id === guess.id && Math.abs(o.at - snap.at) < SAME_VISIT_MS)) {
         snap.not = guess.id;
         this.touched(snap);
       }
     }
-    for (const { id } of out) this.remove(id);
+    for (const { id } of [...out, ...late]) this.remove(id);
     return out;
   }
 
@@ -258,8 +322,8 @@ export class Trip {
     if (snap.known) return { station: snap.known, choices: [] };
     const words = this.together(snap)?.reading.words ?? [];
     if (snap.fix) return whichStation(snap.around ?? [], snap.fix, snap.fix.accuracy, words);
-    // No location: offer what's there and let the person say.
-    return { station: null, choices: snap.near ? whichStation(snap.around ?? [], snap.near, 0, words).choices : [] };
+    // No location: offer what's around there and let the person say.
+    return { station: null, choices: snap.near ? stationsFor(snap.around ?? [], snap.near, words, TOWN) : [] };
   }
 
   /** The station, when it's clear. A second sign for the same station isn't clear: it could be the one next door. */
@@ -267,12 +331,10 @@ export class Trip {
     if (snap.picked) return snap.picked;
     if (this.placed?.version !== this.version) {
       const stations = new Map<Snap, Station>();
-      const taken = new Set<string>();
       for (const sign of this.signs) {
         const station = sign.picked ?? this.guess(sign).station;
-        if (!station || (!sign.picked && (taken.has(station.id) || station.id === sign.not))) continue;
+        if (!station || (!sign.picked && (station.id === sign.not || [...stations].some(([other, s]) => s.id === station.id && this.sameVisit(other, sign))))) continue;
         stations.set(sign, station);
-        taken.add(station.id);
       }
       this.placed = { version: this.version, stations };
     }
@@ -280,16 +342,40 @@ export class Trip {
   }
 
   needs(snap: Snap): Needs {
+    if (this.old(snap)) return 'old';
     if (this.busy(snap)) return 'wait';
     const typed = Object.values(this.digits(snap)).filter((d) => d !== '');
     if (typed.length === 0 || typed.some((d) => fromDigits(d) === null)) return 'digits';
     const station = this.stationOf(snap);
     if (!station) return 'station';
-    if (this.signs.some((s) => s !== snap && this.stationOf(s)?.id === station.id)) return 'twice';
+    if (snap.undated) return 'when';
+    const others = this.signs.filter((s) => s !== snap && this.stationOf(s)?.id === station.id);
+    if (others.some((s) => this.sameVisit(s, snap))) return 'twice';
+    if (others.some((s) => s.at > snap.at && !this.old(s))) return 'newer';
     if (snap.checked) return 'nothing';
     const together = this.together(snap);
     const odd = (Object.entries(this.prices(snap)) as [Fuel, number][]).some(([fuel, tenths]) => isOdd(tenths, averageFor(this.averages, fuel, station, station.state)?.tenths ?? null));
     return !together?.agreed || together.reading.guessedFuels || odd ? 'look' : 'nothing';
+  }
+
+  /** Taken too long ago to be worth sharing. */
+  old = (snap: Snap) => !snap.undated && snap.at < Date.now() - KEEP_MS;
+
+  private sameVisit = (a: Snap, b: Snap) => !a.undated && !b.undated && Math.abs(a.at - b.at) < SAME_VISIT_MS;
+
+  /** No location, and nobody has said yet where it was. */
+  private lost = (snap: Snap) => !snap.known && !snap.fix && snap.fix !== undefined && !snap.picked && !snap.told && !this.old(snap);
+
+  /** Where to look for the station of a picture without a place: by the sign closest to it in time that has one, or else on the map. */
+  private company(snap: Snap): Spot | null {
+    let best: Spot | null = null;
+    let least = SAME_DRIVE_MS;
+    for (const other of this.snaps) {
+      const spot = other === snap ? null : (other.fix ?? other.picked ?? other.known ?? (other.told ? other.near : null));
+      const apart = snap.undated || other.undated ? SAME_DRIVE_MS - 1 : Math.abs(other.at - snap.at);
+      if (spot && apart < least) [best, least] = [spot, apart];
+    }
+    return best ?? this.phone.middle();
   }
 
   /** The stations' averages arrived. */
@@ -317,7 +403,7 @@ export class Trip {
 
   private toRead(snap: Snap, i: number): boolean {
     const { file, text, failed } = snap.shots[i];
-    return file !== null && !text && !failed && this.wanted(snap, i);
+    return !this.old(snap) && file !== null && !text && !failed && this.wanted(snap, i);
   }
 
   /** Two pictures that agree on everything are enough; the third is a spare. */
@@ -331,17 +417,19 @@ export class Trip {
     const fix = await this.phone.where(snap.at);
     // A rough one is only good for where to look.
     snap.fix = fix && fix.accuracy <= ROUGH ? fix : null;
-    if (!snap.fix) snap.near = fix ? { lat: fix.lat, lng: fix.lng } : this.phone.middle();
+    if (fix && !snap.fix) snap.near = { lat: fix.lat, lng: fix.lng };
     this.touched(snap);
     await this.lookAround(snap);
   }
 
   private async lookAround(snap: Snap) {
     let around: Station[] = [];
+    if (!snap.fix && !snap.near) snap.near = this.company(snap);
+    else if (this.lost(snap) && snap.earlier) snap.near = this.company(snap) ?? snap.near;
     const spot = snap.fix ?? snap.near;
     if (spot) {
       try {
-        around = await this.phone.stationsNear(spot);
+        around = await this.phone.stationsNear(spot, snap.fix ? SIGHT : TOWN);
       } catch {
         // No signal and never been here: the person can still pick by hand later.
       }
@@ -402,7 +490,7 @@ export class Trip {
 
   /** For pictures from separate presses: only when everything points to one sign. */
   private sameSign(a: Snap, b: Snap): boolean {
-    if (a.typed || b.typed || a.apart || b.apart || Math.abs(a.at - b.at) > SAME_SIGN_MS) return false;
+    if (a.typed || b.typed || a.apart || b.apart || a.undated || b.undated || Math.abs(a.at - b.at) > SAME_SIGN_MS) return false;
     if (a.fix && b.fix && miles(a.fix, b.fix) > SAME_SIGN_MILES) return false;
     const [ra, rb] = [this.together(a)?.reading, this.together(b)?.reading];
     if (!ra || !rb || clash(ra, rb)) return false;
@@ -411,6 +499,12 @@ export class Trip {
     const [here, there] = [this.guess(a).station, this.guess(b).station];
     if (!here || here.id !== there?.id) return false;
     return prices > 1 || (prices > 0 && ra.prices.length === prices && rb.prices.length === prices);
+  }
+
+  private joinTwin(snap: Snap) {
+    const station = this.stationOf(snap);
+    const twin = station && this.signs.find((s) => s !== snap && (this.sameVisit(s, snap) || (s.undated && snap.undated)) && this.stationOf(s)?.id === station.id);
+    if (twin) this.join(twin, snap);
   }
 
   private join(into: Snap, from: Snap) {

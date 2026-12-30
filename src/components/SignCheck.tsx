@@ -4,16 +4,17 @@ import type { LocalAverage } from '../engine/averages.ts';
 import { miles, milesText } from '../engine/geo.ts';
 import { FUELS } from '../engine/prices.ts';
 import type { Fuel, Prices } from '../engine/prices.ts';
-import type { Place } from '../engine/search.ts';
 import { addressText } from '../engine/stations.ts';
 import type { Station } from '../engine/stations.ts';
 import type { Typed } from '../engine/typing.ts';
+import { KEEP_MS } from '../reader/trip.ts';
 import type { Snap, Trip, Why } from '../reader/trip.ts';
-import { CameraIcon } from './Icons.tsx';
+import { CameraIcon, PicturesIcon } from './Icons.tsx';
 import { PriceEntry } from './PriceEntry.tsx';
-import { SearchBox } from './SearchBox.tsx';
 import { Dot } from './Sign.tsx';
 import { SignPicture } from './SignPicture.tsx';
+import { StationPicker } from './StationPicker.tsx';
+import { boxTime, whenText } from './when.ts';
 
 interface Props {
   trip: Trip;
@@ -23,6 +24,8 @@ interface Props {
   /** The camera again: for this sign, or for the next one. */
   onAgain: () => void;
   onNext: () => void;
+  /** Pictures from the phone's gallery. */
+  onEarlier: () => void;
   onRemove: () => void;
   /** The prices are right. With one sign they go out now; with more, back to the list. */
   onDone: (station: Station, prices: Prices, typed: Typed) => void;
@@ -35,25 +38,43 @@ const FAILED: Record<Why, string> = {
 };
 
 /** One sign: its picture, the prices read from it, and the station it belongs to. */
-export function SignCheck({ trip, sign, more, onAgain, onNext, onRemove, onDone }: Props) {
+export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onRemove, onDone }: Props) {
   const [choosing, setChoosing] = useState(false);
   const { file, text, reading } = trip.shown(sign);
 
   const cameraRow = (
     <div className="again">
-      <button type="button" className="quiet" onClick={onAgain}>
-        <CameraIcon /> Same sign again
-      </button>
-      {!more && (
-        <button type="button" className="quiet" onClick={onNext}>
-          <CameraIcon /> Next sign
+      {!sign.earlier && (
+        <button type="button" className="quiet" onClick={onAgain}>
+          <CameraIcon /> Same sign again
         </button>
       )}
+      {!more &&
+        (sign.earlier ? (
+          <button type="button" className="quiet" onClick={onEarlier}>
+            <PicturesIcon /> More pictures
+          </button>
+        ) : (
+          <button type="button" className="quiet" onClick={onNext}>
+            <CameraIcon /> Next sign
+          </button>
+        ))}
       <button type="button" className="quiet" onClick={onRemove}>
         Remove
       </button>
     </div>
   );
+
+  if (trip.old(sign)) {
+    return (
+      <div className="post">
+        <h2 className="photo-title">That one is too old</h2>
+        <SignPicture file={file} text={null} reading={null} />
+        <p>It was taken {whenText(sign.at)}. Gas prices change, so only pictures from the last {KEEP_MS / 86_400_000} days can be shared.</p>
+        {cameraRow}
+      </div>
+    );
+  }
 
   if (trip.busy(sign)) {
     const read = sign.shots.filter((s) => s.text || s.failed).length;
@@ -81,7 +102,8 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onRemove, onDone 
   const averages = Object.fromEntries(FUELS.map((f) => [f, near ? averageFor(trip.averages, f, near, near.state) : null])) as Record<Fuel, LocalAverage | null>;
   const given = trip.digits(sign);
   const found = Object.values(given).some((d) => d !== '');
-  const twice = trip.needs(sign) === 'twice';
+  const needs = trip.needs(sign);
+  const twice = needs === 'twice';
   const agreed = trip.together(sign)?.agreed ?? true;
   const guessed = reading?.guessedFuels ?? false;
   const failed = sign.shots.find((s) => s.failed)?.failed;
@@ -115,50 +137,15 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onRemove, onDone 
               </button>
             )}
           </p>
+          {sign.earlier && !sign.undated && <p className="facts">Taken {whenText(sign.at)}</p>}
         </header>
       ) : (
-        <section className="which" aria-label="Which station is this?">
-          <h2 className="photo-title">Which station is this?</h2>
-          {!fix && (
-            <>
-              <p className="small">Your phone didn’t say exactly where this was, so pick the station here.</p>
-              <SearchBox near={sign.near} here="" onPick={(p: Place) => void trip.lookNear(sign.id, p)} />
-            </>
-          )}
-          <ul className="choices">
-            {choices.map((s) => (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  className="choice"
-                  onClick={() => {
-                    setChoosing(false);
-                    trip.pick(sign.id, s);
-                  }}
-                >
-                  <span className="row-name">{s.name}</span>
-                  <span className="row-line">
-                    {fix && milesText(miles(fix, s))}
-                    {fix && addressText(s) && <Dot />}
-                    {addressText(s)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          {choices.length === 0 && fix && <p className="hint">No station is on the map around here yet.</p>}
-          {fix && (
-            <p className="small">
-              Not listed?{' '}
-              <a href={`https://www.openstreetmap.org/note/new#map=19/${fix.lat.toFixed(4)}/${fix.lng.toFixed(4)}`} target="_blank" rel="noreferrer">
-                Tell OpenStreetMap
-              </a>{' '}
-              and it’ll show up here later.
-            </p>
-          )}
-        </section>
+        <StationPicker trip={trip} sign={sign} onPicked={() => setChoosing(false)} />
       )}
       {twice && <p className="hint over">Another sign here already has this station, with different prices. Pick another station, or remove one of them.</p>}
+
+      {needs === 'newer' && <p className="hint">Another picture here shows this station later on, so only that one goes out.</p>}
+      {sign.undated && <When onSet={(at) => trip.date(sign.id, at)} />}
 
       <SignPicture file={file} text={text} reading={reading} />
       <PriceEntry
@@ -169,10 +156,31 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onRemove, onDone 
         help={help}
         caution={caution}
         later={more}
-        blocked={station ? undefined : 'Pick the station first'}
+        blocked={!station ? 'Pick the station first' : sign.undated ? 'Say when it was first' : undefined}
         onPost={(prices, typed) => station && onDone(station, prices, typed)}
       />
       {cameraRow}
     </div>
+  );
+}
+
+/** For a picture that doesn't say when it was taken. The price goes out with this time, so the page doesn't guess it. */
+function When({ onSet }: { onSet: (at: number) => void }) {
+  const [now] = useState(() => Date.now());
+  const [text, setText] = useState('');
+  const at = text ? new Date(text).getTime() : NaN;
+  const fits = at <= now + 60_000 && at >= now - KEEP_MS;
+  return (
+    <section className="when">
+      <label>
+        <strong>When was it taken?</strong>
+        <span className="small">The picture doesn’t say, and prices go out with the time of the picture.</span>
+        <input type="datetime-local" value={text} min={boxTime(now - KEEP_MS)} max={boxTime(now)} onChange={(e) => setText(e.target.value)} />
+      </label>
+      {text !== '' && !fits && <p className="small over">{at > now ? 'That’s still to come.' : `Only pictures from the last ${KEEP_MS / 86_400_000} days can be shared.`}</p>}
+      <button type="button" className="big second" disabled={!fits} onClick={() => onSet(at)}>
+        That’s when
+      </button>
+    </section>
   );
 }

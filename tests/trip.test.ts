@@ -14,7 +14,7 @@ const at = (id: string, name: string, miles: number): Station => ({ id, name, la
 const TOWN = [at('shell', 'Shell', 0), at('chevron', 'Chevron', 0.03), at('mobil', 'Mobil', 2), at('sinclair', 'Sinclair', 4)];
 
 /** A phone whose pictures already hold what will be read in them. */
-function phone(where: (time: number) => Spot | null) {
+function phone(where: (time: number) => Spot | null, middle: Spot | null = null) {
   const pictures = new Map<Blob, Line[] | Error>();
   let reads = 0;
   const kept = new Map<number, Snap>();
@@ -31,13 +31,14 @@ function phone(where: (time: number) => Spot | null) {
         const spot = where(time);
         return spot && ({ ...spot, at: time, accuracy: 0.01 } satisfies Fix);
       },
-      middle: () => null,
+      middle: () => middle,
       stationsNear: async () => TOWN,
     },
     (snap, id) => (snap ? kept.set(id, snap) : kept.delete(id)),
   );
   const picture = (lines: Line[] | Error) => {
-    const file = new Blob(['x']);
+    // Every picture has a size of its own, the way real ones do.
+    const file = new Blob(['x'.repeat(pictures.size + 1)]);
     pictures.set(file, lines);
     return file;
   };
@@ -243,4 +244,84 @@ test('a rough location never picks a station, only where to look', async () => {
   await rest();
   assert.equal(trip.needs(trip.signs[0]), 'station');
   assert.equal(trip.guess(trip.signs[0]).choices[0].id, 'shell');
+});
+
+const HOUR = 3600_000;
+const taken = (at: number | null, place: Spot | null = null, hidden = false) => ({ at, place: place && { ...place, accuracy: 0.01 }, hidden });
+
+test('pictures from earlier keep their own time and place, whatever order they come in', async () => {
+  const { trip, picture, rest } = phone(() => null);
+  const at = Date.now() - 5 * HOUR;
+  trip.addEarlier([
+    { file: picture(MOBIL()), taken: taken(at + 60_000, spot(2)) },
+    { file: picture(SHELL()), taken: taken(at, spot(0)) },
+  ]);
+  await rest();
+  assert.deepEqual(trip.signs.map((s) => trip.needs(s)), ['nothing', 'nothing']);
+  assert.deepEqual(trip.finish(trip.signs.map((s) => s.id)).map((o) => [o.station.id, o.at]), [['shell', at], ['mobil', at + 60_000]]);
+});
+
+test('with the place taken out, the person picks the station and nothing is guessed', async () => {
+  const { trip, picture, rest } = phone(() => null, spot(0));
+  const at = Date.now() - 5 * HOUR;
+  trip.addEarlier([{ file: picture(SHELL()), taken: taken(at, null, true) }]);
+  await rest();
+  const [snap] = trip.signs;
+  assert.equal(trip.needs(snap), 'station');
+  assert.equal(trip.stationOf(snap), null);
+  // The one whose name is on the sign is first in the list.
+  assert.equal(trip.guess(snap).choices[0].id, 'shell');
+  trip.pick(snap.id, TOWN[0]);
+  assert.equal(trip.needs(snap), 'nothing');
+  assert.equal(trip.finish([snap.id])[0].at, at);
+});
+
+test('a picture without a time waits for the person to say when', async () => {
+  const { trip, picture, rest } = phone(() => null);
+  trip.addEarlier([{ file: picture(SHELL()), taken: taken(null, spot(0)) }]);
+  await rest();
+  const [snap] = trip.signs;
+  assert.equal(trip.needs(snap), 'when');
+  const at = Date.now() - 2 * HOUR;
+  trip.date(snap.id, at);
+  assert.equal(trip.needs(snap), 'nothing');
+  assert.equal(trip.finish([snap.id])[0].at, at);
+});
+
+test('a time that is still to come counts as none, and one from a fast clock as now', async () => {
+  const { trip, picture, rest } = phone(() => null);
+  trip.addEarlier([{ file: picture(SHELL()), taken: taken(Date.now() + 30 * HOUR, spot(0)) }, { file: picture(MOBIL()), taken: taken(Date.now() + 60_000, spot(2)) }]);
+  await rest();
+  assert.deepEqual(trip.signs.map((s) => trip.needs(s)).sort(), ['nothing', 'when']);
+  assert.ok(trip.signs.every((s) => s.at <= Date.now()));
+});
+
+test('a picture that is too old is said to be, is never read and never goes out', async () => {
+  const { trip, picture, rest, reads } = phone(() => null);
+  trip.addEarlier([{ file: picture(SHELL()), taken: taken(Date.now() - 73 * HOUR, spot(0)) }]);
+  await rest();
+  assert.equal(trip.needs(trip.signs[0]), 'old');
+  assert.equal(reads(), 0);
+});
+
+test('two visits to one station: only the later prices go out, each with its own time', async () => {
+  const { trip, picture, rest } = phone(() => null);
+  const at = Date.now() - 30 * HOUR;
+  const later = () => sign('Shell', [['Regular', '2.799'], ['Plus', '3.099'], ['Diesel', '3.399']]);
+  trip.addEarlier([{ file: picture(SHELL()), taken: taken(at, spot(0)) }, { file: picture(later()), taken: taken(at + 26 * HOUR, spot(0)) }]);
+  await rest();
+  assert.deepEqual(trip.signs.map((s) => trip.needs(s)), ['newer', 'nothing']);
+  assert.deepEqual(trip.finish([trip.signs[1].id]).map((o) => o.prices.regular), [2799]);
+  // And the older one doesn't get another turn.
+  assert.equal(trip.signs.length, 0);
+});
+
+test('the same picture added twice counts once', async () => {
+  const { trip, picture, rest } = phone(() => null);
+  const file = picture(SHELL());
+  const at = Date.now() - HOUR;
+  trip.addEarlier([{ file, taken: taken(at, spot(0)) }]);
+  trip.addEarlier([{ file, taken: taken(at, spot(0)) }]);
+  await rest();
+  assert.equal(trip.signs.length, 1);
 });

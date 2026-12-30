@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Lens, LensError } from '../lib/lens.ts';
 import type { NoLens } from '../lib/lens.ts';
-import { CameraIcon, CheckIcon, CloseIcon } from './Icons.tsx';
+import { CameraIcon, CheckIcon, CloseIcon, PicturesIcon } from './Icons.tsx';
 
 interface Props {
   /** How many signs have been taken so far. */
@@ -20,6 +20,8 @@ interface Props {
   onFail: (why: NoLens) => void;
   /** The phone's own camera app, for when this one won't do. */
   onPhoneCamera: () => void;
+  /** Pictures from the phone's gallery. */
+  onEarlier: () => void;
 }
 
 const SORRY: Record<NoLens, string> = {
@@ -29,7 +31,7 @@ const SORRY: Record<NoLens, string> = {
 };
 
 /** The camera, filling the screen: one big button, one press for each sign. */
-export function Finder({ count, latest, again, onTake, onDone, onClose, onReady, onFail, onPhoneCamera }: Props) {
+export function Finder({ count, latest, again, onTake, onDone, onClose, onReady, onFail, onPhoneCamera, onEarlier }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const lens = useRef<Lens | null>(null);
@@ -133,6 +135,11 @@ export function Finder({ count, latest, again, onTake, onDone, onClose, onReady,
           <button type="button" className="big amber" onClick={onPhoneCamera}>
             <CameraIcon /> Open the camera app
           </button>
+          {!again && (
+            <button type="button" className="finder-side" onClick={onEarlier}>
+              <PicturesIcon /> Earlier pictures
+            </button>
+          )}
         </div>
       )}
       <div className="finder-low">
@@ -142,10 +149,16 @@ export function Finder({ count, latest, again, onTake, onDone, onClose, onReady,
         {!failed && (
           <div className="finder-row">
             <div>
-              {count > 0 && !again && (
+              {count > 0 && !again ? (
                 <button type="button" className="finder-side" onClick={() => void take(true)} disabled={state !== 'ready'}>
                   Same sign again
                 </button>
+              ) : (
+                !again && (
+                  <button type="button" className="finder-side" onClick={onEarlier}>
+                    <PicturesIcon /> Earlier pictures
+                  </button>
+                )
               )}
             </div>
             <button

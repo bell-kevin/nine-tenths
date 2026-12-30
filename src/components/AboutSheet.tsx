@@ -30,7 +30,7 @@ export function AboutSheet({ relays, onShare }: { relays: { open: number; total:
 
       <h3>Prices from a picture</h3>
       <p>
-        Tap once for each sign you pass, and check and share them all at the end. Your phone reads them right there in the browser: three quick pictures of each sign, keeping what they agree on. They’re never uploaded. You see the prices before anything is shared, and a digit it can’t make out is left for you. Leave it to a passenger, or do it once you’re parked.
+        Tap once for each sign you pass, and check and share them all at the end, or once you’re home. Signs wait on your phone for 3 days. Pictures you took earlier work too, and each price goes out with the time of its picture. Your phone reads them right there in the browser: three quick pictures of each sign, keeping what they agree on. They’re never uploaded. You see the prices before anything is shared, and a digit it can’t make out is left for you. Leave it to a passenger, or do it once you’re parked.
       </p>
 
       <h3>Can someone post a fake price?</h3>

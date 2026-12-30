@@ -24,7 +24,17 @@ The pictures aren't stitched into one image. In a passing car each one shows the
 
 ## Several signs on one drive
 
-Every tap is a sign of its own, with its own pictures, location and time. [`trip.ts`](../src/reader/trip.ts) keeps them until they're shared, for a day at most.
+Every tap is a sign of its own, with its own pictures, location and time. [`trip.ts`](../src/reader/trip.ts) keeps them until they're shared, for three days at most. Older than that, a price isn't worth sharing.
+
+## Pictures from earlier
+
+A picture from the phone's gallery goes through the same steps. Its time and place come from what the camera wrote into the file ([`exif.ts`](../src/reader/exif.ts)), and its price goes out with that time, not the time it was added.
+
+- **iPhones** hand over the place with the picture, unless the person turns that off when choosing it.
+- **Android** takes the place out of every picture before a browser gets it, and leaves the time. So there the person picks the station, by town or on the map, with the stations named on the sign first. Pictures taken with the camera on this page know where they were on any phone.
+- **No time in it**, as in a screenshot or a picture sent through some apps: the person says when it was. The page doesn't guess.
+- **Older than three days**: it isn't read, and the page says why.
+
 
 Two taps become one sign only when they're within 30 seconds and a fifth of a mile, nothing about their prices or brands disagrees, and the brand or the station is the same. Two signs never get the same station by themselves: for the second one, the app asks which station it is. A price is shared with the time of its picture, not the time of the last tap.
 

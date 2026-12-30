@@ -34,7 +34,8 @@ export interface Mine {
 
 const same = (a: Mine | undefined, b: Mine) => a?.key === b.key && a.at === b.at;
 
-export type SendResult = 'shared' | 'waiting' | 'refused';
+/** "older": this phone already shared something newer there, so nothing was sent. */
+export type SendResult = 'shared' | 'waiting' | 'refused' | 'older';
 
 const now = () => Math.floor(Date.now() / 1000);
 const BATCH_MS = 60;
@@ -161,6 +162,7 @@ export class Board {
     // The same key as last time replaces this phone's earlier report instead of adding a second voice.
     this.recall();
     const before = this.mine[station.id];
+    if (before && seen < before.at) return 'older';
     const { secret, key } = before ?? newKey();
     const at = Math.max(Math.min(seen, now()), (before?.at ?? 0) + 1);
     const mine: Mine = { secret, key, cell: geohash(station), prices, at, event: null, sent: false, sure: true };

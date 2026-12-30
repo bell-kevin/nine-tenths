@@ -24,7 +24,8 @@ import { loadAverages, loadStations } from './net/data.ts';
 import { loadOpenPrices } from './net/open.ts';
 import { EVERYWHERE } from './net/relays.ts';
 import { readText, warmUp } from './reader/client.ts';
-import { Trip } from './reader/trip.ts';
+import { takenOf } from './reader/exif.ts';
+import { KEEP_MS, Trip } from './reader/trip.ts';
 import type { Snap } from './reader/trip.ts';
 import { AboutSheet } from './components/AboutSheet.tsx';
 import { FuelTabs } from './components/FuelTabs.tsx';
@@ -79,8 +80,6 @@ interface Target extends Spot {
 const board = new Board((import.meta.env.VITE_RELAYS as string | undefined)?.split(' ') ?? relayUrls);
 
 const fixes = new Fixes();
-/** Only a few miles around: enough for the stations in sight and the averages. */
-const SIGN_REACH = 2;
 /** Where the map is, for a picture with no location. */
 let mapMiddle: Spot | null = null;
 const trip = new Trip(
@@ -88,7 +87,7 @@ const trip = new Trip(
     read: readText,
     where: (time) => fixes.at(time),
     middle: () => mapMiddle,
-    stationsNear: (spot) => loadStations(tilesNear(spot, SIGN_REACH)),
+    stationsNear: (spot, reach) => loadStations(tilesNear(spot, reach)),
   },
   (snap, id) => void keepSnap(snap, id),
 );
@@ -126,6 +125,7 @@ export function App() {
   const [now, setNow] = useState(seconds);
   const [retry, setRetry] = useState(0);
   const camera = useRef<HTMLInputElement>(null);
+  const gallery = useRef<HTMLInputElement>(null);
   const cameraFor = useRef<{ known: Station | null; same: number | null }>({ known: null, same: null });
   const [openPrices, setOpenPrices] = useState<OpenPrices>(() => new Map());
   const version = useSyncExternalStore(board.subscribe, board.snapshot);
@@ -287,14 +287,15 @@ export function App() {
     camera.current?.click();
   };
   const openCamera = (id: string | null, again: number | null = null) => {
-    if (!read('camera-known', false) && panel?.kind !== 'camera') {
+    const own = hasLens() && !noLens && read<string>('lens', '') !== 'coarse';
+    // The camera on this page has a way to the earlier pictures. The phone's own camera app doesn't, so offer both first.
+    if ((!read('camera-known', false) || (!own && panel?.kind !== 'check')) && panel?.kind !== 'camera') {
       setPanel({ kind: 'camera', id });
       return;
     }
     write('camera-known', true);
     // Fetch the reader and listen for the location while the person lines up the sign.
     warmUp();
-    const own = hasLens() && !noLens && read<string>('lens', '') !== 'coarse';
     void fixes.start(own);
     if (own) setPanel({ kind: 'finder', id, again });
     else phoneCamera(id === null ? null : find(id), again);
@@ -315,6 +316,17 @@ export function App() {
     setPanel({ kind: 'check', sign: same });
   };
 
+  const pickEarlier = () => gallery.current?.click();
+  const onEarlier = async (files: File[]) => {
+    if (files.length === 0) return;
+    fixes.stop();
+    warmUp();
+    const before = trip.signs.length;
+    trip.addEarlier(await Promise.all(files.map(async (file) => ({ file, taken: await takenOf(file) }))));
+    setPanel({ kind: 'check', sign: null });
+    if (trip.signs.length === before) setNotice({ text: files.length === 1 ? 'That picture is already here.' : 'Those pictures are already here.' });
+  };
+
   const find = (id: string) => stations.list.find((s) => s.id === id) ?? distant.list.find((s) => s.id === id) ?? null;
   const open = panel && 'id' in panel && panel.id !== null ? find(panel.id) : null;
   const mine = open && board.myReport(open.id);
@@ -326,6 +338,7 @@ export function App() {
   /** Closes what's on top. True when there's something under it. */
   const goBack = () => {
     if (panel?.kind === 'finder') {
+      if (!again && signs.length > 0) setNotice({ text: `${signs.length === 1 ? '1 sign is' : `${signs.length} signs are`} saved on this phone. Check and share within ${KEEP_MS / 86_400_000} days.` });
       closeFinder(again ? { kind: 'check', sign: again.id } : null);
       return again !== null || full;
     }
@@ -360,6 +373,10 @@ export function App() {
       setNotice({ text: 'Taken back.' });
     };
     const many = places.length > 1;
+    if (results.every((r) => r === 'older')) {
+      setNotice({ text: `This phone already shared newer prices ${many ? 'at those stations' : 'there'}, so ${many ? 'these' : 'this one'} stayed here.` });
+      return;
+    }
     if (results.includes('refused')) setNotice({ text: `The price relays didn't take ${many ? 'all of them' : 'it'}. Check that your phone's clock is right. This page keeps trying.`, undo });
     else if (results.includes('waiting')) setNotice({ text: `${navigator.onLine ? 'No answer from the price relays yet.' : 'No signal right now.'} ${many ? "They're saved and go out by themselves." : "It's saved and goes out by itself."}`, undo });
     else setNotice({ text: many ? `Shared ${places.length} stations. Thank you!` : 'Shared. Thank you!', undo });
@@ -450,6 +467,18 @@ export function App() {
           if (file) onPicture(file);
         }}
       />
+      <input
+        ref={gallery}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        onChange={(e) => {
+          const files = [...(e.target.files ?? [])];
+          e.target.value = '';
+          void onEarlier(files);
+        }}
+      />
       {panel?.kind === 'finder' && (
         <Finder
           count={again ? 0 : signs.length}
@@ -466,12 +495,13 @@ export function App() {
           onReady={() => fixes.listen()}
           onFail={lensFailed}
           onPhoneCamera={() => phoneCamera(open, again?.id ?? null)}
+          onEarlier={pickEarlier}
         />
       )}
       {panel && sheetOpen && (
         <Sheet label={panel.kind === 'about' ? 'About Nine Tenths' : panel.kind === 'camera' || panel.kind === 'check' ? 'Prices from a picture' : (open?.name ?? '')} onClose={goBack}>
           {panel.kind === 'about' && <AboutSheet relays={relays} onShare={() => void share()} />}
-          {panel.kind === 'camera' && <CameraSheet onOpen={() => openCamera(panel.id)} />}
+          {panel.kind === 'camera' && <CameraSheet onOpen={() => openCamera(panel.id)} onEarlier={pickEarlier} />}
           {panel.kind === 'check' && inList && (
             <SignCheck
               key={`${inList.id} ${trip.busy(inList)}`}
@@ -480,6 +510,7 @@ export function App() {
               more={signs.length > 1}
               onAgain={() => openCamera(null, inList.id)}
               onNext={() => openCamera(null)}
+              onEarlier={pickEarlier}
               onRemove={() => {
                 trip.remove(inList.id);
                 setPanel({ kind: 'check', sign: null });
@@ -497,6 +528,7 @@ export function App() {
               trip={trip}
               onOpen={(sign) => setPanel({ kind: 'check', sign: sign.id })}
               onNext={() => openCamera(null)}
+              onEarlier={pickEarlier}
               onShare={() => void shareSigns(signs.filter((s) => trip.needs(s) === 'nothing'))}
             />
           )}
