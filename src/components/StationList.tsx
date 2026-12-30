@@ -23,6 +23,7 @@ const dayText = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(
 /** What else there is to know about a price, in a few words each. */
 const notesOn = (price: Shown): string[] =>
   [
+    price.cash !== undefined && `${plainPrice(price.cash)} with cash`,
     price.open && sourceText(price.open),
     price.reports > 1 && `${price.reports} reports agree`,
     price.odd && 'needs a second report',

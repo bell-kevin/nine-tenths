@@ -28,7 +28,7 @@ interface Props {
   onEarlier: () => void;
   onRemove: () => void;
   /** The prices are right. With one sign they go out now; with more, back to the list. */
-  onDone: (station: Station, prices: Prices, typed: Typed) => void;
+  onDone: (station: Station, prices: Prices, cash: Prices, typed: Typed) => void;
 }
 
 const FAILED: Record<Why, string> = {
@@ -110,7 +110,8 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onRemo
   const doubt = sign.checked || choosing ? null : trip.doubt(sign);
   const pointed = sign.shots.some((s) => s.sign);
   const tappable = !found && reading !== null && file !== null && !pointed;
-  const caution = found && !sign.checked && (guessed || !agreed || doubt !== null);
+  const twoPrices = reading?.twoPrices ?? false;
+  const caution = found && !sign.checked && (guessed || !agreed || twoPrices || doubt !== null);
   const help = !found
     ? !reading && failed
       ? FAILED[failed]
@@ -123,8 +124,8 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onRemo
         ? 'The fuel names were hard to read. Is each price under the right one?'
         : !agreed
           ? 'The pictures didn’t all say the same. Is this what’s on the sign?'
-          : reading?.cashToo
-            ? 'This sign has cash and card prices. These are the card ones.'
+          : twoPrices
+            ? 'This sign shows two prices for a fuel. Are these the ones everyone pays with a card?'
             : 'Same as the sign? Tap a price to change it.';
 
   return (
@@ -175,7 +176,7 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onRemo
         caution={caution}
         later={more}
         blocked={!station ? 'Pick the station first' : sign.undated ? 'Say when it was first' : undefined}
-        onPost={(prices, typed) => station && onDone(station, prices, typed)}
+        onPost={(prices, cash, typed) => station && onDone(station, prices, cash, typed)}
       />
       {cameraRow}
     </div>

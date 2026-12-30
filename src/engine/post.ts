@@ -9,7 +9,7 @@
 import { schnorr } from '@noble/curves/secp256k1.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
-import { FUELS, isPrice } from './prices.ts';
+import { FUELS, cashBeside, isPrice } from './prices.ts';
 import type { Prices } from './prices.ts';
 
 export const KIND = 34871;
@@ -34,6 +34,8 @@ export interface Report {
   station: string;
   /** Empty when the person took their report back. */
   prices: Prices;
+  /** Lower prices for cash, at a station where that makes a difference. Then the ones above are for cards. */
+  cash?: Prices;
   at: number;
   key: string;
   id: string;
@@ -75,8 +77,23 @@ function writePrices(prices: Prices): string {
   return JSON.stringify(out);
 }
 
+/**
+ * Cash prices go in tags of their own. Copies of this app from before there were any
+ * skip tags they don't know, and still get the card price right.
+ */
+const cashTags = (cash: Prices) => FUELS.flatMap((fuel) => (cash[fuel] === undefined ? [] : [['cash', fuel, String(cash[fuel] / 1000)]]));
+
+function readCash(tags: string[][], prices: Prices): Prices {
+  const cash: Prices = {};
+  for (const [name, fuel, dollars] of tags) {
+    const known = name === 'cash' && FUELS.find((f) => f === fuel);
+    if (known && /^\d{1,2}(\.\d{1,3})?$/.test(dollars ?? '')) cash[known] = Math.round(Number(dollars) * 1000);
+  }
+  return cashBeside(cash, prices);
+}
+
 /** Makes a report and does its proof of work: about a second on a phone. */
-export function makeReport(secret: string, station: string, cell: string, prices: Prices, at: number, bits = WORK_BITS): RelayEvent {
+export function makeReport(secret: string, station: string, cell: string, prices: Prices, at: number, bits = WORK_BITS, cash: Prices = {}): RelayEvent {
   const pubkey = bytesToHex(schnorr.getPublicKey(hexToBytes(secret)));
   const content = writePrices(prices);
   const tags = [
@@ -84,6 +101,7 @@ export function makeReport(secret: string, station: string, cell: string, prices
     ['g', cell],
     ['alt', 'Gas prices at a station'],
     ['expiration', String(at + KEEP_SECONDS)],
+    ...cashTags(cashBeside(cash, prices)),
   ];
   const tagsWith = (nonce: string) => [...tags, ['nonce', nonce, String(bits)]];
   // Only the number near the end changes, so the start is hashed once.
@@ -156,5 +174,5 @@ export function readReport(raw: unknown, now: number, bits = WORK_BITS): Report 
   } catch {
     return null;
   }
-  return { station, prices, at: raw.created_at, key: raw.pubkey, id: raw.id, cell };
+  return { station, prices, cash: readCash(raw.tags, prices), at: raw.created_at, key: raw.pubkey, id: raw.id, cell };
 }

@@ -26,7 +26,7 @@ interface Props {
   onCamera: () => void;
   /** A picture of this sign from the phone's gallery. */
   onSaved: () => void;
-  onStillRight: (prices: Prices) => void;
+  onStillRight: (current: { prices: Prices; cash: Prices }) => void;
   onTakeBack: () => void;
 }
 
@@ -37,7 +37,7 @@ export function StationSheet({ station, distance, shown, averages, mine, isOut, 
   const newest = Math.max(0, ...prices.map((p) => p.at));
   const current = pricesShown(shown);
   // Worth asking once the newest price has had time to change, and only while it's recent enough to be likely.
-  const canConfirm = Object.keys(current).length > 0 && now - newest <= OLDER && !(mine && now - mine.at < 3600);
+  const canConfirm = Object.keys(current.prices).length > 0 && now - newest <= OLDER && !(mine && now - mine.at < 3600);
 
   return (
     <>
@@ -67,11 +67,12 @@ export function StationSheet({ station, distance, shown, averages, mine, isOut, 
           const average = averages[fuel];
           return (
             <li key={fuel}>
-              <button type="button" className={price ? 'fuel' : 'fuel fuel-none'} onClick={() => onAdd(fuel)} aria-label={price ? `${FUEL_NAMES[fuel]}: change the price` : `${FUEL_NAMES[fuel]}: add a price`}>
+              <button type="button" className={price ? 'fuel' : 'fuel fuel-none'} onClick={() => onAdd(fuel)} aria-label={price ? `${FUEL_NAMES[fuel]} ${plainPrice(price.tenths)}${price.cash === undefined ? '' : `, ${plainPrice(price.cash)} with cash`}: change the price` : `${FUEL_NAMES[fuel]}: add a price`}>
                 <span className="fuel-name">{FUEL_NAMES[fuel]}</span>
                 {price ? (
                   <>
                     <Sign tenths={price.tenths} tone={price.odd ? 'unsure' : now - price.at > OLDER ? 'faded' : 'plain'} />
+                    {price.cash !== undefined && <span className="fuel-cash">{plainPrice(price.cash)} with cash</span>}
                     <span className="fuel-note">
                       {ageText(now - price.at)}
                       {price.open && <Dot />}

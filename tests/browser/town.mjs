@@ -65,6 +65,8 @@ export function outside(name, stations = rows) {
 
 /** A made-up price sign, leaning the way signs do in a picture taken from a car. */
 export async function drawSign(browser, name, prices) {
+  const cashToo = prices.some(([, , cash]) => cash);
+  const digits = (price) => `<b>${price}<sup>9</sup></b>`;
   const page = await browser.newPage({ viewport: { width: 1200, height: 1600 } });
   await page.setContent(`<style>
     body { margin: 0; height: 100vh; background: linear-gradient(#8fb7dc 70%, #6d7d5a 70%); display: grid; place-items: center; font-family: Arial, sans-serif; }
@@ -72,7 +74,8 @@ export async function drawSign(browser, name, prices) {
     h1 { text-align: center; font-size: 62px; margin: 0 0 24px; }
     p { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; font-size: 46px; font-weight: bold; }
     b { background: black; color: #ff4a2e; padding: 6px 16px; font-size: 92px; display: flex; align-items: flex-start; } sup { font-size: 40px; line-height: 1.2; }
-  </style><div class="sign"><h1>${name}</h1>${prices.map(([fuel, price]) => `<p>${fuel}<b>${price}<sup>9</sup></b></p>`).join('')}</div>`);
+    .two { width: 800px; } .two p { display: grid; grid-template-columns: 1fr 260px 260px; justify-items: center; } .two p :first-child { justify-self: start; }
+  </style><div class="sign${cashToo ? ' two' : ''}"><h1>${name}</h1>${cashToo ? '<p><i></i><span>CASH</span><span>CREDIT</span></p>' : ''}${prices.map(([fuel, price, cash]) => `<p><span>${fuel}</span>${cash ? digits(cash) : ''}${digits(price)}</p>`).join('')}</div>`);
   // A busy computer can fail to take a picture, and that says nothing about the app.
   const take = () => page.screenshot({ type: 'jpeg', quality: 80 });
   const picture = await take().catch(() => page.waitForTimeout(1000).then(take));

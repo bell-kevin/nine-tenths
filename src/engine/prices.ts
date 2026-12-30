@@ -24,6 +24,19 @@ export const HIGHEST = 14999;
 export const isPrice = (tenths: unknown): tenths is number =>
   typeof tenths === 'number' && Number.isInteger(tenths) && tenths >= LOWEST && tenths <= HIGHEST;
 
+/** A cash price further under the card price than this is something else, or a slip. */
+const CASH_LOW = 0.7;
+
+/** The cash prices that make sense beside the card prices: for a fuel that has one, and lower. */
+export function cashBeside(cash: Prices, card: Prices): Prices {
+  const out: Prices = {};
+  for (const fuel of FUELS) {
+    const [less, more] = [cash[fuel], card[fuel]];
+    if (isPrice(less) && more !== undefined && less < more && less >= more * CASH_LOW) out[fuel] = less;
+  }
+  return out;
+}
+
 /** 2899 becomes ["2.89", "9"], for a big number with a small raised nine. */
 export function signText(tenths: number): [string, string] {
   const text = (tenths / 1000).toFixed(3);

@@ -388,11 +388,11 @@ export function App() {
     else if (results.includes('waiting')) setNotice({ text: `${navigator.onLine ? 'No answer from the price relays yet.' : 'No signal right now.'} ${many ? "They're saved and go out by themselves." : "It's saved and goes out by itself."}`, undo });
     else setNotice({ text: many ? `Shared ${places.length} stations. Thank you!` : 'Shared. Thank you!', undo });
   };
-  const post = async (station: Station, given: Prices, at?: number) => {
+  const post = async (station: Station, given: Prices, cash: Prices, at?: number) => {
     setPanel({ kind: 'station', id: station.id });
     setNow(seconds());
     setNotice({ text: 'Sharing…' });
-    sent([await board.post(station, given, at)], [station]);
+    sent([await board.post(station, given, cash, at)], [station]);
   };
   /** Shares signs that were photographed, each with the time of its own picture. */
   const shareSigns = async (ready: Snap[]) => {
@@ -401,10 +401,10 @@ export function App() {
     if (!last) return;
     setPlaceName('');
     goTo(last.station, 14);
-    if (out.length === 1 && trip.signs.length === 0) return post(last.station, last.prices, Math.floor(last.at / 1000));
+    if (out.length === 1 && trip.signs.length === 0) return post(last.station, last.prices, last.cash, Math.floor(last.at / 1000));
     if (trip.signs.length === 0) setPanel(null);
     setNotice({ text: 'Sharing…' });
-    sent(await Promise.all(out.map((o) => board.post(o.station, o.prices, Math.floor(o.at / 1000)))), out.map((o) => o.station));
+    sent(await Promise.all(out.map((o) => board.post(o.station, o.prices, o.cash, Math.floor(o.at / 1000)))), out.map((o) => o.station));
   };
 
   const pickFuel = (next: Fuel) => {
@@ -522,7 +522,7 @@ export function App() {
                 trip.remove(inList.id);
                 setPanel({ kind: 'check', sign: null });
               }}
-              onDone={(station, _, typed) => {
+              onDone={(station, _, __, typed) => {
                 trip.pick(inList.id, station);
                 trip.check(inList.id, typed);
                 if (signs.length > 1) setPanel({ kind: 'check', sign: null });
@@ -551,7 +551,7 @@ export function App() {
               onAdd={(f) => setPanel({ kind: 'post', id: open.id, fuel: f ?? fuel })}
               onCamera={() => openCamera(open.id)}
               onSaved={() => pickEarlier({ known: open })}
-              onStillRight={(current) => void post(open, current)}
+              onStillRight={({ prices, cash }) => void post(open, prices, cash)}
               onTakeBack={() => {
                 void board.takeBack(open);
                 setNotice({ text: 'Taken back.' });
@@ -567,7 +567,7 @@ export function App() {
               farAway={me !== null && miles(me, open) > FAR_FROM_STATION}
               onSaved={() => pickEarlier({ known: open })}
               onCamera={() => openCamera(open.id)}
-              onPost={(given) => void post(open, given)}
+              onPost={(given, cash) => void post(open, given, cash)}
             />
           )}
           {notice && <Toast notice={notice} onDone={() => setNotice(null)} />}

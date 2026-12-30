@@ -6,7 +6,7 @@ import type { Fix } from '../src/lib/fixes.ts';
 import type { Line } from '../src/reader/ocr.ts';
 import { Trip } from '../src/reader/trip.ts';
 import type { Snap } from '../src/reader/trip.ts';
-import { sign } from './helpers.ts';
+import { line, sign } from './helpers.ts';
 
 const MILE = 1 / 69;
 const at = (id: string, name: string, miles: number): Station => ({ id, name, lat: 40 + miles * MILE, lng: -90, street: '', town: '', state: 'IL' }) as unknown as Station;
@@ -384,4 +384,21 @@ test('one more saved picture of the same sign fills in what was missing', async 
   await rest();
   assert.equal(trip.signs.length, 1);
   assert.equal(trip.needs(trip.signs[0]), 'nothing');
+});
+
+test('a sign with cash and card prices goes out with both, and fixing one by hand keeps the other', async () => {
+  const { trip, picture, rest } = phone(() => spot(0));
+  const lines = [line('Shell', 300, 0, 60), line('CASH', 300, 60, 30), line('CREDIT', 600, 60, 30), line('Regular', 0, 120, 40), line('2.899', 300, 120, 80), line('2.999', 600, 120, 80), line('Diesel', 0, 220, 40), line('3.499', 300, 220, 80), line('3.599', 600, 220, 80)];
+  trip.add([picture(lines), picture(lines)], T);
+  await rest();
+  const [snap] = trip.signs;
+  assert.equal(trip.needs(snap), 'nothing');
+  const read = trip.digits(snap);
+  assert.deepEqual(read, { regular: '299', regularCash: '289', diesel: '359', dieselCash: '349' });
+  trip.check(snap.id, { ...read, regular: '27?' });
+  assert.equal(trip.needs(trip.signs[0]), 'digits');
+  trip.check(snap.id, { ...read, regular: '279' });
+  assert.equal(trip.needs(trip.signs[0]), 'digits', 'cash over the card price is a slip');
+  trip.check(snap.id, { ...read, regular: '309' });
+  assert.deepEqual(trip.finish([snap.id]).map((o) => [o.prices, o.cash]), [[{ regular: 3099, diesel: 3599 }, { regular: 2899, diesel: 3499 }]]);
 });

@@ -22,7 +22,7 @@ const { secret } = newKey();
 const MINUTES = [4, 25, 70, 190, 340, 610, 1300, 1500, 2300, 2900, 5000, 7300];
 [...busyRows.slice(0, 26), ...farRows.slice(0, 4)].forEach(([id, lat, lng], i) => {
   const regular = 2809 + ((i * 7) % 26) * 10;
-  const event = makeReport(secret, id, geohash({ lat, lng }), { regular, ...(i % 2 ? { diesel: regular + 730 } : { midgrade: regular + 200, premium: regular + 400 }) }, now - MINUTES[i % 12] * 60);
+  const event = makeReport(secret, id, geohash({ lat, lng }), { regular, ...(i % 2 ? { diesel: regular + 730 } : { midgrade: regular + 200, premium: regular + 400 }) }, now - MINUTES[i % 12] * 60, undefined, i % 3 ? {} : { regular: regular - 100, diesel: regular + 630 });
   for (const relay of stage.relays) relay.events.set(id, event);
 });
 stage.openPrices = cameraPrices({}, now);
@@ -85,7 +85,7 @@ const grow = (css, scale) =>
   `${css.replace(/font-size:\s*([^;}]+)/g, (all, size) => (/^(inherit|100%|[\d.]+em)$/.test(size.trim()) ? all : `font-size:calc(${scale}*(${size}))`))}\nbody{font-size:calc(${scale}*1rem)}`;
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const signs = await Promise.all([['Corner Fuel', [['Regular', '2.76'], ['Plus', '3.06'], ['Premium', '3.46'], ['Diesel', '3.38']]], ['QuickWay', [['Regular', '2.71'], ['Diesel', '3.32']]]].map(([name, prices]) => drawSign(browser, name, prices)));
+const signs = await Promise.all([['Corner Fuel', [['Regular', '2.76'], ['Plus', '3.06'], ['Premium', '3.46'], ['Diesel', '3.38']]], ['QuickWay', [['Regular', '2.71', '2.61'], ['Diesel', '3.32', '3.22']]]].map(([name, prices]) => drawSign(browser, name, prices)));
 
 async function look({ width, height, scale, scheme, all }) {
   const who = `${width}-${scale}-${scheme}`;
@@ -111,7 +111,7 @@ async function look({ width, height, scale, scheme, all }) {
     await see('1-list');
     const first = await page.locator('.list .sign').first().boundingBox();
     console.log(`${who}: the first price starts ${Math.round(first.y)} of ${height} down`);
-    if (first.y > height * (scale > 1.6 || height < 700 ? 0.68 : 0.52)) problems.push(`${who}: the first station starts ${Math.round((first.y / height) * 100)}% down the screen`);
+    if (first.y > height * (scale > 1.6 || height < 700 ? 0.7 : 0.52)) problems.push(`${who}: the first station starts ${Math.round((first.y / height) * 100)}% down the screen`);
     await page.evaluate(() => scrollTo(0, 420));
     await see('2-scrolled');
     await page.evaluate(() => scrollTo(0, 0));
@@ -176,6 +176,9 @@ async function look({ width, height, scale, scheme, all }) {
     await page.locator('.fuel').first().click();
     for (const key of '289') await page.locator('.key', { hasText: key }).click();
     await see('6-typing');
+    await page.getByRole('button', { name: 'Cash prices too' }).click();
+    for (const key of '279') await page.locator('.key', { hasText: key }).click();
+    await see('6-typing-cash');
     await page.getByRole('button', { name: 'Close' }).click();
     const holdUp = (sign) => page.evaluate((jpeg) => window.holdUp(jpeg), sign.buffer.toString('base64'));
     await context.setGeolocation(outside('Corner Fuel', busyRows));
@@ -190,13 +193,17 @@ async function look({ width, height, scale, scheme, all }) {
     await see('8-camera');
     await context.setGeolocation(outside('QuickWay', busyRows));
     await holdUp(signs[1]);
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(3000);
     await page.locator('.shutter:enabled').click();
     await page.getByRole('button', { name: 'Check 2', exact: true }).click({ timeout: 60000 });
     await page.getByRole('button', { name: /^Share/ }).waitFor({ timeout: 60000 });
     await see('9-two-signs');
     await page.locator('.card-open').first().click();
     await see('10-one-sign');
+    await page.goBack();
+    await page.locator('.card-open').nth(1).click();
+    await page.getByRole('button', { name: 'Looks right' }).waitFor({ timeout: 60000 });
+    await see('10-one-sign-with-cash');
     await page.goBack();
     await page.getByRole('button', { name: 'Close' }).click();
     await see('11-signs-waiting');

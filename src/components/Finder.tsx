@@ -33,8 +33,10 @@ const SORRY: Record<NoLens, string> = {
 
 /** One tap each. Two fingers get to anything in between. */
 const STEPS = [1, 2, 4, 8];
-/** Stays where it was put, from one sign to the next, until the page is closed. */
-let lastZoom = 1;
+/** Stays where it was put from one sign to the next, but not for the next drive. */
+const ZOOM_KEPT_MS = 3 * 60_000;
+let lastZoom = { times: 1, at: 0 };
+const zoomBefore = () => (Date.now() - lastZoom.at < ZOOM_KEPT_MS ? lastZoom.times : 1);
 
 /** The camera, filling the screen: one big button, one press for each sign. */
 export function Finder({ count, latest, again, onTake, onDone, onClose, onReady, onFail, onPhoneCamera, onEarlier }: Props) {
@@ -69,7 +71,7 @@ export function Finder({ count, latest, again, onTake, onDone, onClose, onReady,
     return now;
   };
   const zoomTo = (to: number) => {
-    lastZoom = show(to);
+    lastZoom = { times: show(to), at: Date.now() };
   };
   const apart = () => {
     const [a, b] = [...fingers.current.values()];
@@ -96,11 +98,11 @@ export function Finder({ count, latest, again, onTake, onDone, onClose, onReady,
         const opened = await Lens.open(screen);
         if (gone) return opened.close();
         lens.current = opened;
-        show(lastZoom);
+        show(zoomBefore());
         setState('ready');
         // Some phones only say what their camera can do once it has been running for a moment.
         setTimeout(() => {
-          if (lens.current === opened) show(lastZoom);
+          if (lens.current === opened) show(zoomBefore());
         }, 800);
         tell.current.onReady();
         // A dark screen would mean unlocking the phone for every sign.

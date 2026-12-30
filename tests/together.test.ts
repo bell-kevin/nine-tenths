@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readSign } from '../src/reader/signs.ts';
 import { clash, readTogether, vote } from '../src/reader/together.ts';
-import { sign } from './helpers.ts';
+import { line, sign } from './helpers.ts';
 
 const read = (name: string, rows: [string, string][]) => readSign(sign(name, rows));
 const prices = (pictures: ReturnType<typeof read>[]) => Object.fromEntries(readTogether(pictures).reading.prices.map((p) => [p.fuel, p.digits]));
@@ -69,4 +69,14 @@ test('blank pictures beside a good one: its prices stand, but the person looks',
   assert.equal(result.best, 1);
   assert.deepEqual(result.reading.prices.map((p) => p.digits), ['289', '349']);
   assert.equal(result.agreed, false);
+});
+
+const both = (card: string) => readSign([line('CASH', 300, 40, 30), line('CREDIT', 600, 40, 30), line('Regular', 0, 100, 40), line('2.899', 300, 100, 80), line(card, 600, 100, 80), line('Diesel', 0, 200, 40), line('3.499', 300, 200, 80), line('3.599', 600, 200, 80)]);
+
+test('cash prices are put together like the others, and never mixed up with them', () => {
+  const together = readTogether([both('2.9?9'), both('2.999')]).reading;
+  assert.deepEqual([together.prices, together.cash].map((all) => Object.fromEntries(all.map((p) => [p.fuel, p.digits]))), [{ regular: '299', diesel: '359' }, { regular: '289', diesel: '349' }]);
+  // A picture with a pole over the card prices sees only the cash ones, and nothing that says so.
+  const half = read('', [['Regular', '2.899'], ['Diesel', '3.499']]);
+  assert.deepEqual(prices([half, both('2.999')]), { regular: '299', diesel: '359' });
 });

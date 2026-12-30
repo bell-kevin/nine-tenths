@@ -30,7 +30,10 @@ const SMALL_CHANGE = 0.06;
 const ENOUGH_NEIGHBORS = 4;
 
 export interface Shown {
+  /** The card price, or the only one. Stations are compared by this one. */
   tenths: number;
+  /** What it is with cash, where the sign says that's less. */
+  cash?: number;
   at: number;
   /** How many separate reports agree. */
   reports: number;
@@ -44,11 +47,17 @@ export interface Shown {
 
 interface Say {
   tenths: number;
+  cash?: number;
   at: number;
 }
 
-const backersOf = (say: Say, all: Say[]) =>
-  all.filter((o) => Math.abs(o.tenths - say.tenths) <= SAME && Math.abs(o.at - say.at) <= BACKING_WINDOW).length;
+const agreeing = (say: Say, all: Say[]) => all.filter((o) => Math.abs(o.tenths - say.tenths) <= SAME && Math.abs(o.at - say.at) <= BACKING_WINDOW);
+const backersOf = (say: Say, all: Say[]) => agreeing(say, all).length;
+/** Not everyone types the cash price, so the newest report that agrees and has one will do. */
+const withCash = (say: Say, all: Say[]) => {
+  const cash = say.cash ?? agreeing(say, all).find((o) => o.cash !== undefined)?.cash;
+  return { tenths: say.tenths, at: say.at, ...(cash !== undefined && cash < say.tenths ? { cash } : {}) };
+};
 
 export const isOdd = (tenths: number, usual: number | null) =>
   usual !== null && (tenths < usual * ODD_LOW || tenths > usual * ODD_HIGH);
@@ -58,7 +67,7 @@ export function judge(reports: Report[], fuel: Fuel, usual: number | null): Show
   const says: Say[] = [];
   for (const r of reports) {
     const tenths = r.prices[fuel];
-    if (tenths != null) says.push({ tenths, at: r.at });
+    if (tenths != null) says.push({ tenths, cash: r.cash?.[fuel], at: r.at });
   }
   if (says.length === 0) return null;
   says.sort((a, b) => b.at - a.at);
@@ -69,10 +78,10 @@ export function judge(reports: Report[], fuel: Fuel, usual: number | null): Show
   if (backers < 2) {
     const settled = says.find((s) => Math.abs(s.tenths - newest.tenths) > SAME && newest.at - s.at <= SETTLED_WINDOW && backersOf(s, says) >= 2);
     if (settled && Math.abs(newest.tenths - settled.tenths) > settled.tenths * SMALL_CHANGE) {
-      return { ...settled, reports: backersOf(settled, says), odd: false, rival: newest };
+      return { ...withCash(settled, says), reports: backersOf(settled, says), odd: false, rival: { tenths: newest.tenths, at: newest.at } };
     }
   }
-  return { ...newest, reports: backers, odd, rival: null };
+  return { ...withCash(newest, says), reports: backers, odd, rival: null };
 }
 
 /** One voice per key at each station: the newest report replaces the others, and an empty one removes them. */
@@ -126,11 +135,14 @@ export function byPrice(a: Ranked, b: Ranked): number {
 }
 
 /** The prices on show, for posting them again with one tap when the sign still says the same. */
-export const pricesShown = (shown: Partial<Record<Fuel, Shown | null>>): Prices => {
-  const out: Prices = {};
+export const pricesShown = (shown: Partial<Record<Fuel, Shown | null>>): { prices: Prices; cash: Prices } => {
+  const prices: Prices = {};
+  const cash: Prices = {};
   for (const fuel of FUELS) {
     const s = shown[fuel];
-    if (s && !s.odd) out[fuel] = s.tenths;
+    if (!s || s.odd) continue;
+    prices[fuel] = s.tenths;
+    if (s.cash !== undefined) cash[fuel] = s.cash;
   }
-  return out;
+  return { prices, cash };
 };

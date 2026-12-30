@@ -14,7 +14,7 @@ interface Props {
   /** With a picture from the phone's gallery instead, or with the camera. */
   onSaved: () => void;
   onCamera: () => void;
-  onPost: (prices: Prices) => void;
+  onPost: (prices: Prices, cash: Prices) => void;
 }
 
 /** Prices typed by hand, or read from a picture of the sign. */

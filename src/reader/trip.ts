@@ -10,10 +10,11 @@ import { averageFor } from '../engine/averages.ts';
 import type { Averages } from '../engine/averages.ts';
 import { miles } from '../engine/geo.ts';
 import type { Spot } from '../engine/geo.ts';
-import { FUELS, fromDigits } from '../engine/prices.ts';
+import { FUELS } from '../engine/prices.ts';
 import type { Fuel, Prices } from '../engine/prices.ts';
 import type { Station } from '../engine/stations.ts';
 import { OLDER, isOdd } from '../engine/trust.ts';
+import { cashSlot, filled } from '../engine/typing.ts';
 import type { Typed } from '../engine/typing.ts';
 import { otherBrand, stationsFor, whichStation } from '../engine/where.ts';
 import { ROUGH } from '../lib/fixes.ts';
@@ -280,11 +281,11 @@ export class Trip {
   }
 
   /** These went out: what's needed to share them, and they leave the list. */
-  finish(ids: number[]): { station: Station; prices: Prices; at: number }[] {
+  finish(ids: number[]): { station: Station; prices: Prices; cash: Prices; at: number }[] {
     const out = ids.flatMap((id) => {
       const snap = this.find(id);
       const station = snap && this.stationOf(snap);
-      return snap && station ? [{ id, station, prices: this.prices(snap), at: snap.at }] : [];
+      return snap && station ? [{ id, station, prices: this.prices(snap), cash: this.cash(snap), at: snap.at }] : [];
     });
     // A sign that was held back because its station was taken must not get that station now.
     const late = this.signs.filter((s) => !ids.includes(s.id) && this.needs(s) === 'newer' && out.some((o) => o.station.id === this.stationOf(s)?.id));
@@ -337,20 +338,17 @@ export class Trip {
     this.snaps.some((s) => s.meant === snap.id && this.busy(s)) || snap.around === undefined || snap.shots.some((_, i) => this.toRead(snap, i));
 
   digits(snap: Snap): Partial<Typed> {
-    return snap.typed ?? Object.fromEntries((this.together(snap)?.reading.prices ?? []).map((p) => [p.fuel, p.digits]));
+    const reading = this.together(snap)?.reading;
+    return snap.typed ?? Object.fromEntries([...(reading?.prices ?? []).map((p) => [p.fuel, p.digits]), ...(reading?.cash ?? []).map((p) => [cashSlot(p.fuel), p.digits])]);
   }
 
   /** All read, and no prices in it. */
   empty = (snap: Snap) => !this.busy(snap) && Object.values(this.digits(snap)).every((d) => d === '');
 
-  prices(snap: Snap): Prices {
-    const out: Prices = {};
-    for (const [fuel, digits] of Object.entries(this.digits(snap)) as [Fuel, string][]) {
-      const tenths = fromDigits(digits);
-      if (tenths !== null) out[fuel] = tenths;
-    }
-    return out;
-  }
+  /** The card prices, or the only ones. */
+  prices = (snap: Snap): Prices => filled(this.digits(snap)).prices;
+  /** What it costs with cash, for fuels where that's less. */
+  cash = (snap: Snap): Prices => filled(this.digits(snap)).cash;
 
   guess(snap: Snap): { station: Station | null; choices: Station[] } {
     if (snap.known) return { station: snap.known, choices: [] };
@@ -378,8 +376,8 @@ export class Trip {
   needs(snap: Snap): Needs {
     if (this.old(snap)) return 'old';
     if (this.busy(snap)) return 'wait';
-    const typed = Object.values(this.digits(snap)).filter((d) => d !== '');
-    if (typed.length === 0 || typed.some((d) => fromDigits(d) === null)) return 'digits';
+    const { prices, wrong } = filled(this.digits(snap));
+    if (wrong || Object.keys(prices).length === 0) return 'digits';
     const station = this.stationOf(snap);
     if (!station) return 'station';
     if (snap.undated) return 'when';
@@ -390,7 +388,7 @@ export class Trip {
     if (this.doubt(snap)) return 'look';
     const together = this.together(snap);
     const odd = (Object.entries(this.prices(snap)) as [Fuel, number][]).some(([fuel, tenths]) => isOdd(tenths, averageFor(this.averages, fuel, station, station.state)?.tenths ?? null));
-    return !together?.agreed || together.reading.guessedFuels || odd ? 'look' : 'nothing';
+    return !together?.agreed || together.reading.guessedFuels || together.reading.twoPrices || odd ? 'look' : 'nothing';
   }
 
   /** What says that a sign isn't this station's: another chain's name on it, or a picture taken miles away. */
@@ -455,7 +453,7 @@ export class Trip {
   private wanted(snap: Snap, shot: number): boolean {
     if (snap.shots.slice(0, shot).filter((s) => s.text).length < 2 || snap.shots.length > 3) return true;
     const together = this.together(snap);
-    return !together?.agreed || together.reading.guessedFuels || together.reading.prices.length === 0 || together.reading.prices.some((p) => p.digits.includes('?'));
+    return !together?.agreed || together.reading.guessedFuels || together.reading.prices.length === 0 || [...together.reading.prices, ...together.reading.cash].some((p) => p.digits.includes('?'));
   }
 
   private async locate(snap: Snap) {

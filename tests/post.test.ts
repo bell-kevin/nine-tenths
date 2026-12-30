@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { schnorr } from '@noble/curves/secp256k1.js';
+import { sha256 } from '@noble/hashes/sha2.js';
+import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import { KEEP_SECONDS, KIND, makeReport, makeWithdrawal, newKey, readReport, zeroBits } from '../src/engine/post.ts';
 import type { RelayEvent } from '../src/engine/post.ts';
 import { NOW } from './helpers.ts';
@@ -14,6 +17,7 @@ test('a report survives the trip and says only what it should', () => {
   assert.deepEqual(readReport(JSON.parse(JSON.stringify(made)), NOW, BITS), {
     station: 'n123',
     prices: { regular: 2899, diesel: 3599 },
+    cash: {},
     at: NOW,
     key,
     id: made.id,
@@ -22,6 +26,23 @@ test('a report survives the trip and says only what it should', () => {
   assert.equal(made.kind, KIND);
   assert.deepEqual(made.tags.map((t) => t[0]), ['d', 'g', 'alt', 'expiration', 'nonce']);
   assert.equal(made.content, '{"regular":2.899,"diesel":3.599}');
+});
+
+test('a cash price goes along as a tag, which copies of the page from before it just skip', () => {
+  const both = makeReport(secret, 'n123', '9q8y', { regular: 3099, diesel: 3599 }, NOW, BITS, { regular: 2899, diesel: 3699, premium: 3299 });
+  assert.equal(both.content, '{"regular":3.099,"diesel":3.599}', 'the card prices stay where they always were');
+  assert.deepEqual(both.tags.filter((t) => t[0] === 'cash'), [['cash', 'regular', '2.899']], 'only a lower price, for a fuel that has a card price');
+  assert.deepEqual(readReport(both, NOW, BITS)?.cash, { regular: 2899 });
+  /** The same report with a tag of its own, properly signed: relays carry whatever anyone writes. */
+  const odd = (tag: string[]) => {
+    const tags = [...made.tags, tag];
+    const id = sha256(utf8ToBytes(JSON.stringify([0, key, NOW, KIND, tags, both.content])));
+    return readReport({ ...both, tags, id: bytesToHex(id), sig: bytesToHex(schnorr.sign(id, hexToBytes(secret))) }, NOW, 0);
+  };
+  for (const tag of [['cash'], ['cash', 'regular'], ['cash', 'kerosene', '2.899'], ['cash', 'regular', '-1'], ['cash', 'regular', '0.899'], ['cash', 'regular', '3.199']]) {
+    assert.deepEqual(odd(tag)?.prices, { regular: 3099, diesel: 3599 }, `${tag} leaves the rest alone`);
+    assert.deepEqual(odd(tag)?.cash, {}, `${tag} is no cash price`);
+  }
 });
 
 test('changing anything after signing makes it worthless', () => {

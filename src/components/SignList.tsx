@@ -1,5 +1,6 @@
-import { FUELS, FUEL_NAMES, plainPrice } from '../engine/prices.ts';
+import { FUELS, FUEL_NAMES } from '../engine/prices.ts';
 import { addressText } from '../engine/stations.ts';
+import { cashSlot } from '../engine/typing.ts';
 import type { Needs, Snap, Trip } from '../reader/trip.ts';
 import { CameraIcon, CloseIcon, PicturesIcon } from './Icons.tsx';
 import { Dot } from './Sign.tsx';
@@ -31,6 +32,9 @@ function noteFor(trip: Trip, sign: Snap, needs: Needs): string {
   return NOTES[needs];
 }
 
+/** A price as it was read, with ? for the digits still to fill in. */
+const priceText = (digits = '') => `$${digits[0]}.${digits.slice(1).padEnd(2, '?')}`;
+
 /** Every sign from this drive, to check at a glance and share in one go. */
 export function SignList({ trip, onOpen, onNext, onEarlier, onShare }: Props) {
   const signs = trip.signs.map((sign) => ({ sign, needs: trip.needs(sign), station: trip.stationOf(sign) }));
@@ -46,7 +50,6 @@ export function SignList({ trip, onOpen, onNext, onEarlier, onShare }: Props) {
         {signs.map(({ sign, needs, station }) => {
           const { file, text, reading } = trip.shown(sign);
           const digits = trip.digits(sign);
-          const prices = trip.prices(sign);
           const note = noteFor(trip, sign, needs);
           const name = station?.name ?? (sign.undated ? 'A sign from earlier' : `Sign from ${whenText(sign.at)}`);
           return (
@@ -65,7 +68,8 @@ export function SignList({ trip, onOpen, onNext, onEarlier, onShare }: Props) {
                   <span className="card-prices">
                     {FUELS.filter((f) => digits[f]).map((f) => (
                       <span key={f}>
-                        <span>{FUEL_NAMES[f]}</span> <strong>{prices[f] !== undefined ? plainPrice(prices[f]) : `${(digits[f] ?? '')[0]}.${(digits[f] ?? '').slice(1).padEnd(2, '?')}`}</strong>
+                        <span>{FUEL_NAMES[f]}</span> <strong>{priceText(digits[f])}</strong>
+                        {digits[cashSlot(f)] && <span>{priceText(digits[cashSlot(f)])} cash</span>}
                       </span>
                     ))}
                   </span>

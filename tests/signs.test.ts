@@ -41,11 +41,45 @@ test('regular above premium, or far from the area, is not trusted', () => {
   assert.deepEqual(digits([line('Regular', 0, 100, 40), line('2.999', 300, 100, 80)], { regular: 2900 }), { regular: '299' });
 });
 
-test('cash and card prices: the card one, and it says so', () => {
+const cash = (lines: Line[]) => Object.fromEntries(readSign(lines).cash.map((p) => [p.fuel, p.digits]));
+
+test('cash and card prices in two columns', () => {
   const sign = [line('CASH', 300, 40, 30), line('CREDIT', 600, 40, 30), line('Regular', 0, 100, 40), line('2.899', 300, 100, 80), line('2.999', 600, 100, 80), line('Diesel', 0, 200, 40), line('3.499', 300, 200, 80), line('3.599', 600, 200, 80)];
   const reading = readSign(sign);
   assert.deepEqual(Object.fromEntries(reading.prices.map((p) => [p.fuel, p.digits])), { regular: '299', diesel: '359' });
-  assert.equal(reading.cashToo, true);
+  assert.deepEqual(cash(sign), { regular: '289', diesel: '349' });
+  assert.equal(reading.twoPrices, false);
+  // One line can name both columns.
+  assert.deepEqual(cash([line('CASH     CREDIT', 330, 40, 40), ...sign.slice(2)]), { regular: '289', diesel: '349' });
+});
+
+test('the cash price over the card price, each under its own words', () => {
+  const sign = [line('Fuel Stop', 300, 0, 60), line('Regular', 420, 70, 26), line('Cash/Fuel Stop Card', 300, 105, 26), line('2.899', 330, 160, 70), line('Credit/Debit', 330, 215, 26), line('3.099', 330, 270, 70), line('Diesel', 180, 380, 30), line('4.629', 330, 380, 70)];
+  // The sign across the street, small in the back.
+  const other = [line('Corner Fuel', 1200, 700, 14), line('2.899', 1220, 740, 20), line('4.629', 1220, 770, 20)];
+  assert.deepEqual(digits([...sign, ...other]), { regular: '309', diesel: '462' });
+  assert.deepEqual(cash([...sign, ...other]), { regular: '289' });
+  assert.equal(readSign(sign).guessedFuels, false);
+});
+
+test('two prices for each fuel and no word about cash: the higher ones, and it says so', () => {
+  const sign = [line('Regular', 0, 100, 40), line('2.899', 300, 100, 80), line('2.999', 600, 100, 80), line('Diesel', 0, 200, 40), line('3.499', 300, 200, 80), line('3.599', 600, 200, 80)];
+  assert.deepEqual(digits(sign), { regular: '299', diesel: '359' });
+  assert.deepEqual(cash(sign), {});
+  assert.equal(readSign(sign).twoPrices, true);
+});
+
+test('a cash price whose card price could not be read is never taken for the card price', () => {
+  const sign = [line('CASH', 300, 40, 30), line('CREDIT', 600, 40, 30), line('Regular', 0, 100, 40), line('2.899', 300, 100, 80), line('Diesel', 0, 200, 40), line('3.499', 300, 200, 80), line('3.599', 600, 200, 80)];
+  assert.deepEqual(digits(sign), { regular: '???', diesel: '359' });
+  assert.deepEqual(cash(sign), { regular: '289', diesel: '349' });
+});
+
+test('one price on a sign that mentions cash stays the only price', () => {
+  for (const words of ['CASH', 'Cash or credit', 'Debit cards welcome', 'ATM']) {
+    const sign = [line(words, 0, 20, 30), line('Regular', 0, 100, 40), line('2.899', 300, 100, 80)];
+    assert.deepEqual([digits(sign), cash(sign)], [{ regular: '289' }, {}], words);
+  }
 });
 
 test('no names: in order, and it says the names are a guess', () => {

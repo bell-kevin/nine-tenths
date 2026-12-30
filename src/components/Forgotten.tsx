@@ -19,7 +19,7 @@ export function Forgotten({ list, now, onShare, onRemove }: { list: { station: S
           </p>
           <p>
             {FUELS.filter((f) => mine.prices[f] !== undefined)
-              .map((f) => `${FUEL_NAMES[f]} ${plainPrice(mine.prices[f] as number)}`)
+              .map((f) => `${FUEL_NAMES[f]} ${plainPrice(mine.prices[f] as number)}${mine.cash?.[f] ? ` (${plainPrice(mine.cash[f])} with cash)` : ''}`)
               .join(', ')}
             <Dot />
             {ageText(now - mine.at)}

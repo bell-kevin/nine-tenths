@@ -31,7 +31,8 @@ Another app can read and post the same reports. This page is all it needs.
 | `g` | The four-letter geohash of the station, a square roughly 12 by 18 miles, for asking by area |
 | `expiration` | Seven days after `created_at`, so relays can drop it ([NIP-40](https://github.com/nostr-protocol/nips/blob/master/40.md)) |
 | `nonce` | Proof of work, at least 17 zero bits ([NIP-13](https://github.com/nostr-protocol/nips/blob/master/13.md)) |
-| `content` | Dollars per gallon for any of `regular`, `midgrade`, `premium` and `diesel`. Nothing else is allowed, not even a comment. |
+| `content` | Dollars per gallon for any of `regular`, `midgrade`, `premium` and `diesel`. Nothing else is allowed, not even a comment. Where cash costs less, this is the price by card. |
+| `cash` | Optional, once for each fuel: `["cash", "regular", "2.699"]` is what that fuel costs with cash. It counts only for a fuel that's in `content`, and only when it's lower, by 30 percent at most. |
 
 Relays sometimes answer yes to a report and still drop it. So after sending one, ask for it by its `id`, and count it as shared only when a relay shows it back. This app does that on every connection, and sends a report again to each relay that doesn't have it.
 

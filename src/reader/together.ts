@@ -16,6 +16,7 @@ import type { SignPrice, SignReading } from './signs.ts';
 const HARDLY = 0.5;
 
 const priceOf = (reading: SignReading, fuel: Fuel) => reading.prices.find((p) => p.fuel === fuel);
+const cashOf = (reading: SignReading, fuel: Fuel) => reading.cash.find((p) => p.fuel === fuel);
 const whole = (p: SignPrice | undefined): p is SignPrice => p !== undefined && !p.digits.includes('?');
 
 /** How two pictures compare: fuels where both are sure of the whole price and it's the same, and where a digit both are sure of differs. */
@@ -87,6 +88,21 @@ export function vote(says: { digit: string; sure: number }[]): string {
   return best.sure - against >= SURE ? best.digit : '?';
 }
 
+/** One price from what several pictures say it is. */
+function voted(says: SignPrice[], from: SignPrice): SignPrice {
+  // A price that made no sense beside the others on its sign has no say, unless that's all there is.
+  const sound = says.filter((p) => p.digits !== '???' || p.sure.every((s) => s < SURE));
+  const count = sound.length > 0 ? sound : says;
+  const digits = [0, 1, 2].map((i) => vote(count.map((p) => ({ digit: p.read[i], sure: p.digits === '???' ? Math.min(p.sure[i], SURE - 0.01) : p.sure[i] })))).join('');
+  return { ...from, digits: sound.length > 0 ? digits : '???', read: digits, sure: [0, 1, 2].map((i) => (digits[i] === '?' ? 0 : 1)) };
+}
+
+/** A picture that missed the card price can take the cash price for the only one. Another picture that has both knows better. */
+function asCash(r: SignReading, all: SignReading[]): SignReading {
+  const cash = r.prices.filter((p) => whole(p) && !cashOf(r, p.fuel) && all.some((o) => o !== r && cashOf(o, p.fuel)?.digits === p.digits && priceOf(o, p.fuel)?.digits !== p.digits));
+  return cash.length === 0 ? r : { ...r, prices: r.prices.filter((p) => !cash.includes(p)), cash: FUELS.flatMap((f) => cashOf(r, f) ?? cash.find((p) => p.fuel === f) ?? []) };
+}
+
 export interface Together {
   reading: SignReading;
   /** Which picture to show beside the prices. */
@@ -129,7 +145,8 @@ function sortFuels(group: SignReading[]): { base: SignReading[]; moved: boolean 
 }
 
 /** Reads pictures of one sign as one. Any that turn out to show another sign are left out. */
-export function readTogether(readings: SignReading[]): Together {
+export function readTogether(all: SignReading[]): Together {
+  const readings = all.map((r) => asCash(r, all));
   const order = readings.map((_, i) => i).sort((a, b) => strength(readings[b]) - strength(readings[a]) || a - b);
   // The biggest set of pictures that go together, starting from each in turn.
   let used: number[] = [];
@@ -140,7 +157,7 @@ export function readTogether(readings: SignReading[]): Together {
   }
   const best = used[0] ?? 0;
   const top = readings[best];
-  const group = used.map((i) => readings[i]).filter((r) => r.prices.length > 0);
+  const group = used.map((i) => readings[i]).filter((r) => r.prices.length + r.cash.length > 0);
   const agreed = readings.length < 2 || (group.length > 1 && readings.every((r, i) => r.prices.length === 0 || used.includes(i)));
   if (group.length < 2) return { reading: top, best, used, agreed };
 
@@ -153,19 +170,19 @@ export function readTogether(readings: SignReading[]): Together {
     // One picture's guess isn't enough to add a fuel that no picture shows the name of.
     if (!priceOf(top, fuel) && (doubtful || !seen.some((r) => linked(r, top)))) return [];
     if (says.length === 0 || (says.length === 1 && seen[0].guessedFuels && base.some((r) => !r.guessedFuels))) return [];
-    // A price that made no sense beside the others on its sign has no say, unless that's all there is.
-    const sound = says.filter((p) => p.digits !== '???' || p.sure.every((s) => s < SURE));
-    const count = sound.length > 0 ? sound : says;
-    const digits = [0, 1, 2].map((i) => vote(count.map((p) => ({ digit: p.read[i], sure: p.digits === '???' ? Math.min(p.sure[i], SURE - 0.01) : p.sure[i] })))).join('');
-    const from = priceOf(top, fuel) ?? count[0];
-    return [{ ...from, digits: sound.length > 0 ? digits : '???', read: digits, sure: [0, 1, 2].map((i) => (digits[i] === '?' ? 0 : 1)) }];
+    return [voted(says, priceOf(top, fuel) ?? says[0])];
+  });
+  const cash = FUELS.flatMap((fuel) => {
+    const says = base.flatMap((r) => cashOf(r, fuel) ?? []);
+    return says.length > 0 && prices.some((p) => p.fuel === fuel) ? [voted(says, cashOf(top, fuel) ?? says[0])] : [];
   });
   return {
     reading: {
       prices: inOrder(prices),
+      cash,
       boxes: top.boxes,
       guessedFuels: moved || base.every((r) => r.guessedFuels),
-      cashToo: group.some((r) => r.cashToo),
+      twoPrices: cash.length === 0 && group.some((r) => r.twoPrices),
       words: [...new Set(group.flatMap((r) => r.words))],
       named: FUELS.filter((f) => group.some((r) => r.named.includes(f))),
     },

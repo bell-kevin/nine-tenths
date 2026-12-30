@@ -20,6 +20,8 @@ export interface Mine {
   key: string;
   cell: string;
   prices: Prices;
+  /** Missing in reports kept from before there were cash prices. */
+  cash?: Prices;
   at: number;
   /** Null until the proof of work is done. */
   event: RelayEvent | null;
@@ -95,7 +97,7 @@ export class Board {
     const list = [...(this.reports.get(station.id)?.values() ?? [])].filter((r) => r.cell === cell && r.at > now() - KEEP_SECONDS);
     const mine = this.mine[station.id];
     if (mine && !(mine.event && list.some((r) => r.id === mine.event?.id))) {
-      list.push({ station: station.id, prices: mine.prices, at: mine.at, key: mine.key, id: 'mine', cell });
+      list.push({ station: station.id, prices: mine.prices, cash: mine.cash, at: mine.at, key: mine.key, id: 'mine', cell });
     }
     return latestByKey(list);
   }
@@ -158,14 +160,14 @@ export class Board {
    * Posts prices for a station, as seen at that time (in seconds). The board shows them right away; the promise
    * says how sending went.
    */
-  async post(station: Station, prices: Prices, seen = now()): Promise<SendResult> {
+  async post(station: Station, prices: Prices, cash: Prices, seen = now()): Promise<SendResult> {
     // The same key as last time replaces this phone's earlier report instead of adding a second voice.
     this.recall();
     const before = this.mine[station.id];
     if (before && seen < before.at) return 'older';
     const { secret, key } = before ?? newKey();
     const at = Math.max(Math.min(seen, now()), (before?.at ?? 0) + 1);
-    const mine: Mine = { secret, key, cell: geohash(station), prices, at, event: null, sent: false, sure: true };
+    const mine: Mine = { secret, key, cell: geohash(station), prices, cash, at, event: null, sent: false, sure: true };
     this.keepMine(station.id, mine);
     this.wait = TRY_AGAIN_MS;
     const result = await this.send(station.id, mine);
@@ -261,7 +263,7 @@ export class Board {
     const job = ++this.jobCount;
     return new Promise((resolve) => {
       this.jobs.set(job, resolve);
-      this.ask({ type: 'make', job, secret: mine.secret, station, cell: mine.cell, prices: mine.prices, at: mine.at });
+      this.ask({ type: 'make', job, secret: mine.secret, station, cell: mine.cell, prices: mine.prices, cash: mine.cash ?? {}, at: mine.at });
     });
   }
 
