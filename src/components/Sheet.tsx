@@ -3,15 +3,11 @@ import type { ReactNode } from 'react';
 import { CloseIcon } from './Icons.tsx';
 
 /**
- * A panel that slides up over the page. Escape, a tap outside it, the X and the
- * phone's Back button all close it.
+ * A panel that slides up over the page. Escape, a tap outside it and the X all
+ * close it, and so does the phone's Back button (see useBack).
  */
 export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const close = useRef(onClose);
-  useEffect(() => {
-    close.current = onClose;
-  });
 
   useEffect(() => {
     const dialog = ref.current;
@@ -19,14 +15,7 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
     dialog.showModal();
     // Start at the top of the panel, not on its X button.
     dialog.focus();
-    history.pushState({ sheet: true }, '');
-    const back = () => close.current();
-    addEventListener('popstate', back);
-    return () => {
-      removeEventListener('popstate', back);
-      dialog.close();
-      if ((history.state as { sheet?: boolean } | null)?.sheet) history.back();
-    };
+    return () => dialog.close();
   }, []);
 
   return (

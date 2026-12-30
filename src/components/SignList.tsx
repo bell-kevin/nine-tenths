@@ -1,0 +1,88 @@
+import { FUELS, FUEL_NAMES, plainPrice } from '../engine/prices.ts';
+import { addressText } from '../engine/stations.ts';
+import type { Needs, Snap, Trip } from '../reader/trip.ts';
+import { CameraIcon, CloseIcon } from './Icons.tsx';
+import { Dot } from './Sign.tsx';
+import { SignPicture } from './SignPicture.tsx';
+
+interface Props {
+  trip: Trip;
+  onOpen: (sign: Snap) => void;
+  onNext: () => void;
+  onShare: () => void;
+}
+
+const NOTES: Record<Exclude<Needs, 'wait' | 'nothing' | 'digits'>, string> = {
+  station: 'Which station is it?',
+  twice: 'Two signs for one station',
+  look: 'Are these right?',
+};
+
+const clock = (at: number) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+function noteFor(trip: Trip, sign: Snap, needs: Needs): string {
+  if (needs === 'nothing') return '';
+  if (needs === 'wait') return sign.shots.every((s) => s.text || s.failed) ? 'Finding the station…' : 'Reading…';
+  if (needs === 'digits') return Object.values(trip.digits(sign)).some((d) => d !== '') ? 'Fill in the ?' : 'No prices read. Type them, or remove it.';
+  return NOTES[needs];
+}
+
+/** Every sign from this drive, to check at a glance and share in one go. */
+export function SignList({ trip, onOpen, onNext, onShare }: Props) {
+  const signs = trip.signs.map((sign) => ({ sign, needs: trip.needs(sign), station: trip.stationOf(sign) }));
+  const ready = signs.filter((s) => s.needs === 'nothing').length;
+  const waiting = signs.filter((s) => s.needs === 'wait').length;
+  const left = signs.length - ready - waiting;
+
+  return (
+    <div className="post">
+      <h2 className="photo-title">{signs.length} signs. Same as the pictures?</h2>
+      <ul className="cards">
+        {signs.map(({ sign, needs, station }) => {
+          const { file, text, reading } = trip.shown(sign);
+          const digits = trip.digits(sign);
+          const prices = trip.prices(sign);
+          const note = noteFor(trip, sign, needs);
+          const name = station?.name ?? `Sign at ${clock(sign.at)}`;
+          return (
+            <li key={sign.id} className={needs === 'nothing' || needs === 'wait' ? 'card' : 'card card-wants'}>
+              <button type="button" className="card-open" onClick={() => onOpen(sign)} aria-label={`${name}. ${note || 'Ready to share.'} Open to change it.`}>
+                <SignPicture file={file} text={text} reading={reading} />
+                <span className="card-words">
+                  <span className="card-name">{name}</span>
+                  {station && (
+                    <span className="row-line">
+                      {clock(sign.at)}
+                      {addressText(station) && <Dot />}
+                      {addressText(station)}
+                    </span>
+                  )}
+                  <span className="card-prices">
+                    {FUELS.filter((f) => digits[f]).map((f) => (
+                      <span key={f}>
+                        <span>{FUEL_NAMES[f]}</span> <strong>{prices[f] !== undefined ? plainPrice(prices[f]) : `${(digits[f] ?? '')[0]}.${(digits[f] ?? '').slice(1).padEnd(2, '?')}`}</strong>
+                      </span>
+                    ))}
+                  </span>
+                  {note && <span className={needs === 'wait' ? 'row-line' : 'card-note'}>{note}</span>}
+                </span>
+              </button>
+              <button type="button" className="card-remove" onClick={() => trip.remove(sign.id)} aria-label={`Remove ${name}`}>
+                <CloseIcon />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {trip.part > 0 && trip.part < 1 && <p className="small center">Getting the sign reader, just this once: {Math.round(trip.part * 100)}%</p>}
+      <button type="button" className="big wide" disabled={ready === 0} onClick={onShare}>
+        {ready === 0 ? (waiting > 0 ? 'Reading the signs…' : 'Tap a sign to finish it') : ready === signs.length ? `Share all ${ready}` : ready === 1 ? 'Share 1 station' : `Share ${ready} stations`}
+      </button>
+      {ready > 0 && left > 0 && <p className="center">{left === 1 ? 'The other one still needs a look.' : `${left} still need a look.`}</p>}
+      <button type="button" className="quiet" onClick={onNext}>
+        <CameraIcon /> Snap another sign
+      </button>
+      <p className="small center">Goes out in public: the stations, the prices and the times. Nothing about you.</p>
+    </div>
+  );
+}

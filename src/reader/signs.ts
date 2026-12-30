@@ -15,6 +15,9 @@ export interface SignPrice {
   fuel: Fuel;
   /** Three digits, with ? where the reader wasn't sure: "3?9". */
   digits: string;
+  /** The same three digits as they were read, sure or not, and how sure each one is from 0 to 1. For comparing pictures. */
+  read: string;
+  sure: number[];
   /** Where it is in the picture. */
   box: Box;
 }
@@ -29,6 +32,8 @@ export interface SignReading {
   cashToo: boolean;
   /** Everything read, for matching the station's name. */
   words: string[];
+  /** Every fuel named on it, with or without a price that could be read. */
+  named: Fuel[];
 }
 
 type Label = Fuel | 'other';
@@ -43,6 +48,8 @@ export interface Spot {
 }
 export interface Price extends Spot {
   digits: string;
+  read: string;
+  sure: number[];
   value: number;
   /** Had another digit in front, so it could be part of a bigger number. */
   stray: boolean;
@@ -61,7 +68,8 @@ interface Name extends Spot {
   box: Box;
 }
 
-const SURE = 0.75;
+/** A digit counts as read from here up. */
+export const SURE = 0.75;
 /** Digits that glowing or worn signs make look like letters. */
 const LOOKALIKE: Record<string, string> = { O: '0', o: '0', D: '0', Q: '0', I: '1', l: '1', i: '1', Z: '2', z: '2', S: '5', s: '5', G: '6', b: '6', T: '7', B: '8' };
 
@@ -170,6 +178,8 @@ export function pricesIn(line: Line, low: number, high: number, tilt = 0): Price
     found.push({
       ...spotOf(box, tilt, from, to),
       digits: places.map((i) => (trusted && sure[i] >= SURE ? text[i] : '?')).join(''),
+      read: places.map((i) => text[i]).join(''),
+      sure: places.map((i) => (trusted ? sure[i] : 0)),
       value,
       stray,
       shaped: end > places[2] + 1 || text.slice(places[0], places[1]).includes('.'),
@@ -439,7 +449,7 @@ export function readSign(lines: Line[], usual: Usual = {}): SignReading {
     if (pairs.has(price)) continue;
     const close = named.filter((p) => Math.abs(p.value - price.value) <= 1500);
     const inRow = close.filter((p) => overlap(p.top, p.bottom, price.top, price.bottom) > 0.6);
-    const inColumn = cashWords ? close.filter((p) => overlap(p.left, p.right, price.left, price.right) > 0.6) : [];
+    const inColumn = cashWords && prices.length === named.length * 2 ? close.filter((p) => overlap(p.left, p.right, price.left, price.right) > 0.6) : [];
     const away = (p: Price) => Math.hypot(p.left - price.left, p.top - price.top);
     const partner = (inRow.length > 0 ? inRow : inColumn).sort((x, y) => away(x) - away(y))[0];
     const name = partner && pairs.get(partner);
@@ -447,6 +457,8 @@ export function readSign(lines: Line[], usual: Usual = {}): SignReading {
   }
 
   const byFuel = new Map<Fuel, Price>();
+  /** Prices whose name can't be right. */
+  const odd: Price[] = [];
   const labels = new Set([...pairs.values()].map((n) => n.label));
   for (const [price, { label }] of pairs) {
     if (label === 'other') continue;
@@ -457,12 +469,17 @@ export function readSign(lines: Line[], usual: Usual = {}): SignReading {
       // "Unleaded Plus, Performance Plus, High Performance": the first is that brand's regular. The same goes for "Regular, Premium, Super".
       const lower = label === 'midgrade' ? 'regular' : label === 'premium' ? 'midgrade' : null;
       if (!cashWords && lower && !labels.has(lower)) byFuel.set(lower, less);
-      else cashToo = true;
+      else if (!cashWords && label === 'regular' && overlap(price.top, price.bottom, before.top, before.bottom) < 0.3) {
+        // Half a name, such as the "Unleaded" of "Mid-grade Unleaded", isn't a second regular.
+        byFuel.set(label, less);
+        odd.push(more);
+        continue;
+      } else cashToo = true;
       byFuel.set(label, more);
     }
   }
 
-  const loose = prices.filter((p) => !pairs.has(p) && !p.stray && ![...byFuel.values()].some((q) => q.value === p.value));
+  const loose = prices.filter((p) => (!pairs.has(p) || odd.includes(p)) && !p.stray && ![...byFuel.values()].some((q) => q.value === p.value));
   const plus = [...pairs].find(([, name]) => name.either);
   let guesses: [Fuel, Price][] = [];
   if (byFuel.size === 0) {
@@ -471,19 +488,26 @@ export function readSign(lines: Line[], usual: Usual = {}): SignReading {
   } else if (!byFuel.has('regular') && loose.length === 0 && plus && !labels.has('regular')) {
     byFuel.set('regular', plus[0]);
     byFuel.delete('midgrade');
+  } else if (!byFuel.has('regular') && loose.length === 1 && plus && byFuel.has('premium') && loose[0].value > plus[0].value && loose[0].value < (byFuel.get('premium') as Price).value) {
+    // The same brand with one name missing.
+    byFuel.set('regular', plus[0]);
+    guesses = [['midgrade', loose[0]]];
   } else guesses = whatIsLeft(loose, byFuel);
   for (const [fuel, price] of guesses) byFuel.set(fuel, price);
-  const guessedFuels = guesses.length > 0;
+  // A price left without a fuel means a name went missing, and then its neighbors' names may have moved over.
+  const spare = loose.some((p) => ![...byFuel.values()].includes(p) && p.shaped);
+  const guessedFuels = guesses.length > 0 || (spare && byFuel.size > 0);
 
   return {
     prices: FUELS.flatMap((fuel) => {
       const p = byFuel.get(fuel);
-      return p ? [{ fuel, digits: doubted(fuel, p, byFuel, usual), box: p.box }] : [];
+      return p ? [{ fuel, digits: doubted(fuel, p, byFuel, usual), read: p.read, sure: p.sure, box: p.box }] : [];
     }),
     boxes: [...byFuel.values()].flatMap((p) => [p.box, ...(pairs.has(p) ? [(pairs.get(p) as Name).box] : [])]),
     guessedFuels,
     cashToo,
     words: lines.map((l) => l.text).filter((t) => /[A-Za-z0-9]{2}/.test(t)),
+    named: FUELS.filter((fuel) => lines.some((l) => nameOf(l.text) === fuel)),
   };
 }
 

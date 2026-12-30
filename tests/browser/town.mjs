@@ -68,3 +68,37 @@ export function cameraPrices(byName, at) {
   }
   return { v: 1, made: at, sources: { roads: { kind: 'camera', name: 'Springfield Road Department', link: 'https://example.gov/cameras' } }, stations };
 }
+
+/**
+ * A stand-in for the camera on the back of a phone: whatever picture the test holds up in front of it, as live video.
+ * Holding up null is a phone whose owner doesn't let the site use the camera.
+ */
+export function fakeCamera() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1200;
+  canvas.height = 1600;
+  let held = null;
+  let asked = 0;
+  const draw = () => {
+    const pen = canvas.getContext('2d');
+    // A hand is never quite still.
+    const shake = () => (Math.random() - 0.5) * 6;
+    pen.fillStyle = '#8fb7dc';
+    pen.fillRect(0, 0, canvas.width, canvas.height);
+    if (held) pen.drawImage(held, shake(), shake(), canvas.width, canvas.height);
+  };
+  setInterval(draw, 60);
+  window.holdUp = async (jpeg) => {
+    held = jpeg && (await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${jpeg}`)).blob()));
+    draw();
+  };
+  window.cameraAsked = () => asked;
+  Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+    configurable: true,
+    value: async () => {
+      asked++;
+      if (!held) throw new DOMException('no', 'NotAllowedError');
+      return canvas.captureStream(15);
+    },
+  });
+}
