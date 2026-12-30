@@ -13,6 +13,10 @@ export interface Station extends Spot {
   e85: boolean;
   members: boolean;
   hours: string;
+  /** Who says so, when people here added this station or gave it its name. */
+  by?: 'me' | 'people';
+  /** What the map calls it, when people here say its sign says something else. */
+  was?: string;
 }
 
 export type StationRow = [id: string, lat: number, lng: number, name?: string, street?: string, town?: string, state?: string, flags?: number, hours?: string];

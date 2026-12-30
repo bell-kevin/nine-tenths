@@ -37,6 +37,9 @@ export function AboutSheet({ relays, onShare }: { relays: { open: number; total:
       <p>
         Yes, so every price shows its age and how many reports agree. A lone price that’s far from normal can’t be the cheapest until a second report backs it up. That stops slips and pranks, not someone determined. If a price is wrong, share the right one: the newest report counts.
       </p>
+      <p>
+        It’s the same with stations. One that you add or rename changes on your phone right away, and for everyone else once a second person agrees.
+      </p>
 
       <h3>Where it all comes from</h3>
       <p>

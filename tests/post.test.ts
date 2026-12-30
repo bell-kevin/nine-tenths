@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { schnorr } from '@noble/curves/secp256k1.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
-import { KEEP_SECONDS, KIND, makeReport, makeWithdrawal, newKey, readReport, zeroBits } from '../src/engine/post.ts';
+import { geohash } from '../src/engine/geo.ts';
+import { KEEP_SECONDS, KIND, makeChange, makeReport, makeWithdrawal, newKey, readChange, readReport, zeroBits } from '../src/engine/post.ts';
 import type { RelayEvent } from '../src/engine/post.ts';
 import { NOW } from './helpers.ts';
 
@@ -95,4 +96,37 @@ test('taking a report back leaves an empty one and a delete note, both signed by
 
 test('two keys are never the same', () => {
   assert.notEqual(newKey().secret, newKey().secret);
+});
+
+const NEW = 'n80000000000001';
+const SPOT = { lat: 37.77493, lng: -122.41942 };
+const CELL = geohash(SPOT);
+
+test('a note about a station survives the trip, and is no price report', () => {
+  const added = makeChange(secret, NEW, CELL, { name: 'Chevron', spot: SPOT }, NOW, BITS);
+  assert.deepEqual(readChange(added, NOW, BITS), { station: NEW, name: 'Chevron', spot: SPOT, at: NOW, key, id: added.id, cell: CELL });
+  assert.equal(readReport(added, NOW, BITS), null, 'copies of the page from before there were any skip it');
+  assert.equal(readChange(made, NOW, BITS), null);
+  const renamed = makeChange(secret, 'n123', '9q8y', { name: 'Sinclair', spot: null }, NOW, BITS);
+  assert.equal(readChange(renamed, NOW + 300 * 24 * 3600, BITS)?.name, 'Sinclair', 'it lasts longer than a price');
+  assert.equal(readChange(renamed, NOW + 366 * 24 * 3600, BITS), null);
+  assert.equal(readChange(makeChange(secret, 'n123', '9q8y', { name: '', spot: null }, NOW, BITS), NOW, BITS)?.name, '');
+});
+
+test('a note about a station with anything odd in it is ignored', () => {
+  const odd = (station: string, name: string, spot: typeof SPOT | null, cell = CELL) => readChange(makeChange(secret, station, cell, { name, spot }, NOW, BITS), NOW, BITS);
+  assert.equal(odd('n123', 'visit www.example.com', null), null);
+  assert.equal(odd('n123', ' Shell', null), null, 'written another way than it can be shown');
+  assert.equal(odd('n123', 'Shell', SPOT), null, 'moving a station that is on the map');
+  assert.equal(odd(NEW, 'Shell', null), null, 'a new station without a place');
+  assert.equal(odd(NEW, 'Shell', SPOT, 'dr5r'), null, 'a place in another square');
+  assert.equal(odd('x123', 'Shell', null), null);
+  assert.equal(readChange(makeChange(secret, 'n123', CELL, { name: 'Shell', spot: null }, NOW, 1), NOW, 30), null, 'too little work');
+});
+
+test('taking a note about a station back leaves its prices alone', () => {
+  const [empty, gone] = makeWithdrawal(secret, NEW, CELL, 'a'.repeat(64), NOW, true);
+  assert.equal(readChange(empty, NOW, BITS)?.name, null);
+  assert.equal(readReport(empty, NOW, BITS), null);
+  assert.ok(gone.tags.some((t) => t[0] === 'a' && t[1] === `${KIND}:${key}:about:${NEW}`));
 });

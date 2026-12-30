@@ -40,6 +40,35 @@ To read an area, ask a relay for `{"kinds":[34871],"#g":["9q8y"],"since":<a week
 
 To take a report back, post an empty one (`{}`) with the same key and station, then a [NIP-09](https://github.com/nostr-protocol/nips/blob/master/09.md) delete note.
 
+## A note about a station
+
+A station that's missing from the map, or whose sign says something else now, gets a note of its own. It has the same `kind` and proof of work as a report, and differs in three tags and what's inside:
+
+```json
+{
+  "tags": [
+    ["d", "about:n123456789"],
+    ["g", "9q8y"],
+    ["t", "station"],
+    ["alt", "About a gas station"],
+    ["expiration", "1831536000"],
+    ["nonce", "9127", "17"]
+  ],
+  "content": "{\"name\":\"Shell\"}"
+}
+```
+
+- **Another name:** `{"name":"Shell"}`, for a station that's on the map.
+- **A missing station:** `{"name":"Shell","lat":39.78021,"lng":-89.65012}`. Its id is `n8` and 13 digits made up on the phone, from a range OpenStreetMap won't get to. Prices for it are ordinary reports with that id.
+- **No:** `{"name":""}` says that the map is right as it is, or that an added station isn't there.
+- **Never mind:** `{}`, as for a report.
+
+A note counts for a year. Ask for them with `{"kinds":[34871],"#t":["station"],"#g":["9q8y"]}`.
+
+**One person can't change the map for everyone.** Whoever writes a note sees it on their own phone right away. For everybody else it counts once two keys say the same, with names compared by their letters and digits and places at most 0.08 miles apart, and more say so than say no. On a tie, what was there first stays. Until then the app asks people nearby whether it's right. It never shows them a name that fewer than five stations in the country have: it asks what the sign says instead, so a note can't be used to put words in front of strangers.
+
+As with prices, someone determined can make two keys. Two people who say no undo it.
+
 ## What it gives away
 
 - **In the report:** the station, the prices and the time. Each station gets its own key, made up on the phone, reused only to correct that report and dropped after a week. So one person's reports can't be strung together into a trail.

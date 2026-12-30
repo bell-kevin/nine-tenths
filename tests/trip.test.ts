@@ -402,3 +402,15 @@ test('a sign with cash and card prices goes out with both, and fixing one by han
   trip.check(snap.id, { ...read, regular: '309' });
   assert.deepEqual(trip.finish([snap.id]).map((o) => [o.prices, o.cash]), [[{ regular: 3099, diesel: 3599 }, { regular: 2899, diesel: 3499 }]]);
 });
+
+test('a sign with another brand than its station: saying that is its name now settles it', async () => {
+  const { trip, picture, rest } = phone(() => spot(0));
+  trip.add([picture(CHEVRON())], T, { known: TOWN[0] });
+  await rest();
+  const [snap] = trip.signs;
+  assert.deepEqual(trip.doubt(snap), { brand: 'Chevron' });
+  trip.renamed({ ...TOWN[0], name: 'Chevron' });
+  assert.equal(trip.doubt(snap), null);
+  assert.equal(trip.stationOf(snap)?.name, 'Chevron');
+  assert.equal(trip.needs(snap), 'nothing');
+});

@@ -18,6 +18,7 @@ The prices in these pictures are made up for testing.
 1. **Say where you are.** Use your location, or type a town or ZIP code.
 2. **Pick your fuel.** The list runs from the cheapest up, and every price shows how old it is. **Full map** gives the map the whole screen, and pulling the list down does the same. Zoom out as far as the whole country to see every price there is. A price with **+5** on it has five more under it, and a tap goes closer.
 3. **Share what you see.** Tap the camera button at the top and tap once for each sign you pass. The site works out each station from where you were, reads the prices, and shows them next to the picture. Check them, and one tap shares them all, right away or once you're home: signs wait on the phone for three days. **Upload pictures** does the same with pictures you already took, and a station's own page has **Upload the sign**. A price always goes out with the time of its own picture. It's for a passenger, or once you're parked. You can also tap a station and type the three big digits yourself. If cash costs less there, the **Cash** key adds that price too; stations are sorted by what you pay with a card. If a price is already right, tap **Still right**.
+4. **Fix the map.** A station missing? Tap **Add it** under the list, put the pin on it and say what its sign says. Another name on the sign? **Wrong name?** is on every station's page. You see your fix right away, and everyone else does once a second person agrees.
 
 The camera is for a passenger, or for once you're parked. Please don't use it while driving.
 
@@ -62,7 +63,7 @@ Most of those photos also helped to build it, so expect a little less from a sig
 | Text models | [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) PP-OCRv6 small, Apache License 2.0 | |
 | The map | [OpenFreeMap](https://openfreemap.org), from OpenStreetMap | |
 
-No keys, accounts or paid services are involved. A workflow in this repository fetches the data and commits it to [`public/data`](public/data). The list holds about 106,000 stations, roughly three in four of those in the country. If one is missing or closed, anyone can [fix it on OpenStreetMap](https://www.openstreetmap.org/fixthemap), and it shows up here within a month or so.
+No keys, accounts or paid services are involved. A workflow in this repository fetches the data and commits it to [`public/data`](public/data). The list holds about 106,000 stations, roughly three in four of those in the country. Anyone can add a missing one or fix a name right in the app. One that's closed or in the wrong place can be [fixed on OpenStreetMap](https://www.openstreetmap.org/fixthemap), and that shows up here within a month or so.
 
 ## Offline
 
@@ -85,7 +86,7 @@ Every push to `main` runs the tests and the build, then publishes the site to Gi
 
 ### How the code is laid out
 
-- `src/engine`: the rules, with no browser code. `post.ts` makes and checks a report, `trust.ts` decides which price to show, `where.ts` works out which station a picture is of, `averages.ts` picks the average for a spot, and `search.ts` finds towns.
+- `src/engine`: the rules, with no browser code. `post.ts` makes and checks a report, `trust.ts` decides which price to show, `changes.ts` when a station someone added or renamed counts, `where.ts` works out which station a picture is of, `averages.ts` picks the average for a spot, and `search.ts` finds towns.
 - `src/net`: `relays.ts` talks to the relays, `worker.ts` does the slow arithmetic off the page, `board.ts` keeps what's been heard, `data.ts` loads the open data, and `open.ts` the road cameras' prices.
 - `src/reader`: reads a sign from a picture. `ocr.ts` finds and reads text, `signs.ts` works out what it means, `together.ts` compares several pictures of one sign, `trip.ts` keeps the signs of one drive, and `worker.ts` runs it all off the page.
 - `src/components`: one file per part of the screen.

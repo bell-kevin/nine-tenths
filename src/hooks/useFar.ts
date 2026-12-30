@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { withChanges } from '../engine/changes.ts';
 import { cellBox, inBox, tileBox, tilesIn, touch } from '../engine/geo.ts';
 import type { Box } from '../engine/geo.ts';
 import type { OpenPrices } from '../engine/open.ts';
@@ -60,6 +61,7 @@ export function useFar(box: Box | null, board: Board, version: number, open: Ope
     };
   }, [key]);
 
-  const list = useMemo(() => (box ? found.list.filter((s) => ids.has(s.id) && inBox(s, box)) : []), [box, found, ids]);
+  const words = board.words();
+  const list = useMemo(() => (box ? withChanges(found.list, words).filter((s) => ids.has(s.id) && inBox(s, box)) : []), [box, found, words, ids]);
   return { list, loading: far && key !== '' && found.key !== key };
 }

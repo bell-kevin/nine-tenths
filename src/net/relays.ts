@@ -6,7 +6,7 @@
  * to show its reports again, on every connection, and whoever doesn't have one
  * gets it once more. Only a report that was shown back counts as shared.
  */
-import { KEEP_SECONDS, KIND } from '../engine/post.ts';
+import { ABOUT, KEEP_SECONDS, KIND } from '../engine/post.ts';
 import type { RelayEvent } from '../engine/post.ts';
 
 export type RelayState = 'idle' | 'connecting' | 'open' | 'closed';
@@ -251,7 +251,8 @@ export class Relays {
     if (this.cells.length === 0) return;
     const since = Math.floor(Date.now() / 1000) - KEEP_SECONDS;
     const where = this.cells[0] === EVERYWHERE[0] ? {} : { '#g': this.cells };
-    relay.socket?.send(JSON.stringify(['REQ', 'prices', { kinds: [KIND], ...where, since, limit: MOST_EVENTS }]));
+    // What people say about the stations themselves lasts longer than a price, so it's a question of its own.
+    relay.socket?.send(JSON.stringify(['REQ', 'prices', { kinds: [KIND], ...where, since, limit: MOST_EVENTS }, { kinds: [KIND], '#t': [ABOUT], ...where, limit: MOST_EVENTS }]));
   }
 
   private hear(relay: Relay, data: unknown) {

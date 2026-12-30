@@ -4,6 +4,7 @@ import { FUELS, FUEL_NAMES, againstAverage, ageText, centsFrom, plainPrice } fro
 import type { Fuel, Prices } from '../engine/prices.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import { sourceText } from '../engine/open.ts';
+import { isAdded, nameKey } from '../engine/changes.ts';
 import { addressText, hoursText } from '../engine/stations.ts';
 import type { Station } from '../engine/stations.ts';
 import { OLDER, pricesShown } from '../engine/trust.ts';
@@ -26,11 +27,18 @@ interface Props {
   onCamera: () => void;
   /** A picture of this sign from the phone's gallery. */
   onSaved: () => void;
+  /** One other person says it has this name now, and it takes a second one. "known" is false for a name no other station has. */
+  ask: { name: string; known: boolean } | null;
+  /** What this phone says about the station's name, or that it's there: whether others go by it too, and whether it got out. */
+  word: { agreed: boolean; isOut: boolean } | null;
+  onRename: () => void;
+  onAgree: (yes: boolean) => void;
+  onUnsay: () => void;
   onStillRight: (current: { prices: Prices; cash: Prices }) => void;
   onTakeBack: () => void;
 }
 
-export function StationSheet({ station, distance, shown, averages, mine, isOut, now, onAdd, onCamera, onSaved, onStillRight, onTakeBack }: Props) {
+export function StationSheet({ station, distance, shown, averages, mine, isOut, now, onAdd, onCamera, onSaved, ask, word, onRename, onAgree, onUnsay, onStillRight, onTakeBack }: Props) {
   const facts = [hoursText(station), station.diesel && 'Diesel', station.e85 && 'E85', station.members && 'Members only'].filter((fact) => typeof fact === 'string' && fact !== '') as string[];
   const prices = FUELS.flatMap((fuel) => (shown[fuel] ? [shown[fuel]] : []));
   const source = prices.find((p) => p.open)?.open;
@@ -59,6 +67,27 @@ export function StationSheet({ station, distance, shown, averages, mine, isOut, 
           </p>
         )}
       </header>
+      {ask && (
+        <section className="hint forgotten" aria-label="What does the sign say?">
+          <p>
+            {ask.known ? (
+              <>
+                Someone says the sign says <strong>{ask.name}</strong> now. Does it?
+              </>
+            ) : (
+              'Someone says this station has another name now. What does the sign say?'
+            )}
+          </p>
+          <div className="forgotten-choice">
+            <button type="button" className="big second" onClick={() => (ask.known ? onAgree(true) : onRename())}>
+              {ask.known ? 'Yes' : 'Type it'}
+            </button>
+            <button type="button" className="big second" onClick={() => onAgree(false)}>
+              {ask.known ? 'No' : `Still ${station.name}`}
+            </button>
+          </div>
+        </section>
+      )}
 
       <ul className="fuels">
         {/* The ones with a price first, so the empty ones can be small. */}
@@ -142,11 +171,37 @@ export function StationSheet({ station, distance, shown, averages, mine, isOut, 
           </button>
         </p>
       )}
+      {station.by && (
+        <p className="small">
+          {station.was ? `The map calls it ${station.was}. ` : ''}
+          {station.by === 'people' ? (station.was ? 'People here say its sign says something else now.' : 'People here added this station.') : station.was ? 'You gave it its new name.' : 'You added this station.'}{' '}
+          {word && (word.agreed ? 'Others say so too, so everyone sees it.' : word.isOut ? 'Others see it once a second person agrees.' : 'That’s still on its way to the others. Keep this page open and it keeps trying.')}{' '}
+          {word ? (
+            <button type="button" className="link" onClick={onUnsay}>
+              {station.was ? 'Undo it' : 'Take it off'}
+            </button>
+          ) : (
+            !station.was && (
+              <button type="button" className="link" onClick={() => onAgree(false)}>
+                Not there?
+              </button>
+            )
+          )}
+        </p>
+      )}
       <p className="small">
-        Closed, or in the wrong place?{' '}
-        <a href={osmPage(station)} target="_blank" rel="noreferrer">
-          Fix it on OpenStreetMap
-        </a>
+        <button type="button" className="link" onClick={onRename}>
+          {nameKey(station.name) === 'gasstation' ? 'Add its name' : 'Wrong name?'}
+        </button>
+        {!isAdded(station.id) && (
+          <>
+            {' '}
+            <Dot /> Closed, or in the wrong place?{' '}
+            <a href={osmPage(station)} target="_blank" rel="noreferrer">
+              Fix it on OpenStreetMap
+            </a>
+          </>
+        )}
       </p>
     </>
   );

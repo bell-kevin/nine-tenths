@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { averageFor } from '../engine/averages.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import { miles, milesText } from '../engine/geo.ts';
+import type { Spot } from '../engine/geo.ts';
 import { FUELS } from '../engine/prices.ts';
 import type { Fuel, Prices } from '../engine/prices.ts';
 import { addressText } from '../engine/stations.ts';
@@ -26,6 +27,9 @@ interface Props {
   onNext: () => void;
   /** Pictures from the phone's gallery. */
   onEarlier: () => void;
+  /** The map doesn't have the station, or has it under another name. */
+  onMissing: (spot: Spot) => void;
+  onRename: (station: Station, name: string) => void;
   onRemove: () => void;
   /** The prices are right. With one sign they go out now; with more, back to the list. */
   onDone: (station: Station, prices: Prices, cash: Prices, typed: Typed) => void;
@@ -38,7 +42,7 @@ const FAILED: Record<Why, string> = {
 };
 
 /** One sign: its picture, the prices read from it, and the station it belongs to. */
-export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onRemove, onDone }: Props) {
+export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onMissing, onRename, onRemove, onDone }: Props) {
   const [choosing, setChoosing] = useState(false);
   const { file, text, reading } = trip.shown(sign);
 
@@ -146,7 +150,7 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onRemo
           {sign.earlier && !sign.undated && <p className="facts">Taken {whenText(sign.at)}</p>}
         </header>
       ) : (
-        <StationPicker trip={trip} sign={sign} onPicked={() => setChoosing(false)} />
+        <StationPicker trip={trip} sign={sign} onPicked={() => setChoosing(false)} onMissing={onMissing} />
       )}
       {twice && <p className="hint over">Another sign here already has this station, with different prices. Pick another station, or remove one of them.</p>}
 
@@ -156,6 +160,15 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onRemo
           <button type="button" className="link" onClick={() => setChoosing(true)}>
             Pick another station
           </button>
+          {'brand' in doubt && (
+            <>
+              {' '}
+              <Dot />{' '}
+              <button type="button" className="link" onClick={() => onRename(station, doubt.brand)}>
+                It’s {doubt.brand} now
+              </button>
+            </>
+          )}
         </p>
       )}
       {needs === 'newer' && <p className="hint">Another picture here shows this station later on, so only that one goes out.</p>}

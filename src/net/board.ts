@@ -2,7 +2,10 @@
  * The price board: every report heard so far, plus the ones made on this phone.
  * The rest of the app reads it and is told when something changes.
  */
+import { KEEP_CHANGE_SECONDS } from '../engine/changes.ts';
+import type { Change, Said, Word } from '../engine/changes.ts';
 import { geohash } from '../engine/geo.ts';
+import type { Spot } from '../engine/geo.ts';
 import { KEEP_SECONDS, makeWithdrawal, newKey } from '../engine/post.ts';
 import type { RelayEvent, Report } from '../engine/post.ts';
 import type { Prices } from '../engine/prices.ts';
@@ -13,7 +16,7 @@ import { Relays } from './relays.ts';
 import type { Socket } from './relays.ts';
 import type { Answer, Ask } from './worker.ts';
 
-/** A report made on this phone. The key stays here, so it can be fixed or taken back. */
+/** A report made on this phone. The key stays here, so it can be fixed or taken back. "said" is there when it's about the station itself. */
 export interface Mine {
   secret: string;
   /** The public half, which goes out with the report. */
@@ -32,7 +35,14 @@ export interface Mine {
    * long given up on it, so it's only sent when they say so again.
    */
   sure?: boolean;
+  /** Prices are empty then. */
+  said?: Said;
 }
+
+/** Where this phone keeps what it said about a station, apart from its prices there. */
+const about = (station: string) => `about:${station}`;
+const stationOf = (slot: string) => slot.replace(/^about:/, '');
+const keepFor = (m: Mine) => (m.said ? KEEP_CHANGE_SECONDS : KEEP_SECONDS);
 
 const same = (a: Mine | undefined, b: Mine) => a?.key === b.key && a.at === b.at;
 
@@ -50,10 +60,14 @@ const MOST_WAIT_MS = 10 * 60_000;
 export class Board {
   /** By station, then by event id. */
   private reports = new Map<string, Map<string, Report>>();
+  /** What others say about the stations themselves: by station, then by key. */
+  private changes = new Map<string, Map<string, Change>>();
   private seen = new Set<string>();
   private queue: unknown[] = [];
   private queueTimer: ReturnType<typeof setTimeout> | undefined;
   private worker: Worker;
+  /** Keys whose say about a station was taken back, and when. A relay can still have the older note. */
+  private gone = new Map<string, number>();
   private jobs = new Map<number, (event: RelayEvent) => void>();
   private jobCount = 0;
   private listeners = new Set<() => void>();
@@ -106,8 +120,37 @@ export class Board {
   reported(): { station: string; cell: string }[] {
     const oldest = now() - KEEP_SECONDS;
     const heard = [...this.reports.values()].flatMap((list) => [...list.values()].filter((r) => r.at > oldest).map(({ station, cell }) => ({ station, cell })));
-    return [...heard, ...Object.entries(this.mine).map(([station, { cell }]) => ({ station, cell }))];
+    return [...heard, ...Object.entries(this.mine).flatMap(([station, { cell, said }]) => (said ? [] : [{ station, cell }]))];
   }
+
+  /** What people say about the stations themselves, this phone's owner included. The same list until something changes. */
+  words(): Word[] {
+    if (this.said.version !== this.version) {
+      const oldest = now() - KEEP_CHANGE_SECONDS;
+      const mine = Object.entries(this.mine).flatMap(([slot, m]) => (m.said ? [[stationOf(slot), m] as const] : []));
+      const stations = new Set([...this.changes.keys(), ...mine.map(([station]) => station)]);
+      const own = new Map(mine);
+      const list = [...stations].map((station): Word => ({ station, mine: own.get(station)?.said ?? null, others: [...(this.changes.get(station)?.values() ?? [])].filter((c) => c.at > oldest && c.key !== own.get(station)?.key) }));
+      const text = JSON.stringify(list);
+      this.said = { version: this.version, text, list: text === this.said.text ? this.said.list : list };
+    }
+    return this.said.list;
+  }
+  private said: { version: number; text: string; list: Word[] } = { version: -1, text: '[]', list: [] };
+
+  /** What this phone said about a station itself. */
+  myWord = (station: string): Mine | null => this.mine[about(station)] ?? null;
+
+  /** Says something about a station itself: what its sign says, or that it's there and the map doesn't have it. */
+  async say(station: string, at: Spot, said: Said): Promise<SendResult> {
+    this.recall();
+    const before = this.mine[about(station)];
+    const { secret, key } = before ?? newKey();
+    return this.sendNew(about(station), { secret, key, cell: geohash(at), prices: {}, said, at: Math.max(now(), (before?.at ?? 0) + 1), event: null, sent: false, sure: true });
+  }
+
+  /** Takes it back, so the map counts again. */
+  unsay = (station: string) => this.takeBackFrom(about(station));
 
   myReport = (station: string): Mine | null => this.mine[station] ?? null;
 
@@ -115,7 +158,10 @@ export class Board {
   isOut = (mine: Mine): boolean => mine.event !== null && (this.relays.has(mine.event.id) ?? mine.sent);
 
   /** How many of this phone's reports nobody else can see yet, though they've had time to get out. */
-  stuck = () => Object.values(this.mine).filter((m) => m.sure && m.at < now() - STUCK_SECONDS && !this.isOut(m)).length;
+  stuck(): { prices: number; stations: number } {
+    const late = Object.values(this.mine).filter((m) => m.sure && m.at < now() - STUCK_SECONDS && !this.isOut(m));
+    return { prices: late.filter((m) => !m.said).length, stations: late.filter((m) => m.said).length };
+  }
 
   /** Reports that never got out and need the person's word before they do, by station. */
   forgotten = (): { station: string; mine: Mine }[] =>
@@ -147,8 +193,8 @@ export class Board {
   /** What's kept on the phone counts, because another tab may have added to it since. */
   private recall() {
     if (!this.saved) return;
-    this.mine = Object.fromEntries(Object.entries(read('mine', this.mine)).filter(([, m]) => m.at > now() - KEEP_SECONDS));
-    this.owed = read('owed', this.owed).filter((e) => e.created_at > now() - KEEP_SECONDS);
+    this.mine = Object.fromEntries(Object.entries(read('mine', this.mine)).filter(([, m]) => m.at > now() - keepFor(m)));
+    this.owed = read('owed', this.owed).filter((e) => e.created_at > now() - KEEP_CHANGE_SECONDS);
   }
 
   private save() {
@@ -167,22 +213,30 @@ export class Board {
     if (before && seen < before.at) return 'older';
     const { secret, key } = before ?? newKey();
     const at = Math.max(Math.min(seen, now()), (before?.at ?? 0) + 1);
-    const mine: Mine = { secret, key, cell: geohash(station), prices, cash, at, event: null, sent: false, sure: true };
-    this.keepMine(station.id, mine);
+    return this.sendNew(station.id, { secret, key, cell: geohash(station), prices, cash, at, event: null, sent: false, sure: true });
+  }
+
+  private async sendNew(slot: string, mine: Mine): Promise<SendResult> {
+    this.keepMine(slot, mine);
     this.wait = TRY_AGAIN_MS;
-    const result = await this.send(station.id, mine);
+    const result = await this.send(slot, mine);
     this.tryLater();
     return result;
   }
 
   /** Takes this phone's report back everywhere it can. */
-  async takeBack(station: Station) {
+  takeBack = (station: Station) => this.takeBackFrom(station.id);
+
+  private async takeBackFrom(slot: string) {
     this.recall();
-    const mine = this.mine[station.id];
+    const mine = this.mine[slot];
     if (!mine) return;
-    delete this.mine[station.id];
-    if (mine.event) this.reports.get(station.id)?.delete(mine.event.id);
-    if (mine.event) this.owed.push(...makeWithdrawal(mine.secret, station.id, mine.cell, mine.event.id, Math.max(now(), mine.at + 1)));
+    delete this.mine[slot];
+    if (mine.event) {
+      this.reports.get(slot)?.delete(mine.event.id);
+      this.changes.get(stationOf(slot))?.delete(mine.key);
+      this.owed.push(...makeWithdrawal(mine.secret, stationOf(slot), mine.cell, mine.event.id, Math.max(now(), mine.at + 1), mine.said !== undefined));
+    }
     this.save();
     this.changed();
     if (mine.event) await this.sendWaiting();
@@ -263,7 +317,8 @@ export class Board {
     const job = ++this.jobCount;
     return new Promise((resolve) => {
       this.jobs.set(job, resolve);
-      this.ask({ type: 'make', job, secret: mine.secret, station, cell: mine.cell, prices: mine.prices, cash: mine.cash ?? {}, at: mine.at });
+      const { secret, cell, at, said, prices, cash = {} } = mine;
+      this.ask(said ? { type: 'say', job, secret, station: stationOf(station), cell, said, at } : { type: 'make', job, secret, station, cell, prices, cash, at });
     });
   }
 
@@ -293,6 +348,18 @@ export class Board {
       const list = this.reports.get(report.station) ?? new Map<string, Report>();
       list.set(report.id, report);
       this.reports.set(report.station, list);
+    }
+    for (const { name, ...change } of answer.changes) {
+      const list = this.changes.get(change.station) ?? new Map<string, Change>();
+      this.changes.set(change.station, list);
+      const before = list.get(change.key);
+      // One key has one say about a station, and the last one counts.
+      if ((before?.at ?? this.gone.get(change.key) ?? 0) >= change.at) continue;
+      if (name !== null) list.set(change.key, { ...change, name });
+      else {
+        list.delete(change.key);
+        this.gone.set(change.key, change.at);
+      }
     }
     this.changed();
   }

@@ -19,10 +19,11 @@ const CLOSE = 12;
 const MOVED = 1;
 
 /** Which station a sign belongs to, when the picture alone can't say: from a list, by town, or on the map. */
-export function StationPicker({ trip, sign, onPicked }: { trip: Trip; sign: Snap; onPicked: () => void }) {
+export function StationPicker({ trip, sign, onPicked, onMissing }: { trip: Trip; sign: Snap; onPicked: () => void; onMissing: (spot: Spot) => void }) {
   const [most, setMost] = useState(FEW);
   const [onMap, setOnMap] = useState(false);
   const { fix } = sign;
+  const spot = fix ?? sign.near;
   const { choices } = trip.guess(sign);
   const pick = (station: Station) => {
     onPicked();
@@ -62,7 +63,7 @@ export function StationPicker({ trip, sign, onPicked }: { trip: Trip; sign: Snap
               </li>
             ))}
           </ul>
-          {choices.length === 0 && <p className="hint">{fix || sign.near ? 'No station is on the map around here yet.' : 'Type a town to see its stations.'}</p>}
+          {choices.length === 0 && <p className="hint">{spot ? 'No station is on the map around here yet.' : 'Type a town to see its stations.'}</p>}
         </>
       )}
       <div className="again">
@@ -71,19 +72,18 @@ export function StationPicker({ trip, sign, onPicked }: { trip: Trip; sign: Snap
             Show more
           </button>
         )}
-        {(fix ?? sign.near) && (
+        {spot && (
           <button type="button" className="quiet" onClick={() => setOnMap(!onMap)}>
             {onMap ? 'Pick from a list' : 'Pick on the map'}
           </button>
         )}
       </div>
-      {fix && (
-        <p className="small">
+      {spot && (
+        <p className="small center">
           Not listed?{' '}
-          <a href={`https://www.openstreetmap.org/note/new#map=19/${fix.lat.toFixed(4)}/${fix.lng.toFixed(4)}`} target="_blank" rel="noreferrer">
-            Tell OpenStreetMap
-          </a>{' '}
-          and it’ll show up here later.
+          <button type="button" className="link" onClick={() => onMissing(spot)}>
+            Add it
+          </button>
         </p>
       )}
     </section>

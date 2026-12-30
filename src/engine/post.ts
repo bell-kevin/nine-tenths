@@ -5,10 +5,16 @@
  * A report holds a station's id, its prices and the time. It has no free text,
  * so there's nothing rude or misleading to show, and it's signed with a key made
  * up for that one station and thrown away a week later.
+ *
+ * A second kind of note is about the station itself: its name, and where it is
+ * when the map doesn't have it. changes.ts decides what counts.
  */
 import { schnorr } from '@noble/curves/secp256k1.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
+import { KEEP_CHANGE_SECONDS, cleanName, isAdded } from './changes.ts';
+import type { Change, Said } from './changes.ts';
+import { geohash } from './geo.ts';
 import { FUELS, cashBeside, isPrice } from './prices.ts';
 import type { Prices } from './prices.ts';
 
@@ -19,6 +25,8 @@ export const KEEP_SECONDS = 7 * 24 * 3600;
 const AHEAD_SECONDS = 10 * 60;
 /** Zero bits each report's id must start with. More bits cost a spammer more, and a phone too. */
 export const WORK_BITS = 17;
+/** Notes about a station carry this, so they can be asked for apart from the prices. */
+export const ABOUT = 'station';
 
 export interface RelayEvent {
   id: string;
@@ -94,8 +102,6 @@ function readCash(tags: string[][], prices: Prices): Prices {
 
 /** Makes a report and does its proof of work: about a second on a phone. */
 export function makeReport(secret: string, station: string, cell: string, prices: Prices, at: number, bits = WORK_BITS, cash: Prices = {}): RelayEvent {
-  const pubkey = bytesToHex(schnorr.getPublicKey(hexToBytes(secret)));
-  const content = writePrices(prices);
   const tags = [
     ['d', station],
     ['g', cell],
@@ -103,6 +109,20 @@ export function makeReport(secret: string, station: string, cell: string, prices
     ['expiration', String(at + KEEP_SECONDS)],
     ...cashTags(cashBeside(cash, prices)),
   ];
+  return signWithWork(secret, at, tags, writePrices(prices), bits);
+}
+
+/** Where a note about a station goes, apart from its prices. Copies of this app from before there were any skip it. */
+const aboutStation = (station: string) => `about:${station}`;
+
+/** Makes a note about a station itself, with the same proof of work. */
+export function makeChange(secret: string, station: string, cell: string, { name, spot }: Said, at: number, bits = WORK_BITS): RelayEvent {
+  const tags = [['d', aboutStation(station)], ['g', cell], ['t', ABOUT], ['alt', 'About a gas station'], ['expiration', String(at + KEEP_CHANGE_SECONDS)]];
+  return signWithWork(secret, at, tags, JSON.stringify(spot ? { name, lat: spot.lat, lng: spot.lng } : { name }), bits);
+}
+
+function signWithWork(secret: string, at: number, tags: string[][], content: string, bits: number): RelayEvent {
+  const pubkey = bytesToHex(schnorr.getPublicKey(hexToBytes(secret)));
   const tagsWith = (nonce: string) => [...tags, ['nonce', nonce, String(bits)]];
   // Only the number near the end changes, so the start is hashed once.
   const [head, tail] = serial(pubkey, at, KIND, tagsWith('#'), content).split('"#"');
@@ -114,10 +134,11 @@ export function makeReport(secret: string, station: string, cell: string, prices
 }
 
 /** Takes a report back: an empty one replaces it, and a delete note asks relays to drop both. */
-export function makeWithdrawal(secret: string, station: string, cell: string, oldId: string, at: number): RelayEvent[] {
-  const tags = [['d', station], ['g', cell], ['alt', 'Gas prices at a station'], ['expiration', String(at + KEEP_SECONDS)]];
+export function makeWithdrawal(secret: string, station: string, cell: string, oldId: string, at: number, about = false): RelayEvent[] {
+  const slot = about ? aboutStation(station) : station;
+  const tags = [['d', slot], ['g', cell], ...(about ? [['t', ABOUT]] : []), ['alt', about ? 'About a gas station' : 'Gas prices at a station'], ['expiration', String(at + (about ? KEEP_CHANGE_SECONDS : KEEP_SECONDS))]];
   const empty = sign(secret, at, KIND, tags, '{}');
-  const gone = sign(secret, at + 1, DELETE_KIND, [['e', oldId], ['a', `${KIND}:${empty.pubkey}:${station}`], ['k', String(KIND)]], '');
+  const gone = sign(secret, at + 1, DELETE_KIND, [['e', oldId], ['a', `${KIND}:${empty.pubkey}:${slot}`], ['k', String(KIND)]], '');
   return [empty, gone];
 }
 
@@ -140,19 +161,9 @@ const looksLikeEvent = (e: unknown): e is RelayEvent => {
  * the signature last, so a flood of junk costs little.
  */
 export function readReport(raw: unknown, now: number, bits = WORK_BITS): Report | null {
-  if (!looksLikeEvent(raw) || raw.kind !== KIND) return null;
-  if (raw.created_at > now + AHEAD_SECONDS || raw.created_at < now - KEEP_SECONDS) return null;
-  const station = tagOf(raw, 'd');
-  const cell = tagOf(raw, 'g');
-  if (!station || !/^[nwr]\d{1,14}$/.test(station) || !cell || !/^[0-9b-hjkmnp-z]{4}$/.test(cell)) return null;
-
-  let content: unknown;
-  try {
-    content = JSON.parse(raw.content);
-  } catch {
-    return null;
-  }
-  if (typeof content !== 'object' || content === null || Array.isArray(content)) return null;
+  const read = readNote(raw, now, KEEP_SECONDS);
+  if (!read || !STATION.test(read.slot)) return null;
+  const { event, slot: station, cell, content } = read;
   const prices: Prices = {};
   for (const [name, dollars] of Object.entries(content)) {
     const fuel = FUELS.find((f) => f === name);
@@ -162,17 +173,60 @@ export function readReport(raw: unknown, now: number, bits = WORK_BITS): Report 
     prices[fuel] = tenths;
   }
 
-  const id = sha256(utf8ToBytes(serial(raw.pubkey, raw.created_at, raw.kind, raw.tags, raw.content)));
-  if (bytesToHex(id) !== raw.id) return null;
   // Taking a report back needs no work: it can only affect the same key's own report.
-  if (Object.keys(prices).length > 0) {
-    const claimed = Number(raw.tags.find((t) => t[0] === 'nonce')?.[2]);
-    if (!(claimed >= bits) || zeroBits(id) < bits) return null;
-  }
+  if (!isSigned(event, Object.keys(prices).length > 0 ? bits : 0)) return null;
+  return { station, prices, cash: readCash(event.tags, prices), at: event.created_at, key: event.pubkey, id: event.id, cell };
+}
+
+/** The same for a note about a station. Null for "name" means the person took it back. */
+export function readChange(raw: unknown, now: number, bits = WORK_BITS): (Omit<Change, 'name'> & { name: string | null }) | null {
+  const read = readNote(raw, now, KEEP_CHANGE_SECONDS);
+  if (!read?.slot.startsWith(aboutStation(''))) return null;
+  const { event, cell, content } = read;
+  const station = read.slot.slice(aboutStation('').length);
+  if (!STATION.test(station)) return null;
+  const { name = null, lat = null, lng = null, ...rest } = content;
+  if (Object.keys(rest).length > 0) return null;
+  // One name, written the one way it can be shown. An empty one says the map is right, or that there's no such station.
+  if (name !== null && (typeof name !== 'string' || (name !== '' && cleanName(name) !== name))) return null;
+  const spot = typeof lat === 'number' && typeof lng === 'number' && Math.abs(lat) <= 85 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+  // A station that people added needs a place, and one that's on the map has one already.
+  if (name && (spot !== null) !== isAdded(station)) return null;
+  // Where it is has to fit the square it's asked for by.
+  if (name && spot && geohash(spot) !== cell) return null;
+  if (!isSigned(event, name === null ? 0 : bits)) return null;
+  return { station, name, spot: name ? spot : null, at: event.created_at, key: event.pubkey, id: event.id, cell };
+}
+
+const STATION = /^[nwr]\d{1,14}$/;
+
+/** What both kinds have in common: which station, which square of the map, and something to say. */
+function readNote(raw: unknown, now: number, keep: number): { event: RelayEvent; slot: string; cell: string; content: Record<string, unknown> } | null {
+  if (!looksLikeEvent(raw) || raw.kind !== KIND) return null;
+  if (raw.created_at > now + AHEAD_SECONDS || raw.created_at < now - keep) return null;
+  const slot = tagOf(raw, 'd');
+  const cell = tagOf(raw, 'g');
+  if (!slot || !cell || !/^[0-9b-hjkmnp-z]{4}$/.test(cell)) return null;
+  let content: unknown;
   try {
-    if (!schnorr.verify(hexToBytes(raw.sig), id, hexToBytes(raw.pubkey))) return null;
+    content = JSON.parse(raw.content);
   } catch {
     return null;
   }
-  return { station, prices, cash: readCash(raw.tags, prices), at: raw.created_at, key: raw.pubkey, id: raw.id, cell };
+  return typeof content === 'object' && content !== null && !Array.isArray(content) ? { event: raw, slot, cell, content: content as Record<string, unknown> } : null;
+}
+
+/** Whether nothing was changed after signing, and that enough work went into it. */
+function isSigned(event: RelayEvent, bits: number): boolean {
+  const id = sha256(utf8ToBytes(serial(event.pubkey, event.created_at, event.kind, event.tags, event.content)));
+  if (bytesToHex(id) !== event.id) return false;
+  if (bits > 0) {
+    const claimed = Number(event.tags.find((t) => t[0] === 'nonce')?.[2]);
+    if (!(claimed >= bits) || zeroBits(id) < bits) return false;
+  }
+  try {
+    return schnorr.verify(hexToBytes(event.sig), id, hexToBytes(event.pubkey));
+  } catch {
+    return false;
+  }
 }

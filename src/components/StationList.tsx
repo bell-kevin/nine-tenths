@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { milesText } from '../engine/geo.ts';
 import { sourceText } from '../engine/open.ts';
 import { ageText, plainPrice } from '../engine/prices.ts';
@@ -38,9 +39,13 @@ interface Props {
   far: boolean;
   onPick: (row: Row) => void;
   onAdd: (row: Row) => void;
+  /** A station isn't in the list. */
+  onMissing: () => void;
+  /** Questions about stations around here, after the last one. */
+  children?: ReactNode;
 }
 
-export function StationList({ rows, now, average, far, onPick, onAdd }: Props) {
+export function StationList({ rows, now, average, far, onPick, onAdd, onMissing, children }: Props) {
   const [most, setMost] = useState(PAGE);
   const [opened, setOpened] = useState<string[]>([]);
   const groups = useMemo(() => together(rows), [rows]);
@@ -90,13 +95,18 @@ export function StationList({ rows, now, average, far, onPick, onAdd }: Props) {
         </button>
       )}
       {far && <p className="list-end">Zoom in to see the stations that don't have a price yet.</p>}
+      {!far && children}
       <p className="small list-end">
-        A station missing?{' '}
-        <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">
-          Add it on OpenStreetMap
-        </a>{' '}
-        and it shows up here the next month.
-        {average && ` The average is for the ${average.area} area on ${dayText(average.week)}, from the U.S. Energy Information Administration. "Up" and "down" are since the week before.`}
+        {!far && (
+          <>
+            A station missing?{' '}
+            <button type="button" className="link" onClick={onMissing}>
+              Add it
+            </button>
+            .{' '}
+          </>
+        )}
+        {average && `The average is for the ${average.area} area on ${dayText(average.week)}, from the U.S. Energy Information Administration. "Up" and "down" are since the week before.`}
       </p>
     </>
   );

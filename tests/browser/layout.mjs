@@ -8,7 +8,7 @@
  */
 import { chromium } from 'playwright';
 import { geohash } from '../../src/engine/geo.ts';
-import { makeReport, newKey } from '../../src/engine/post.ts';
+import { makeChange, makeReport, newKey } from '../../src/engine/post.ts';
 import { SITE, openStage, spotProblems } from './stage.mjs';
 import { SPOT, busyRows, cameraPrices, drawSign, fakeCamera, farRows, outside } from './town.mjs';
 
@@ -25,6 +25,13 @@ const MINUTES = [4, 25, 70, 190, 340, 610, 1300, 1500, 2300, 2900, 5000, 7300];
   const event = makeReport(secret, id, geohash({ lat, lng }), { regular, ...(i % 2 ? { diesel: regular + 730 } : { midgrade: regular + 200, premium: regular + 400 }) }, now - MINUTES[i % 12] * 60, undefined, i % 3 ? {} : { regular: regular - 100, diesel: regular + 630 });
   for (const relay of stage.relays) relay.events.set(id, event);
 });
+// Two stations that one other person added, so there's something to ask.
+for (const [i, name] of ['Farmers Co-op', 'Nobody Knows This One'].entries()) {
+  const spot = { lat: SPOT.latitude + 0.011 * (i + 1), lng: SPOT.longitude };
+  const id = `n8000000000000${i + 1}`;
+  const note = makeChange(newKey().secret, id, geohash(spot), { name, spot }, now - 5000);
+  for (const relay of stage.relays) relay.events.set(id, note);
+}
 stage.openPrices = cameraPrices({}, now);
 for (const [i, row] of busyRows.slice(26, 29).entries()) stage.openPrices.stations[row[0]] = { source: 'roads', place: 'Main St', prices: { regular: { tenths: 2839 + i * 10, at: now - 1200, until: now + 80000, looks: 3 } } };
 
@@ -213,6 +220,25 @@ async function look({ width, height, scale, scheme, all }) {
     await page.getByRole('combobox').fill('springfield');
     await page.getByRole('option').first().waitFor();
     await see('13-search');
+    await page.getByRole('combobox').fill('');
+    await page.getByRole('heading', { name: 'Are these stations there?' }).scrollIntoViewIfNeeded();
+    await see('14-are-they-there');
+    await page.locator('.list-end').getByRole('button', { name: 'Add it' }).click();
+    await page.locator('.pin-map .maplibregl-canvas').waitFor();
+    await page.waitForTimeout(3000);
+    await see('15-missing-station');
+    await page.getByLabel('What does its sign say?').fill('Old Road Filling Station');
+    await page.locator('.post .big').scrollIntoViewIfNeeded();
+    await see('16-missing-station-named');
+    await page.getByRole('button', { name: 'Close' }).click();
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.locator('.row-main').nth(1).click();
+    await page.getByRole('button', { name: 'Wrong name?' }).click();
+    await see('17-wrong-name');
+    await page.locator('.name .when-choice').first().click();
+    await page.getByRole('button', { name: /^Save \w/ }).click();
+    await page.getByText('You gave it its new name.').scrollIntoViewIfNeeded();
+    await see('18-renamed');
   } catch (error) {
     problems.push(`${who}: ${error.message.split('\n')[0]}`);
     await stage.picture(page, `${who}-failed`).catch(() => {});

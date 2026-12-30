@@ -81,41 +81,52 @@ function signReader(): Plugin {
   };
 }
 
+/** This many stations with one name make it a known one. */
+const KNOWN = 5;
+
 /**
- * data/open-stations.json: which station file holds each station that the road
+ * Two small files made from the station files. data/names.json has the names
+ * that several stations share, from the most common down, to pick from when
+ * someone adds a station. data/open-stations.json says which station file holds each station that the road
  * cameras and the operators' pages give prices for. A price file names only the
  * station, which is all a phone needs nearby. Zoomed out, this saves it from
  * loading the whole country to find out where they are.
  */
-function openStations(): Plugin {
+function fromStations(): Plugin {
   const root = import.meta.dirname;
-  const make = () => {
+  const make = (): Record<string, string> => {
     // Any station named in the list counts, wherever in it that is.
     const wanted = new Set([...readFileSync(join(root, 'cameras/cameras.json'), 'utf8').matchAll(/\b[nwr]\d{4,}\b/g)].map(([id]) => id));
     const found: Record<string, string> = {};
+    const count = new Map<string, number>();
     const files = join(root, 'public/data/stations');
     for (const f of existsSync(files) ? readdirSync(files) : []) {
-      for (const [id] of JSON.parse(readFileSync(join(files, f), 'utf8')) as [string][]) if (wanted.has(id)) found[id] = f.replace('.json', '');
+      for (const [id, , , name] of JSON.parse(readFileSync(join(files, f), 'utf8')) as [string, number, number, string?][]) {
+        if (wanted.has(id)) found[id] = f.replace('.json', '');
+        if (name) count.set(name, (count.get(name) ?? 0) + 1);
+      }
     }
-    return JSON.stringify(found);
+    const names = [...count].filter(([, n]) => n >= KNOWN).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([name]) => name);
+    return { 'data/open-stations.json': JSON.stringify(found), 'data/names.json': JSON.stringify(names) };
   };
   return {
-    name: 'nine-tenths-open-stations',
+    name: 'nine-tenths-from-stations',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (!req.url?.includes('/data/open-stations.json')) return next();
+        const file = /\/(data\/(?:open-stations|names)\.json)/.exec(req.url ?? '')?.[1];
+        if (!file) return next();
         res.setHeader('content-type', 'application/json');
-        res.end(make());
+        res.end(make()[file]);
       });
     },
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'data/open-stations.json', source: make() });
+      for (const [fileName, source] of Object.entries(make())) this.emitFile({ type: 'asset', fileName, source });
     },
   };
 }
 
 export default defineConfig({
-  plugins: [react(), openStations(), signReader(), offlineCopy()],
+  plugins: [react(), fromStations(), signReader(), offlineCopy()],
   // Relative asset paths, so the same build works at
   // bell-kevin.github.io/nine-tenths/ or at a domain's root.
   base: './',

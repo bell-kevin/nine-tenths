@@ -250,6 +250,17 @@ export class Trip {
     for (const other of this.snaps) if (other !== snap && this.lost(other)) void this.lookAround(other);
   }
 
+  /** People here gave a station another name, so every sign that's about it goes by that one. */
+  renamed(station: Station) {
+    const same = <T extends Station | null>(s: T) => (s?.id === station.id ? (station as T) : s);
+    for (const snap of this.snaps) {
+      snap.known = same(snap.known);
+      snap.picked = same(snap.picked);
+      if (snap.around) snap.around = snap.around.map(same);
+      this.touched(snap);
+    }
+  }
+
   /** The person points at the sign in a picture that showed no prices: look closer there. */
   lookAt(id: number, sign: Point) {
     const snap = this.find(id);

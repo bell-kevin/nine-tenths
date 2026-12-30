@@ -1,6 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { averageFor } from './engine/averages.ts';
 import type { Averages, LocalAverage } from './engine/averages.ts';
+import { alreadyAdded, askedNear, isAdded, isAgreed, nameKey, newStationId, settle, withChanges } from './engine/changes.ts';
+import type { Said, Word } from './engine/changes.ts';
 import { cellsNear, geohash, inBox, miles, nearest, tilesNear } from './engine/geo.ts';
 import type { Spot } from './engine/geo.ts';
 import { FUELS } from './engine/prices.ts';
@@ -19,8 +21,8 @@ import { hasLens } from './lib/lens.ts';
 import type { NoLens } from './lib/lens.ts';
 import { read, write } from './lib/storage.ts';
 import { Board } from './net/board.ts';
-import type { SendResult } from './net/board.ts';
-import { loadAverages, loadStations } from './net/data.ts';
+import type { Mine, SendResult } from './net/board.ts';
+import { loadAverages, loadNames, loadStations } from './net/data.ts';
 import { loadOpenPrices } from './net/open.ts';
 import { EVERYWHERE } from './net/relays.ts';
 import { readText, warmUp } from './reader/client.ts';
@@ -28,11 +30,14 @@ import { takenOf } from './reader/exif.ts';
 import { KEEP_MS, Trip } from './reader/trip.ts';
 import type { Snap } from './reader/trip.ts';
 import { AboutSheet } from './components/AboutSheet.tsx';
+import { Asked } from './components/Asked.tsx';
 import { FuelTabs } from './components/FuelTabs.tsx';
 import { Handle } from './components/Handle.tsx';
 import { CameraIcon, CheckIcon, LocateIcon } from './components/Icons.tsx';
 import { CameraSheet } from './components/CameraSheet.tsx';
 import { Finder } from './components/Finder.tsx';
+import { MissingSheet } from './components/MissingSheet.tsx';
+import { NameSheet } from './components/NameSheet.tsx';
 import { PostSheet } from './components/PostSheet.tsx';
 import { SearchBox } from './components/SearchBox.tsx';
 import { Sheet } from './components/Sheet.tsx';
@@ -54,12 +59,22 @@ const MOST_REACH = 25;
 const FEW = 4;
 const COUNTRY_REACH = 80;
 const FAR_FROM_STATION = 2;
+/** People this close to a station that someone added might know whether it's there. */
+const ASK_REACH = 5;
+/** With the map still this close to where the person is, a missing station is most likely right there. */
+const STAYED = 0.3;
+const MOST_ASKS = 2;
+const NO_WORD: Pick<Word, 'others' | 'mine'> = { others: [], mine: null };
 /** How often to look for new prices from road cameras. */
 const OPEN_EVERY_MS = 10 * 60 * 1000;
 
 type Panel =
   | { kind: 'station'; id: string }
   | { kind: 'post'; id: string; fuel: Fuel }
+  /** Its sign says something else than the map does. */
+  | { kind: 'name'; id: string }
+  /** A station the map doesn't have. "sign" is the picture it's for, and "asked" the station someone else added there. */
+  | { kind: 'missing'; start: Spot; sign: number | null }
   | { kind: 'about' }
   /** The first time only: what the camera button does. "id" is set when it came from a station's own page. */
   | { kind: 'camera'; id: string | null }
@@ -87,7 +102,7 @@ const trip = new Trip(
     read: readText,
     where: (time) => fixes.at(time),
     middle: () => mapMiddle,
-    stationsNear: (spot, reach) => loadStations(tilesNear(spot, reach)),
+    stationsNear: async (spot, reach) => withChanges(await loadStations(tilesNear(spot, reach)), board.words()),
   },
   (snap, id) => void keepSnap(snap, id),
 );
@@ -129,6 +144,7 @@ export function App() {
   const galleryFor = useRef<{ known?: Station | null; same?: number | null }>({});
   const cameraFor = useRef<{ known: Station | null; same: number | null }>({ known: null, same: null });
   const [openPrices, setOpenPrices] = useState<OpenPrices>(() => new Map());
+  const [names, setNames] = useState<string[]>([]);
   const version = useSyncExternalStore(board.subscribe, board.snapshot);
   useSyncExternalStore(trip.subscribe, trip.snapshot);
   // With the last sign gone there's nothing left to check.
@@ -153,6 +169,7 @@ export function App() {
       },
       () => {},
     );
+    loadNames().then(setNames, () => {});
     void board.sendWaiting();
     const timer = setInterval(() => setNow(seconds()), 30000);
     const refresh = () => {
@@ -188,10 +205,13 @@ export function App() {
     };
   }, [lat, lng, far, retry]);
 
+  /** What people say about the stations themselves goes over what the map says. */
+  const words = board.words();
+  const all = useMemo(() => withChanges(stations.list, words), [stations.list, words]);
   const nearby = useMemo(() => {
     if (lat === null || lng === null) return [];
-    return nearest(stations.list, { lat, lng }, reach, FEW);
-  }, [stations.list, lat, lng, reach]);
+    return nearest(all, { lat, lng }, reach, FEW);
+  }, [all, lat, lng, reach]);
 
   // Listen for prices in every square on the map, and at each station in the list.
   useEffect(() => {
@@ -334,13 +354,13 @@ export function App() {
     if (trip.signs.length === before) setNotice({ text: files.length === 1 ? 'That picture is already here.' : 'Those pictures are already here.' });
   };
 
-  const find = (id: string) => stations.list.find((s) => s.id === id) ?? distant.list.find((s) => s.id === id) ?? null;
+  const find = (id: string) => all.find((s) => s.id === id) ?? distant.list.find((s) => s.id === id) ?? null;
   const open = panel && 'id' in panel && panel.id !== null ? find(panel.id) : null;
   const mine = open && board.myReport(open.id);
   const { signs } = trip;
   const inList = panel?.kind === 'check' ? (trip.find(panel.sign ?? -1) ?? (signs.length === 1 ? signs[0] : null)) : null;
   const again = panel?.kind === 'finder' && panel.again !== null ? trip.find(panel.again) : null;
-  const sheetOpen = panel !== null && (panel.kind === 'about' || panel.kind === 'camera' || (panel.kind === 'check' && signs.length > 0) || ((panel.kind === 'station' || panel.kind === 'post') && open !== null));
+  const sheetOpen = panel !== null && (panel.kind === 'about' || panel.kind === 'camera' || (panel.kind === 'check' && signs.length > 0) || panel.kind === 'missing' || ((panel.kind === 'station' || panel.kind === 'post' || panel.kind === 'name') && open !== null));
   const full = wide && mapWorks && target !== null;
   /** Closes what's on top. True when there's something under it. */
   const goBack = () => {
@@ -352,6 +372,10 @@ export function App() {
     if (!sheetOpen) {
       setWide(false);
       return false;
+    }
+    if (panel?.kind === 'name' || (panel?.kind === 'missing' && panel.sign !== null)) {
+      setPanel(panel.kind === 'name' ? { kind: 'station', id: panel.id } : { kind: 'check', sign: panel.sign });
+      return true;
     }
     const toList = panel?.kind === 'check' && panel.sign !== null && signs.length > 1;
     // A picture with nothing in it isn't worth coming back to.
@@ -407,6 +431,57 @@ export function App() {
     sent(await Promise.all(out.map((o) => board.post(o.station, o.prices, o.cash, Math.floor(o.at / 1000)))), out.map((o) => o.station));
   };
 
+  /** Where a picture was taken can be far from what the map shows now, so its own stations count for a missing one. */
+  const aroundSign = (panel?.kind === 'missing' && panel.sign !== null && trip.find(panel.sign)?.around) || null;
+  const aroundPin = useMemo(() => (aroundSign ? withChanges(aroundSign, words) : all), [aroundSign, words, all]);
+
+  /** The names to pick from: the ones around here first, and then the country's most common ones. */
+  const known = useMemo(() => {
+    const count = new Map<string, number>();
+    for (const s of stations.list) if (names.includes(s.name)) count.set(s.name, (count.get(s.name) ?? 0) + 1);
+    return [...new Set([...[...count].sort((a, b) => b[1] - a[1]).map(([name]) => name), ...names])];
+  }, [stations.list, names]);
+  const isKnown = (name: string) => known.some((n) => nameKey(n) === nameKey(name));
+  const wordOn = (id: string) => words.find((w) => w.station === id) ?? NO_WORD;
+
+  /** Says something about a station itself, for this phone at once and for the others too when they agree. */
+  const say = async (station: string, at: Spot, said: Said, onUndo = () => {}) => {
+    const undo = () => {
+      void board.unsay(station);
+      onUndo();
+      setNotice({ text: 'Taken back.' });
+    };
+    const agreed = isAgreed({ others: wordOn(station).others, mine: said });
+    setNotice({ text: 'Saved.', undo });
+    const result = await board.say(station, at, said);
+    if (result === 'shared') setNotice({ text: agreed ? 'Thank you! Everyone sees it now.' : 'Saved. Everyone else sees it once a second person agrees.', undo });
+    else setNotice({ text: "Saved on this phone. It goes out to the others by itself once the price relays answer.", undo });
+  };
+  const rename = (station: Station, name: string) => {
+    const before = station.was ?? station.name;
+    const same = nameKey(before) === nameKey(name);
+    trip.renamed({ ...station, name });
+    const { others } = wordOn(station.id);
+    // Back to what the map says, with nobody else saying anything different: then there's nothing to say.
+    if (same && others.length === 0) {
+      void board.unsay(station.id);
+      setNotice({ text: 'Its old name is back.' });
+    } else void say(station.id, station, { name: same ? '' : name, spot: isAdded(station.id) ? { lat: station.lat, lng: station.lng } : null }, () => trip.renamed(station));
+  };
+  const addStation = (name: string, pin: Spot, sign: number | null) => {
+    const twin = alreadyAdded(words, name, pin);
+    const [id, spot] = twin ? [twin.station, twin.spot] : [newStationId(), pin];
+    void say(id, spot, { name, spot });
+    const added = withChanges(aroundSign ?? stations.list, board.words()).find((s) => s.id === id);
+    if (sign !== null && added) {
+      trip.pick(sign, added);
+      setPanel({ kind: 'check', sign });
+    } else {
+      setPanel({ kind: 'station', id });
+    }
+  };
+  const asks = middle && !far ? askedNear(words, me && miles(me, middle) < ASK_REACH ? me : middle, ASK_REACH).slice(0, MOST_ASKS) : [];
+
   const pickFuel = (next: Fuel) => {
     setFuel(next);
     write('fuel', next);
@@ -441,7 +516,11 @@ export function App() {
 
   const relays = board.relays.status();
   const anyPrice = rows.some((r) => r.shown);
-  const stuck = board.stuck();
+  const { prices: stuck, stations: stuckStations } = board.stuck();
+  const askOn = (s: Station) => {
+    const { ask } = settle(wordOn(s.id));
+    return ask && !ask.spot && nameKey(ask.name) !== nameKey(s.name) ? { name: ask.name, known: isKnown(ask.name) } : null;
+  };
   const forgotten = board.forgotten().flatMap(({ station: id, mine: m }) => {
     const s = find(id);
     return s ? [{ station: s, mine: m }] : [];
@@ -506,7 +585,7 @@ export function App() {
         />
       )}
       {panel && sheetOpen && (
-        <Sheet label={panel.kind === 'about' ? 'About Nine Tenths' : panel.kind === 'camera' || panel.kind === 'check' ? 'Prices from a picture' : (open?.name ?? '')} onClose={goBack}>
+        <Sheet label={panel.kind === 'about' ? 'About Nine Tenths' : panel.kind === 'missing' ? 'Add a missing station' : panel.kind === 'camera' || panel.kind === 'check' ? 'Prices from a picture' : (open?.name ?? '')} onClose={goBack}>
           {panel.kind === 'about' && <AboutSheet relays={relays} onShare={() => void share()} />}
           {panel.kind === 'camera' && <CameraSheet onOpen={() => openCamera(panel.id)} onEarlier={() => pickEarlier({ known: open })} />}
           {panel.kind === 'check' && inList && (
@@ -518,6 +597,8 @@ export function App() {
               onAgain={() => openCamera(null, inList.id)}
               onNext={() => openCamera(null)}
               onEarlier={() => pickEarlier(inList.known ? { same: inList.id } : {})}
+              onMissing={(start) => setPanel({ kind: 'missing', start, sign: inList.id })}
+              onRename={(station, brand) => rename(station, known.find((n) => nameKey(n).startsWith(nameKey(brand))) ?? brand)}
               onRemove={() => {
                 trip.remove(inList.id);
                 setPanel({ kind: 'check', sign: null });
@@ -551,11 +632,50 @@ export function App() {
               onAdd={(f) => setPanel({ kind: 'post', id: open.id, fuel: f ?? fuel })}
               onCamera={() => openCamera(open.id)}
               onSaved={() => pickEarlier({ known: open })}
+              ask={askOn(open)}
+              word={wordOn(open.id).mine && { agreed: isAgreed(wordOn(open.id)), isOut: board.isOut(board.myWord(open.id) as Mine) }}
+              onRename={() => setPanel({ kind: 'name', id: open.id })}
+              onAgree={(yes) => {
+                const { ask } = settle(wordOn(open.id));
+                void say(open.id, open, yes && ask ? { name: ask.name, spot: ask.spot } : { name: '', spot: null });
+              }}
+              onUnsay={() => {
+                void board.unsay(open.id);
+                setNotice({ text: 'Taken back.' });
+              }}
               onStillRight={({ prices, cash }) => void post(open, prices, cash)}
               onTakeBack={() => {
                 void board.takeBack(open);
                 setNotice({ text: 'Taken back.' });
               }}
+            />
+          )}
+          {panel.kind === 'name' && open && (
+            <NameSheet
+              key={open.id}
+              station={open}
+              known={known}
+              onSave={(name) => {
+                setPanel({ kind: 'station', id: open.id });
+                rename(open, name);
+              }}
+            />
+          )}
+          {panel.kind === 'missing' && (
+            <MissingSheet
+              start={panel.start}
+              me={me}
+              stations={aroundPin}
+              known={known}
+              onAdd={(name, spot) => addStation(name, spot, panel.sign)}
+              onOpen={(s) => {
+                if (panel.sign === null) setPanel({ kind: 'station', id: s.id });
+                else {
+                  trip.pick(panel.sign, s);
+                  setPanel({ kind: 'check', sign: panel.sign });
+                }
+              }}
+              onRename={(s) => setPanel({ kind: 'name', id: s.id })}
             />
           )}
           {panel.kind === 'post' && open && (
@@ -643,6 +763,7 @@ export function App() {
               {stuck === 1 ? 'A price you shared isn’t out yet, so nobody else sees it.' : `Your prices at ${stuck} stations aren’t out yet, so nobody else sees them.`} Keep this page open and it keeps trying.
             </p>
           )}
+          {stuckStations > 0 && <p className="hint">What you said about {stuckStations === 1 ? 'a station' : `${stuckStations} stations`} isn’t out yet, so nobody else sees it. Keep this page open and it keeps trying.</p>}
           {!cutOff && !far && !anyPrice && rows.length > 0 && relays.caughtUp > 0 && (
             <p className="hint hint-late">Nobody has shared a price here this week. Be the first: snap a gas sign, or tap Add to type one.</p>
           )}
@@ -658,7 +779,12 @@ export function App() {
           ) : !far && stations.loading ? (
             <p className="hint">Looking for stations…</p>
           ) : rows.length === 0 ? (
-            <p className="hint">No gas stations on the map within {COUNTRY_REACH} miles. Nine Tenths covers the United States for now.</p>
+            <p className="hint">
+              No gas stations on the map within {COUNTRY_REACH} miles. Nine Tenths covers the United States for now.{' '}
+              <button type="button" className="link" onClick={() => middle && setPanel({ kind: 'missing', start: middle, sign: null })}>
+                Add a missing one
+              </button>
+            </p>
           ) : (
             <StationList
               key={`${target.lat},${target.lng},${fuel},${far}`}
@@ -668,7 +794,17 @@ export function App() {
               far={far}
               onPick={(row: Row) => pickStation(row.station.id)}
               onAdd={(row: Row) => setPanel({ kind: 'post', id: row.station.id, fuel })}
-            />
+              onMissing={() => middle && setPanel({ kind: 'missing', start: me && miles(me, middle) < STAYED ? me : middle, sign: null })}
+            >
+              {asks.length > 0 && (
+                <Asked
+                  list={asks.map((a) => ({ ...a, name: isKnown(a.name) ? a.name : null }))}
+                  onYes={(a) => a.name && void say(a.station, a.spot, { name: a.name, spot: a.spot })}
+                  onNo={(a) => void say(a.station, a.spot, { name: '', spot: null })}
+                  onLook={(a) => setPanel({ kind: 'missing', start: a.spot, sign: null })}
+                />
+              )}
+            </StationList>
           )}
         </div>
       </main>

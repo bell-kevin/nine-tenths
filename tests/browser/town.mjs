@@ -49,6 +49,7 @@ export function moveIn(dist, stations = rows) {
   const files = Map.groupBy(stations, ([, lat, lng]) => `${Math.floor(lat * 2)}_${Math.floor(lng * 2)}`);
   for (const [name, list] of files) save(`stations/${name}.json`, list);
   save('open-stations.json', Object.fromEntries([...files].flatMap(([name, list]) => list.map(([id]) => [id, name]))));
+  save('names.json', ['Shell', 'Lakeside Gas', 'Corner Fuel', 'QuickWay', 'Farmers Co-op', 'Big Oak', 'Prairie Star']);
   save('stations.json', { made: '2026-12-29', count: stations.length, tiles: [...files.keys()] });
   save('places/s.json', [['Springfield', 'MO', 37.195, -93.286], ['Springfield', 'IL', 39.782, -89.65]]);
   save('averages.json', {

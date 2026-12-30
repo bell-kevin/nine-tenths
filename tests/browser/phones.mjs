@@ -13,7 +13,7 @@ import { SITE, openStage, spotProblems } from './stage.mjs';
 import { tagged } from '../tags.ts';
 import { SPOT, cameraPrices, drawSign, fakeCamera, outside } from './town.mjs';
 import { geohash } from '../../src/engine/geo.ts';
-import { makeReport, newKey } from '../../src/engine/post.ts';
+import { makeChange, makeReport, newKey } from '../../src/engine/post.ts';
 
 const stage = await openStage();
 const { relays, picture } = stage;
@@ -244,7 +244,7 @@ try {
   for (const [i, [name, prices]] of drive.entries()) {
     await oneContext.setGeolocation(outside(name));
     await holdUp(name, prices);
-    await one.waitForTimeout(1200);
+    await one.waitForTimeout(2500);
     times.push(Math.floor(Date.now() / 1000));
     await shutter.click();
     await one.locator('.shutter:enabled').waitFor();
@@ -514,6 +514,91 @@ try {
   await one.getByRole('button', { name: 'Close' }).click();
   await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
 
+  step('a station the map does not have: phone one adds it, prices and all, and only sees it itself');
+  await oneContext.setGeolocation(SPOT);
+  await one.getByRole('button', { name: 'Go to my location' }).click();
+  await one.waitForTimeout(1500);
+  await one.locator('.list-end').getByRole('button', { name: 'Add it' }).click();
+  await one.locator('.pin-map .maplibregl-canvas').waitFor();
+  await mapIsIn(one);
+  await one.getByLabel('What does its sign say?').fill('shel');
+  await one.getByRole('button', { name: 'Shell', exact: true }).click();
+  // The pin starts where the phone is, and that spot never goes out without saying so.
+  await one.getByRole('button', { name: 'Add Shell right here' }).waitFor();
+  const map = await one.locator('.pin-map .map').boundingBox();
+  await one.mouse.move(map.x + 200, map.y + 120);
+  await one.mouse.down();
+  for (let i = 1; i <= 8; i++) await one.mouse.move(map.x + 200 - i * 10, map.y + 120 + i * 6);
+  await one.mouse.up();
+  await one.getByRole('button', { name: 'Add Shell', exact: true }).waitFor();
+  await one.waitForTimeout(1500);
+  await picture(one, '46-a-missing-station');
+  await checkAccess(one, 'a missing station');
+  await fits(one, 'a missing station');
+  await one.getByRole('button', { name: 'Add Shell', exact: true }).click();
+  await one.getByText('Everyone else sees it once a second person agrees.').waitFor({ timeout: 30000 });
+  await one.getByRole('heading', { name: 'Shell' }).waitFor();
+  await one.getByText('You added this station.').waitFor();
+  const notes = () => [...relays[0].events.values()].filter((e) => e.tags.some((t) => t[0] === 'd' && t[1].startsWith('about:n8')));
+  const [added] = notes().map((e) => JSON.parse(e.content));
+  assert.equal(added.name, 'Shell');
+  assert.ok(Math.hypot(added.lat - SPOT.latitude, added.lng - SPOT.longitude) > 0.0003, 'the pin’s spot goes out, not the phone’s');
+  await one.locator('.fuel').first().click();
+  await type(one, '274');
+  await one.getByRole('button', { name: 'Share price' }).click();
+  await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
+  await picture(one, '47-added');
+  await checkAccess(one, 'an added station');
+  await one.getByRole('button', { name: 'Close' }).click();
+  await one.locator('.row', { hasText: 'Shell' }).locator('.sign[aria-label="$2.74"]').waitFor();
+
+  step('phone two is asked whether it is there, says yes, and then it is there for everyone');
+  const question = two.locator('section', { hasText: 'Is this station there?' });
+  await question.getByText('Shell').waitFor({ timeout: 30000 });
+  assert.equal(await two.locator('.list .sign[aria-label="$2.74"]').count(), 0, 'one person can’t add a station for everyone');
+  await question.scrollIntoViewIfNeeded();
+  await picture(two, '48-is-it-there-dark');
+  await checkAccess(two, 'is it there, dark');
+  await two.getByRole('button', { name: 'Yes, Shell is there' }).click();
+  await two.getByText('Thank you! Everyone sees it now.').waitFor({ timeout: 30000 });
+  await two.locator('.row', { hasText: 'Shell' }).locator('.sign[aria-label="$2.74"]').waitFor();
+  assert.equal(notes().length, 2);
+  await question.waitFor({ state: 'detached' });
+
+  step('a wrong name: fixed for phone one, then for everyone, and undone again');
+  await one.locator('.row-main', { hasText: 'QuickWay' }).first().click();
+  await one.getByRole('button', { name: 'Wrong name?' }).click();
+  await one.getByLabel('What does its sign say?').fill('prai');
+  await picture(one, '49-wrong-name');
+  await checkAccess(one, 'a wrong name');
+  await one.getByRole('button', { name: 'Prairie Star', exact: true }).click();
+  await one.getByRole('button', { name: 'Save Prairie Star' }).click();
+  await one.getByRole('heading', { name: 'Prairie Star' }).waitFor();
+  await one.getByText('The map calls it QuickWay.').waitFor();
+  await two.locator('.row-main', { hasText: 'QuickWay' }).first().click();
+  await two.getByText('Someone says the sign says Prairie Star now. Does it?').waitFor({ timeout: 30000 });
+  await picture(two, '50-does-it-dark');
+  await checkAccess(two, 'does it say that, dark');
+  await two.getByRole('button', { name: 'Yes', exact: true }).click();
+  await two.getByRole('heading', { name: 'Prairie Star' }).waitFor();
+  await one.getByText('Others say so too, so everyone sees it.').waitFor({ timeout: 30000 });
+  await one.getByRole('button', { name: 'Undo it' }).click();
+  await one.getByRole('heading', { name: 'QuickWay' }).waitFor();
+  await one.getByRole('button', { name: 'Close' }).click();
+  await two.getByRole('button', { name: 'Close' }).click();
+
+  step('a stranger’s made-up name is never shown to anyone else');
+  const stranger = newKey();
+  const rude = makeChange(stranger.secret, 'n1001', geohash({ lat: SPOT.latitude, lng: SPOT.longitude }), { name: 'Something Rude', spot: null }, Math.floor(Date.now() / 1000));
+  relays[0].events.set('rude', rude);
+  await one.reload();
+  await one.locator('.row-main', { hasText: 'Prairie Gas & Go' }).click();
+  await one.getByText('Someone says this station has another name now.').waitFor({ timeout: 30000 });
+  assert.equal(await one.getByText('Something Rude').count(), 0);
+  await one.getByRole('button', { name: 'Still Prairie Gas & Go' }).click();
+  await one.getByText('Someone says this station has another name now.').waitFor({ state: 'detached' });
+  await one.getByRole('button', { name: 'Close' }).click();
+
   step('a price read by a road camera shows up, says so, and gives way to a person');
   const seenAt = Math.floor(Date.now() / 1000) - 600;
   stage.openPrices = cameraPrices({ 'Main Street Service': { regular: 2799 }, 'Lakeside Gas': { regular: 2999 } }, seenAt);
@@ -556,7 +641,8 @@ try {
   await wide.locator('.row-main').first().click();
   await picture(wide, '13-computer');
   await wide.getByRole('button', { name: 'Close' }).click();
-  assert.equal(await wide.locator('.pill').count(), 11);
+  // One more than the map has: the station that phone one added and phone two agreed to.
+  assert.equal(await wide.locator('.pill').count(), 12);
 
   console.log(`shared from: ${label}`);
 } catch (error) {

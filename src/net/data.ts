@@ -36,6 +36,10 @@ const tile = once(async (name: string): Promise<Station[]> => {
 const openStations = once(() => load<Record<string, string>>('open-stations.json'));
 export const loadOpenStations = () => openStations('');
 
+/** The names that several stations have, from the most common down. The build counts them (see vite.config.ts). */
+const names = once(() => load<string[]>('names.json'));
+export const loadNames = () => names('');
+
 export const loadStations = async (tiles: string[]) => (await Promise.all(tiles.map(tile))).flat();
 export const loadSummary = () => summary('');
 const averages = once(() => load<Averages>('averages.json'));

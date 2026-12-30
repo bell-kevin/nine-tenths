@@ -437,12 +437,20 @@ svg {
 .quiet { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
 
 .which-map .map, .which-map .map.maplibregl-map { position: relative; height: 44svh; border-radius: var(--round); overflow: hidden; }
+.pin-map { position: relative; }
+/* The tip of the pin is the middle of the map. */
+.pin { position: absolute; left: 50%; bottom: 50%; width: 2.25rem; height: 3rem; margin-left: -1.125rem; pointer-events: none; filter: drop-shadow(0 0.1rem 0.2rem rgb(0 0 0 / 0.5)); }
+.pin path { fill: var(--amber); stroke: #15181d; stroke-width: 1.5; }
+.pin circle { fill: #15181d; }
+.name { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.name label { display: grid; gap: 0.3rem; }
+.name input { width: 100%; min-width: 0; }
 .when { display: grid; gap: 0.6rem; }
 .when label { display: grid; gap: 0.3rem; }
 .when-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .when-choice { flex: 1 1 auto; min-height: 3rem; padding: 0.4rem 1rem 0.25rem; border: 2px solid var(--line); border-radius: 1.5rem; background: var(--card); font-weight: 600; }
 .when-choice:active { background: var(--press); }
-.when input { min-height: 3rem; padding: 0.4rem 0.9rem 0.25rem; border: 2px solid var(--line); border-radius: var(--round); background: var(--card); color-scheme: light dark; }
+.when input, .name input { min-height: 3rem; padding: 0.4rem 0.9rem 0.25rem; border: 2px solid var(--line); border-radius: var(--round); background: var(--card); color-scheme: light dark; }
 .station-head .facts { color: var(--ink); }
 
 /* The camera on the page */
