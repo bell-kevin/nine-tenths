@@ -254,7 +254,7 @@ svg {
   z-index: 1;
   min-height: 60svh;
   margin-top: -1.25rem;
-  padding: 0 0.9rem calc(1.5rem + var(--low));
+  padding: 0 0.9rem calc(1.5rem + env(safe-area-inset-bottom));
   border-radius: 1.4rem 1.4rem 0 0;
   background: var(--paper);
   box-shadow: 0 -0.3rem 1.5rem var(--shade);
@@ -270,10 +270,12 @@ svg {
 .handle-main:active, .handle-about:active { background: var(--press); }
 .waiting { width: 100%; margin-bottom: 0.6rem; }
 
-/* The whole screen for the map, with the list tucked away under it */
-.app-map { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
-.app-map .map, .app-map .map.maplibregl-map { position: relative; flex: 1; height: auto; min-height: 0; }
-.app-map .panel { flex: none; min-height: 0; padding-bottom: calc(0.7rem + var(--low)); }
+/* The whole screen for the map, with what's left of the list on a card that floats over it. Wherever the browser
+   puts the bottom of the page, there is map under the card and never a gap. */
+.app-map { position: relative; height: 100vh; height: 100dvh; overflow: hidden; }
+.app-map .map, .app-map .map.maplibregl-map { position: absolute; inset: 0; height: auto; min-height: 0; }
+.app-map .panel { position: absolute; inset: auto 0.6rem calc(0.6rem + var(--low)); max-width: 30rem; min-height: 0; margin: 0 auto; padding-bottom: 0.7rem; border-radius: 1.6rem; box-shadow: 0 0 0 1px var(--edge), 0 0.3rem 1.5rem var(--shade); }
+.app-map .maplibregl-ctrl-bottom-right { top: 4.2rem; bottom: auto; }
 .tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border-radius: 1.6rem; background: var(--press); }
 .tab { min-height: 2.5rem; padding: 0.25rem 0.2rem 0.1rem; border-radius: 1.4rem; font-weight: 600; font-size: 0.875rem; color: var(--soft); }
 .tab[aria-checked='true'] { background: var(--card); color: var(--ink); font-weight: 700; box-shadow: 0 1px 4px var(--shade); }
@@ -552,14 +554,13 @@ svg {
   .app, .app-map { display: grid; grid-template-columns: 26rem 1fr; height: 100vh; overflow: hidden; }
   .bar { position: absolute; width: 26rem; background: var(--paper); right: auto; }
   .bar .search-box, .bar .round, .bar-snap { box-shadow: none; }
-  .panel, .app-map .panel { grid-area: 1 / 1; min-height: 0; overflow-y: auto; margin: 0; padding-top: 4.6rem; border-radius: 0; box-shadow: none; }
+  .panel, .app-map .panel { grid-area: 1 / 1; position: relative; inset: auto; max-width: none; min-height: 0; overflow-y: auto; margin: 0; padding-top: 4.6rem; border-radius: 0; box-shadow: none; }
   .map, .map.maplibregl-map, .app-map .map, .app-map .map.maplibregl-map { grid-area: 1 / 2; position: relative; height: 100vh; }
-  .map .maplibregl-ctrl-bottom-right { bottom: 0; }
+  .map .maplibregl-ctrl-bottom-right, .app-map .maplibregl-ctrl-bottom-right { top: auto; bottom: 0; }
   /* There's room for both here. */
   .handle::before, .handle-main { display: none; }
   .handle { margin-inline: 0; padding-top: 0; }
   .handle-name { display: block; }
-  .app-map .panel { display: block; }
   .panel-rest[hidden] { display: block; }
   .sheet { margin: auto; border-radius: 1.6rem; }
 }
