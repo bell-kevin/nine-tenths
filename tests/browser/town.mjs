@@ -99,6 +99,10 @@ export function fakeCamera() {
   canvas.width = 1200;
   canvas.height = 1600;
   let held = null;
+  let zoom = 1;
+  /** How many times farther away the sign is, and how far this camera zooms in by itself. */
+  window.away = 1;
+  window.zoomsTo = 5;
   let asked = 0;
   const draw = () => {
     const pen = canvas.getContext('2d');
@@ -106,7 +110,8 @@ export function fakeCamera() {
     const shake = () => (Math.random() - 0.5) * 6;
     pen.fillStyle = '#8fb7dc';
     pen.fillRect(0, 0, canvas.width, canvas.height);
-    if (held) pen.drawImage(held, shake(), shake(), canvas.width, canvas.height);
+    const size = zoom / window.away;
+    if (held) pen.drawImage(held, (canvas.width * (1 - size)) / 2 + shake(), (canvas.height * (1 - size)) / 2 + shake(), canvas.width * size, canvas.height * size);
   };
   setInterval(draw, 60);
   window.holdUp = async (jpeg) => {
@@ -114,12 +119,22 @@ export function fakeCamera() {
     draw();
   };
   window.cameraAsked = () => asked;
+  window.cameraZoom = () => zoom;
   Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
     configurable: true,
     value: async () => {
       asked++;
       if (!held) throw new DOMException('no', 'NotAllowedError');
-      return canvas.captureStream(15);
+      const stream = canvas.captureStream(15);
+      const [track] = stream.getVideoTracks();
+      track.getCapabilities = () => (window.zoomsTo > 1 ? { zoom: { min: 1, max: window.zoomsTo, step: 0.1 } } : {});
+      track.applyConstraints = async ({ advanced: [set] }) => {
+        await new Promise((done) => setTimeout(done, 40));
+        zoom = set.zoom;
+        draw();
+      };
+      zoom = 1;
+      return stream;
     },
   });
 }

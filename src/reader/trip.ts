@@ -20,6 +20,7 @@ import { ROUGH } from '../lib/fixes.ts';
 import type { Fix } from '../lib/fixes.ts';
 import type { PictureText } from './client.ts';
 import type { Taken } from './exif.ts';
+import type { Point } from './image.ts';
 import { readSign } from './signs.ts';
 import type { SignReading } from './signs.ts';
 import { alike, clash, readTogether } from './together.ts';
@@ -32,6 +33,8 @@ export interface Shot {
   file: Blob | null;
   text: PictureText | null;
   failed: Why | null;
+  /** Where the person says the sign is, from 0 to 1 across and down. */
+  sign?: Point;
 }
 
 export interface Snap {
@@ -75,7 +78,8 @@ export type Needs = 'old' | 'wait' | 'digits' | 'station' | 'when' | 'twice' | '
 
 /** The parts of the phone a trip uses, so the tests can bring their own. */
 export interface Phone {
-  read(file: Blob, progress: (part: number) => void): Promise<PictureText>;
+  /** "sign" is where to look, when the person has pointed at it. */
+  read(file: Blob, progress: (part: number) => void, sign?: Point): Promise<PictureText>;
   where(time: number): Promise<Fix | null>;
   /** Somewhere to start looking when the phone won't say where it is. */
   middle(): Spot | null;
@@ -245,6 +249,17 @@ export class Trip {
     for (const other of this.snaps) if (other !== snap && this.lost(other)) void this.lookAround(other);
   }
 
+  /** The person points at the sign in a picture that showed no prices: look closer there. */
+  lookAt(id: number, sign: Point) {
+    const snap = this.find(id);
+    const shot = snap?.shots.find((s) => s.file);
+    if (!snap || !shot) return;
+    // The others showed nothing, and have no say in what's found now.
+    snap.shots = [{ ...shot, sign, text: null, failed: null }];
+    this.touched(snap);
+    void this.readOn();
+  }
+
   /** The person says when it was taken. */
   date(id: number, at: number) {
     const snap = this.find(id);
@@ -297,7 +312,7 @@ export class Trip {
   together(snap: Snap): Together | null {
     const read = snap.shots.flatMap((s) => (s.text ? [s.text] : []));
     const near = this.nearest(snap);
-    const key = `${read.length} ${near?.id ?? ''} ${this.averages !== null}`;
+    const key = `${read.length} ${snap.shots.some((s) => s.sign)} ${near?.id ?? ''} ${this.averages !== null}`;
     const before = this.seen.get(snap);
     if (before?.key === key) return before.together;
     const usual = near ? Object.fromEntries(FUELS.map((f) => [f, averageFor(this.averages, f, near, near.state)?.tenths ?? null])) : {};
@@ -477,10 +492,11 @@ export class Trip {
       const shot = snap?.shots.find((_, i) => this.toRead(snap, i));
       if (!snap || !shot?.file) break;
       try {
-        shot.text = await this.phone.read(shot.file, (part) => {
+        const progress = (part: number) => {
           this.part = part;
           this.changed();
-        });
+        };
+        shot.text = await this.phone.read(shot.file, progress, shot.sign);
       } catch (error) {
         shot.failed = (error as { why?: Why } | null)?.why ?? 'reading';
       }

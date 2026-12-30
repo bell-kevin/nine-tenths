@@ -16,14 +16,16 @@ const TOWN = [at('shell', 'Shell', 0), at('chevron', 'Chevron', 0.03), at('mobil
 /** A phone whose pictures already hold what will be read in them. */
 function phone(where: (time: number) => Spot | null, middle: Spot | null = null) {
   const pictures = new Map<Blob, Line[] | Error>();
+  /** What's there to read once someone points at the sign. */
+  const closer = new Map<Blob, Line[]>();
   let reads = 0;
   const kept = new Map<number, Snap>();
   const trip = new Trip(
     {
-      read: async (file) => {
+      read: async (file, _, sign) => {
         reads++;
         await Promise.resolve();
-        const lines = pictures.get(file);
+        const lines = sign ? closer.get(file) : pictures.get(file);
         if (lines instanceof Error) throw lines;
         return { lines: lines ?? [], width: 1000, height: 1000 };
       },
@@ -36,10 +38,11 @@ function phone(where: (time: number) => Spot | null, middle: Spot | null = null)
     },
     (snap, id) => (snap ? kept.set(id, snap) : kept.delete(id)),
   );
-  const picture = (lines: Line[] | Error) => {
+  const picture = (lines: Line[] | Error, near: Line[] = []) => {
     // Every picture has a size of its own, the way real ones do.
     const file = new Blob(['x'.repeat(pictures.size + 1)]);
     pictures.set(file, lines);
+    closer.set(file, near);
     return file;
   };
   const rest = () => new Promise((r) => setTimeout(r, 20));
@@ -63,6 +66,19 @@ test('several signs in a row: each keeps its own station, prices and time', asyn
     { station: 'mobil', prices: { regular: 3099, diesel: 3699 }, at: T + 180_000 },
   ]);
   assert.equal(trip.signs.length, 0);
+});
+
+test('a sign too small to find is read once the person points at it', async () => {
+  const { trip, picture, rest } = phone(() => spot(0.01));
+  trip.add([picture([], SHELL()), picture([], SHELL())], T);
+  await rest();
+  const [snap] = trip.signs;
+  assert.ok(trip.empty(snap));
+  trip.lookAt(snap.id, { x: 0.7, y: 0.4 });
+  assert.equal(trip.needs(snap), 'wait');
+  await rest();
+  assert.equal(trip.needs(snap), 'nothing');
+  assert.deepEqual([trip.stationOf(snap)?.id, trip.prices(snap).regular], ['shell', 2899]);
 });
 
 test('two stations on one corner stay two signs', async () => {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { PointerEvent } from 'react';
 import { Lens, LensError } from '../lib/lens.ts';
 import type { NoLens } from '../lib/lens.ts';
 import { CameraIcon, CheckIcon, CloseIcon, PicturesIcon } from './Icons.tsx';
@@ -30,13 +31,21 @@ const SORRY: Record<NoLens, string> = {
   coarse: 'Your phone’s own camera app takes sharper pictures than this page can.',
 };
 
+/** One tap each. Two fingers get to anything in between. */
+const STEPS = [1, 2, 4, 8];
+/** Stays where it was put, from one sign to the next, until the page is closed. */
+let lastZoom = 1;
+
 /** The camera, filling the screen: one big button, one press for each sign. */
 export function Finder({ count, latest, again, onTake, onDone, onClose, onReady, onFail, onPhoneCamera, onEarlier }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const lens = useRef<Lens | null>(null);
   const [state, setState] = useState<'starting' | 'ready' | 'taking' | NoLens>('starting');
-  const [zoom, setZoom] = useState({ most: 1, now: 1 });
+  /** "cut" is the part of it that only enlarges the picture. */
+  const [zoom, setZoom] = useState({ most: 1, now: 1, cut: 1, own: 1 });
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ apart: number; zoom: number } | null>(null);
   const [flash, setFlash] = useState(0);
   const tell = useRef({ onReady, onFail });
   useEffect(() => {
@@ -51,6 +60,32 @@ export function Finder({ count, latest, again, onTake, onDone, onClose, onReady,
     return () => box.close();
   }, []);
 
+  const show = (to: number) => {
+    const camera = lens.current;
+    if (!camera) return 1;
+    const now = Math.min(camera.closest, Math.max(1, to));
+    const cut = camera.zoomTo(now);
+    setZoom({ most: camera.closest, now, cut, own: camera.own });
+    return now;
+  };
+  const zoomTo = (to: number) => {
+    lastZoom = show(to);
+  };
+  const apart = () => {
+    const [a, b] = [...fingers.current.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  const onFinger = (e: PointerEvent) => {
+    if (e.type === 'pointerdown' || fingers.current.has(e.pointerId)) fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.current.size !== 2) return;
+    if (pinch.current === null) pinch.current = { apart: Math.max(20, apart()), zoom: zoom.now };
+    else zoomTo((pinch.current.zoom * apart()) / pinch.current.apart);
+  };
+  const offFinger = (e: PointerEvent) => {
+    fingers.current.delete(e.pointerId);
+    pinch.current = null;
+  };
+
   useEffect(() => {
     let gone = false;
     let awake: { release: () => Promise<void> } | null = null;
@@ -61,8 +96,12 @@ export function Finder({ count, latest, again, onTake, onDone, onClose, onReady,
         const opened = await Lens.open(screen);
         if (gone) return opened.close();
         lens.current = opened;
-        setZoom({ most: opened.zoom, now: 1 });
+        show(lastZoom);
         setState('ready');
+        // Some phones only say what their camera can do once it has been running for a moment.
+        setTimeout(() => {
+          if (lens.current === opened) show(lastZoom);
+        }, 800);
         tell.current.onReady();
         // A dark screen would mean unlocking the phone for every sign.
         awake = (await navigator.wakeLock?.request('screen').catch(() => null)) ?? null;
@@ -101,7 +140,7 @@ export function Finder({ count, latest, again, onTake, onDone, onClose, onReady,
     setFlash((n) => n + 1);
     navigator.vibrate?.(40);
     try {
-      const pictures = await lens.current.take(video.current);
+      const pictures = await lens.current.take();
       if (pictures.length > 0) onTake(pictures, at, same);
       setState('ready');
     } catch {
@@ -110,6 +149,8 @@ export function Finder({ count, latest, again, onTake, onDone, onClose, onReady,
   };
 
   const failed = state === 'refused' || state === 'none' || state === 'coarse';
+  const steps = STEPS.filter((step) => step <= zoom.most);
+  const near = steps.filter((step) => step <= zoom.now + 0.05).at(-1);
   return (
     <dialog
       ref={dialog}
@@ -121,7 +162,8 @@ export function Finder({ count, latest, again, onTake, onDone, onClose, onReady,
         onClose();
       }}
     >
-      <video ref={video} className="finder-view" playsInline muted autoPlay hidden={failed} />
+      <video ref={video} className="finder-view" style={zoom.cut > 1 ? { transform: `scale(${zoom.cut})` } : undefined} playsInline muted autoPlay hidden={failed} />
+      {!failed && <div className="finder-view finder-pinch" onPointerDown={onFinger} onPointerMove={onFinger} onPointerUp={offFinger} onPointerCancel={offFinger} />}
       {flash > 0 && <div key={flash} className="finder-flash" />}
       <div className="finder-top">
         <p>{again ? `Again: ${again}` : 'One tap for each sign'}</p>
@@ -144,8 +186,17 @@ export function Finder({ count, latest, again, onTake, onDone, onClose, onReady,
       )}
       <div className="finder-low">
         <p className="finder-latest" role="status">
-          {state === 'starting' ? 'Starting the camera…' : latest || (failed ? '' : 'For a passenger, or once you’re parked')}
+          {state === 'starting' ? 'Starting the camera…' : latest || (failed ? '' : zoom.own < 1.5 && zoom.now > 1.5 ? 'Far sign? Your camera app gets closer. Upload that picture after.' : 'For a passenger, or once you’re parked')}
         </p>
+        {!failed && zoom.most > 1.4 && (
+          <div className="finder-steps" role="group" aria-label="Zoom">
+            {steps.map((step) => (
+              <button key={step} type="button" className="finder-step" aria-pressed={step === near} aria-label={`Zoom ${step} times`} onClick={() => zoomTo(step)}>
+                {step === near ? `${Number(zoom.now.toFixed(1))}×` : `${step}×`}
+              </button>
+            ))}
+          </div>
+        )}
         {!failed && (
           <div className="finder-row">
             <div>
@@ -176,20 +227,6 @@ export function Finder({ count, latest, again, onTake, onDone, onClose, onReady,
               )}
             </div>
           </div>
-        )}
-        {!failed && zoom.most > 1.4 && (
-          <button
-            type="button"
-            className="finder-zoom"
-            aria-pressed={zoom.now > 1}
-            onClick={() => {
-              const now = zoom.now > 1 ? 1 : zoom.most;
-              setZoom({ ...zoom, now });
-              void lens.current?.zoomTo(now);
-            }}
-          >
-            {zoom.now > 1 ? `${zoom.now}×` : '1×'}
-          </button>
         )}
       </div>
     </dialog>

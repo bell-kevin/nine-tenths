@@ -108,11 +108,15 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onRemo
   const guessed = reading?.guessedFuels ?? false;
   const failed = sign.shots.find((s) => s.failed)?.failed;
   const doubt = sign.checked || choosing ? null : trip.doubt(sign);
+  const pointed = sign.shots.some((s) => s.sign);
+  const tappable = !found && reading !== null && file !== null && !pointed;
   const caution = found && !sign.checked && (guessed || !agreed || doubt !== null);
   const help = !found
     ? !reading && failed
       ? FAILED[failed]
-      : 'No prices could be read from that one. Try again a little closer, or type them here.'
+      : pointed
+        ? 'No prices could be read there either. Type them here.'
+        : 'No prices could be read from that one.'
     : sign.checked
       ? undefined
       : guessed
@@ -156,7 +160,12 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onRemo
       {needs === 'newer' && <p className="hint">Another picture here shows this station later on, so only that one goes out.</p>}
       {sign.undated && <When onSet={(at) => trip.date(sign.id, at)} />}
 
-      <SignPicture file={file} text={text} reading={reading} />
+      {tappable && (
+        <p className="hint">
+          <strong>Tap the sign in the picture</strong> to look closer there, or type the prices.
+        </p>
+      )}
+      <SignPicture file={file} text={text} reading={reading} onPoint={tappable ? (at) => trip.lookAt(sign.id, at) : undefined} />
       <PriceEntry
         given={found ? given : undefined}
         start="regular"

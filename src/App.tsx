@@ -626,7 +626,7 @@ export function App() {
         {signs.length > 0 && <Waiting count={signs.length} onOpen={() => setPanel({ kind: 'check', sign: null })} />}
         <FuelTabs fuel={fuel} onPick={pickFuel} />
         <div className="panel-rest" hidden={full}>
-          {cutOff && <p className="hint">Can’t reach the shared prices right now. Stations and averages still work.</p>}
+          {cutOff && <p className="hint hint-late">Can’t reach the shared prices right now. Stations and averages still work.</p>}
           {forgotten.length > 0 && (
             <Forgotten
               list={forgotten}

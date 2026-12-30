@@ -413,6 +413,49 @@ try {
   await two.getByRole('button', { name: 'Remove' }).click();
   await two.locator('dialog').waitFor({ state: 'detached' });
 
+  step('a sign far down the road: one tap or two fingers bring it closer, and it stays that close for the next one');
+  await oneContext.setGeolocation(outside('Big Oak Truck Stop'));
+  await holdUp('Big Oak Truck Stop', [['Regular', '2.88'], ['Diesel', '3.31']]);
+  await one.evaluate(() => (window.away = 6));
+  await one.getByRole('button', { name: 'Snap a sign' }).click();
+  await one.getByRole('button', { name: 'Zoom 4 times' }).click();
+  await one.waitForFunction(() => window.cameraZoom() === 4);
+  await one.waitForTimeout(400);
+  await picture(one, '40-zoomed-in');
+  await checkAccess(one, 'zoomed in');
+  // Two fingers, moving together until the sign is half that size.
+  const touch = await oneContext.newCDPSession(one);
+  const at2 = (gap) => [{ x: 200 - gap, y: 300, id: 1 }, { x: 200 + gap, y: 300, id: 2 }];
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at2(120) });
+  for (const gap of [110, 95, 80, 70, 60]) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at2(gap) });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await one.waitForFunction(() => Math.abs(window.cameraZoom() - 2) < 0.15);
+  await one.getByRole('button', { name: 'Zoom 4 times' }).click();
+  await shutter.click();
+  await one.getByText(/^Sign 1: 2 prices/).waitFor({ timeout: 90000 });
+  await one.getByRole('button', { name: 'Close the camera' }).click();
+  const remove = async () => {
+    await one.getByRole('button', { name: 'Remove', exact: true }).click();
+    await one.locator('dialog').waitFor({ state: 'detached' });
+  };
+  await one.getByRole('button', { name: 'Check 1 sign' }).click();
+  await remove();
+  // A browser that keeps the camera's own zoom from pages: the middle of the picture is cut out instead.
+  await one.evaluate(() => (window.zoomsTo = 1));
+  await one.evaluate(() => (window.away = 2));
+  await one.getByRole('button', { name: 'Snap a sign' }).click();
+  await one.getByRole('button', { name: 'Zoom 2 times', pressed: true }).waitFor();
+  assert.equal(await one.getByRole('button', { name: /^Zoom/ }).count(), 2, 'no closer than the picture has detail for');
+  await one.getByText('Far sign?').waitFor();
+  await picture(one, '41-zoomed-in-without-the-camera');
+  await shutter.click();
+  await one.getByRole('button', { name: 'Check it' }).click();
+  await one.getByRole('button', { name: 'Share 2 prices' }).waitFor({ timeout: 90000 });
+  await one.waitForTimeout(400);
+  await picture(one, '42-read-from-far-away');
+  await remove();
+  await one.evaluate(() => Object.assign(window, { away: 1, zoomsTo: 5 }));
+
   step('a picture with no sign in it');
   await oneContext.setGeolocation(outside('Lakeside Gas'));
   await holdUp('Lakeside Gas', []);
@@ -422,6 +465,9 @@ try {
   await one.getByRole('button', { name: 'Check it' }).click();
   await one.getByText('No prices could be read from that one').waitFor({ timeout: 60000 });
   await picture(one, '18-nothing-to-read');
+  await checkAccess(one, 'nothing to read');
+  await one.getByRole('button', { name: 'Look closer at the sign you tap' }).click();
+  await one.getByText('No prices could be read there either').waitFor({ timeout: 60000 });
   await one.getByRole('button', { name: 'Close' }).click();
   await one.getByRole('button', { name: 'Snap a sign' }).waitFor();
 

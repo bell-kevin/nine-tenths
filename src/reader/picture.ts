@@ -70,23 +70,47 @@ export function settle(readings: Line[]): Line {
   return { ...best.line, characters };
 }
 
+/** Digits this tall don't get any easier to read in a sharper picture. */
+const PLENTY = 44;
+
+/**
+ * Which part of a picture to look at again when there's a sharper copy of it: around the prices when they're small,
+ * the middle when none were found, and nothing when they're big enough as they are.
+ */
+export function sharperPart(lines: Line[], width: number, height: number): { x: number; y: number; width: number; height: number } | null {
+  const boxes = lines.flatMap(anyPrices).map((p) => p.box);
+  if (boxes.length === 0) return { x: width * 0.2, y: height * 0.2, width: width * 0.6, height: height * 0.6 };
+  return Math.max(...boxes.map((b) => b.height)) < PLENTY ? signArea(boxes, width, height, 2.2) : null;
+}
+
 /** Puts a closer look together with an earlier one: the new lines, and any old ones it missed. */
 const merge = (before: Line[], after: Line[]) => [...before.filter((old) => !after.some((l) => inside(l.box, old.box) || inside(old.box, l.box))), ...after];
 
 const inside = (area: Box, { x, y }: Box) => Math.abs(x - area.x) < area.width / 2 && Math.abs(y - area.y) < area.height / 2;
 
 /**
+ * Where to look when the whole picture showed no price, one part after another until one does. First the middle, where
+ * people aim, then each quarter, then the middle again at almost every pixel there is.
+ */
+export function closerLooks(width: number, height: number): Box[] {
+  const part = (left: number, top: number, size: number) => boxOf(left * width, top * height, size * width, size * height);
+  const detail = Math.max(width, height) / FIRST_LOOK;
+  return [
+    ...(detail > 1.2 ? [part(0.25, 0.25, 0.5), ...[[0, 0], [0.42, 0], [0, 0.42], [0.42, 0.42]].map(([x, y]) => part(x, y, 0.58))] : []),
+    ...(detail > 2.2 ? [part(0.35, 0.35, 0.3), ...[[0.2, 0.2], [0.47, 0.2], [0.2, 0.47], [0.47, 0.47]].map(([x, y]) => part(x, y, 0.33))] : []),
+  ];
+}
+
+/**
  * Looks at the whole picture, then closer: at the sign if one turned up (or two), or at
- * each quarter if none did. Then reads the prices three times.
+ * one part after another if none did. Then reads the prices three times.
  */
 export async function readPicture(models: Models, picture: Pixels): Promise<Line[]> {
   const { width, height } = picture;
   let lines = await look(models, picture, boxOf(0, 0, width, height), FIRST_LOOK);
-  if (!lines.some(looksLikePrice) && Math.max(width, height) > FIRST_LOOK * 1.2) {
-    for (const [left, top] of [[0, 0], [0.42, 0], [0, 0.42], [0.42, 0.42]]) {
-      const quarter = boxOf(left * width, top * height, width * 0.58, height * 0.58);
-      lines = merge(lines, await look(models, picture, quarter, FIRST_LOOK));
-    }
+  for (const part of closerLooks(width, height)) {
+    if (lines.some(looksLikePrice)) break;
+    lines = merge(lines, await look(models, picture, part, FIRST_LOOK));
   }
   const signs = signsIn(lines.flatMap(anyPrices))
     .map((prices) => ({ prices, size: prices.reduce((sum, p) => sum + p.height, 0) }))

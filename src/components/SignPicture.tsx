@@ -1,10 +1,19 @@
 import { useEffect, useRef } from 'react';
 import { signArea } from '../reader/area.ts';
 import type { PictureText } from '../reader/client.ts';
+import type { Point } from '../reader/image.ts';
 import type { SignReading } from '../reader/signs.ts';
 
+interface Props {
+  file: Blob | null;
+  text: PictureText | null;
+  reading: SignReading | null;
+  /** For a picture that showed no prices: the person taps the sign in it, and that part is read closer. */
+  onPoint?: (at: Point) => void;
+}
+
 /** The part of the picture with the prices in it, so the person can compare at a glance. */
-export function SignPicture({ file, text, reading }: { file: Blob | null; text: PictureText | null; reading: SignReading | null }) {
+export function SignPicture({ file, text, reading, onPoint }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     if (!file) return;
@@ -34,5 +43,20 @@ export function SignPicture({ file, text, reading }: { file: Blob | null; text: 
   }, [file, text, reading]);
   // With nothing read, the number pad needs the room more.
   const small = reading !== null && reading.prices.length === 0;
-  return <canvas ref={canvas} className={small ? 'picture picture-small' : 'picture'} role="img" aria-label={reading ? 'The prices in your picture' : 'Your picture'} width="4" height="2" />;
+  const picture = <canvas ref={canvas} className={small ? 'picture picture-small' : 'picture'} role="img" aria-label={reading ? 'The prices in your picture' : 'Your picture'} width="4" height="2" />;
+  if (!onPoint) return picture;
+  return (
+    <button
+      type="button"
+      className="picture-point"
+      aria-label="Look closer at the sign you tap"
+      onClick={(e) => {
+        const box = e.currentTarget.getBoundingClientRect();
+        // From a keyboard there's no telling where, so then it's the middle.
+        onPoint(e.detail === 0 ? { x: 0.5, y: 0.5 } : { x: (e.clientX - box.left) / box.width, y: (e.clientY - box.top) / box.height });
+      }}
+    >
+      {picture}
+    </button>
+  );
 }
