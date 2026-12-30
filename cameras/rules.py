@@ -1,13 +1,15 @@
 """Decides when a reading is good enough to show. No pictures here, only numbers.
 
 A "look" is one picture's reading of one price: when the picture was taken, the
-three digits, and how sure the reader was. One look is never enough.
+three digits, and how sure the reader was. One look is never enough. But once a price
+is sure, it's like one that a person snapped and shared: it stays, with the time
+it was read, until a newer one takes its place or it's a week old.
 """
 import re
 from datetime import datetime, timedelta
 
 HOUR = 3600
-KEEP = 24 * HOUR
+KEEP = 7 * 24 * HOUR  # as long as a price that a person shares: KEEP_SECONDS in src/engine/post.ts
 WINDOW = 3
 TOGETHER = 24 * HOUR  # rounds can be hours apart, and a price rarely changes twice a day
 SURE = 0.2
@@ -45,20 +47,21 @@ def face(signs, digits, color, averages):
     return fits[0] if len(fits) == 1 else None
 
 
-def agreed(looks):
+def agreed(looks, average=None):
     """The price that a few looks in a row settle on, or None.
 
     At least two separate pictures must give the same three digits, and added up
-    over all of them it must be well ahead of any other price."""
+    over all of them it must be well ahead of any other price that gas could cost."""
     looks = [k for k in looks if good(k)]
     if len(looks) < 2 or looks[-1]["at"] - looks[0]["at"] > TOGETHER:
         return None
     belief = {}
     for k in looks:
         for digits, share in {**k.get("others", {}), k["digits"]: k["share"]}.items():
-            belief[digits] = belief.get(digits, 0) + share
+            if sensible(digits, average):
+                belief[digits] = belief.get(digits, 0) + share
     ranked = sorted(belief, key=belief.get, reverse=True)
-    best = ranked[0]
+    best = ranked[0] if ranked else None
     if sum(k["digits"] == best for k in looks) < 2:
         return None
     if len(ranked) > 1 and belief[best] < LEAD * belief[ranked[1]]:
@@ -81,41 +84,44 @@ def steady(looks):
     return said.pop() if sum(k["share"] for k in looks) >= LEAD * max(rivals.values(), default=0) else None
 
 
-def settle(looks, average, now):
-    """The newest price the looks agree on: {tenths, at, until, looks}, or None."""
+def changed(three, new, old):
+    """Whether three pictures all show the new price, and hardly the old one."""
+    return (len(three) == WINDOW and all(k["digits"] == new for k in three)
+            and sum(k["share"] for k in three) >= CHANGE * sum(k.get("others", {}).get(old, 0) for k in three))
+
+
+def settle(looks, average, now, kept=None):
+    """The newest price the looks agree on: {tenths, at, until, looks}, or None.
+
+    `kept` is what the last round ended with. A camera that turns away, breaks or
+    can't see for fog takes nothing back: only a newer price does, or a week. And
+    a picture that can't be read says nothing, so it doesn't come between two
+    that can."""
     looks = sorted((k for k in looks if k["at"] <= now + 600), key=lambda k: k["at"])
-    found = None
+    found = kept
     for end in range(2, len(looks) + 1):
-        if found and gone([k for k in looks[:end] if k["at"] > found["at"]], str(found["tenths"])[:3], average):
-            found = None
-        digits = agreed(looks[max(0, end - WINDOW):end]) or agreed(looks[end - 2:end]) or steady(looks[max(0, end - STEADY):end])
-        if not digits:
+        newest = looks[end - 1]
+        if found and newest["at"] <= found["at"]:
+            continue
+        clear, last = [k for k in looks[:end] if good(k)][-WINDOW:], looks[max(0, end - STEADY):end]
+        digits = good(newest) and (agreed(clear, average) or agreed(clear[-2:], average)) or steady(last)
+        if not digits or digits != newest["digits"] or not sensible(digits, average):
             continue
         price = tenths(digits)
-        if not sensible(digits, average):
-            continue
-        same = [k for k in looks[:end] if k["digits"] == digits]
-        if found and found["until"] <= looks[end - 1]["at"]:
+        if found and found["until"] <= newest["at"]:
             found = None
         if found and price != found["tenths"]:
             # On a small sign 2.69 can be read as 2.59 twice in a row. So a new
             # price takes three pictures in a row, and in those the reader must
             # hardly see the old one any more.
-            old = str(found["tenths"])[:3]
-            new = [k for k in looks[max(0, end - WINDOW):end] if k["digits"] == digits]
-            if len(new) < WINDOW or sum(k["share"] for k in new) < CHANGE * sum(k.get("others", {}).get(old, 0) for k in new):
+            if not any(changed(three, digits, str(found["tenths"])[:3]) for three in (clear, last[-WINDOW:])):
                 continue
-        found = {"tenths": price, "at": same[-1]["at"], "until": same[-1]["at"] + KEEP, "looks": len(same)}
+        if found and price == found["tenths"]:
+            count = found["looks"] + 1
+        else:
+            count = max(sum(k["digits"] == digits for k in group) for group in (clear, last))
+        found = {"tenths": price, "at": newest["at"], "until": newest["at"] + KEEP, "looks": count}
     return found if found and found["until"] > now else None
-
-
-def gone(later, old, average):
-    """Whether a price has left the sign: the last pictures all say the same other
-    price, only too faintly to show that one yet. No price is better than an old one."""
-    last = later[-WINDOW:]
-    said = {k["digits"] for k in last}
-    return (len(last) == WINDOW and len(said) == 1 and said != {old} and sensible(last[0]["digits"], average)
-            and all(k["share"] >= FAINT and k["share"] > 2 * k.get("others", {}).get(old, 0) for k in last))
 
 
 def in_order(prices):

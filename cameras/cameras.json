@@ -72,8 +72,8 @@
       "station": "w1215463453",
       "brand": "Sinclair",
       "signs": [
-        { "fuel": "regular", "corners": [[490.5, 135.5], [505, 135.5], [505, 142.5], [490.5, 142.5]] },
-        { "fuel": "diesel", "corners": [[490.5, 144], [505.5, 144], [505.5, 152], [490.5, 152]], "hold": "Too small to be sure: 4.59 most of the time, 4.39 once." }
+        { "fuel": "regular", "corners": [[490, 127.5], [504, 127.5], [504, 134.5], [490, 134.5]] },
+        { "fuel": "diesel", "corners": [[490.5, 136.7], [505, 136.7], [505, 143.7], [490.5, 143.7]], "hold": "Too small to be sure: 4.59 most of the time, 4.39 once." }
       ]
     },
     {

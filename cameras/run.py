@@ -27,7 +27,7 @@ from rules import FAINT, average_for, clock_time, dated_today, face, in_order, s
 HERE = pathlib.Path(__file__).parent
 AGENT = "gas-price-sign-reader/1.0"
 OLD = 45 * 60
-REMEMBER = 3 * 24 * 3600
+REMEMBER = 3 * 24 * 3600  # single readings; a price itself is kept for a week
 PAUSE = 6  # seconds between two pictures from the same owner
 
 
@@ -103,9 +103,10 @@ def main(folder):
             fuel = sign["fuel"]
             looks = [k for k in mine.get("looks", {}).get(fuel, []) if k["at"] > now - REMEMBER]
             mine.setdefault("looks", {})[fuel] = looks
-            found = settle(looks, known[fuel], now)
+            found = settle(looks, known[fuel], now, mine.get("prices", {}).get(fuel))
             if found and "hold" not in sign:
                 prices[fuel] = found
+        mine["prices"] = prices
         prices = in_order(prices)
         if prices:
             stations[camera["station"]] = {"source": camera["source"], "place": camera["place"], "prices": prices}

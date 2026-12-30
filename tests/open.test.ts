@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readOpenPrices, withOpen } from '../src/engine/open.ts';
 import type { OpenPrice } from '../src/engine/open.ts';
+import { standing } from '../src/engine/trust.ts';
 import type { Shown } from '../src/engine/trust.ts';
 
 const NOW = 1_800_000_000;
@@ -70,4 +71,11 @@ test('a camera’s fresh price replaces a person’s from yesterday', () => {
 
 test('a camera’s price beats an unconfirmed odd one', () => {
   assert.equal(withOpen(person(999, 1, { odd: true }), price(2699, 2), 2800, NOW)?.tenths, 2699);
+});
+
+test('a camera’s price ages like a person’s: today, then older, then unsure', () => {
+  for (const [hours, name] of [[5, 'today'], [30, 'older'], [80, 'unsure']] as const) {
+    assert.equal(standing(withOpen(null, price(2699, hours), 2800, NOW), NOW), name);
+    assert.equal(standing(person(2699, hours), NOW), name);
+  }
 });
