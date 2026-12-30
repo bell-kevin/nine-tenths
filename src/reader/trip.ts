@@ -15,7 +15,7 @@ import type { Fuel, Prices } from '../engine/prices.ts';
 import type { Station } from '../engine/stations.ts';
 import { OLDER, isOdd } from '../engine/trust.ts';
 import type { Typed } from '../engine/typing.ts';
-import { stationsFor, whichStation } from '../engine/where.ts';
+import { otherBrand, stationsFor, whichStation } from '../engine/where.ts';
 import { ROUGH } from '../lib/fixes.ts';
 import type { Fix } from '../lib/fixes.ts';
 import type { PictureText } from './client.ts';
@@ -93,6 +93,8 @@ const SAME_DRIVE_MS = 3 * 3600_000;
 const AHEAD_MS = 10 * 60_000;
 /** In sight of the phone, or a drive around a town. */
 const SIGHT = 2;
+/** A sign can't be read from this far, whatever the phone's location is off by. */
+const AWAY = 1;
 const TOWN = 15;
 /** Signs wait this long to be shared. The board calls a price older than this one it's not sure of, so then it's too late. */
 export const KEEP_MS = OLDER * 1000;
@@ -161,24 +163,41 @@ export class Trip {
     return snap.id;
   }
 
-  /** Pictures taken earlier, each with what it says about its own time and place. Any that are already here are skipped. */
-  addEarlier(pictures: { file: Blob; taken: Taken }[]) {
+  /**
+   * Pictures taken earlier, each with what it says about its own time and place. Any that are already here are skipped.
+   * With "known", they're all of that station's sign, so the ones from one visit are read together. Give "same" when
+   * they're meant to help with a sign that's already here. Returns the newest sign that came of it.
+   */
+  addEarlier(pictures: { file: Blob; taken: Taken }[], { known = null, same = null }: { known?: Station | null; same?: number | null } = {}): number | null {
     const now = Date.now();
     const added: Snap[] = [];
+    const target = same === null ? null : this.find(same);
     for (const { file, taken } of [...pictures].sort((a, b) => (a.taken.at ?? Infinity) - (b.taken.at ?? Infinity))) {
       // A time that's still to come is from a clock that was wrong, so it's as good as none.
       const at = taken.at !== null && taken.at <= now + AHEAD_MS ? Math.min(taken.at, now) : null;
-      if (this.snaps.some((s) => s.earlier && (at === null ? s.undated : s.at === at) && s.shots.some((shot) => shot.file?.size === file.size))) continue;
+      if (this.snaps.some((s) => s.earlier && (at === null ? s.undated : Math.abs(s.at - at) < SAME_VISIT_MS) && s.shots.some((shot) => shot.file?.size === file.size))) continue;
       const { place } = taken;
       const exact = place !== null && place.accuracy <= ROUGH;
-      added.push(this.make([file], { at: at ?? now, undated: at === null, earlier: true, hidden: taken.hidden, fix: exact ? { ...place, at: at ?? now } : null, near: exact ? null : place }));
+      const station = target?.known ?? known;
+      const spot = { fix: exact ? { ...place, at: at ?? now } : null, near: exact ? null : place };
+      const visit = station && added.find((s) => at === null || s.undated || Math.abs(s.at - at) < SAME_VISIT_MS);
+      if (visit) {
+        visit.shots.push({ file, text: null, failed: null });
+        // The latest one says when the prices were last seen.
+        if (at !== null) Object.assign(visit, { at, undated: false });
+        visit.fix ??= spot.fix;
+        continue;
+      }
+      added.push(this.make([file], { at: at ?? now, undated: at === null, earlier: true, hidden: taken.hidden, known: station, meant: target?.id ?? null, ...spot }));
     }
     for (const snap of added) {
-      if (this.old(snap)) snap.around = [];
+      this.keep(snap, snap.id);
+      if (this.old(snap) || snap.known) snap.around = [];
       else void this.lookAround(snap);
     }
     this.changed();
     void this.readOn();
+    return target?.id ?? added.at(-1)?.id ?? null;
   }
 
   private make(files: Blob[], more: Partial<Snap>): Snap {
@@ -353,9 +372,20 @@ export class Trip {
     if (others.some((s) => this.sameVisit(s, snap))) return 'twice';
     if (others.some((s) => s.at > snap.at && !this.old(s))) return 'newer';
     if (snap.checked) return 'nothing';
+    if (this.doubt(snap)) return 'look';
     const together = this.together(snap);
     const odd = (Object.entries(this.prices(snap)) as [Fuel, number][]).some(([fuel, tenths]) => isOdd(tenths, averageFor(this.averages, fuel, station, station.state)?.tenths ?? null));
     return !together?.agreed || together.reading.guessedFuels || odd ? 'look' : 'nothing';
+  }
+
+  /** What says that a sign isn't this station's: another chain's name on it, or a picture taken miles away. */
+  doubt(snap: Snap): { brand: string } | { miles: number } | null {
+    const station = snap.known ?? snap.picked;
+    if (!station) return null;
+    const brand = otherBrand(station, this.together(snap)?.reading.words ?? []);
+    if (brand) return { brand };
+    const away = snap.fix ? miles(snap.fix, station) : 0;
+    return away > AWAY ? { miles: away } : null;
   }
 
   /** Taken too long ago to be worth sharing. */
@@ -529,8 +559,8 @@ export class Trip {
       extra.apart = true;
       if (extra.known) {
         // Then it isn't at the station whose page was open either.
-        Object.assign(extra, { known: null, fix: undefined, around: undefined });
-        void this.locate(extra);
+        Object.assign(extra, { known: null, fix: extra.earlier ? extra.fix : undefined, around: undefined });
+        void (extra.earlier ? this.lookAround(extra) : this.locate(extra));
       }
       this.touched(extra);
       return;

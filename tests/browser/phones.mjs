@@ -190,9 +190,8 @@ try {
 
   step('a picture of a sign: the station and the prices fill themselves in, and one tap shares them');
   const snap = async (page, button, file) => {
-    const chooser = page.waitForEvent('filechooser');
-    await button.click();
-    await (await chooser).setFiles(file);
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), button.click()]);
+    await chooser.setFiles(file);
   };
   /** Puts a sign in front of phone one's camera. */
   const holdUp = async (name, prices) => one.evaluate((jpeg) => window.holdUp(jpeg), (await drawSign(android, name, prices)).buffer.toString('base64'));
@@ -209,7 +208,7 @@ try {
   await one.getByRole('button', { name: 'Open the camera' }).click();
   await one.locator('.shutter:enabled').waitFor();
   await one.waitForTimeout(300);
-  await one.getByRole('button', { name: 'Earlier pictures' }).waitFor();
+  await one.getByRole('button', { name: 'Upload pictures' }).waitFor();
   await checkAccess(one, 'camera');
   await fits(one, 'camera');
   await picture(one, '20-camera');
@@ -334,16 +333,16 @@ try {
   const at = (name) => ({ lat: outside(name).latitude, lng: outside(name).longitude });
   const [first, second] = [hours(5), hours(4)];
   const gallery = [
-    await earlier('Farmers Co-op', [['Regular', '2.75'], ['Diesel', '3.35']], { taken: stamp(first), place: at('Farmers Co-op') }),
+    await earlier('Fuel Stop', [['Regular', '2.75'], ['Diesel', '3.35']], { taken: stamp(first), place: at('Fuel Stop') }),
     await earlier('Lakeside Gas', [['Regular', '2.66'], ['Diesel', '3.29']], { taken: stamp(second), place: at('Lakeside Gas'), blanked: true }),
     await earlier('Corner Fuel', [['Regular', '2.59']], { taken: stamp(hours(100)), place: at('Corner Fuel') }),
   ];
   await oneContext.setGeolocation(outside('Corner Fuel'));
+  await holdUp('Corner Fuel', [['Regular', '2.71']]);
   await one.getByRole('button', { name: 'Snap a sign' }).click();
+  await one.locator('.shutter:enabled').waitFor();
   await picture(one, '27-camera-with-earlier');
-  const chosen = one.waitForEvent('filechooser');
-  await one.getByRole('button', { name: 'Earlier pictures' }).click();
-  await (await chosen).setFiles(gallery);
+  await snap(one, one.getByRole('button', { name: 'Upload pictures' }), gallery);
   await one.getByRole('button', { name: 'Share 1 station' }).waitFor({ timeout: 90000 });
   await one.getByText('Too old to share').waitFor();
   await picture(one, '28-from-earlier');
@@ -370,17 +369,44 @@ try {
   const went = [...relays[0].events.values()].filter((e) => !had.has(e.id)).sort((a, b) => a.created_at - b.created_at);
   // This phone's own newer price at Lakeside Gas stays, so only the other one goes out, with the time of its picture.
   assert.deepEqual(went.map((e) => [e.content, e.created_at * 1000]), [['{"regular":2.759,"diesel":3.359}', first]]);
-  await one.getByRole('button', { name: 'Check 1 sign' }).click();
+  // What's left is the one that's too old, and it says so by itself.
   await one.getByText('That one is too old').waitFor();
   await picture(one, '32-too-old');
   await one.getByRole('button', { name: 'Remove' }).click();
   await one.locator('dialog').waitFor({ state: 'detached' });
 
+  step('from a station’s Add button: a saved picture instead of typing, and one tap says when');
+  await one.getByRole('button', { name: 'Close' }).waitFor({ state: 'detached' });
+  await one.evaluate(() => (location.hash = ''));
+  const adds = one.getByRole('button', { name: /^Add a price at Sunny/ });
+  await adds.click();
+  await one.getByText('or type the prices').waitFor();
+  await picture(one, '35-add-two-ways');
+  await checkAccess(one, 'add, two ways');
+  await fits(one, 'add, two ways');
+  await snap(one, one.getByRole('button', { name: 'Upload the sign' }), [await drawSign(android, 'Sunny’s', [['Unleaded', '2.77'], ['Diesel', '3.37']])]);
+  await one.getByText('When was it taken?').waitFor({ timeout: 60000 });
+  await one.getByRole('heading', { name: 'Sunny’s' }).waitFor();
+  await picture(one, '36-one-tap-says-when');
+  await checkAccess(one, 'one tap says when');
+  await one.getByRole('button', { name: 'In the last hour' }).click();
+  await one.getByRole('button', { name: 'Share 2 prices' }).click();
+  await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
+  const sunny = [...relays[0].events.values()].find((e) => e.content === '{"regular":2.779,"diesel":3.379}');
+  assert.ok(sunny && Math.abs(Date.now() / 1000 - 3600 - sunny.created_at) < 60, 'it goes out as an hour old');
+  await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
+  await picture(one, '37-station-with-saved-picture');
+  await checkAccess(one, 'station with an upload button');
+  // The same button on the station's page, with a picture from across town.
+  await snap(one, one.getByRole('button', { name: 'Upload the sign' }), [await earlier('Sunny’s', [['Regular', '2.71']], { taken: stamp(hours(0)), place: at('Lakeside Gas') })]);
+  await one.getByText(/^This picture was taken .* from this station/).waitFor({ timeout: 60000 });
+  await picture(one, '38-taken-somewhere-else');
+  await one.getByRole('button', { name: 'Remove' }).click();
+  await one.locator('dialog').waitFor({ state: 'detached' });
+
   step('an iPhone picture that says nothing about itself: the person says when');
   await two.getByRole('button', { name: 'Snap a sign' }).click();
-  const silent = two.waitForEvent('filechooser');
-  await two.getByRole('button', { name: 'Use pictures from earlier' }).click();
-  await (await silent).setFiles(await drawSign(android, 'Sunny’s', [['Unleaded', '2.77']]));
+  await snap(two, two.getByRole('button', { name: 'Upload pictures from earlier' }), await drawSign(android, 'Sunny’s', [['Unleaded', '2.77']]));
   await two.getByLabel('When was it taken?').waitFor({ timeout: 60000 });
   await picture(two, '33-when-dark');
   await checkAccess(two, 'when was it taken, dark');
@@ -441,7 +467,7 @@ try {
   await wide.locator('.row-main').first().click();
   await picture(wide, '13-computer');
   await wide.getByRole('button', { name: 'Close' }).click();
-  assert.equal(await wide.locator('.pill').count(), 9);
+  assert.equal(await wide.locator('.pill').count(), 11);
 
   console.log(`shared from: ${label}`);
 } catch (error) {

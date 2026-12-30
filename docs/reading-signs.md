@@ -1,6 +1,6 @@
 # How a sign is read
 
-Everything here happens in the browser on the phone. The pictures are never uploaded.
+Everything here happens in the browser on the phone. The pictures never leave it.
 
 ## The steps
 

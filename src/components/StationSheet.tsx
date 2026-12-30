@@ -10,7 +10,7 @@ import { OLDER, pricesShown } from '../engine/trust.ts';
 import type { Shown } from '../engine/trust.ts';
 import { directionsTo, osmPage } from '../lib/directions.ts';
 import type { Mine } from '../net/board.ts';
-import { CameraIcon, CheckIcon, RouteIcon } from './Icons.tsx';
+import { CameraIcon, CheckIcon, PicturesIcon, RouteIcon } from './Icons.tsx';
 import { Dot, Sign } from './Sign.tsx';
 
 interface Props {
@@ -24,11 +24,13 @@ interface Props {
   now: number;
   onAdd: (fuel?: Fuel) => void;
   onCamera: () => void;
+  /** A picture of this sign from the phone's gallery. */
+  onSaved: () => void;
   onStillRight: (prices: Prices) => void;
   onTakeBack: () => void;
 }
 
-export function StationSheet({ station, distance, shown, averages, mine, isOut, now, onAdd, onCamera, onStillRight, onTakeBack }: Props) {
+export function StationSheet({ station, distance, shown, averages, mine, isOut, now, onAdd, onCamera, onSaved, onStillRight, onTakeBack }: Props) {
   const facts = [hoursText(station), station.diesel && 'Diesel', station.e85 && 'E85', station.members && 'Members only'].filter((fact) => typeof fact === 'string' && fact !== '') as string[];
   const prices = FUELS.flatMap((fuel) => (shown[fuel] ? [shown[fuel]] : []));
   const source = prices.find((p) => p.open)?.open;
@@ -59,12 +61,13 @@ export function StationSheet({ station, distance, shown, averages, mine, isOut, 
       </header>
 
       <ul className="fuels">
-        {FUELS.map((fuel) => {
+        {/* The ones with a price first, so the empty ones can be small. */}
+        {[...FUELS].sort((a, b) => Number(!shown[a]) - Number(!shown[b])).map((fuel) => {
           const price = shown[fuel];
           const average = averages[fuel];
           return (
             <li key={fuel}>
-              <button type="button" className="fuel" onClick={() => onAdd(fuel)} aria-label={price ? `${FUEL_NAMES[fuel]}: change the price` : `${FUEL_NAMES[fuel]}: add a price`}>
+              <button type="button" className={price ? 'fuel' : 'fuel fuel-none'} onClick={() => onAdd(fuel)} aria-label={price ? `${FUEL_NAMES[fuel]}: change the price` : `${FUEL_NAMES[fuel]}: add a price`}>
                 <span className="fuel-name">{FUEL_NAMES[fuel]}</span>
                 {price ? (
                   <>
@@ -105,6 +108,9 @@ export function StationSheet({ station, distance, shown, averages, mine, isOut, 
       <div className="pair">
         <button type="button" className="big" onClick={onCamera}>
           <CameraIcon /> Snap the sign
+        </button>
+        <button type="button" className="big second" onClick={onSaved}>
+          <PicturesIcon /> Upload the sign
         </button>
         <button type="button" className="big second" onClick={() => onAdd()}>
           Type prices

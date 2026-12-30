@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { toStation } from '../src/engine/stations.ts';
-import { namedOnSign, whichStation } from '../src/engine/where.ts';
+import { namedOnSign, otherBrand, whichStation } from '../src/engine/where.ts';
 
 const at = (id: string, name: string, lat: number, lng: number) => toStation([id, lat, lng, name]);
 // A thousandth of a degree of latitude is about 0.07 miles.
@@ -63,4 +63,12 @@ test('names on signs', () => {
   // Words on every sign say nothing about which station it is.
   assert.ok(!namedOnSign({ name: 'Food Mart Gas' }, ['FOOD MART', 'GAS']));
   assert.ok(!namedOnSign({ name: '76' }, ['3.76', 'Regular']));
+});
+
+test('a sign of another chain is noticed, and only when that is plain', () => {
+  assert.equal(otherBrand({ name: 'Phillips 66' }, ['Sinclair', 'Regular', '2.89']), 'Sinclair');
+  assert.equal(otherBrand({ name: 'Chevron' }, ['Chevron', 'Sinetan', 'Sinclair']), null);
+  assert.equal(otherBrand({ name: 'Chevron' }, ['Regular', '3.09']), null);
+  // A small station can sell a big brand's gas.
+  assert.equal(otherBrand({ name: 'Steve and Walts' }, ['Sinclair']), null);
 });

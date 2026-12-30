@@ -17,7 +17,7 @@ The prices in these pictures are made up for testing.
 
 1. **Say where you are.** Use your location, or type a town or ZIP code.
 2. **Pick your fuel.** The list runs from the cheapest up, and every price shows how old it is. **Full map** gives the map the whole screen, and pulling the list down does the same. Zoom out as far as the whole country to see every price there is. A price with **+5** on it has five more under it, and a tap goes closer.
-3. **Share what you see.** Tap the camera button at the top and tap once for each sign you pass. The site works out each station from where you were, reads the prices, and shows them next to the picture. Check them, and one tap shares them all, right away or once you're home: signs wait on the phone for three days. **Earlier pictures** does the same with pictures you already took. A price always goes out with the time of its own picture. It's for a passenger, or once you're parked. You can also tap a station and type the three big digits yourself. If a price is already right, tap **Still right**.
+3. **Share what you see.** Tap the camera button at the top and tap once for each sign you pass. The site works out each station from where you were, reads the prices, and shows them next to the picture. Check them, and one tap shares them all, right away or once you're home: signs wait on the phone for three days. **Upload pictures** does the same with pictures you already took, and a station's own page has **Upload the sign**. A price always goes out with the time of its own picture. It's for a passenger, or once you're parked. You can also tap a station and type the three big digits yourself. If a price is already right, tap **Still right**.
 
 The camera is for a passenger, or for once you're parked. Please don't use it while driving.
 
@@ -35,7 +35,7 @@ What goes out is the station, the prices and the time. Your exact location stays
 
 ## Reading a sign from a picture
 
-The pictures are read on the phone, in the browser, and never uploaded. Two small open text models find and read the letters, and plain rules match each price to its fuel. They load the first time you use the camera, about 8 MB, and stay on the phone after that, so it works without a signal too.
+The pictures are read on the phone, in the browser, and never leave it. Two small open text models find and read the letters, and plain rules match each price to its fuel. They load the first time you use the camera, about 8 MB, and stay on the phone after that, so it works without a signal too.
 
 It was tried on 96 openly licensed photos of real American gas signs, from close up to across the road:
 

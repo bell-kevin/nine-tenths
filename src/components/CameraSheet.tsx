@@ -16,7 +16,7 @@ export function CameraSheet({ onOpen, onEarlier }: { onOpen: () => void; onEarli
           <strong>No rush.</strong> Signs wait on your phone for 3 days, so you can check and share them once you’re home.
         </li>
         <li>
-          <strong>The pictures stay on your phone.</strong> They’re read right here and never uploaded.
+          <strong>The pictures stay on your phone.</strong> They’re read right here, and only the prices go out.
         </li>
         <li>
           <strong>Your location</strong> picks each station. That stays on your phone too.
@@ -29,7 +29,7 @@ export function CameraSheet({ onOpen, onEarlier }: { onOpen: () => void; onEarli
         <CameraIcon /> Open the camera
       </button>
       <button type="button" className="big wide second" onClick={onEarlier}>
-        <PicturesIcon /> Use pictures from earlier
+        <PicturesIcon /> Upload pictures from earlier
       </button>
     </div>
   );

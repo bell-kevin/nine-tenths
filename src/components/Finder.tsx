@@ -137,7 +137,7 @@ export function Finder({ count, latest, again, onTake, onDone, onClose, onReady,
           </button>
           {!again && (
             <button type="button" className="finder-side" onClick={onEarlier}>
-              <PicturesIcon /> Earlier pictures
+              <PicturesIcon /> Upload pictures
             </button>
           )}
         </div>
@@ -156,7 +156,7 @@ export function Finder({ count, latest, again, onTake, onDone, onClose, onReady,
               ) : (
                 !again && (
                   <button type="button" className="finder-side" onClick={onEarlier}>
-                    <PicturesIcon /> Earlier pictures
+                    <PicturesIcon /> Upload pictures
                   </button>
                 )
               )}

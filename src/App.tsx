@@ -117,7 +117,7 @@ export function App() {
   });
   const [averages, setAverages] = useState<Averages | null>(null);
   const [stations, setStations] = useState<{ list: Station[]; failed: boolean; loading: boolean; around: Spot | null }>({ list: [], failed: false, loading: true, around: null });
-  const [panel, setPanel] = useState<Panel>(null);
+  const [asked, setPanel] = useState<Panel>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [mapWorks, setMapWorks] = useState(true);
   /** The map has the whole screen. Every visit starts with the list showing. */
@@ -126,10 +126,13 @@ export function App() {
   const [retry, setRetry] = useState(0);
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
+  const galleryFor = useRef<{ known?: Station | null; same?: number | null }>({});
   const cameraFor = useRef<{ known: Station | null; same: number | null }>({ known: null, same: null });
   const [openPrices, setOpenPrices] = useState<OpenPrices>(() => new Map());
   const version = useSyncExternalStore(board.subscribe, board.snapshot);
   useSyncExternalStore(trip.subscribe, trip.snapshot);
+  // With the last sign gone there's nothing left to check.
+  const panel = asked?.kind === 'check' && trip.signs.length === 0 ? null : asked;
 
   const middle: Spot | null = view ?? target;
   const lat = middle?.lat ?? null;
@@ -316,14 +319,18 @@ export function App() {
     setPanel({ kind: 'check', sign: same });
   };
 
-  const pickEarlier = () => gallery.current?.click();
+  /** The phone's saved pictures. "for" is the station they're of, or the sign they're meant to help with. */
+  const pickEarlier = (about: { known?: Station | null; same?: number | null } = {}) => {
+    galleryFor.current = about;
+    gallery.current?.click();
+  };
   const onEarlier = async (files: File[]) => {
     if (files.length === 0) return;
     fixes.stop();
     warmUp();
     const before = trip.signs.length;
-    trip.addEarlier(await Promise.all(files.map(async (file) => ({ file, taken: await takenOf(file) }))));
-    setPanel({ kind: 'check', sign: null });
+    const added = trip.addEarlier(await Promise.all(files.map(async (file) => ({ file, taken: await takenOf(file) }))), galleryFor.current);
+    setPanel({ kind: 'check', sign: galleryFor.current.known || galleryFor.current.same ? added : null });
     if (trip.signs.length === before) setNotice({ text: files.length === 1 ? 'That picture is already here.' : 'Those pictures are already here.' });
   };
 
@@ -495,13 +502,13 @@ export function App() {
           onReady={() => fixes.listen()}
           onFail={lensFailed}
           onPhoneCamera={() => phoneCamera(open, again?.id ?? null)}
-          onEarlier={pickEarlier}
+          onEarlier={() => pickEarlier(panel.id === null ? {} : { known: open })}
         />
       )}
       {panel && sheetOpen && (
         <Sheet label={panel.kind === 'about' ? 'About Nine Tenths' : panel.kind === 'camera' || panel.kind === 'check' ? 'Prices from a picture' : (open?.name ?? '')} onClose={goBack}>
           {panel.kind === 'about' && <AboutSheet relays={relays} onShare={() => void share()} />}
-          {panel.kind === 'camera' && <CameraSheet onOpen={() => openCamera(panel.id)} onEarlier={pickEarlier} />}
+          {panel.kind === 'camera' && <CameraSheet onOpen={() => openCamera(panel.id)} onEarlier={() => pickEarlier({ known: open })} />}
           {panel.kind === 'check' && inList && (
             <SignCheck
               key={`${inList.id} ${trip.busy(inList)}`}
@@ -510,7 +517,7 @@ export function App() {
               more={signs.length > 1}
               onAgain={() => openCamera(null, inList.id)}
               onNext={() => openCamera(null)}
-              onEarlier={pickEarlier}
+              onEarlier={() => pickEarlier(inList.known ? { same: inList.id } : {})}
               onRemove={() => {
                 trip.remove(inList.id);
                 setPanel({ kind: 'check', sign: null });
@@ -528,7 +535,7 @@ export function App() {
               trip={trip}
               onOpen={(sign) => setPanel({ kind: 'check', sign: sign.id })}
               onNext={() => openCamera(null)}
-              onEarlier={pickEarlier}
+              onEarlier={() => pickEarlier()}
               onShare={() => void shareSigns(signs.filter((s) => trip.needs(s) === 'nothing'))}
             />
           )}
@@ -543,6 +550,7 @@ export function App() {
               now={now}
               onAdd={(f) => setPanel({ kind: 'post', id: open.id, fuel: f ?? fuel })}
               onCamera={() => openCamera(open.id)}
+              onSaved={() => pickEarlier({ known: open })}
               onStillRight={(current) => void post(open, current)}
               onTakeBack={() => {
                 void board.takeBack(open);
@@ -557,6 +565,8 @@ export function App() {
               start={panel.fuel}
               averages={averagesAt(open)}
               farAway={me !== null && miles(me, open) > FAR_FROM_STATION}
+              onSaved={() => pickEarlier({ known: open })}
+              onCamera={() => openCamera(open.id)}
               onPost={(given) => void post(open, given)}
             />
           )}

@@ -73,6 +73,13 @@ export function brandsOn(signWords: string[]): string[] {
 }
 const brands = new WeakMap<string[], string[]>();
 
+/** The big brand on a sign that belongs to another chain than this station, if that's plain to see. */
+export function otherBrand(station: Pick<Station, 'name'>, signWords: string[]): string | null {
+  const own = brandsOn([station.name]);
+  const seen = brandsOn(signWords);
+  return own.length > 0 && seen.length > 0 && !seen.some((b) => own.includes(b)) && !namedOnSign(station, signWords) ? seen[0] : null;
+}
+
 /** "accuracy" is how far off the phone says its location can be, in miles. */
 export function whichStation(stations: Station[], spot: Spot, accuracy: number, signWords: string[]): Guess {
   const reach = IN_SIGHT + Math.min(accuracy, 0.5);

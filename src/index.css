@@ -370,6 +370,7 @@ svg {
   border: 1px solid var(--line);
   text-align: left;
 }
+.fuel-none { min-height: 0; }
 .fuel:active { background: var(--press); }
 .fuel-name { font-weight: 600; font-size: 0.9375rem; }
 .fuel-note { font-size: 0.875rem; line-height: 1.25; color: var(--soft); }
@@ -379,7 +380,11 @@ svg {
 .pair { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .pair > * { flex: 1 1 9rem; padding-inline: 0.7rem; }
 
-/* Typing a price */
+/* Typing a price, or a picture instead */
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6rem), 1fr)); gap: 0.6rem; }
+.ways > * { padding-inline: 0.6rem; }
+.ways-or { display: flex; align-items: center; gap: 0.8rem; margin: -0.1rem 0; color: var(--soft); font-size: 0.875rem; }
+.ways-or::before, .ways-or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
 .post { display: flex; flex-direction: column; gap: 0.8rem; }
 .entries { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .entry {
@@ -424,6 +429,9 @@ svg {
 .which-map .map, .which-map .map.maplibregl-map { position: relative; height: 44svh; border-radius: var(--round); overflow: hidden; }
 .when { display: grid; gap: 0.6rem; }
 .when label { display: grid; gap: 0.3rem; }
+.when-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.when-choice { flex: 1 1 auto; min-height: 3rem; padding: 0.4rem 1rem 0.25rem; border: 2px solid var(--line); border-radius: 1.5rem; background: var(--card); font-weight: 600; }
+.when-choice:active { background: var(--press); }
 .when input { min-height: 3rem; padding: 0.4rem 0.9rem 0.25rem; border: 2px solid var(--line); border-radius: var(--round); background: var(--card); color-scheme: light dark; }
 .station-head .facts { color: var(--ink); }
 

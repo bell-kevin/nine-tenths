@@ -325,3 +325,47 @@ test('the same picture added twice counts once', async () => {
   await rest();
   assert.equal(trip.signs.length, 1);
 });
+
+test('saved pictures added from a station belong to it, and those of one visit are read as one sign', async () => {
+  const { trip, picture, rest } = phone(() => null);
+  const at = Date.now() - 5 * HOUR;
+  const dim = sign('Shell', [['Regular', '2.89?'], ['Plus', '3.1?9'], ['Diesel', '3.499']]);
+  const id = trip.addEarlier([{ file: picture(dim), taken: taken(at) }, { file: picture(SHELL()), taken: taken(at + 60_000) }, { file: picture(SHELL()), taken: taken(null) }], { known: TOWN[0] });
+  await rest();
+  assert.equal(trip.signs.length, 1);
+  const [snap] = trip.signs;
+  assert.equal(snap.id, id);
+  assert.equal(trip.needs(snap), 'nothing');
+  assert.deepEqual(trip.finish([snap.id]).map((o) => [o.station.id, o.at, o.prices.midgrade]), [['shell', at + 60_000, 3199]]);
+});
+
+test('a saved picture that shows another chain, or was taken miles away, asks for a look first', async () => {
+  const { trip, picture, rest } = phone(() => null);
+  const at = Date.now() - 5 * HOUR;
+  trip.addEarlier([{ file: picture(MOBIL()), taken: taken(at) }], { known: TOWN[0] });
+  await rest();
+  const [mobil] = trip.signs;
+  assert.deepEqual(trip.doubt(mobil), { brand: 'Mobil' });
+  assert.equal(trip.needs(mobil), 'look');
+  trip.check(mobil.id, trip.digits(mobil));
+  assert.equal(trip.needs(mobil), 'nothing');
+
+  // Its own name is on the sign, but at another of that chain's stations.
+  const other = phone(() => null);
+  other.trip.addEarlier([{ file: other.picture(SHELL()), taken: taken(at, spot(4)) }], { known: TOWN[0] });
+  await other.rest();
+  assert.equal(other.trip.needs(other.trip.signs[0]), 'look');
+});
+
+test('one more saved picture of the same sign fills in what was missing', async () => {
+  const { trip, picture, rest } = phone(() => null);
+  const at = Date.now() - 5 * HOUR;
+  const dim = sign('Shell', [['Regular', '2.89?'], ['Plus', '3.1?9'], ['Diesel', '3.499']]);
+  const id = trip.addEarlier([{ file: picture(dim), taken: taken(at) }], { known: TOWN[0] }) as number;
+  await rest();
+  assert.equal(trip.needs(trip.signs[0]), 'digits');
+  assert.equal(trip.addEarlier([{ file: picture(SHELL()), taken: taken(at + 60_000) }], { same: id }), id);
+  await rest();
+  assert.equal(trip.signs.length, 1);
+  assert.equal(trip.needs(trip.signs[0]), 'nothing');
+});

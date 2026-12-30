@@ -14,7 +14,7 @@ import { PriceEntry } from './PriceEntry.tsx';
 import { Dot } from './Sign.tsx';
 import { SignPicture } from './SignPicture.tsx';
 import { StationPicker } from './StationPicker.tsx';
-import { boxTime, whenText } from './when.ts';
+import { boxTime, whenChoices, whenText } from './when.ts';
 
 interface Props {
   trip: Trip;
@@ -107,7 +107,8 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onRemo
   const agreed = trip.together(sign)?.agreed ?? true;
   const guessed = reading?.guessedFuels ?? false;
   const failed = sign.shots.find((s) => s.failed)?.failed;
-  const caution = found && !sign.checked && (guessed || !agreed);
+  const doubt = sign.checked || choosing ? null : trip.doubt(sign);
+  const caution = found && !sign.checked && (guessed || !agreed || doubt !== null);
   const help = !found
     ? !reading && failed
       ? FAILED[failed]
@@ -144,6 +145,14 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onRemo
       )}
       {twice && <p className="hint over">Another sign here already has this station, with different prices. Pick another station, or remove one of them.</p>}
 
+      {doubt && station && (
+        <p className="hint over">
+          {'brand' in doubt ? `This sign says ${doubt.brand}, not ${station.name}.` : `This picture was taken ${milesText(doubt.miles)} from this station.`} Is it the right one?{' '}
+          <button type="button" className="link" onClick={() => setChoosing(true)}>
+            Pick another station
+          </button>
+        </p>
+      )}
       {needs === 'newer' && <p className="hint">Another picture here shows this station later on, so only that one goes out.</p>}
       {sign.undated && <When onSet={(at) => trip.date(sign.id, at)} />}
 
@@ -167,9 +176,28 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onRemo
 /** For a picture that doesn't say when it was taken. The price goes out with this time, so the page doesn't guess it. */
 function When({ onSet }: { onSet: (at: number) => void }) {
   const [now] = useState(() => Date.now());
+  const [exact, setExact] = useState(false);
   const [text, setText] = useState('');
   const at = text ? new Date(text).getTime() : NaN;
   const fits = at <= now + 60_000 && at >= now - KEEP_MS;
+  if (!exact) {
+    return (
+      <section className="when" aria-labelledby="when">
+        <strong id="when">When was it taken?</strong>
+        <span className="small">The picture doesn’t say, and prices go out with the time of the picture.</span>
+        <div className="when-choices">
+          {whenChoices(now).map((c) => (
+            <button key={c.name} type="button" className="when-choice" onClick={() => onSet(c.at)}>
+              {c.name}
+            </button>
+          ))}
+          <button type="button" className="when-choice" onClick={() => setExact(true)}>
+            Another time
+          </button>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="when">
       <label>
