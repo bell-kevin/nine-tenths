@@ -10,5 +10,6 @@ export function directionsTo(s: Station, agent = navigator.userAgent): string {
 
 const OSM_KINDS: Record<string, string> = { n: 'node', w: 'way', r: 'relation' };
 
-/** The station's own page on OpenStreetMap, where anyone can correct it. */
-export const osmPage = (s: Station) => `https://www.openstreetmap.org/${OSM_KINDS[s.id[0]]}/${s.id.slice(1)}`;
+/** The station's own page on OpenStreetMap, where anyone can correct it. For one that isn't there yet, the spot where it belongs. */
+export const osmPage = (s: Station) =>
+  /^n9\d{13}$/.test(s.id) ? `https://www.openstreetmap.org/#map=19/${s.lat}/${s.lng}` : `https://www.openstreetmap.org/${OSM_KINDS[s.id[0]]}/${s.id.slice(1)}`;

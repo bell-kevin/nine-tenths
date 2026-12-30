@@ -90,6 +90,29 @@ export function withoutDuplicates(stations) {
   return kept;
 }
 
+/** A station the map doesn't have is taken to be there once one of the same name turns up this close. */
+const SAME_PLACE_KM = 0.15;
+
+/**
+ * What people who drive by know better than the map does, from corrections.json.
+ * One with "was" gives a station its new name for as long as the map still has the old one.
+ * The others are stations the map doesn't have yet, numbered from n90000000000001 so
+ * that they never clash with a real OpenStreetMap number.
+ */
+export function corrected(stations, corrections) {
+  const known = new Map(stations.map((s) => [s.id, s]));
+  const added = [];
+  for (const { was, diesel, ...fix } of corrections) {
+    const old = known.get(fix.id);
+    if (was !== undefined) {
+      if (old?.name === was) known.set(fix.id, { ...old, ...fix, flags: old.flags | (diesel ? 1 : 0) });
+    } else if (!stations.some((s) => plain(s.name) === plain(fix.name) && km(s.lat, s.lng, fix.lat, fix.lng) < SAME_PLACE_KM)) {
+      added.push({ flags: diesel ? 1 : 0, hours: '', ...fix });
+    }
+  }
+  return [...known.values(), ...added];
+}
+
 function main(inDir, townsFile, outDir) {
   const nearestTown = nearestFinder(JSON.parse(readFileSync(townsFile, 'utf8')));
   let stations = [];
@@ -105,7 +128,9 @@ function main(inDir, townsFile, outDir) {
   stations = [...new Map(stations.map((s) => [s.id, s])).values()];
   const before = stations.length;
   stations = withoutDuplicates(stations);
+  const drawnTwice = before - stations.length;
   if (stations.length < 60000) throw new Error(`Only ${stations.length} stations came in; keeping the old files.`);
+  stations = corrected(stations, JSON.parse(readFileSync(new URL('corrections.json', import.meta.url), 'utf8')));
 
   const tiles = new Map();
   for (const s of stations) {
@@ -122,7 +147,7 @@ function main(inDir, townsFile, outDir) {
   writeFileSync(join(outDir, 'stations.json'), `${JSON.stringify(summary)}\n`);
   const named = stations.filter((s) => s.name).length;
   const addressed = stations.filter((s) => s.street).length;
-  console.log(`${stations.length} stations (${before - stations.length} drawn twice), ${named} named, ${addressed} with a street, ${tiles.size} files`);
+  console.log(`${stations.length} stations (${drawnTwice} drawn twice), ${named} named, ${addressed} with a street, ${tiles.size} files`);
 }
 
 if (process.argv[1]?.endsWith('stations.mjs')) main(...process.argv.slice(2, 5));

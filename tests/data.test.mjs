@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { tileOf } from '../scripts/data/lib.mjs';
 import { readTable, townName } from '../scripts/data/places.mjs';
 import { corner, metresTo, shorten } from '../scripts/data/streets.mjs';
-import { osmId, toStation, withoutDuplicates } from '../scripts/data/stations.mjs';
+import { corrected, osmId, toStation, withoutDuplicates } from '../scripts/data/stations.mjs';
 
 const feature = (properties, id = 'n1', geometry = { type: 'Point', coordinates: [-90, 40] }) => ({ id, geometry, properties: { amenity: 'fuel', ...properties } });
 
@@ -32,6 +34,31 @@ test('a station drawn twice is kept once; two real neighbors both stay', () => {
   assert.deepEqual(withoutDuplicates([at('n1', 40, ''), at('w2', 40.0002, 'Fuel Stop', '1 Main St')]).map((s) => s.id), ['w2']);
   assert.equal(withoutDuplicates([at('n1', 40, 'Fuel Stop'), at('w2', 40.0002, 'Other Gas')]).length, 2);
   assert.equal(withoutDuplicates([at('n1', 40, 'Fuel Stop'), at('w2', 40.002, 'Fuel Stop')]).length, 2);
+});
+
+test('a correction holds until the map says something else', () => {
+  const at = (id, lat, name) => ({ id, lat, lng: -90, name, street: '', town: '', state: 'IL', flags: 2, hours: '' });
+  const renamed = { id: 'n1', was: 'Old Name', name: 'New Name', diesel: true };
+  assert.deepEqual(corrected([at('n1', 40, 'Old Name')], [renamed]).map((s) => [s.name, s.flags]), [['New Name', 3]]);
+  assert.deepEqual(corrected([at('n1', 40, 'Newest Name')], [renamed]).map((s) => [s.name, s.flags]), [['Newest Name', 2]]);
+  assert.deepEqual(corrected([], [renamed]), []);
+
+  const missing = { id: 'n90000000000001', name: 'Fuel Stop', lat: 40, lng: -90, street: '1 Main St', town: 'Springfield', state: 'IL' };
+  assert.deepEqual(corrected([at('n1', 40, 'Other Gas')], [missing]).map((s) => s.id), ['n1', 'n90000000000001']);
+  assert.deepEqual(corrected([at('n1', 40.0005, 'Fuel Stop')], [missing]).map((s) => s.id), ['n1']);
+});
+
+test('every correction in the list is complete, and in the data', () => {
+  const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+  const list = read('../scripts/data/corrections.json');
+  assert.equal(new Set(list.map((c) => c.id)).size, list.length);
+  for (const c of list) {
+    assert.ok(c.name && (c.was ? /^[nwr]\d+$/ : /^n9\d{13}$/).test(c.id), c.id);
+    if (c.was) continue;
+    assert.ok(c.street && c.town && c.state);
+    const row = read(`../public/data/stations/${tileOf(c.lat, c.lng)}.json`).find((r) => r[0] === c.id);
+    assert.deepEqual(row?.slice(0, 7), [c.id, c.lat, c.lng, c.name, c.street, c.town, c.state]);
+  }
 });
 
 test('Census names become the names people use', () => {

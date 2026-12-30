@@ -12,4 +12,6 @@ A station is one list: `[id, lat, lng, name, street, town, state, flags, hours]`
 
 Is a station missing, closed or in the wrong place? Fix it on [OpenStreetMap](https://www.openstreetmap.org/fixthemap) and it shows up here with the next monthly refresh.
 
+Until then, `scripts/data/corrections.json` can rename a station whose sign has changed, or add one that's missing. The refresh applies that list every time, and an entry lapses by itself once OpenStreetMap catches up. The spot of a station added there comes from the state's or the Census Bureau's open address data, never from another company's map. So far that's the Utah Geospatial Resource Center's address points in the SGID, rounded, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 No gas prices are stored in this repository.
