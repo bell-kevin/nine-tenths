@@ -2,7 +2,7 @@
 import unittest
 from zoneinfo import ZoneInfo
 
-from rules import KEEP, agreed, average_for, clock_time, dated_today, face, in_order, settle
+from rules import KEEP, agreed, average_for, clock_time, dated_today, face, in_order, settle, slipped
 
 NOW = 1_798_530_000
 
@@ -117,6 +117,13 @@ class Rules(unittest.TestCase):
         self.assertIsNone(face(signs, "399", None, averages))  # could be either
         self.assertIsNone(face(signs, "445", "red", averages))
         self.assertIsNone(face(signs, "", None, averages))  # dark between two prices
+
+    def test_a_spot_one_digit_too_far_right(self):
+        # St. George on Dec 30: 3.35 and its small 9 looked like 3.58.
+        self.assertTrue(slipped(look(5, "358", 0.61), look(5, "335", 0.34)))
+        self.assertFalse(slipped(look(5, "335", 0.4), look(5, "335", 0.13)))
+        self.assertFalse(slipped(look(5, "299", 0.75), look(5, "129", 0.05)))
+        self.assertFalse(slipped(look(5, "", 0), look(5, "", 0)))
 
     def test_the_newest_average_counts(self):
         averages = {"areas": {"R40": {"regular": [3.1, 2.975, None]}, "NUS": {"diesel": [4.7]}}}

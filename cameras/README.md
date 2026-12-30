@@ -35,7 +35,7 @@ A source's `kind` is `camera`, or `published` for prices its owner posts. A publ
 - A new price needs three pictures in a row, with hardly a trace of the old one. On a small sign, 2.69 can pass for 2.59 more than once.
 - Midgrade and premium can't be cheaper than regular.
 
-Wind and heat turn a camera by a few pixels, which is half a digit on a small sign. So the reader first looks for the signs within 8 pixels of where they were measured. Some signs show regular in red and diesel in green in turn, in the same place; those are told apart by color, or by the price when the color isn't clear.
+Wind and heat turn a camera by a few pixels, which is half a digit on a small sign. So the reader first looks for the signs within 8 pixels of where they were measured. One digit too far right, 3.35 and its small nine tenths can pass for 3.58, so it checks the spot to the left too. Some signs show regular in red and diesel in green in turn, in the same place; those are told apart by color, or by the price when the color isn't clear.
 
 Once it counts, a price works like one that a person snapped and shared. It stays on the map with the time of the last picture that showed it, and the app marks it as older after a day and as unsure after three. A newer price takes its place, from the camera or from a person. If a camera turns away, breaks or can't see for fog, the price it already read stays. After a week it runs out, as a shared price does.
 

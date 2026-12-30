@@ -14,6 +14,8 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 
+from rules import slipped
+
 HIGH = 48
 REACH = 8  # pixels
 
@@ -81,7 +83,21 @@ class Reader:
         for step in near:
             looks = [(s, self.read(picture, moved(s["corners"], step))) for s in signs]
             full[step] = sum(k["share"] for s, k in looks if likely(s, k["digits"]))
-        return max(near, key=lambda step: full[step] - 0.01 * math.dist(step, last))
+        return self.unslipped(picture, signs, likely, max(near, key=lambda step: full[step] - 0.01 * math.dist(step, last)))
+
+    def unslipped(self, picture, signs, likely, step):
+        """The same step, or one digit to the left of it when the signs say that it slipped."""
+        here = [self.read(picture, moved(s["corners"], step)) for s in signs]
+        best, most = step, 0
+        for digits in (0.8, 1, 1.2):
+            left, sure = [round(step[0] - digits * (signs[0]["corners"][1][0] - signs[0]["corners"][0][0]) / 3), step[1]], 0
+            for sign, look in zip(signs, here):
+                other = self.read(picture, moved(sign["corners"], left))
+                if likely(sign, other["digits"]) and slipped(look, other):
+                    sure += other["share"]
+            if sure > most:
+                best, most = left, sure
+        return best
 
     def text(self, picture, corners):
         """Plain reading of any text, for the clock that some cameras print in the picture."""

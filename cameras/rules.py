@@ -35,6 +35,13 @@ def sensible(digits, average):
     return bool(digits) and (not average or LOW * average <= tenths(digits) <= HIGH * average)
 
 
+def slipped(here, left):
+    """Whether a spot sits one digit too far right, going by a second look one digit
+    to its left. On a sign that says 3.35 and a small 9, the last two digits and
+    the 9 can pass for 3.58, and then the spot to the left ends in the same 35."""
+    return len(here["digits"]) == 3 and left["digits"][1:] == here["digits"][:2] and left["share"] >= max(FAINT, here["share"] / 3)
+
+
 def face(signs, digits, color, averages):
     """Which of several prices that take turns in one place is showing now, or None.
     Red is regular and green is diesel, as on every such sign so far. When the color
