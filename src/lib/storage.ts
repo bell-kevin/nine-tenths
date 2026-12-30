@@ -10,10 +10,12 @@ export function read<T>(name: string, fallback: T): T {
   }
 }
 
-export function write(name: string, value: unknown) {
+/** False when it couldn't be saved, such as in private browsing or on a full phone. Then it lasts until the page closes. */
+export function write(name: string, value: unknown): boolean {
   try {
     localStorage.setItem(PREFIX + name, JSON.stringify(value));
+    return true;
   } catch {
-    // Private browsing or a full phone: it lasts until the page closes.
+    return false;
   }
 }

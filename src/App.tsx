@@ -37,6 +37,7 @@ import { SearchBox } from './components/SearchBox.tsx';
 import { Sheet } from './components/Sheet.tsx';
 import { SignCheck } from './components/SignCheck.tsx';
 import { SignList } from './components/SignList.tsx';
+import { Forgotten } from './components/Forgotten.tsx';
 import { Mark } from './components/Sign.tsx';
 import { StationList } from './components/StationList.tsx';
 import { StationSheet } from './components/StationSheet.tsx';
@@ -316,6 +317,7 @@ export function App() {
 
   const find = (id: string) => stations.list.find((s) => s.id === id) ?? distant.list.find((s) => s.id === id) ?? null;
   const open = panel && 'id' in panel && panel.id !== null ? find(panel.id) : null;
+  const mine = open && board.myReport(open.id);
   const { signs } = trip;
   const inList = panel?.kind === 'check' ? (trip.find(panel.sign ?? -1) ?? (signs.length === 1 ? signs[0] : null)) : null;
   const again = panel?.kind === 'finder' && panel.again !== null ? trip.find(panel.again) : null;
@@ -358,8 +360,8 @@ export function App() {
       setNotice({ text: 'Taken back.' });
     };
     const many = places.length > 1;
-    if (results.includes('refused')) setNotice({ text: `The price relays didn't take ${many ? 'all of them' : 'it'}. Check that your phone's clock is right, then try again.`, undo });
-    else if (results.includes('waiting')) setNotice({ text: `No signal right now. ${many ? "They're saved and go out by themselves." : "It's saved and goes out by itself."}`, undo });
+    if (results.includes('refused')) setNotice({ text: `The price relays didn't take ${many ? 'all of them' : 'it'}. Check that your phone's clock is right. This page keeps trying.`, undo });
+    else if (results.includes('waiting')) setNotice({ text: `${navigator.onLine ? 'No answer from the price relays yet.' : 'No signal right now.'} ${many ? "They're saved and go out by themselves." : "It's saved and goes out by itself."}`, undo });
     else setNotice({ text: many ? `Shared ${places.length} stations. Thank you!` : 'Shared. Thank you!', undo });
   };
   const post = async (station: Station, given: Prices, at?: number) => {
@@ -415,6 +417,11 @@ export function App() {
 
   const relays = board.relays.status();
   const anyPrice = rows.some((r) => r.shown);
+  const stuck = board.stuck();
+  const forgotten = board.forgotten().flatMap(({ station: id, mine: m }) => {
+    const s = find(id);
+    return s ? [{ station: s, mine: m }] : [];
+  });
   const cutOff = middle !== null && relays.open === 0 && !relays.trying;
 
   const search = (
@@ -499,7 +506,8 @@ export function App() {
               distance={miles(from, open)}
               shown={shownAt(open.id)}
               averages={averagesAt(open)}
-              mine={board.myReport(open.id)}
+              mine={mine}
+              isOut={mine !== null && board.isOut(mine)}
               now={now}
               onAdd={(f) => setPanel({ kind: 'post', id: open.id, fuel: f ?? fuel })}
               onCamera={() => openCamera(open.id)}
@@ -577,6 +585,22 @@ export function App() {
         <FuelTabs fuel={fuel} onPick={pickFuel} />
         <div className="panel-rest" hidden={full}>
           {cutOff && <p className="hint">Can’t reach the shared prices right now. Stations and averages still work.</p>}
+          {forgotten.length > 0 && (
+            <Forgotten
+              list={forgotten}
+              now={now}
+              onShare={(s) => {
+                setNotice({ text: 'Sharing…' });
+                void board.sendAfterAll(s.id).then((result) => sent([result], [s]));
+              }}
+              onRemove={(s) => board.forget(s.id)}
+            />
+          )}
+          {stuck > 0 && (
+            <p className="hint">
+              {stuck === 1 ? 'A price you shared isn’t out yet, so nobody else sees it.' : `Your prices at ${stuck} stations aren’t out yet, so nobody else sees them.`} Keep this page open and it keeps trying.
+            </p>
+          )}
           {!cutOff && !far && !anyPrice && rows.length > 0 && relays.caughtUp > 0 && (
             <p className="hint hint-late">Nobody has shared a price here this week. Be the first: snap a gas sign, or tap Add to type one.</p>
           )}

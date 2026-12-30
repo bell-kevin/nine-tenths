@@ -33,6 +33,8 @@ Another app can read and post the same reports. This page is all it needs.
 | `nonce` | Proof of work, at least 17 zero bits ([NIP-13](https://github.com/nostr-protocol/nips/blob/master/13.md)) |
 | `content` | Dollars per gallon for any of `regular`, `midgrade`, `premium` and `diesel`. Nothing else is allowed, not even a comment. |
 
+Relays sometimes answer yes to a report and still drop it. So after sending one, ask for it by its `id`, and count it as shared only when a relay shows it back. This app does that on every connection, and sends a report again to each relay that doesn't have it.
+
 To read an area, ask a relay for `{"kinds":[34871],"#g":["9q8y"],"since":<a week ago>}`.
 
 To take a report back, post an empty one (`{}`) with the same key and station, then a [NIP-09](https://github.com/nostr-protocol/nips/blob/master/09.md) delete note.

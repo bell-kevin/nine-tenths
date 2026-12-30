@@ -73,7 +73,9 @@ export async function drawSign(browser, name, prices) {
     p { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; font-size: 46px; font-weight: bold; }
     b { background: black; color: #ff4a2e; padding: 6px 16px; font-size: 92px; display: flex; align-items: flex-start; } sup { font-size: 40px; line-height: 1.2; }
   </style><div class="sign"><h1>${name}</h1>${prices.map(([fuel, price]) => `<p>${fuel}<b>${price}<sup>9</sup></b></p>`).join('')}</div>`);
-  const picture = await page.screenshot({ type: 'jpeg', quality: 80 });
+  // A busy computer can fail to take a picture, and that says nothing about the app.
+  const take = () => page.screenshot({ type: 'jpeg', quality: 80 });
+  const picture = await take().catch(() => page.waitForTimeout(1000).then(take));
   await page.close();
   return { name: 'sign.jpg', mimeType: 'image/jpeg', buffer: picture };
 }

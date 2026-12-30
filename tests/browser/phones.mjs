@@ -11,6 +11,8 @@ import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
 import { SITE, openStage, spotProblems } from './stage.mjs';
 import { SPOT, cameraPrices, drawSign, fakeCamera, outside } from './town.mjs';
+import { geohash } from '../../src/engine/geo.ts';
+import { makeReport, newKey } from '../../src/engine/post.ts';
 
 const stage = await openStage();
 const { relays, picture } = stage;
@@ -144,6 +146,46 @@ try {
   await one.getByText("Can’t reach the shared prices").waitFor({ state: 'detached', timeout: 60000 });
   await two.locator('.list .sign[aria-label="$3.05"]').waitFor({ timeout: 60000 });
   await two.locator('.list .sign[aria-label="$3.15"]').waitFor({ state: 'detached', timeout: 60000 });
+
+  step('relays that say yes and forget it: the page says so, keeps trying, and the price gets out in the end');
+  await one.getByRole('button', { name: 'Close' }).waitFor({ state: 'detached' });
+  relays.forEach((r) => (r.mood.forgetful = true));
+  await one.getByRole('button', { name: /^Add a price at/ }).first().click();
+  await type(one, '301');
+  await one.getByRole('button', { name: 'Share price' }).click();
+  await one.getByText('No answer from the price relays yet.').waitFor({ timeout: 30000 });
+  await one.getByText('are still on their way, so nobody else sees them yet').waitFor();
+  await one.getByRole('button', { name: 'Close' }).click();
+  await one.getByText('A price you shared isn’t out yet').waitFor({ timeout: 60000 });
+  await picture(one, '34-not-out-yet');
+  await checkAccess(one, 'not out yet');
+  // Closing the page doesn't lose it either.
+  await one.reload();
+  await one.getByText('A price you shared isn’t out yet').waitFor({ timeout: 60000 });
+  relays.forEach((r) => (r.mood.forgetful = false));
+  await two.locator('.list .sign[aria-label="$3.01"]').waitFor({ timeout: 120000 });
+  await one.getByText('A price you shared isn’t out yet').waitFor({ state: 'detached', timeout: 60000 });
+
+  step('prices from an older copy of the page that never got out: they wait for the person’s word');
+  const lost = (id, digits, sent, event) => ({ [id]: { secret: lostKey.secret, key: lostKey.key, cell: geohash({ lat: SPOT.latitude, lng: SPOT.longitude }), prices: { regular: digits }, at: Math.floor(Date.now() / 1000) - 3600, event, sent } });
+  const lostKey = newKey();
+  const never = makeReport(lostKey.secret, 'n1007', geohash({ lat: SPOT.latitude, lng: SPOT.longitude }), { regular: 2939 }, Math.floor(Date.now() / 1000) - 3600);
+  const oldOnes = { ...lost('n1007', 2939, true, never), ...lost('n1009', 2949, false, null) };
+  await one.evaluate((more) => localStorage.setItem('nine-tenths:mine', JSON.stringify({ ...JSON.parse(localStorage.getItem('nine-tenths:mine')), ...more })), oldOnes);
+  await one.reload();
+  await one.getByRole('heading', { name: 'Prices at 2 stations never got out' }).waitFor({ timeout: 30000 });
+  await one.waitForTimeout(3000);
+  assert.ok(![...relays[0].events.values()].some((e) => /2\.9[34]9/.test(e.content)), 'nothing goes out unasked');
+  await picture(one, '39-never-got-out');
+  await checkAccess(one, 'never got out');
+  await fits(one, 'never got out');
+  await one.getByRole('button', { name: 'Remove the price at Fuel Stop' }).click();
+  await one.getByRole('heading', { name: 'A price of yours never got out' }).waitFor();
+  await one.getByRole('button', { name: 'Share the price at Gas station' }).click();
+  await two.locator('.list .sign[aria-label="$2.93"]').waitFor({ timeout: 60000 });
+  await one.locator('.forgotten').waitFor({ state: 'detached' });
+  assert.ok(![...relays[0].events.values()].some((e) => e.content.includes('2.949')));
+  await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
 
   step('a picture of a sign: the station and the prices fill themselves in, and one tap shares them');
   const snap = async (page, button, file) => {
@@ -334,7 +376,7 @@ try {
   await wide.locator('.row-main').first().click();
   await picture(wide, '13-computer');
   await wide.getByRole('button', { name: 'Close' }).click();
-  assert.equal(await wide.locator('.pill').count(), 7);
+  assert.equal(await wide.locator('.pill').count(), 9);
 
   console.log(`shared from: ${label}`);
 } catch (error) {

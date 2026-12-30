@@ -19,6 +19,8 @@ interface Props {
   shown: Partial<Record<Fuel, Shown | null>>;
   averages: Partial<Record<Fuel, LocalAverage | null>>;
   mine: Mine | null;
+  /** This phone's report has reached a relay, so others can see it. */
+  isOut: boolean;
   now: number;
   onAdd: (fuel?: Fuel) => void;
   onCamera: () => void;
@@ -26,7 +28,7 @@ interface Props {
   onTakeBack: () => void;
 }
 
-export function StationSheet({ station, distance, shown, averages, mine, now, onAdd, onCamera, onStillRight, onTakeBack }: Props) {
+export function StationSheet({ station, distance, shown, averages, mine, isOut, now, onAdd, onCamera, onStillRight, onTakeBack }: Props) {
   const facts = [hoursText(station), station.diesel && 'Diesel', station.e85 && 'E85', station.members && 'Members only'].filter((fact) => typeof fact === 'string' && fact !== '') as string[];
   const prices = FUELS.flatMap((fuel) => (shown[fuel] ? [shown[fuel]] : []));
   const source = prices.find((p) => p.open)?.open;
@@ -127,7 +129,7 @@ export function StationSheet({ station, distance, shown, averages, mine, now, on
       )}
       {mine && (
         <p className="small">
-          {mine.sent ? `You shared prices here ${ageText(now - mine.at)}.` : 'Your prices here are saved and go out when you have a signal.'}{' '}
+          {isOut ? `You shared prices here ${ageText(now - mine.at)}.` : !mine.sure ? 'Your prices here never got out, so only this phone shows them.' : "Your prices here are still on their way, so nobody else sees them yet. Keep this page open and it keeps trying."}{' '}
           <button type="button" className="link" onClick={onTakeBack}>
             Take them back
           </button>

@@ -1,6 +1,10 @@
 /**
  * Talks to several public relays at once. Every report goes to all of them and
  * is read back from all of them, so losing one loses nothing.
+ *
+ * A relay can say yes to a report and still drop it. So this phone asks each one
+ * to show its reports again, on every connection, and whoever doesn't have one
+ * gets it once more. Only a report that was shown back counts as shared.
  */
 import { KEEP_SECONDS, KIND } from '../engine/post.ts';
 import type { RelayEvent } from '../engine/post.ts';
@@ -25,18 +29,27 @@ interface Relay {
   timer: ReturnType<typeof setTimeout> | undefined;
   /** This relay has sent everything it had for the current area. */
   caughtUp: boolean;
+  /** This phone's own reports that it has shown back on this connection. */
+  has: Set<string>;
+  /** Ones it was asked for and didn't have. */
+  lacks: Set<string>;
+  /** Ones it was given on this connection, and how often it was asked to show them since. */
+  given: Map<string, number>;
+  /** Questions that are still open: their name, and the reports they're about. */
+  looks: Map<string, string[]>;
 }
 
 interface Waiting {
   relays: Set<string>;
-  accepted: number;
+  kept: number;
   reasons: string[];
   done: () => void;
   timer: ReturnType<typeof setTimeout>;
 }
 
 export interface PublishResult {
-  accepted: number;
+  /** How many relays really have it by now. The others are still being asked. */
+  kept: number;
   reasons: string[];
 }
 
@@ -44,6 +57,10 @@ const PUBLISH_MS = 10000;
 const FIRST_RETRY_MS = 1500;
 const LONGEST_RETRY_MS = 60000;
 const MOST_EVENTS = 500;
+/** A relay that said yes may need a moment before it can show a report. */
+const LOOK_AGAIN_MS = 1500;
+const MOST_LOOKS = 3;
+const LOOK = 'own';
 
 /** Instead of a list of squares: the newest prices from the whole country. */
 export const EVERYWHERE = ['*'];
@@ -56,12 +73,26 @@ export class Relays {
   private open: (url: string) => Socket;
   private onEvent: (event: unknown) => void;
   private onChange: () => void;
+  /** This phone's own reports, which every relay should have. */
+  private own: () => RelayEvent[];
+  /** Whether one of them may be sent again without asking the person. */
+  private mayGive: (id: string) => boolean;
+  private looks = 0;
 
-  constructor(urls: string[], open: (url: string) => Socket, onEvent: (event: unknown) => void, onChange: () => void) {
-    this.relays = urls.map((url) => ({ url, socket: null, state: 'idle', tries: 0, timer: undefined, caughtUp: false }));
+  constructor(urls: string[], open: (url: string) => Socket, onEvent: (event: unknown) => void, onChange: () => void, own: () => RelayEvent[] = () => [], mayGive: (id: string) => boolean = () => true) {
+    this.relays = urls.map((url) => ({ url, socket: null, state: 'idle', tries: 0, timer: undefined, caughtUp: false, has: new Set(), lacks: new Set(), given: new Map(), looks: new Map() }));
     this.open = open;
     this.onEvent = onEvent;
     this.onChange = onChange;
+    this.own = own;
+    this.mayGive = mayGive;
+  }
+
+  /** Whether a relay has this report. Null while that isn't known: they haven't all answered yet. */
+  has(id: string): boolean | null {
+    if (this.relays.some((r) => r.has.has(id))) return true;
+    const open = this.relays.filter((r) => r.state === 'open');
+    return open.length > 0 && open.every((r) => r.lacks.has(id)) && !this.relays.some((r) => r.state === 'connecting' && r.tries === 0) ? false : null;
   }
 
   /** How many answer, and how many have sent all they had for this area. */
@@ -101,7 +132,10 @@ export class Relays {
     }
   }
 
-  /** Sends an event to every relay. Settles when all have answered, or after ten seconds. */
+  /**
+   * Sends an event to every relay. Settles as soon as one has it for sure, when all have failed, or after ten seconds.
+   * The rest get it all the same.
+   */
   publish(event: RelayEvent): Promise<PublishResult> {
     this.start();
     return new Promise((resolve) => {
@@ -110,24 +144,57 @@ export class Relays {
         if (!w) return;
         clearTimeout(w.timer);
         this.waiting.delete(event.id);
-        resolve({ accepted: w.accepted, reasons: w.reasons });
+        resolve({ kept: w.kept, reasons: w.reasons });
       };
       this.waiting.set(event.id, {
         relays: new Set(this.relays.map((r) => r.url)),
-        accepted: 0,
+        kept: 0,
         reasons: [],
         done: finish,
         timer: setTimeout(finish, PUBLISH_MS),
       });
-      const text = JSON.stringify(['EVENT', event]);
-      this.outbox.set(event.id, text);
+      this.outbox.set(event.id, event);
       setTimeout(() => this.outbox.delete(event.id), PUBLISH_MS);
-      for (const relay of this.relays) if (relay.state === 'open') relay.socket?.send(text);
+      for (const relay of this.relays) if (relay.state === 'open') this.give(relay, event);
     });
   }
 
-  /** Events still waiting for a relay that's on its way back. */
-  private outbox = new Map<string, string>();
+  /** Events on their way out, also to a relay that's only just coming back. */
+  private outbox = new Map<string, RelayEvent>();
+
+  private give(relay: Relay, event: RelayEvent) {
+    relay.given.set(event.id, 0);
+    relay.socket?.send(JSON.stringify(['EVENT', event]));
+  }
+
+  private ours = (id: string) => this.outbox.get(id) ?? this.own().find((e) => e.id === id);
+
+  /** Asks a relay to show these reports. */
+  private look(relay: Relay, ids: string[]) {
+    if (ids.length === 0) return;
+    const name = `${LOOK}${++this.looks}`;
+    relay.looks.set(name, ids);
+    for (const id of ids) if (relay.given.has(id)) relay.given.set(id, (relay.given.get(id) ?? 0) + 1);
+    relay.socket?.send(JSON.stringify(['REQ', name, { ids }]));
+  }
+
+  /** It has shown all it has of the reports it was asked for. What's missing, it gets. */
+  private looked(relay: Relay, name: string, ids: string[]) {
+    relay.looks.delete(name);
+    relay.socket?.send(JSON.stringify(['CLOSE', name]));
+    for (const id of ids) {
+      const event = this.ours(id);
+      if (!event || relay.has.has(id)) continue;
+      relay.lacks.add(id);
+      if (!this.outbox.has(id) && !this.mayGive(id)) continue;
+      const looks = relay.given.get(id);
+      const { socket } = relay;
+      if (looks === undefined) this.give(relay, event);
+      else if (looks < MOST_LOOKS) setTimeout(() => relay.socket === socket && !relay.has.has(id) && this.look(relay, [id]), LOOK_AGAIN_MS);
+      else this.answered(id, relay.url, false, '');
+    }
+    this.onChange();
+  }
 
   private connect(relay: Relay) {
     clearTimeout(relay.timer);
@@ -146,7 +213,7 @@ export class Relays {
       relay.state = 'open';
       relay.tries = 0;
       this.ask(relay);
-      for (const text of this.outbox.values()) socket.send(text);
+      this.look(relay, [...new Set([...this.outbox.keys(), ...this.own().map((e) => e.id)])]);
       this.onChange();
     };
     socket.onmessage = (message) => this.hear(relay, message.data);
@@ -157,6 +224,8 @@ export class Relays {
   private drop(relay: Relay) {
     const socket = relay.socket;
     relay.socket = null;
+    // The next connection starts from scratch: a relay can lose things while it's away.
+    for (const list of [relay.has, relay.lacks, relay.given, relay.looks]) list.clear();
     if (!socket) return;
     socket.onopen = socket.onmessage = socket.onclose = socket.onerror = null;
     try {
@@ -169,7 +238,7 @@ export class Relays {
   private lost(relay: Relay) {
     this.drop(relay);
     relay.state = 'closed';
-    for (const waiting of [...this.waiting.values()]) this.answered(waiting, relay.url, false, '');
+    for (const id of [...this.waiting.keys()]) this.answered(id, relay.url, false, '');
     if (this.running) {
       const wait = Math.min(LONGEST_RETRY_MS, FIRST_RETRY_MS * 2 ** relay.tries);
       relay.tries++;
@@ -194,20 +263,41 @@ export class Relays {
       return;
     }
     if (!Array.isArray(message)) return;
-    if (message[0] === 'EVENT') this.onEvent(message[2]);
-    else if (message[0] === 'EOSE' || message[0] === 'CLOSED') {
+    if (message[0] === 'EVENT') {
+      const id = String((message[2] as { id?: unknown } | null)?.id);
+      if (this.ours(id)) this.shown(relay, id);
+      this.onEvent(message[2]);
+    } else if (message[0] === 'EOSE' || message[0] === 'CLOSED') {
+      const name = String(message[1]);
+      const ids = relay.looks.get(name);
+      if (ids) this.looked(relay, name, ids);
+      if (name.startsWith(LOOK)) return;
       relay.caughtUp = message[0] === 'EOSE';
       this.onChange();
     } else if (message[0] === 'OK') {
-      const waiting = this.waiting.get(String(message[1]));
-      if (waiting) this.answered(waiting, relay.url, message[2] === true, String(message[3] ?? ''));
+      const id = String(message[1]);
+      const event = this.ours(id);
+      if (message[2] !== true) this.answered(id, relay.url, false, String(message[3] ?? ''));
+      // Relays needn't keep a note that asks to delete something, so there's nothing more to see.
+      else if (event && event.kind !== KIND) this.answered(id, relay.url, true, '');
+      else if (event && !relay.has.has(id)) this.look(relay, [id]);
     }
   }
 
-  private answered(waiting: Waiting, url: string, ok: boolean, reason: string) {
-    if (!waiting.relays.delete(url)) return;
-    if (ok) waiting.accepted++;
+  /** Here is one of this phone's own reports, so this relay really has it. */
+  private shown(relay: Relay, id: string) {
+    if (relay.has.has(id)) return;
+    relay.has.add(id);
+    relay.lacks.delete(id);
+    this.answered(id, relay.url, true, '');
+    this.onChange();
+  }
+
+  private answered(id: string, url: string, kept: boolean, reason: string) {
+    const waiting = this.waiting.get(id);
+    if (!waiting?.relays.delete(url)) return;
+    if (kept) waiting.kept++;
     else if (reason) waiting.reasons.push(reason.slice(0, 120));
-    if (waiting.relays.size === 0) waiting.done();
+    if (kept || waiting.relays.size === 0) waiting.done();
   }
 }
