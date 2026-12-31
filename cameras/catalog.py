@@ -1,13 +1,14 @@
 """Makes one list of every public road camera that this project may look at.
 
-owners.json names each owner, the page with its rules, and where its open list of
-cameras is. No list here needs a key, an account or a sign-in. Each camera becomes
+owners.json names each owner and the page with its rules. No list here needs a key,
+an account or a sign-in. Each camera becomes
 
   {"id", "owner", "place", "lat", "lng", and one of "still", "video" or "packed"}
 
   python cameras/catalog.py <file to write>
 """
 import json
+import math
 import pathlib
 import re
 import sys
@@ -217,25 +218,48 @@ def missouri(owner):
             yield slug(urllib.parse.unquote(link.split("/")[-2])), c["y"], c["x"], c["location"].replace("_", " "), {"video": link}
 
 
-def beaufort(owner):
-    for c in ask("https://apps.beaufortcountysc.gov/traffic-cameras/js/getCamerasJSON.php")["cameras"]:
-        if str(c["display"]) == "1":
-            yield c["cameraID"], c["Lat"], c["Lon"], c["cameraName"], {"still": "https://s3.us-east-1.wasabisys.com/itms/itms/" + c["imageURL"]}
+def stations():
+    """Every gas station on the map, in small squares, so the nearest one is quick to find."""
+    squares = {}
+    for file in (HERE.parent / "public/data/stations").glob("*.json"):
+        for row in json.loads(file.read_text()):
+            squares.setdefault((math.floor(row[1] * 100), math.floor(row[2] * 100)), []).append(row)
+    return squares
 
 
-def virginia(owner):
-    for row in ask("https://511.vdot.virginia.gov/services/511/layers/map/cams")["features"]:
-        c, (lng, lat) = row["properties"], row["geometry"]["coordinates"][:2]
-        if c.get("active") is not False and c.get("https_url"):
-            yield c["id"], lat, lng, c["description"], {"video": c["https_url"]}
+def nearest(squares, lat, lng):
+    """Meters to the closest station, or None when there's none within about a kilometer."""
+    y, x = math.floor(lat * 100), math.floor(lng * 100)
+    near = [math.hypot((row[1] - lat) * 111320, (row[2] - lng) * 111320 * math.cos(math.radians(lat)))
+            for a in (-1, 0, 1) for b in (-1, 0, 1) for row in squares.get((y + a, x + b), [])]
+    return round(min(near)) if near else None
 
 
-def every(names=None):
-    owners = json.loads((HERE / "owners.json").read_text())["owners"]
-    for owner in owners:
-        if names and owner["id"] not in names:
-            continue
+OWNERS = {f.__name__.replace("_", "-"): f for f in (
+    caltrans, wsdot, oregon, seattle, redmond, issaquah, sammamish, kirkland, boise, colorado, colorado_springs,
+    loveland, utah, new_mexico, austin, texas, north_dakota, south_dakota, minnesota, missouri, alabama, indiana,
+    lake_county, delaware, maryland)}
+
+
+def main(target):
+    squares, out = stations(), {}
+    for name, cameras in OWNERS.items():
         found = {}
-        for code, lat, lng, place, link in globals()[owner["id"].replace("-", "_")](owner):
-            found[f"{owner['id']}-{slug(code)}"] = {"owner": owner["id"], "place": " ".join(str(place).split()), "lat": round(float(lat), 5), "lng": round(float(lng), 5), **link}
-        yield owner, found
+        try:
+            for code, lat, lng, place, link in cameras(None):
+                lat, lng = round(float(lat), 5), round(float(lng), 5)
+                camera = {"owner": name, "place": " ".join(str(place).split()), "lat": lat, "lng": lng, **link}
+                meters = nearest(squares, lat, lng)
+                if meters is not None:
+                    camera["station"] = meters
+                found[f"{name}-{slug(code)}"] = camera
+        except Exception as problem:  # one owner's list being down must not stop the others
+            print(f"{name}: {type(problem).__name__}: {problem}")
+        print(f"{name}: {len(found)} cameras, {sum(c.get('station', 9999) <= 250 for c in found.values())} within 250 m of a station")
+        out.update(found)
+    pathlib.Path(target).write_text(json.dumps(out, separators=(",", ":")))
+    print(f"{len(out)} cameras, {sum(c.get('station', 9999) <= 250 for c in out.values())} within 250 m of a station")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

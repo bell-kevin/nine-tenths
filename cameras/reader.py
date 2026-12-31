@@ -27,9 +27,10 @@ def model_path():
 
 
 class Reader:
-    def __init__(self, path=None):
+    def __init__(self, threads=0, path=None):
         options = ort.SessionOptions()
         options.log_severity_level = 3
+        options.intra_op_num_threads = threads
         self.session = ort.InferenceSession(str(path or model_path()), options, providers=["CPUExecutionProvider"])
         letters = self.session.get_modelmeta().custom_metadata_map["character"].splitlines()
         # The model's first output is "nothing here"; its letters follow, then a space.

@@ -1,0 +1,113 @@
+"""Looks once at every public camera on the list and notes what could be a gas price.
+
+  python cameras/scan.py <catalog file> <file to write> [part/parts] [meters]
+
+One picture from each camera, one at a time for each owner, with a pause in between.
+Pictures stay in memory. What's kept is the numbers, where they were in the picture,
+and brand names seen close by. None of it reaches the map: a person looks first.
+"""
+import json
+import pathlib
+import queue
+import re
+import sys
+import threading
+import time
+
+import cv2
+
+from finder import Finder, side
+from pictures import picture
+from reader import Reader, lit
+
+PAUSE = 1.0  # seconds between two pictures from one owner
+WORKERS = 4
+LOW, HIGH = 190, 660  # cents
+BRANDS = re.compile(r"(?i)maver|chevr|sincl|shell|exxon|mobil|conoco|phillip|texaco|valero|7.?elev|elevn|circle|costco|sam.?s|smith|walmart|murphy|love.?s|pilot|flying|speedw|marath|sunoco|wawa|sheetz|quik|qt|racet|kwik|holiday|casey|cenex|citgo|gulf|arco|76|thornt|buc|stripes|h.?e.?b|kum|diesel|unlead|regular|super|cash|credit|gas")
+
+
+def scale_for(shape):
+    """How much to enlarge a picture: small signs in small pictures need it most."""
+    wide = shape[1]
+    return 3.0 if wide <= 400 else 2.2 if wide <= 1000 else 1.5 if wide <= 1300 else 1.0 if wide <= 2000 else 2000 / wide
+
+
+def look(finder, seen):
+    prices, words = finder.prices(seen, scale_for(seen.shape))
+    keep = [p for p in prices if LOW <= int(p["digits"]) <= HIGH and p["share"] >= 0.05]
+    return ([[p["digits"], p["share"], p["clear"], lit(seen, p["corners"]), [round(float(v), 1) for v in p["corners"].reshape(-1)]] for p in keep[:12]],
+            sorted({w for w, sure, _ in words if sure > 0.6 and BRANDS.search(w) and len(w) < 24})[:8])
+
+
+def scan(cameras, finder_of=lambda: Finder(Reader(1), 1)):
+    todo, done, out = {}, queue.Queue(maxsize=24), {}
+    for name, camera in cameras.items():
+        todo.setdefault(camera["owner"], []).append((name, camera))
+
+    def fetch(mine):
+        for name, camera in mine:
+            start = time.time()
+            try:
+                seen = picture(camera)
+                done.put((name, seen, None if seen is not None else "no picture"))
+            except Exception as problem:  # a broken camera is normal
+                done.put((name, None, f"{type(problem).__name__} {problem}"[:90]))
+            time.sleep(max(0, PAUSE - (time.time() - start)))
+
+    def work():
+        finder = finder_of()
+        while (job := done.get()) is not None:
+            name, seen, problem = job
+            row = {"at": int(time.time())}
+            if problem:
+                row["problem"] = problem
+            else:
+                try:
+                    row["size"], row["light"] = [seen.shape[1], seen.shape[0]], round(float(seen.mean()))
+                    prices, words = look(finder, seen)
+                    if prices:
+                        row["prices"] = prices
+                    if words:
+                        row["words"] = words
+                except Exception as problem:
+                    row["problem"] = f"{type(problem).__name__} {problem}"[:90]
+            out[name] = row
+
+    cv2.setNumThreads(1)
+    fetchers = [threading.Thread(target=fetch, args=(mine,)) for mine in todo.values()]
+    workers = [threading.Thread(target=work) for _ in range(WORKERS)]
+    for t in fetchers + workers:
+        t.start()
+    for t in fetchers:
+        t.join()
+    for _ in workers:
+        done.put(None)
+    for t in workers:
+        t.join()
+    return out
+
+
+def mine(cameras, part, parts):
+    """This machine's share. An owner's cameras all go to one machine, so its pause holds."""
+    count = {}
+    for c in cameras.values():
+        count[c["owner"]] = count.get(c["owner"], 0) + 1
+    load, goes = [0] * parts, {}
+    for owner in sorted(count, key=lambda o: (-count[o], o)):
+        goes[owner] = load.index(min(load))
+        load[goes[owner]] += count[owner]
+    return {k: c for k, c in cameras.items() if goes[c["owner"]] == part - 1}
+
+
+def main(catalog, target, share="1/1", meters="100000000"):
+    cameras = {k: c for k, c in json.loads(pathlib.Path(catalog).read_text()).items() if c.get("station", 10**9) <= int(meters)}
+    cameras = mine(cameras, *map(int, share.split("/")))
+    start = time.time()
+    out = scan(cameras)
+    pathlib.Path(target).write_text(json.dumps(out, separators=(",", ":")))
+    fine = [r for r in out.values() if "problem" not in r]
+    print(f"{len(out)} cameras in {time.time() - start:.0f} seconds: {len(fine)} pictures, {sum('prices' in r for r in fine)} with something like a price")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
