@@ -10,7 +10,7 @@ permissions:
 jobs:
   teach:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -22,7 +22,10 @@ jobs:
           mkdir -p /tmp/model && python cameras/catalog.py /tmp/c.json
           if git fetch -q --depth 1 origin camera-model; then git show FETCH_HEAD:spotter.pt > /tmp/model/spotter.pt || rm -f /tmp/model/spotter.pt; fi
           if [ "$(cat probe3/start)" = fresh ]; then rm -f /tmp/model/spotter.pt; fi
-          python cameras/training/train.py /tmp/c.json /tmp/model/spotter.onnx "$(cat probe3/minutes)"
-          cd /tmp/model && git init -q -b camera-model
-          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "Trial: the spotter's network" && git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" camera-model
+          for round in 1 2 3; do
+            python cameras/training/train.py /tmp/c.json /tmp/model/spotter.onnx "$(cat probe3/minutes)"
+            rm -rf /tmp/push && mkdir /tmp/push && cp /tmp/model/spotter.* /tmp/push/ && cd /tmp/push
+            git init -q -b camera-model && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A && git commit -qm "Trial: the spotter's network, round $round" && git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" camera-model
+            cd "$GITHUB_WORKSPACE"
+          done

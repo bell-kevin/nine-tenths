@@ -28,17 +28,24 @@ class Finder:
         """Where three digits seem to stand, as (how sure, four corners), surest first."""
         high, wide = (max(48, round(side * scale / 16) * 16) for side in picture.shape[:2])
         x = cv2.resize(picture, (wide, high), interpolation=cv2.INTER_LINEAR if scale > 1 else cv2.INTER_AREA).astype(np.float32)
-        heat = 1 / (1 + np.exp(-self.spotter.run(None, {"picture": x.transpose(2, 0, 1)[None]})[0][0]))
-        shapes, _ = cv2.findContours((heat > least).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-        back, out = np.float32([picture.shape[1] / wide, picture.shape[0] / high]) * 4, []
-        for shape in shapes:
-            x, y, w, h = cv2.boundingRect(shape)
-            sure = float(heat[y:y + h, x:x + w].max())
-            middle, (a, b), turn = cv2.minAreaRect(shape)
-            corners = upright(cv2.boxPoints((middle, (a + 1, b + 1), turn)))  # a dot is a square one wide
-            center = corners.mean(axis=0)
-            out.append((sure, ((center + (corners - center) / np.float32([0.85, 0.7])) + 0.5) * back))
-        return sorted(out, key=lambda f: -f[0])
+        found = self.spotter.run(None, {"picture": x.transpose(2, 0, 1)[None]})[0][0]
+        heat = 1 / (1 + np.exp(-found[0]))
+        down, along = np.nonzero(heat > least)
+        order = np.argsort(-heat[down, along])[:600]
+        down, along = down[order], along[order]
+        sure = heat[down, along]
+        # Every point says where the four corners of its price are. Points that mean the same price are averaged.
+        corners = np.stack([along * 4 + 2, down * 4 + 2], 1)[:, None] + found[1:, down, along].T.reshape(-1, 4, 2) * 16
+        middles, back, out = corners.mean(axis=1), np.float32([picture.shape[1] / wide, picture.shape[0] / high]), []
+        left = np.ones(len(sure), bool)
+        for i in range(len(sure)):
+            if left[i]:
+                a, b = max(side(corners[i], 0, 1), 4), max(side(corners[i], 1, 2), 4)
+                same = left & (np.abs(middles - middles[i]) < (0.4 * a, 0.5 * b)).all(axis=1)
+                left &= ~same
+                if same.sum() > 1:
+                    out.append((float(sure[i]), np.float32(np.average(corners[same], axis=0, weights=sure[same]) * back)))
+        return out
 
     def spots(self, picture, scale):
         """Where there is text, as four corners each, in the picture's own pixels."""

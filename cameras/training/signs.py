@@ -26,7 +26,7 @@ def color(dark):
 def segment(text, high, ink, board):
     """Seven-segment digits, slanted a little."""
     wide, gap = high * random.uniform(0.5, 0.66), high * random.uniform(0.12, 0.3)
-    thick, cut = high * random.uniform(0.1, 0.19), high * random.uniform(0, 0.05)
+    thick, cut, hook = high * random.uniform(0.1, 0.25), high * random.uniform(0, 0.05), random.random() < 0.3
     total = int(len(text) * wide + (len(text) - 1) * gap + high * 0.3)
     image = np.full((int(high * 1.1), total, 3), board, np.uint8)
     lean = random.choice([0, 0, high * random.uniform(0.03, 0.14)])
@@ -38,7 +38,7 @@ def segment(text, high, ink, board):
             "a": (x + cut, y, x + w - cut, y + t), "d": (x + cut, y + h - t, x + w - cut, y + h), "g": (x + cut, y + h / 2 - t / 2, x + w - cut, y + h / 2 + t / 2),
             "f": (x, y + cut, x + t, y + h / 2 - cut / 2), "b": (x + w - t, y + cut, x + w, y + h / 2 - cut / 2),
             "e": (x, y + h / 2 + cut / 2, x + t, y + h - cut), "c": (x + w - t, y + h / 2 + cut / 2, x + w, y + h - cut)}
-        for name in SEGMENTS[digit]:
+        for name in SEGMENTS[digit] + ("f" if digit == "7" and hook else ""):
             a, b, c, d = shapes[name]
             cv2.rectangle(image, (int(a), int(b)), (int(c), int(d)), ink, -1)
     if dots:
@@ -142,10 +142,35 @@ def sign(high=64):
     return image, [np.float32([[a, b], [c, b], [c, d], [a, d]]) for a, b, c, d in boxes]
 
 
+def caption(scene):
+    """What cameras print into their own pictures: a place, a date, a clock."""
+    street = lambda: random.choice([f"{random.randint(1, 99)}00 {random.choice('NSEW')}", f"SR-{random.randint(1, 299)}", f"US {random.randint(1, 499)}", f"I-{random.randint(4, 95)}", f"MP {random.randint(1, 400)}.{random.randint(0, 99)}", "Main St", "Airport Blvd", "River Rd", f"{random.randint(1, 99)}th Ave"])
+    text = random.choice([f"{street()} @ {street()}", f"{street()}/{street()}", f"{random.randint(1, 12):02}-{random.randint(1, 31):02}-2026 {random.randint(0, 23):02}:{random.randint(0, 59):02}:{random.randint(0, 59):02}", f"{random.randint(1, 12)}/{random.randint(1, 31)}/2026", f"CAM {random.randint(1, 999)}", f"Dec {random.randint(1, 31)} 2026 {random.randint(0, 23):02}:{random.randint(0, 59):02}"])
+    face = ImageFont.truetype(random.choice(FONTS), random.randint(9, 30))
+    image = Image.fromarray(scene[:, :, ::-1].copy())
+    ink, edge = random.choice([((255, 255, 255), (0, 0, 0)), ((0, 0, 0), (255, 255, 255)), ((255, 255, 60), (0, 0, 0))])
+    ImageDraw.Draw(image).text((random.randint(-60, scene.shape[1] // 2), random.randint(0, scene.shape[0] - 30)), text, font=face, fill=ink, stroke_width=random.choice([0, 1, 1, 2]), stroke_fill=edge)
+    scene[:] = np.array(image)[:, :, ::-1]
+
+
+def shield():
+    """A route's number on its shield."""
+    image = np.full((110, 120, 3), random.choice([(20, 20, 20), (60, 110, 0), (130, 130, 130)]), np.uint8)
+    white = random.random() < 0.8
+    cv2.ellipse(image, (60, 55), (56, 50), 0, 0, 360, (255, 255, 255) if white else (150, 60, 20), -1)
+    text = printed(str(random.randint(10, 499)), random.randint(44, 56), (10, 10, 10) if white else (255, 255, 255), image[55, 60])
+    text = cv2.resize(text, (min(text.shape[1], 100), text.shape[0]))
+    top, left = 55 - text.shape[0] // 2, 60 - text.shape[1] // 2
+    image[top:top + text.shape[0], left:left + text.shape[1]] = text
+    return image
+
+
 def decoy(high=64):
     """Something with digits or bars that isn't a price: a route shield, an exit sign, a clock, a window front."""
     what = random.random()
-    if what < 0.6:
+    if what < 0.2:
+        return shield()
+    if what < 0.7:
         text = random.choice([str(random.randint(1, 999)), f"EXIT {random.randint(1, 400)}", f"{random.randint(1, 12)}:{random.randint(0, 59):02}", "SPEED", f"{random.randint(100, 9999)}", random.choice(WORDS), f"MILE {random.randint(1, 300)}", f"{random.randint(1, 12)}/{random.randint(1, 31)}/2026", "ONE WAY", "LEFT LANE"])
         board = random.choice([(80, 110, 0), (60, 90, 10), (255, 255, 255), (160, 70, 20), (20, 20, 20), (30, 180, 240)])
         ink = (255, 255, 255) if sum(board) < 420 else (20, 20, 20)
@@ -208,8 +233,10 @@ def example(scenes, size=384):
     corners = []
     for _ in range(random.choice([0, 1, 2, 4])):
         place(piece, decoy(), [], random.uniform(6, 26))
+    if random.random() < 0.35:
+        caption(piece)
     for _ in range(random.choice([0, 1, 1, 1, 2, 3])):
-        placed = place(piece, *sign(), random.choice([random.uniform(6.5, 11), random.uniform(8, 20)]))
+        placed = place(piece, *sign(), random.choice([random.uniform(6, 11), random.uniform(8, 18), random.uniform(12, 26)]))
         corners += placed or []
     if random.random() < 0.6:
         piece = cv2.GaussianBlur(piece, (0, 0), random.uniform(0.3, 1.1))
@@ -222,11 +249,20 @@ def example(scenes, size=384):
     return piece, corners
 
 
+CORE = 0.8, 0.5  # the part of a price's box that the spotter marks: rows of prices stay apart that way
+REACH = 16  # pixels: the unit of the way from a point to a price's corners
+
+
 def mask(corners, size, step=4):
-    """The answer the spotter should give: 1 where the middle part of a price is."""
-    out = np.zeros((size // step, size // step), np.float32)
+    """The answers the spotter should give for each point: 1 in the middle part of a price, and the way to that price's four corners."""
+    out = np.zeros((9, size // step, size // step), np.float32)
+    down, along = np.mgrid[0:size // step, 0:size // step].astype(np.float32) * step + step / 2
     for c in corners:
         middle = c.mean(axis=0)
-        inner = middle + (c - middle) * np.float32([0.85, 0.7])
-        cv2.fillPoly(out, [np.round(inner / step * 16 - 8).astype(np.int32)], 1, shift=4)
+        spot = np.zeros(out.shape[1:], np.float32)
+        cv2.fillPoly(spot, [np.round((middle + (c - middle) * np.float32(CORE)) / step * 16 - 8).astype(np.int32)], 1, shift=4)
+        inside = spot > 0
+        out[0][inside] = 1
+        for k, (x, y) in enumerate(c):
+            out[1 + 2 * k][inside], out[2 + 2 * k][inside] = (x - along[inside]) / REACH, (y - down[inside]) / REACH
     return out

@@ -32,7 +32,8 @@ def block(a, b, stride=1):
 
 
 class Spotter(nn.Module):
-    """Answers at a quarter of the picture's size. It sees fine strokes first, then what's around them."""
+    """Answers at a quarter of the picture's size: how likely a point is on a price, and the way to its four corners.
+    It sees fine strokes first, then what's around them."""
 
     def __init__(self):
         super().__init__()
@@ -40,7 +41,7 @@ class Spotter(nn.Module):
         self.mid = nn.Sequential(block(48, 72, 2), block(72, 72), block(72, 72), block(72, 72))
         self.wide = nn.Sequential(block(72, 96, 2), block(96, 96), block(96, 96))
         self.a, self.b = nn.Conv2d(96, 72, 1), nn.Conv2d(72, 48, 1)
-        self.end = nn.Sequential(block(48, 48), block(48, 32), nn.Conv2d(32, 1, 1))
+        self.end = nn.Sequential(block(48, 48), block(48, 48), nn.Conv2d(48, 9, 1))
         self.up = nn.Upsample(scale_factor=2, mode="nearest")
 
     def forward(self, x):
@@ -48,7 +49,7 @@ class Spotter(nn.Module):
         fine = self.fine(x)
         mid = self.mid(fine)
         mid = mid + self.up(self.a(self.wide(mid)))
-        return self.end(fine + self.up(self.b(mid)))[:, 0]
+        return self.end(fine + self.up(self.b(mid)))
 
 
 def make(scenes, seed, out):
@@ -110,27 +111,29 @@ def main(source, target, minutes):
         print("going on from the last one")
     print(sum(p.numel() for p in net.parameters()), "weights")
     learn = torch.optim.AdamW(net.parameters(), 3e-3, weight_decay=1e-3)
-    begin, steps, sums = time.time(), 0, np.zeros(5)
+    begin, steps, sums = time.time(), 0, np.zeros(6)
     while (part := (time.time() - begin) / (minutes * 60)) < 1:
         for g in learn.param_groups:
             g["lr"] = 3e-3 * min(1, steps / 100 + 0.05) * (0.02 + 0.98 * (0.5 + 0.5 * np.cos(np.pi * part)))
         pictures, answers = queue.get(timeout=120)
         x, y = torch.from_numpy(pictures.transpose(0, 3, 1, 2)).float(), torch.from_numpy(answers)
-        guess = net(x)
+        both, y, way = net(x), y[:, 0], y[:, 1:]
+        guess = both[:, 0]
         p = torch.sigmoid(guess)
         plain = nn.functional.binary_cross_entropy_with_logits(guess, y, reduction="none")
         focal = (plain * (1 + 8 * y) * (y - p).abs().detach()).sum() / (y.sum() + 200)
         dice = 1 - (2 * (p * y).sum() + 1) / (p.sum() + y.sum() + 1)
-        loss = focal + dice
+        off = (nn.functional.smooth_l1_loss(both[:, 1:], way, reduction="none", beta=0.1).mean(1) * y).sum() / (y.sum() + 1)
+        loss = focal + dice + 2 * off
         learn.zero_grad()
         loss.backward()
         learn.step()
         steps += 1
         with torch.no_grad():
             hit = (p > 0.5).float()
-            sums += [loss.item(), (hit * y).sum().item(), hit.sum().item(), (y > 0.5).sum().item(), 1]
-        if steps % 50 == 0:
-            print(f"{steps} steps, {time.time() - begin:.0f} s, loss {sums[0] / sums[4]:.3f}, right {sums[1] / max(sums[2], 1):.3f}, found {sums[1] / max(sums[3], 1):.3f}", flush=True)
+            sums += [loss.item(), (hit * y).sum().item(), hit.sum().item(), (y > 0.5).sum().item(), 1, off.item()]
+        if steps % 100 == 0:
+            print(f"{steps} steps, {time.time() - begin:.0f} s, loss {sums[0] / sums[4]:.3f}, right {sums[1] / max(sums[2], 1):.3f}, found {sums[1] / max(sums[3], 1):.3f}, corners off {sums[5] / sums[4]:.3f}", flush=True)
             sums[:] = 0
     [w.terminate() for w in workers]
     net.eval()
