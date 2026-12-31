@@ -1,0 +1,20 @@
+name: Islands probe
+on: { push: { branches: [islands-probe] } }
+permissions: { contents: write }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    if: "!startsWith(github.event.head_commit.message, '[results]')"
+    strategy: { fail-fast: false, matrix: { part: [islands, phones, layout] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: |
+          npm ci --silent; for i in 1 2 3; do timeout 150 npx playwright install --with-deps chromium webkit > /dev/null 2>&1 && break; done
+          case ${{ matrix.part }} in islands) c="node islands-look.mjs";; phones) c="npm run -s test:browser";; layout) c="npm run -s test:layout";; esac
+          mkdir -p test-results; timeout 840 $c > test-results/log.txt 2>&1; echo "exit $?" >> test-results/log.txt; tail -40 test-results/log.txt
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p out/${{ matrix.part }}; if [ ${{ matrix.part }} = islands ]; then cp test-results/* out/islands/; else cp test-results/log.txt out/${{ matrix.part }}/; fi
+          git add -f out; git commit -qm "[results] ${{ matrix.part }}"; for i in 1 2 3 4; do git pull -q --rebase origin islands-probe && git push -q origin HEAD:islands-probe && break; sleep 3; done
