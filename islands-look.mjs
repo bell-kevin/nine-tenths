@@ -18,7 +18,7 @@ const put = (row, prices, key = newKey().secret) => { const e = makeReport(key, 
 const open = async (scale, dark = false) => {
   const context = await browser.newContext({ viewport: { width: 427, height: 860 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce', locale: 'en-US', serviceWorkers: 'block' });
   if (scale !== 1) await context.route('**/*.css', async (route) => { const got = await route.fetch(); await route.fulfill({ response: got, body: grow(await got.text(), scale) }); });
-  const page = await context.newPage(); watch(page, `x${scale}`); return page;
+  const page = await context.newPage(); page.setDefaultTimeout(8000); watch(page, `x${scale}`); return page;
 };
 const find = async (page, text, label) => {
   const box = page.getByRole('combobox'); await box.fill(text);
