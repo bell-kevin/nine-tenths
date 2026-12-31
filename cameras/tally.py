@@ -19,6 +19,7 @@ AREAS = {"CA": "SCA", "WA": "SWA", "CO": "SCO", "TX": "STX", "MN": "SMN", "OR": 
          "DE": "R1Y", "MD": "R1Y", "VA": "R1Z"}  # the others are in the Midwest, R20
 KEEP = 21 * 24 * 3600
 MOST = 12  # looks per spot
+MOVED = ("turned a little", "turned away")  # what scan.py says of a camera that points elsewhere than before
 
 
 def as_a_price(price, averages, state):
@@ -89,17 +90,21 @@ def tally(catalog, finds, before, averages, states, now):
         camera = catalog.get(name)
         if not camera:
             continue
-        count = owners.setdefault(camera["owner"], [0, 0])
-        count[0] += 1
+        count = owners.setdefault(camera["owner"], {"cameras": 0, "pictures": 0, "moved": 0, "turning": 0})
+        count["cameras"] += 1
         if "problem" in row:
             continue
-        count[1] += 1
+        count["pictures"] += row.get("looks", 1)
+        count["moved"] += row.get("view") in MOVED
+        count["turning"] += "ways" in row
         kept = {**cameras.get(name, {"spots": []}), **{k: v for k, v in camera.items() if k != "owner"}, "owner": camera["owner"]}
         for price in row.get("prices", []):
             fits = as_a_price(price, averages, states[camera["owner"]])
             if fits and a_sign(price, row, name, camera, stamps):
                 add(kept["spots"], fits, row["at"], row["size"])
         if kept["spots"]:
+            if row.get("view") in MOVED or "ways" in row:
+                kept["moved"] = row["at"]
             kept["words"] = [*{w[0]: w for w in [*kept.get("words", []), *row.get("words", [])]}.values()][-16:]  # each word where it was last
             cameras[name] = kept
     for name in list(cameras):
@@ -110,7 +115,7 @@ def tally(catalog, finds, before, averages, states, now):
         else:
             del cameras[name]
     ranked = sorted(cameras, key=lambda n: -score(cameras[n]["spots"][0]))
-    return {"v": 1, "made": now, "looked": {o: {"cameras": a, "pictures": b} for o, (a, b) in sorted(owners.items())}, "cameras": {n: cameras[n] for n in ranked}}
+    return {"v": 1, "made": now, "looked": dict(sorted(owners.items())), "cameras": {n: cameras[n] for n in ranked}}
 
 
 def main(catalog, folder, target):
@@ -124,7 +129,7 @@ def main(catalog, folder, target):
     out = tally(json.loads(pathlib.Path(catalog).read_text()), finds, before, averages, states, int(time.time()))
     target.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     looked = out["looked"].values()
-    print(f"{sum(o['cameras'] for o in looked)} cameras, {sum(o['pictures'] for o in looked)} pictures, {len(out['cameras'])} with a number that could be a price")
+    print(f"{sum(o['cameras'] for o in looked)} cameras, {sum(o['pictures'] for o in looked)} pictures, {sum(o['moved'] for o in looked)} had moved, {sum(o['turning'] for o in looked)} showed several directions, {len(out['cameras'])} with a number that could be a price")
 
 
 if __name__ == "__main__":

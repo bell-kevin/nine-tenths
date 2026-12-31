@@ -73,7 +73,7 @@ class Rounds(unittest.TestCase):
                     raise OSError("gone")
                 return __import__("numpy").zeros((8, 8, 3), "uint8")
             scan.picture, scan.PAUSE, scan.look = fake, 0, lambda finder, picture, near: ([["289"]], ["BP"])
-            out = scan.scan({"x": {"owner": "a", "still": "bad"}, "y": {"owner": "a", "still": "ok"}}, lambda: None)
+            out, _ = scan.scan({"x": {"owner": "a", "still": "bad"}, "y": {"owner": "a", "still": "ok"}}, lambda: None)
         finally:
             scan.picture, scan.PAUSE, scan.look = kept
         self.assertIn("gone", out["x"]["problem"])
@@ -143,7 +143,7 @@ class Tally(unittest.TestCase):
     def test_forgets_after_three_weeks(self):
         out = self.run_days(seen("269", 10 * DAY), {"at": 40 * DAY, "problem": "gone"})
         self.assertEqual(out["cameras"], {})
-        self.assertEqual(out["looked"], {"austin": {"cameras": 1, "pictures": 0}})
+        self.assertEqual(out["looked"], {"austin": {"cameras": 1, "pictures": 0, "moved": 0, "turning": 0}})
 
     def test_a_streets_name_is_no_price(self):
         for place, kept in (("700 E at 3300 S", []), ("7300 S", ["330"])):

@@ -52,6 +52,19 @@ def picture(camera):
     return None
 
 
+def several(camera):
+    """The same, as a list: a live video gives two pictures a few seconds apart, in case the camera is turning."""
+    if "video" in camera:
+        try:
+            if found := frames(camera["video"]):
+                return found
+        except Exception:
+            if "still" not in camera:
+                raise
+    found = picture({k: v for k, v in camera.items() if k != "video"})
+    return [] if found is None else [found]
+
+
 def lines(url):
     text = get(url, most=200_000)[0].decode("utf-8", "replace")
     if not text.lstrip().startswith("#EXTM3U"):
@@ -60,7 +73,13 @@ def lines(url):
 
 
 def frame(url):
-    """One frame of a live video: its playlist, the sharpest version of it, and that one's newest piece."""
+    """One frame of a live video, or None."""
+    found = frames(url, 12)
+    return found[0] if found else None
+
+
+def frames(url, most=400):
+    """The twelfth and the last frame of a live video: its playlist, the sharpest version of it, and that one's newest piece."""
     for _ in range(3):
         playlist = lines(url)
         kinds = [(int(part.split("=")[1]) if "=" in part else 0, playlist[i + 1])
@@ -71,7 +90,7 @@ def frame(url):
         url = urllib.parse.urljoin(url, max(kinds)[1])
     pieces = [line for line in playlist if not line.startswith("#")]
     if not pieces:
-        return None
+        return []
     data = get(urllib.parse.urljoin(url, pieces[-1]))[0]
     head = next((line.split('"')[1] for line in playlist if line.startswith("#EXT-X-MAP")), None)
     if head:
@@ -81,13 +100,15 @@ def frame(url):
         with open(memory, "wb", closefd=False) as file:
             file.write(data)
         film = cv2.VideoCapture(f"/proc/self/fd/{memory}", cv2.CAP_FFMPEG)
-        best = None
-        for _ in range(12):  # the first frames of a piece can be gray
+        early = late = None
+        for i in range(most):
             good, found = film.read()
             if not good:
                 break
-            best = found
+            late = found
+            if i < 12:  # the first frames of a piece can be gray
+                early, count = found, i
         film.release()
-        return best
+        return [] if early is None else [early] if i - count < 30 else [early, late]
     finally:
         os.close(memory)
