@@ -9,6 +9,7 @@ and brand names seen close by. None of it reaches the map: a person looks first.
 import json
 import pathlib
 import queue
+import random
 import re
 import sys
 import threading
@@ -22,6 +23,7 @@ from pictures import picture
 from reader import Reader, lit
 
 PAUSE = 1.0  # seconds between two pictures from one owner
+LIMIT = 75 * 60  # stop asking after this, and keep what there is
 WORKERS = 4
 LOW, HIGH = 190, 660  # cents
 BRANDS = re.compile(r"(?i)maver|chevr|sincl|shell|exxon|mobil|conoco|phillip|texaco|valero|7.?elev|elevn|circle|costco|sam.?s|smith|walmart|murphy|love.?s|pilot|flying|speedw|marath|sunoco|wawa|sheetz|quik|qt|racet|kwik|holiday|casey|cenex|citgo|gulf|arco|76|thornt|buc|stripes|h.?e.?b|kum|^bp$|alon|amoco|kroger|raceway|safeway|meijer|getgo|cefco|diesel|unlead|regular|super|cash|credit|gas")
@@ -49,13 +51,15 @@ def look(finder, seen, near=True):
 
 
 def scan(cameras, finder_of=lambda: Finder(Reader(1), 1)):
-    todo, done, out = {}, queue.Queue(maxsize=24), {}
-    for name, camera in cameras.items():
+    todo, done, out, end = {}, queue.Queue(maxsize=24), {}, time.time() + LIMIT
+    for name, camera in random.sample(sorted(cameras.items()), len(cameras)):  # another order each day, should the time run out
         todo.setdefault(camera["owner"], []).append((name, camera))
 
     def fetch(mine):
         for name, camera in mine:
             start = time.time()
+            if start > end:
+                break
             try:
                 seen = picture(camera)
                 done.put((name, seen, None if seen is not None else "no picture"))

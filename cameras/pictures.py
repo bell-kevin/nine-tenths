@@ -6,6 +6,7 @@ For those it takes the newest few seconds and keeps one frame.
 import base64
 import json
 import os
+import time
 import urllib.parse
 import urllib.request
 
@@ -17,9 +18,15 @@ MOST = 8_000_000  # bytes
 
 
 def get(url, timeout=20, most=MOST):
+    """What's at an address, and its headers. It gives up on an answer that only trickles in."""
     request = urllib.request.Request(urllib.parse.quote(url, safe=":/?&=%@+,;~()'!*$#[]"), headers={"User-Agent": AGENT})
+    end, data = time.monotonic() + 2 * timeout, bytearray()
     with urllib.request.urlopen(request, timeout=timeout) as answer:
-        return answer.read(most), answer.headers
+        while len(data) < most and (part := answer.read1(min(65536, most - len(data)))):
+            data += part
+            if time.monotonic() > end:
+                raise TimeoutError("too slow")
+        return bytes(data), answer.headers
 
 
 def decode(data):

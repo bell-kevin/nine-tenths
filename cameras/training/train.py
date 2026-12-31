@@ -69,12 +69,14 @@ def scenes_from(source, most=900):
         found = [cv2.imread(p) for p in glob.glob(f"{source}/**/*.*g", recursive=True)]
         return [f for f in found if f is not None and min(f.shape[:2]) >= 240 and f.std() > 12]
     from pictures import picture  # in memory only
-    by_owner, found, lock = {}, [], threading.Lock()
+    by_owner, found, lock, end = {}, [], threading.Lock(), time.time() + 6 * 60
     for camera in json.loads(pathlib.Path(source).read_text()).values():
         by_owner.setdefault(camera["owner"], []).append(camera)
 
     def fetch(cameras):
         for camera in cameras:
+            if time.time() > end:  # some owners are slow, and a few scenes more or less don't matter
+                break
             try:
                 got = picture(camera)
                 if got is not None and got.std() > 12:
@@ -86,15 +88,16 @@ def scenes_from(source, most=900):
                 pass
             time.sleep(1)
     each = most // len(by_owner)
-    threads = [threading.Thread(target=fetch, args=(random.sample(c, min(each, len(c))),)) for c in by_owner.values()]
+    threads = [threading.Thread(target=fetch, args=(random.sample(c, min(each, len(c))),), daemon=True) for c in by_owner.values()]
     [t.start() for t in threads]
-    [t.join() for t in threads]
-    return found
+    [t.join(max(0, end + 90 - time.time())) for t in threads]
+    return list(found)
 
 
 def main(source, target, minutes):
     minutes, start = float(minutes), time.time()
     random.seed(time.time())
+    cv2.setNumThreads(1)  # its own threads would get stuck in the processes started below
     scenes = scenes_from(source)
     print(f"{len(scenes)} scenes in {time.time() - start:.0f} seconds", flush=True)
     queue = multiprocessing.Queue(24)
@@ -111,7 +114,7 @@ def main(source, target, minutes):
     while (part := (time.time() - begin) / (minutes * 60)) < 1:
         for g in learn.param_groups:
             g["lr"] = 3e-3 * min(1, steps / 100 + 0.05) * (0.02 + 0.98 * (0.5 + 0.5 * np.cos(np.pi * part)))
-        pictures, answers = queue.get()
+        pictures, answers = queue.get(timeout=120)
         x, y = torch.from_numpy(pictures.transpose(0, 3, 1, 2)).float(), torch.from_numpy(answers)
         guess = net(x)
         p = torch.sigmoid(guess)
