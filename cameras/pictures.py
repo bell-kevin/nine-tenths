@@ -4,8 +4,8 @@ Most cameras have a still picture at an open address. Some only have a live vide
 For those it takes the newest few seconds and keeps one frame.
 """
 import base64
-import io
 import json
+import os
 import urllib.parse
 import urllib.request
 
@@ -60,12 +60,18 @@ def frame(url):
     head = next((line.split('"')[1] for line in playlist if line.startswith("#EXT-X-MAP")), None)
     if head:
         data = get(urllib.parse.urljoin(url, head))[0] + data
-    film = cv2.VideoCapture(io.BytesIO(data), cv2.CAP_FFMPEG, [])
-    best = None
-    for _ in range(12):  # the first frames of a piece can be gray
-        good, found = film.read()
-        if not good:
-            break
-        best = found
-    film.release()
-    return best
+    memory = os.memfd_create("film")  # a file that only ever exists in memory
+    try:
+        with open(memory, "wb", closefd=False) as file:
+            file.write(data)
+        film = cv2.VideoCapture(f"/proc/self/fd/{memory}", cv2.CAP_FFMPEG)
+        best = None
+        for _ in range(12):  # the first frames of a piece can be gray
+            good, found = film.read()
+            if not good:
+                break
+            best = found
+        film.release()
+        return best
+    finally:
+        os.close(memory)

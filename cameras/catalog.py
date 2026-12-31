@@ -223,18 +223,11 @@ def beaufort(owner):
             yield c["cameraID"], c["Lat"], c["Lon"], c["cameraName"], {"still": "https://s3.us-east-1.wasabisys.com/itms/itms/" + c["imageURL"]}
 
 
-def rhode_island(owner):
-    for c in ask("https://www.dot.ri.gov/travel/cameras.php"):
-        yield str(c)[:300], 0, 0, "", {"still": ""}
-
-
-def hawaii(owner):
-    for c in ask("https://a.cameraservice.goakamai.org/cameras?format=mapPage"):
-        yield str(c)[:300], 0, 0, "", {"still": ""}
-
-
 def virginia(owner):
-    raise NotImplementedError
+    for row in ask("https://511.vdot.virginia.gov/services/511/layers/map/cams")["features"]:
+        c, (lng, lat) = row["properties"], row["geometry"]["coordinates"][:2]
+        if c.get("active") is not False and c.get("https_url"):
+            yield c["id"], lat, lng, c["description"], {"video": c["https_url"]}
 
 
 def every(names=None):
