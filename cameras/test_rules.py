@@ -118,11 +118,20 @@ class Rules(unittest.TestCase):
         self.assertEqual(possible({**look, "others": {}}, 2975)["digits"], "215")
 
     def test_four_faint_looks_that_all_agree_make_a_price(self):
-        old = [look(575, "283"), look(545, "283"), look(515, "283")]
+        old = [look(m, "283", 0.21) for m in (575, 545, 515)]
         faint = [look(95 - 30 * i, "309", share, _909=0.03) for i, share in enumerate((0.154, 0.109, 0.098, 0.171))]
         self.assertEqual(settle([*old, *faint[:3]], 2975, NOW)["tenths"], 2839)
         self.assertEqual(settle([*old, *faint], 2975, NOW)["tenths"], 3099)
         self.assertIsNone(settle([look(95 - 30 * i, "309", 0.15, _809=0.06) for i in range(4)], 2975, NOW))
+
+    def test_a_sign_that_glows_in_the_dark_keeps_its_price(self):
+        # Baskerville on Dec 31: the sign said 3.19 all afternoon, and from dusk on it looked like 3.09.
+        old = [look(m, "319", 0.55) for m in (300, 270, 240)]
+        night = [look(m, "309", 0.22, 0.92, _319=0.02) for m in (95, 65, 35, 5)]
+        self.assertEqual(settle([*old, *night], 2975, NOW)["tenths"], 3199)
+        self.assertEqual(settle([*old, *(look(m, "309", 0.5) for m in (65, 35, 5))], 2975, NOW)["tenths"], 3099)
+        days = [look(m, "319", 0.55) for m in (1500, 1470, 1440)] + [look(m, "309", 0.22, 0.92) for m in range(1100, 0, -60)]
+        self.assertEqual(settle(days, 2975, NOW)["tenths"], 3099)  # but not when it stays so by day
 
     def test_blurry_pictures_alone_do_not_take_a_price_away(self):
         old = [look(275, "269"), look(245, "269"), look(215, "269")]

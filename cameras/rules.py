@@ -18,6 +18,7 @@ LEAD = 4.0
 CHANGE = 6.0  # a new price must be this much likelier than the old one in its own looks
 FAINT = 0.05
 STEADY = 4
+NIGHT = 16 * HOUR
 LOW, HIGH = 0.75, 1.4
 
 
@@ -109,6 +110,20 @@ def changed(three, new, old):
             and sum(k["share"] for k in three) >= CHANGE * sum(k.get("others", {}).get(old, 0) for k in three))
 
 
+def blurred(looks, new, old):
+    """Whether a new price is only read half as surely as the old one was, and not for longer than a night.
+    In the dark a sign's lights bleed into each other, and then 3.19 can pass for 3.09 until the morning."""
+    before = sorted(k["share"] for k in [k for k in looks if good(k) and k["digits"] == old][-6:])
+    run = []
+    for k in reversed([k for k in looks if k["share"] >= FAINT]):
+        if k["digits"] != new:
+            break
+        run.append(k)
+    if not before or not run or run[0]["at"] - run[-1]["at"] > NIGHT:
+        return False
+    return sum(k["share"] for k in run[:WINDOW]) / len(run[:WINDOW]) < before[len(before) // 2] / 2
+
+
 def settle(looks, average, now, kept=None):
     """The newest price the looks agree on: {tenths, at, until, looks}, or None.
 
@@ -137,7 +152,8 @@ def settle(looks, average, now, kept=None):
             # On a small sign 2.69 can be read as 2.59 twice in a row. So a new
             # price takes three pictures in a row, and in those the reader must
             # hardly see the old one any more.
-            if not any(changed(three, digits, str(found["tenths"])[:3]) for three in (clear, last[-WINDOW:])):
+            old = str(found["tenths"])[:3]
+            if not any(changed(three, digits, old) for three in (clear, last[-WINDOW:])) or blurred(looks[:end], digits, old):
                 continue
         if found and price == found["tenths"]:
             count = found["looks"] + 1
