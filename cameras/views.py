@@ -62,12 +62,13 @@ def differ(one, other):
 
 
 def still(old, small):
-    """The part of an earlier view's spots that look the same in this picture."""
+    """The part of an earlier view's spots that look the same in this picture, and the small step where most of them do."""
     spots, before = old
     if not len(spots):
-        return 0.0
+        return 0.0, STEPS[0]
     now = marks(small, np.concatenate([spots + (x, y, 0, 0) for x, y in STEPS])).reshape(len(STEPS), len(spots), 16)
-    return float((np.bitwise_count(now ^ before[None]).sum(axis=2) <= ALIKE).mean(axis=1).max())
+    left = (np.bitwise_count(now ^ before[None]).sum(axis=2) <= ALIKE).mean(axis=1)
+    return float(left.max()), STEPS[int(left.argmax())]
 
 
 def shift(old, new):
@@ -92,18 +93,28 @@ def shift(old, new):
 
 
 def compare(old, small, new):
-    """An earlier view next to a new picture and its own view: "same", "turned a little", "turned away" or "can't tell"."""
-    left = still(old, small)
-    if left >= SAME:
-        return "same", left
+    """An earlier view next to a new picture and its own view: "same", "turned a little", "turned away"
+    or "can't tell", and for the first two, how the earlier view lies over the picture (a 2 x 3 matrix)."""
+    left, step = still(old, small)
+    if left >= SAME and step == STEPS[0]:
+        return "same", np.eye(2, 3)
     turn = shift(old, new)
     if turn is not None:
         middle = np.float32([WIDE / 2, small.shape[0] / 2, 1])
-        return ("same" if np.hypot(*(turn @ middle - middle[:2])) < 6 and abs(np.hypot(*turn[:, 0]) - 1) < 0.02 else "turned a little"), left
+        little = np.hypot(*(turn @ middle - middle[:2])) < 8 and abs(np.hypot(*turn[:, 0]) - 1) < 0.02
+        return "same" if little else "turned a little", turn
+    if left >= SAME:
+        return "same", np.float64([[1, 0, step[0]], [0, 1, step[1]]])
     # In fog or in the dark there's little to see. That says nothing about where the camera points.
     if left <= GONE and len(old[0]) >= ENOUGH and len(new[0]) >= max(ENOUGH, 0.6 * len(old[0])):
-        return "turned away", left
-    return "can't tell", left
+        return "turned away", None
+    return "can't tell", None
+
+
+def alike(one, other):
+    """Whether two views show the same direction in the same light, without a picture of either."""
+    turn = shift(one, other)
+    return turn is not None and np.abs(turn - np.eye(2, 3))[:, 2].max() < 6
 
 
 def stamps(views):

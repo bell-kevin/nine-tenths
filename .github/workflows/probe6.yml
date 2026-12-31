@@ -1,0 +1,25 @@
+# Trial only, on this side branch: a few rounds in a row, keeping the memory, without publishing.
+name: Try rounds that know their views
+on:
+  push:
+    branches: [nationwide]
+    paths: ['probe6/**']
+permissions:
+  contents: read
+jobs:
+  rounds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: |
+          pip install --quiet -r cameras/requirements.txt
+          pip install --quiet --no-deps rapidocr-onnxruntime==1.2.3
+          mkdir /tmp/d && git fetch -q --depth 1 origin camera-data && git archive FETCH_HEAD | tar -x -C /tmp/d
+          for wait in $(cat probe6/go); do
+            sleep "$wait"; date -u; python cameras/run.py /tmp/d | grep -v '^[ {}]'
+            python -c "import json; m=json.load(open('/tmp/d/looks.json')); print('views', {k: len(v.get('views', [])) for k, v in m.items()}); p=json.load(open('/tmp/d/prices.json')); print('stations', len(p['stations'])); import os; print(os.path.getsize('/tmp/d/looks.json'))"
+          done
