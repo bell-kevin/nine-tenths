@@ -1,0 +1,27 @@
+Guam: 23 listed; average shown: 0
+Tamuning, GU: 23 listed; average shown: 0
+Pago Pago, AS: 8 listed; average shown: 0
+96799: 7 listed; average shown: 0
+Charlotte Amalie, USVI: 19 listed; average shown: 0
+US Virgin Islands: 19 listed; average shown: 0
+Road Town, BVI: 15 listed; average shown: 0
+Providenciales, Turks and Caicos: 19 listed; average shown: 0
+Koror, Palau: 10 listed; average shown: 0
+Majuro, Marshall Islands: 5 listed; average shown: 0
+Ebeye, Marshall Islands: 1 listed; average shown: 0
+Kolonia, Micronesia: 5 listed; average shown: 0
+96950: 6 listed; average shown: 0
+no price page: 76 | 0.4 mi from the middle of the map · S Marine Corps Dr & Ypao Rd | 12 AM to 12 AM, every day | Regular | Add price | Midgrade | Add price | Premium | Add price | Diesel | Add price | Snap the sign | Upload the sign | Type prices | Directions | Wrong name? · Closed, or in the wrong place? Fix it on OpenStreetMap
+sent {"regular":7.7}
+pills [ 'Gas station, $4.80 ', 'Texaco, $4.45 ' ]
+Denver 30 average 2
+PROBLEMS
+search saipan: locator.click: Timeout 8000ms exceeded.
+search rota: locator.click: Timeout 8000ms exceeded.
+search st croix: locator.click: Timeout 8000ms exceeded.
+search virgin gorda: locator.click: Timeout 8000ms exceeded.
+search grand turk: locator.click: Timeout 8000ms exceeded.
+search chuuk: locator.click: Timeout 8000ms exceeded.
+search yap: locator.click: Timeout 8000ms exceeded.
+search kosrae: locator.click: Timeout 8000ms exceeded.
+exit 1
