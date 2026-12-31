@@ -1,0 +1,19 @@
+name: Try Delaware
+on:
+  push:
+    branches: [nationwide]
+    paths: ['probe5/**']
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: |
+          pip install --quiet -r cameras/requirements.txt
+          python probe5/delaware.py NCAM051 KCAM102 KCAM177 SCAM222 KCAM030 KCAM124 NCAM116 SCAM015 2>&1 | grep -v "^\["

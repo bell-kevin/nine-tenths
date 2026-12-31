@@ -11,7 +11,7 @@ out = folder / (time.strftime("%d%H%M", time.gmtime()) + ".npz")
 STEPS = [(x, y) for x in (0, -4, 4) for y in (0, -4, 4)]
 
 def load(f):
-    d = np.load(f); e = np.cumsum(d["count"])
+    d = dict(np.load(f)); e = np.cumsum(d["count"])
     return {str(n): (d["spots"][e[i] - d["count"][i]:e[i]], d["marks"][e[i] - d["count"][i]:e[i]]) for i, n in enumerate(d["names"])}
 
 earlier = [(f.stem, load(f)) for f in sorted(folder.glob("*.npz"))]
