@@ -218,6 +218,17 @@ def place(scene, image, boxes, tall):
     return [cv2.perspectiveTransform(b[None], turn)[0] + at for b in boxes]
 
 
+def dusk(piece):
+    """A day scene as it could look at night: dark, with a few lamps. Scenes are taken when the training runs, so half would be missing."""
+    dark = np.clip(piece, 0, 255).astype(np.float32) * random.uniform(0.08, 0.4) * np.float32([random.uniform(0.8, 1.2), 1, random.uniform(0.8, 1.2)])
+    for _ in range(random.randint(0, 5)):
+        lamp = np.zeros(piece.shape[:2], np.float32)
+        cv2.circle(lamp, (random.randrange(piece.shape[1]), random.randrange(piece.shape[0])), random.randint(2, 9), 1.0, -1)
+        lamp += cv2.GaussianBlur(lamp, (0, 0), random.uniform(6, 25)) * random.uniform(1, 6)
+        dark += lamp[:, :, None] * np.float32(random.choice([(255, 255, 255), (150, 220, 255), (80, 80, 255), (170, 255, 120)]))
+    return np.clip(dark, 0, 255)
+
+
 def example(scenes, size=384):
     """A piece of a scene with up to three signs and a few decoys: (picture, corners of the prices)."""
     scene = random.choice(scenes)
@@ -229,6 +240,8 @@ def example(scenes, size=384):
     piece = cv2.resize(scene[y:y + need, x:x + need], (size, size), interpolation=cv2.INTER_AREA if zoom < 1 else cv2.INTER_LINEAR)
     if random.random() < 0.5:
         piece = piece[:, ::-1]
+    if piece.mean() > 75 and random.random() < 0.4:
+        piece = dusk(piece)
     piece = np.clip(piece * random.uniform(0.5, 1.3) + random.uniform(-20, 30), 0, 255).astype(np.uint8).copy()
     corners = []
     for _ in range(random.choice([0, 1, 2, 4])):
