@@ -37,6 +37,14 @@
       "zone": "America/Los_Angeles",
       "size": [1280, 720]
     },
+    "colorado": {
+      "kind": "camera",
+      "name": "Colorado Department of Transportation, COtrip",
+      "link": "https://www.cotrip.org/",
+      "area": "SCO",
+      "zone": "America/Denver",
+      "size": [352, 240]
+    },
     "nj-turnpike": {
       "kind": "published",
       "name": "New Jersey Turnpike Authority",
@@ -196,6 +204,18 @@
       "brand": "Arco",
       "signs": [
         { "fuel": "regular", "corners": [[1038.8, 231.0], [1085.0, 232.0], [1085.0, 253.5], [1038.0, 253.0]] }
+      ]
+    },
+    {
+      "id": "colorado-30888-0",
+      "source": "colorado",
+      "picture": "https://cocam.carsprogram.org/Snapshots/050E27870CAM1SWC.flv.png",
+      "place": "US 50 at 9th St, Cañon City",
+      "station": "w387732277",
+      "brand": "Loaf 'N Jug",
+      "signs": [
+        { "fuel": "regular", "corners": [[259.0, 187.2], [276.5, 187.2], [276.5, 197.2], [259.0, 197.2]], "hold": "The thin 1 in 3.19 can pass for a 4." },
+        { "fuel": "diesel", "corners": [[258.6, 202.5], [274.3, 202.5], [274.3, 210.1], [258.6, 210.2]] }
       ]
     }
   ],

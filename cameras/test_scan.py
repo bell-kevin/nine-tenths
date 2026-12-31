@@ -3,6 +3,7 @@ import pathlib
 import unittest
 
 import catalog
+import finds
 import pictures
 import scan
 import tally
@@ -143,6 +144,29 @@ class Tally(unittest.TestCase):
         out = self.run_days(seen("269", 10 * DAY), {"at": 40 * DAY, "problem": "gone"})
         self.assertEqual(out["cameras"], {})
         self.assertEqual(out["looked"], {"austin": {"cameras": 1, "pictures": 0}})
+
+    def test_a_streets_name_is_no_price(self):
+        for place, kept in (("700 E at 3300 S", []), ("7300 S", ["330"])):
+            camera = {"austin-1": {**self.camera["austin-1"], "place": place}}
+            out = tally.tally(camera, {"austin-1": seen("330", 10 * DAY)}, {}, AVERAGES, {"austin": "TX"}, 10 * DAY + 60)
+            self.assertEqual([s["seen"][0][1] for c in out["cameras"].values() for s in c["spots"]], kept)
+
+
+class Finds(unittest.TestCase):
+    def test_lists_only_what_nobody_looked_at(self):
+        spot = {"size": [960, 540], "corners": [100, 50, 120, 50, 120, 62, 100, 62], "seen": []}
+        cameras = {n: {"spots": [spot]} for n in ("a", "b", "c")}
+        looked = [{"id": "a", "at": [111, 57], "why": "A clock"}, {"id": "b", "at": [500, 57], "why": "A clock"}]
+        self.assertEqual([n for n, _ in finds.fresh(cameras, {"c"}, looked)], ["b"])
+
+    def test_every_look_has_a_reason_and_a_camera(self):
+        rows = json.loads((HERE / "looked.json").read_text())
+        self.assertTrue(all(set(r) == {"id", "at", "why"} and r["id"].rsplit("-", 1)[0] and len(r["at"]) == 2 for r in rows))
+        self.assertFalse({r["id"] for r in rows} & {c["id"] for c in json.loads((HERE / "cameras.json").read_text())["cameras"]})
+
+    def test_stations_close_by_come_nearest_first(self):
+        rows = [["w1", 30.0, -97.0, "Shell"], ["w2", 30.001, -97.0, ""], ["w3", 30.01, -97.0, "Exxon"]]
+        self.assertEqual(finds.around({"lat": 30.0009, "lng": -97.0}, rows), [(11, "no brand", "w2"), (100, "Shell", "w1")])
 
 
 if __name__ == "__main__":

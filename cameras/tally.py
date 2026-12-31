@@ -53,7 +53,7 @@ def printed(finds, catalog):
 
 def a_sign(price, row, name, camera, stamps):
     """Whether a number could be on a sign, not in a clock or a road's name."""
-    if price[0] in re.findall(r"\d+", f"{camera['place']} {name}"):
+    if any(price[0] in (n[:3], n[-3:]) for n in re.findall(r"\d+", f"{camera['place']} {name}")):  # 3300 S can look like 3.30
         return False
     y = middle(price[4])[1] / row["size"][1]
     near = {(camera["owner"], tuple(row["size"]), zone(price, row["size"], a, b)) for a in (-1, 0, 1) for b in (-1, 0, 1)}
