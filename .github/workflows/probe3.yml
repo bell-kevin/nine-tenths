@@ -22,7 +22,7 @@ jobs:
           mkdir -p /tmp/model && python cameras/catalog.py /tmp/c.json
           if git fetch -q --depth 1 origin camera-model; then git show FETCH_HEAD:spotter.pt > /tmp/model/spotter.pt || rm -f /tmp/model/spotter.pt; fi
           if [ "$(cat probe3/start)" = fresh ]; then rm -f /tmp/model/spotter.pt; fi
-          for round in 1 2 3; do
+          for round in day; do
             python cameras/training/train.py /tmp/c.json /tmp/model/spotter.onnx "$(cat probe3/minutes)"
             rm -rf /tmp/push && mkdir /tmp/push && cp /tmp/model/spotter.* /tmp/push/ && cd /tmp/push
             git init -q -b camera-model && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

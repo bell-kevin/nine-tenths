@@ -119,7 +119,12 @@ jobs:
         run: |
           newest=$(gh run list --workflow cameras.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')
           if [ "$newest" = "$GITHUB_RUN_ID" ]; then
-            gh workflow run cameras.yml --ref main
+            # GitHub sometimes answers with an error of its own. Without another try, the rounds would stop.
+            for wait in 10 30 60 90 0; do
+              if gh workflow run cameras.yml --ref main; then exit 0; fi
+              sleep "$wait"
+            done
+            exit 1
           else
             echo "Run $newest is newer and starts the next round."
           fi
