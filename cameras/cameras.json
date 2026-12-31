@@ -45,6 +45,14 @@
       "zone": "America/Denver",
       "size": [352, 240]
     },
+    "indiana": {
+      "kind": "camera",
+      "name": "Indiana Department of Transportation, TrafficWise",
+      "link": "https://511in.org/",
+      "area": "R20",
+      "zone": "America/Indiana/Indianapolis",
+      "size": [352, 240]
+    },
     "nj-turnpike": {
       "kind": "published",
       "name": "New Jersey Turnpike Authority",
@@ -180,7 +188,7 @@
       "station": "w60205084",
       "brand": "Chevron",
       "signs": [
-        { "fuel": "regular", "corners": [[851.2, 284.0], [880.0, 283.2], [880.0, 298.2], [851.2, 299.0]] }
+        { "fuel": "regular", "corners": [[851.2, 284.0], [880.0, 283.2], [880.0, 298.2], [851.2, 299.0]], "hold": "A pole covers the edge of the 2, and at night 2.89 can pass for 2.99." }
       ]
     },
     {
@@ -192,7 +200,7 @@
       "brand": "Chevron",
       "signs": [
         { "fuel": "regular", "corners": [[53.8, 276.5], [101.2, 274.5], [102.5, 294.5], [54.5, 296.5]] },
-        { "fuel": "diesel", "corners": [[56.2, 307.0], [102.5, 305.2], [103.8, 324.5], [57.0, 327.0]], "hold": "The words beside it aren't read yet." }
+        { "fuel": "diesel", "corners": [[56.2, 307.0], [102.5, 305.2], [103.8, 324.5], [57.0, 327.0]] }
       ]
     },
     {
@@ -216,6 +224,43 @@
       "signs": [
         { "fuel": "regular", "corners": [[259.0, 187.2], [276.5, 187.2], [276.5, 197.2], [259.0, 197.2]], "hold": "The thin 1 in 3.19 can pass for a 4." },
         { "fuel": "diesel", "corners": [[258.6, 202.5], [274.3, 202.5], [274.3, 210.1], [258.6, 210.2]] }
+      ]
+    },
+    {
+      "id": "austin-1396",
+      "source": "austin",
+      "picture": "https://cctv.austinmobility.io/image/1396.jpg",
+      "place": "Manor Rd at 51st St, Austin",
+      "station": "w1203404381",
+      "brand": "7-Eleven",
+      "signs": [
+        { "fuel": "regular", "corners": [[1661.7, 239.5], [1764.6, 248.2], [1757.5, 301.6], [1655.7, 291.8]] },
+        { "fuel": "diesel", "corners": [[1651.3, 320.1], [1750.4, 328.8], [1745.0, 380.0], [1644.8, 370.2]] }
+      ]
+    },
+    {
+      "id": "utah-15093",
+      "source": "utah-dot",
+      "picture": "https://udottraffic.utah.gov/1_devices/aux15093.jpeg",
+      "place": "Sunset Blvd at Westridge Dr, St. George",
+      "station": "w1176644111",
+      "brand": "Maverik",
+      "signs": [
+        { "fuel": "regular", "corners": [[794.0, 320.5], [833.0, 323.5], [831.8, 343.0], [793.0, 340.0]] },
+        { "fuel": "diesel", "corners": [[791.0, 363.5], [830.0, 367.0], [828.5, 385.5], [789.5, 382.5]] }
+      ]
+    },
+    {
+      "id": "indiana-29476-0",
+      "source": "indiana",
+      "picture": "https://public.carsprogram.org/cameras/IN/INDOT_676_jk5us5tPa7jS6DVS.flv.png",
+      "place": "US 41 at Virginia St, Evansville",
+      "station": "w350998066",
+      "brand": "On the Fly",
+      "mapped": "",
+      "signs": [
+        { "fuel": "regular", "corners": [[255.5, 139.5], [282.0, 138.5], [282.5, 158.5], [256.5, 160.0]], "hold": "The sign may show a cash and a credit price in turn." },
+        { "fuel": "diesel", "corners": [[255.5, 171.5], [282.0, 170.5], [282.5, 181.0], [256.5, 182.5]], "hold": "Its digits break up in daylight." }
       ]
     }
   ],
