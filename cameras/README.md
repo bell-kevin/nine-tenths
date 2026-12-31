@@ -41,7 +41,7 @@ Once it counts, a price works like one that a person snapped and shared. It stay
 
 A published price is read again every three hours. It counts when the page still has exactly one row for that fuel, the price is within the same distance of the average, and it took effect in the last 30 days.
 
-It can still be wrong. A sign can be read wrong the same way twice, and nobody checks the prices before they appear. On most signs the words are too small to read, so which fuel a price is for goes by the sign's colors and layout, and by whether the price fits that fuel. A person decides that once, when a camera is added.
+It can still be wrong. A sign can be read wrong the same way twice, and nobody checks the prices before they appear. On most signs the words are too small to read, so which fuel a price is for goes by the sign's colors and layout, and by whether the price fits that fuel. That's decided once, when a camera is added.
 
 ## How often it runs
 
@@ -56,7 +56,7 @@ Once a day, in daylight, a [second workflow](../.github/workflows/camera-scan.ym
 3. [`finder.py`](finder.py) looks for three digits that stand like a price. A small network of our own, [`spotter.onnx`](spotter.onnx), marks the spots. It learned that from made-up signs, drawn by [`training/signs.py`](training/signs.py) on top of road scenes that were never saved. Then the same reader as above reads each spot, and a text detector looks for a brand or a fuel close by.
 4. [`tally.py`](tally.py) leaves out clocks, road numbers and prices that gas can't cost, and adds the rest to what it saw in the last three weeks, on the [`camera-finds`](https://github.com/bell-kevin/nine-tenths/blob/camera-finds/signs.json) branch. A number in the same spot on several days is probably a sign.
 
-None of that goes on the map by itself. A person looks at the picture first, reads the brand and the fuel off the sign, and adds the camera as described below.
+None of that goes on the map by itself. `python cameras/finds.py` lists the finds near a station, with each picture's address and the corners. Each is looked at first, to read the brand and the fuel off the sign. Then the camera is added as described below. What turns out to be a street's name or a road sign goes in [`looked.json`](looked.json), so it isn't listed twice.
 
 An owner is on the list when its cameras are open to anyone without a key or an account, and neither its published terms nor its `robots.txt` rules this out. `owners.json` names the page that was read for each. Are you an owner who would rather not be on it? Open an issue, and your cameras come off.
 
