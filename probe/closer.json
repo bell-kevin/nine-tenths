@@ -69,26 +69,6 @@
 ]
 ]
 },
-"texas-bmt-bmt-ih10-eb-fm3810": {
-"owner": "texas",
-"place": "IH10 EB @ FM3810",
-"lat": 29.82574,
-"lng": -94.84685,
-"packed": "https://its.txdot.gov/its/DistrictIts/GetCctvSnapshotByIcdId?icdId=BMT%20IH10%20EB%20%40%20FM3810&districtCode=BMT",
-"station": 175,
-"spots": [
-[
-616.0,
-107.9,
-632.4,
-107.8,
-632.5,
-115.3,
-615.9,
-115.5
-]
-]
-},
 "delaware-ncam049": {
 "owner": "delaware",
 "place": "US 202 @ SILVERSIDE RD",
@@ -119,23 +99,23 @@
 ]
 ]
 },
-"maryland-89016c1a007100d90063d336c4235c0a": {
-"owner": "maryland",
-"place": "WPL C-519 at Gantry N-31",
-"lat": 38.9764,
-"lng": -76.30968,
-"video": "https://strmr3.sha.maryland.gov/rtplive/89016c1a007100d90063d336c4235c0a/playlist.m3u8",
-"station": 95,
+"delaware-ncam162": {
+"owner": "delaware",
+"place": "DE 2 @ DE 7",
+"lat": 39.72383,
+"lng": -75.65766,
+"video": "https://video.deldot.gov:443/live/NCAM162.stream/playlist.m3u8",
+"station": 31,
 "spots": [
 [
-1015.4,
-424.1,
-1076.7,
-424.3,
-1076.7,
-451.3,
-1015.6,
-451.3
+673.3,
+565.0,
+686.6,
+564.9,
+686.6,
+571.9,
+673.3,
+572.0
 ]
 ]
 },
@@ -169,173 +149,24 @@
 ]
 ]
 },
-"texas-dal-ih35-us380-north": {
+"texas-bmt-bmt-ih10-eb-fm3810": {
 "owner": "texas",
-"place": "IH35 @ US380 North",
-"lat": 33.2313,
-"lng": -97.17415,
-"packed": "https://its.txdot.gov/its/DistrictIts/GetCctvSnapshotByIcdId?icdId=IH35%20%40%20US380%20North&districtCode=DAL",
-"station": 99,
+"place": "IH10 EB @ FM3810",
+"lat": 29.82574,
+"lng": -94.84685,
+"packed": "https://its.txdot.gov/its/DistrictIts/GetCctvSnapshotByIcdId?icdId=BMT%20IH10%20EB%20%40%20FM3810&districtCode=BMT",
+"station": 175,
 "spots": [
 [
-21.4,
-180.9,
-63.9,
-181.4,
-63.9,
-200.1,
-21.4,
-199.6
+616.0,
+107.9,
+632.4,
+107.8,
+632.5,
+115.3,
+615.9,
+115.5
 ]
 ]
-},
-"delaware-ncam162": {
-"owner": "delaware",
-"place": "DE 2 @ DE 7",
-"lat": 39.72383,
-"lng": -75.65766,
-"video": "https://video.deldot.gov:443/live/NCAM162.stream/playlist.m3u8",
-"station": 31,
-"spots": [
-[
-673.3,
-565.0,
-686.6,
-564.9,
-686.6,
-571.9,
-673.3,
-572.0
-]
-]
-},
-"texas-sat-ih-10-at-callaghan-east": {
-"owner": "texas",
-"place": "IH 10 at Callaghan East",
-"lat": 29.51064,
-"lng": -98.55251,
-"packed": "https://its.txdot.gov/its/DistrictIts/GetCctvSnapshotByIcdId?icdId=IH%2010%20at%20Callaghan%20East&districtCode=SAT",
-"station": 72,
-"spots": [
-[
-449.6,
-172.0,
-501.2,
-171.3,
-501.5,
-196.6,
-449.9,
-197.3
-]
-]
-},
-"texas-dal-ih35e-mccormick-south": {
-"owner": "texas",
-"place": "IH35E @ McCormick South",
-"lat": 33.19831,
-"lng": -97.14266,
-"packed": "https://its.txdot.gov/its/DistrictIts/GetCctvSnapshotByIcdId?icdId=IH35E%20%40%20McCormick%20South&districtCode=DAL",
-"station": 328,
-"spots": [
-[
-1537.3,
-502.6,
-1561.9,
-502.3,
-1562.1,
-514.5,
-1537.4,
-514.8
-]
-]
-},
-"delaware-kcam201": {
-"owner": "delaware",
-"place": "US 13 @ VOSHELLS MILL RD",
-"lat": 39.10563,
-"lng": -75.54126,
-"video": "https://video.deldot.gov:443/live/KCAM201.stream/playlist.m3u8",
-"station": 61,
-"spots": [
-[
-740.9,
-126.7,
-764.9,
-126.4,
-764.9,
-137.8,
-741.1,
-138.1
-]
-]
-},
-"texas-lrd-lrd-us59-sh16": {
-"owner": "texas",
-"place": "US59 @ SH16",
-"lat": 27.88286,
-"lng": -98.6178,
-"packed": "https://its.txdot.gov/its/DistrictIts/GetCctvSnapshotByIcdId?icdId=LRD-US59%20%40%20SH16&districtCode=LRD",
-"station": 27,
-"spots": [
-[
-220.4,
-270.4,
-261.6,
-270.5,
-261.6,
-290.1,
-220.4,
-290.0
-]
-]
-},
-"texas-ftw-ih35w-altamesa": {
-"owner": "texas",
-"place": "IH35W @ Altamesa",
-"lat": 32.65357,
-"lng": -97.32165,
-"packed": "https://its.txdot.gov/its/DistrictIts/GetCctvSnapshotByIcdId?icdId=IH35W%20%40%20Altamesa&districtCode=FTW",
-"station": 70,
-"spots": [
-[
-647.8,
-255.2,
-667.5,
-255.1,
-667.5,
-263.9,
-647.7,
-264.1
-]
-]
-},
-"texas-dal-ih35e-tunnel-south-sb-ml": {
-"owner": "texas",
-"place": "IH35E @ Tunnel South SB ML",
-"lat": 32.74462,
-"lng": -96.81436,
-"packed": "https://its.txdot.gov/its/DistrictIts/GetCctvSnapshotByIcdId?icdId=IH35E%20%40%20Tunnel%20South%20SB%20ML&districtCode=DAL",
-"station": 95,
-"spots": [
-[
-1598.0,
-412.7,
-1620.9,
-412.6,
-1620.9,
-423.2,
-1598.0,
-423.3
-]
-]
-},
-"delaware-ncam051": {
-"owner": "delaware",
-"place": "FOULK RD @ SILVERSIDE RD",
-"lat": 39.80848,
-"lng": -75.5153,
-"video": "https://video.deldot.gov:443/live/NCAM051.stream/playlist.m3u8",
-"station": 34,
-"spots": []
 }
 }
