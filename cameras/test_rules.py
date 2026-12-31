@@ -2,7 +2,7 @@
 import unittest
 from zoneinfo import ZoneInfo
 
-from rules import KEEP, agreed, average_for, clock_time, dated_today, face, in_order, possible, settle, slipped
+from rules import KEEP, agreed, average_for, clock_time, dated_today, face, in_order, in_turns, possible, settle, slipped
 
 NOW = 1_798_530_000
 
@@ -29,6 +29,20 @@ class Rules(unittest.TestCase):
         old = [look(125, "269"), look(95, "269")]
         self.assertEqual(settle([*old, look(65, "275"), look(35, "275")], 2975, NOW)["tenths"], 2699)
         self.assertEqual(settle([*old, look(65, "275"), look(35, "275"), look(5, "275")], 2975, NOW)["tenths"], 2759)
+
+    def test_of_two_prices_in_turn_the_higher_counts(self):
+        looks = [look(65, "335"), look(35, "320"), look(5, "335")]
+        self.assertEqual(in_turns(looks, 15, 2975, NOW), {"tenths": 3359, "at": NOW - 300, "until": NOW - 300 + KEEP, "looks": 3})
+        self.assertEqual(in_turns([look(65, "320"), look(35, "335"), look(5, "320")], 15, 2975, NOW)["tenths"], 3359)
+
+    def test_a_price_without_its_partner_stays_out(self):
+        self.assertIsNone(in_turns([look(65, "320"), look(35, "320"), look(5, "320")], 15, 2975, NOW))
+        self.assertIsNone(in_turns([look(65, "335"), look(35, "325"), look(5, "335")], 15, 2975, NOW))
+
+    def test_prices_in_turn_can_change(self):
+        looks = [look(150, "335"), look(125, "320"), look(100, "335"), look(75, "325"), look(50, "310"), look(25, "325")]
+        self.assertEqual(in_turns(looks[:4], 15, 2975, NOW)["tenths"], 3359)
+        self.assertEqual(in_turns(looks, 15, 2975, NOW)["tenths"], 3259)
 
     def test_a_misread_does_not_pass_for_a_new_price(self):
         # West Jordan on the morning of Dec 29: the sign still said 2.69.

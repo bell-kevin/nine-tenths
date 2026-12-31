@@ -34,6 +34,7 @@ A source's `kind` is `camera`, or `published` for prices its owner posts. A publ
 - It's between 0.75 and 1.4 times the government's weekly average for the area.
 - A new price needs three pictures in a row, with hardly a trace of the old one. On a small sign, 2.69 can pass for 2.59 more than once.
 - Midgrade and premium can't be cheaper than regular.
+- Some signs show two prices in turn, a lower one for a club card or cash. Such a sign has `"turns": 15`, the cents between them. The higher price counts, once both were seen that far apart.
 
 Wind and heat turn a camera by a few pixels, which is half a digit on a small sign. So the reader first looks for the signs within 8 pixels of where they were measured. One digit too far right, 3.35 and its small nine tenths can pass for 3.58, so it checks the spot to the left too. Some signs show regular in red and diesel in green in turn, in the same place; those are told apart by color, or by the price when the color isn't clear.
 

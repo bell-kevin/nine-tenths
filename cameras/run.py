@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 import pictures
 import published
 from reader import Reader, lit, moved
-from rules import FAINT, average_for, clock_time, dated_today, face, in_order, possible, sensible, settle
+from rules import FAINT, average_for, clock_time, dated_today, face, in_order, in_turns, possible, sensible, settle
 
 HERE = pathlib.Path(__file__).parent
 OLD = 45 * 60
@@ -121,7 +121,8 @@ def main(folder):
             fuel = sign["fuel"]
             looks = [k for k in mine.get("looks", {}).get(fuel, []) if k["at"] > now - REMEMBER]
             mine.setdefault("looks", {})[fuel] = looks
-            found = settle(looks, known[fuel], now, mine.get("prices", {}).get(fuel))
+            before = mine.get("prices", {}).get(fuel)
+            found = in_turns(looks, sign["turns"], known[fuel], now, before) if "turns" in sign else settle(looks, known[fuel], now, before)
             if found and "hold" not in sign:
                 prices[fuel] = found
         mine["prices"] = prices
