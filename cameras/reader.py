@@ -27,9 +27,10 @@ def model_path():
 
 
 class Reader:
-    def __init__(self, path=None):
+    def __init__(self, threads=0, path=None):
         options = ort.SessionOptions()
         options.log_severity_level = 3
+        options.intra_op_num_threads = threads
         self.session = ort.InferenceSession(str(path or model_path()), options, providers=["CPUExecutionProvider"])
         letters = self.session.get_modelmeta().custom_metadata_map["character"].splitlines()
         # The model's first output is "nothing here"; its letters follow, then a space.
@@ -57,6 +58,16 @@ class Reader:
         shares = {digits: round(float(totals[digits]) / len(crops), 3) for digits in ranked}
         best = ranked[0] if ranked else ""
         return {"digits": best, "share": shares.pop(best, 0.0), "others": shares, "clear": round(float(np.mean(clear)), 3)}
+
+    def glance(self, picture, spots):
+        """A quick look at many spots: how likely the best three digits are in each, times how much it looks like digits."""
+        crops, out = [c for spot in spots for c in quick(picture, spot, (0, 0))], []
+        for start in range(0, len(crops), 16):
+            for steps in self.steps(crops[start:start + 16]):
+                mass = steps.sum(axis=1)
+                clear = float(np.exp(np.log(mass + 1e-6).mean()))
+                out.append(clear * max(three_digits(steps / (mass[:, None] + 1e-6), keep=8).values(), default=0) if clear > 0.6 else 0)
+        return [max(out[i:i + 2]) for i in range(0, len(out), 2)]
 
     def find(self, picture, signs, likely, last=(0, 0)):
         """How far the camera has turned, in pixels, since the corners were measured.

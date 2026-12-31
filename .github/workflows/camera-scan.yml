@@ -1,0 +1,111 @@
+# Once a day, in daylight, looks at thousands of public road cameras across the country
+# for gas price signs that aren't on the site yet. It writes down numbers only, on the
+# camera-finds branch. Nothing it finds goes on the map by itself.
+#
+# No keys, accounts or paid services, and one picture at a time from each owner.
+# cameras/README.md has the details, and cameras/owners.json the owners and their rules.
+name: Look for new price signs
+
+on:
+  # The round in cameras.yml starts this one, because GitHub's own schedule runs hours
+  # late. This is only for days when that didn't happen.
+  schedule:
+    - cron: '17 20 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: camera-scan
+  cancel-in-progress: false
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      go: ${{ steps.today.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Look whether today's was done already
+        id: today
+        run: |
+          git fetch -q --depth 1 origin camera-finds && made=$(git show FETCH_HEAD:signs.json | python3 -c 'import json, sys; print(json.load(sys.stdin)["made"])') || made=0
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ $(( $(date +%s) - made )) -lt 43200 ]; then go=no; else go=yes; fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v7
+        if: steps.today.outputs.go == 'yes'
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: cameras/requirements.txt
+      - name: Make today's list of cameras
+        if: steps.today.outputs.go == 'yes'
+        run: |
+          pip install --quiet -r cameras/requirements.txt
+          mkdir out && python cameras/catalog.py out/catalog.json
+      - uses: actions/upload-artifact@v7
+        if: steps.today.outputs.go == 'yes'
+        with: { name: catalog, path: out, retention-days: 2 }
+
+  look:
+    needs: list
+    if: needs.list.outputs.go == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: { part: [1, 2, 3, 4, 5, 6] }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: cameras/requirements.txt
+      - run: |
+          pip install --quiet -r cameras/requirements.txt
+          pip install --quiet --no-deps rapidocr-onnxruntime==1.2.3
+      - uses: actions/download-artifact@v8
+        with: { name: catalog, path: out }
+      - run: mkdir finds && python cameras/scan.py out/catalog.json "finds/$PART.json" "$PART/6"
+        env:
+          PART: ${{ matrix.part }}
+      - uses: actions/upload-artifact@v7
+        with: { name: 'finds-${{ matrix.part }}', path: finds, retention-days: 2 }
+
+  keep:
+    needs: look
+    if: ${{ !cancelled() && needs.look.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v8
+        with: { name: catalog, path: out }
+      - uses: actions/download-artifact@v8
+        with: { pattern: 'finds-*', path: finds, merge-multiple: true }
+      - name: Add today to the days before, and publish the numbers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir keep
+          if git fetch -q --depth 1 origin camera-finds; then git show FETCH_HEAD:signs.json > keep/signs.json || rm -f keep/signs.json; fi
+          python cameras/tally.py out/catalog.json finds keep/signs.json
+          if [ "$GITHUB_REF" = refs/heads/main ]; then branch=camera-finds; else branch=camera-probe; cp out/catalog.json finds/*.json keep/; fi
+          cd keep
+          git init -q -b "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Numbers seen by road cameras, $(date -u '+%Y-%m-%d')"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" "$branch"
