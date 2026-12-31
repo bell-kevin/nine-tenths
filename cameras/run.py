@@ -1,4 +1,4 @@
-"""One round: fetch each camera's picture once, read its prices, look at the
+"""One round: get each camera's picture once, read its prices, look at the
 pages where an owner posts its own prices, and write
 
   prices.json    what the site shows
@@ -11,42 +11,61 @@ Pictures stay in memory and are gone when the round ends.
 import hashlib
 import json
 import pathlib
+import queue
 import sys
+import threading
 import time
-import urllib.request
 from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 
-import cv2
-import numpy as np
-
+import pictures
 import published
 from reader import Reader, lit, moved
 from rules import FAINT, average_for, clock_time, dated_today, face, in_order, sensible, settle
 
 HERE = pathlib.Path(__file__).parent
-AGENT = "gas-price-sign-reader/1.0"
 OLD = 45 * 60
 REMEMBER = 3 * 24 * 3600  # single readings; a price itself is kept for a week
-PAUSE = 6  # seconds between two pictures from the same owner
+PAUSE = 4  # seconds between two pictures from the same owner
 
 
-def fetch(url):
-    request = urllib.request.Request(url, headers={"User-Agent": AGENT})
-    with urllib.request.urlopen(request, timeout=30) as answer:
-        changed = answer.headers.get("Last-Modified")
-        return answer.read(8_000_000), int(parsedate_to_datetime(changed).timestamp()) if changed else None
+def newest(camera):
+    """The camera's picture, a mark that tells it from the last one, and when its owner says it was taken."""
+    if "picture" not in camera:
+        picture = pictures.picture({k: camera[k] for k in ("video", "packed") if k in camera})
+        return picture, None if picture is None else hashlib.sha256(picture.tobytes()).hexdigest()[:16], None
+    data, headers = pictures.get(camera["picture"], timeout=30)
+    changed = headers.get("Last-Modified")
+    return pictures.decode(data), hashlib.sha256(data).hexdigest()[:16], int(parsedate_to_datetime(changed).timestamp()) if changed else None
 
 
-def look_at(camera, source, reader, memory, now, averages):
+def collect(cameras):
+    """Every camera's newest picture, as they come in: one at a time from each owner, with a pause in between."""
+    owners, done = {}, queue.Queue(maxsize=8)
+    for camera in cameras:
+        owners.setdefault(camera["source"], []).append(camera)
+
+    def ask(mine):
+        for camera in mine:
+            start = time.time()
+            try:
+                done.put((camera, *newest(camera), None))
+            except Exception as problem:  # one broken camera must not stop the others
+                done.put((camera, None, None, None, f"{type(problem).__name__}: {problem}"))
+            time.sleep(max(0, PAUSE - (time.time() - start)))
+
+    for mine in owners.values():
+        threading.Thread(target=ask, args=(mine,), daemon=True).start()
+    for _ in cameras:
+        yield done.get()
+
+
+def look_at(camera, source, reader, memory, now, averages, picture, mark, changed):
     """Adds this round's readings to the camera's memory and says how it went."""
-    data, changed = fetch(camera["picture"])
-    mark = hashlib.sha256(data).hexdigest()[:16]
-    if mark == memory.get("mark"):
-        return "same picture as last time"
-    picture = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
     if picture is None:
         return "not a picture"
+    if mark == memory.get("mark"):
+        return "same picture as last time"
     high, wide = picture.shape[:2]
     if [wide, high] != camera.get("size", source["size"]):
         return f"unexpected size {wide} x {high}"
@@ -84,19 +103,16 @@ def main(folder):
     kept = folder / "looks.json"
     memory = json.loads(kept.read_text()) if kept.exists() else {}
     memory = {k: memory.get(k, {}) for k in [c["id"] for c in setup["cameras"]] + [p["source"] for p in setup["published"]]}
-    reader, last = Reader(), {}
-    stations = {}
+    reader, stations, seen = Reader(), {}, {}
 
-    for camera in setup["cameras"]:
+    for camera, picture, mark, changed, problem in collect(setup["cameras"]):
         source, mine = setup["sources"][camera["source"]], memory[camera["id"]]
         known = {s["fuel"]: average_for(averages, source["area"], s["fuel"]) for s in camera["signs"]}
-        time.sleep(max(0, last.get(camera["source"], 0) + PAUSE - time.time()))
         now = int(time.time())
         try:
-            print(f"{camera['id']}: {look_at(camera, source, reader, mine, now, known)}")
-        except Exception as problem:  # one broken camera must not stop the others
+            print(f"{camera['id']}: {problem or look_at(camera, source, reader, mine, now, known, picture, mark, changed)}")
+        except Exception as problem:  # nor must one odd picture
             print(f"{camera['id']}: {type(problem).__name__}: {problem}")
-        last[camera["source"]] = time.time()
 
         prices = {}
         for sign in camera["signs"]:
@@ -109,12 +125,16 @@ def main(folder):
         mine["prices"] = prices
         prices = in_order(prices)
         if prices:
-            stations[camera["station"]] = {"source": camera["source"], "place": camera["place"], "prices": prices}
+            seen[camera["id"]] = {"source": camera["source"], "place": camera["place"], "prices": prices}
+
+    for camera in setup["cameras"]:  # in the list's own order, whichever picture came first
+        if camera["id"] in seen:
+            stations[camera["station"]] = seen[camera["id"]]
 
     for entry in setup["published"]:
         area = setup["sources"][entry["source"]]["area"]
         known = {fuel: average_for(averages, area, fuel) for fuel in entry["fuels"]}
-        prices = published.ask(entry, memory[entry["source"]], known, lambda url: fetch(url)[0], int(time.time()))
+        prices = published.ask(entry, memory[entry["source"]], known, lambda url: pictures.get(url, timeout=30)[0], int(time.time()))
         if prices:
             for station, place in entry["stations"].items():
                 stations[station] = {"source": entry["source"], "place": place, "prices": prices}
