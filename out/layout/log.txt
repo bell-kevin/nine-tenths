@@ -1,0 +1,8 @@
+427-1.5-dark: the first price starts 444 of 860 down
+412-1-light: the first price starts 415 of 860 down
+427-1.3-light: the first price starts 424 of 860 down
+427-2-dark: the first price starts 563 of 860 down
+340-1-dark: the first price starts 347 of 660 down
+340-1.5-light: the first price starts 450 of 660 down
+All good.
+exit 0
