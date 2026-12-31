@@ -1,0 +1,34 @@
+Guam: 23 listed; average shown: 0
+Tamuning, GU: 23 listed; average shown: 0
+Saipan, CNMI: 6 listed; average shown: 0
+Rota, CNMI: 4 listed; average shown: 0
+Pago Pago, AS: 8 listed; average shown: 0
+96799: 7 listed; average shown: 0
+St. Croix, USVI: 7 listed; average shown: 0
+Charlotte Amalie, USVI: 19 listed; average shown: 0
+US Virgin Islands: 19 listed; average shown: 0
+Road Town, BVI: 15 listed; average shown: 0
+Virgin Gorda, BVI: 4 listed; average shown: 0
+Providenciales, Turks and Caicos: 19 listed; average shown: 0
+Grand Turk, Turks and Caicos: 6 listed; average shown: 0
+Koror, Palau: 10 listed; average shown: 0
+Majuro, Marshall Islands: 5 listed; average shown: 0
+Ebeye, Marshall Islands: 1 listed; average shown: 0
+Kolonia, Micronesia: 5 listed; average shown: 0
+Chuuk, Micronesia: 2 listed; average shown: 0
+Yap, Micronesia: 1 listed; average shown: 0
+Kosrae, Micronesia: 2 listed; average shown: 0
+96950: 6 listed; average shown: 0
+no price page: 76 | 0.4 mi from the middle of the map · S Marine Corps Dr & Ypao Rd | Open 24 hours | Regular | Add price | Midgrade | Add price | Premium | Add price | Diesel | Add price | Snap the sign | Upload the sign | Type prices | Directions | Wrong name? · Closed, or in the wrong place? Fix it on OpenStreetMap
+sent {"regular":7.7}
+pills on Guam 2
+pills [
+  '76, $5.19 hidden',
+  'Mobil, $5.19 hidden',
+  'Mobil, $5.05, and 2 more prices here. Zoom in. ',
+  'Gas station, $4.80 ',
+  'Texaco, $4.45 '
+]
+Denver 30 average 2
+All good
+exit 0
