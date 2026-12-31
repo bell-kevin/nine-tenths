@@ -22,7 +22,7 @@ import type { NoLens } from './lib/lens.ts';
 import { read, write } from './lib/storage.ts';
 import { Board } from './net/board.ts';
 import type { Mine, SendResult } from './net/board.ts';
-import { loadAverages, loadNames, loadStations } from './net/data.ts';
+import { dataVersion, loadAverages, loadNames, loadStations, subscribeData } from './net/data.ts';
 import { EVERYWHERE } from './net/relays.ts';
 import { readText, warmUp } from './reader/client.ts';
 import { takenOf } from './reader/exif.ts';
@@ -150,6 +150,7 @@ export function App() {
   const [names, setNames] = useState<string[]>([]);
   const version = useSyncExternalStore(board.subscribe, board.snapshot);
   useSyncExternalStore(trip.subscribe, trip.snapshot);
+  const fresh = useSyncExternalStore(subscribeData, dataVersion);
   // With the last sign gone there's nothing left to check.
   const panel = asked?.kind === 'check' && trip.signs.length === 0 ? null : asked;
 
@@ -198,7 +199,7 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [lat, lng, far, retry]);
+  }, [lat, lng, far, retry, fresh]);
 
   /** What people say about the stations themselves goes over what the map says. */
   const words = board.words();
@@ -218,7 +219,7 @@ export function App() {
     board.relays.watch([...new Set([...cellsNear({ lat, lng }, reach), ...nearby.map((s) => geohash(s))])].sort());
   }, [lat, lng, reach, nearby, far]);
 
-  const distant = useFar(box, board, version, openPrices);
+  const distant = useFar(box, board, version, openPrices, fresh);
 
   const from = useMemo(() => measureFrom(me, { lat: lat ?? 0, lng: lng ?? 0 }, box), [me, lat, lng, box]);
 

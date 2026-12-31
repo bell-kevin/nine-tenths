@@ -787,6 +787,69 @@ try {
   assert.equal(await shut.getByText('Nobody has shared a price').count(), 0);
   await picture(shut, '51-all-blocked');
 
+  step('a new station with a camera: someone who has been here before sees it the first time they open the page again');
+  for (const relay of relays) relay.events.clear();
+  const seenLately = Math.floor(Date.now() / 1000) - 240;
+  const read = (tenths) => ({ source: 'roads', place: 'Main St', prices: { regular: { tenths, at: seenLately, until: seenLately + 86400, looks: 3 } } });
+  stage.openPrices = cameraPrices({ 'Lakeside Gas': { regular: 2999 } }, seenLately);
+  const regularContext = await android.newContext({ viewport: { width: 412, height: 860 }, reducedMotion: 'reduce', locale: 'en-US' });
+  const regular = await regularContext.newPage();
+  pages.push(regular);
+  watch(regular, 'regular');
+  const zoomOut = async (page) => {
+    await page.locator('.row', { hasText: 'Lakeside Gas' }).waitFor();
+    await mapIsIn(page);
+    await page.locator('.maplibregl-canvas').focus();
+    for (let i = 0; i < 5; i++) await page.keyboard.press('-');
+  };
+  const pricesOnMap = (page, count) => page.getByText(count === 1 ? '1 price on this map' : `${count} prices on this map`).waitFor({ timeout: 15000 });
+  await regular.goto(`${SITE}#at=${lakesideRow[1]},${lakesideRow[2]}`);
+  await regular.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await regular.reload();
+  await zoomOut(regular);
+  await pricesOnMap(regular, 1);
+  // One in a square of the map that had no stations at all, and one in a square that's already on the phone.
+  const riverFuel = ['n9001', 40.69, -89.59, 'River Fuel', '12 Main St', 'Peoria', 'IL', 1, ''];
+  const bluffFuel = ['n9002', 39.95, -89.95, 'Bluff Fuel', '3 Bluff Rd', 'Springfield', 'IL', 1, ''];
+  stage.moveIn([...rows, riverFuel, bluffFuel]);
+  Object.assign(stage.openPrices.stations, { n9001: read(3059), n9002: read(3099) });
+  await regular.close();
+  const back = await regularContext.newPage();
+  pages.push(back);
+  watch(back, 'back');
+  await back.clock.install();
+  await back.goto(`${SITE}#at=${lakesideRow[1]},${lakesideRow[2]}`);
+  assert.ok(await back.evaluate(() => navigator.serviceWorker.controller !== null), 'the phone uses its saved copies');
+  await zoomOut(back);
+  await pricesOnMap(back, 3);
+  await back.getByRole('button', { name: 'Full map' }).click();
+  await back.locator('.pill[aria-label^="River Fuel"]:visible').waitFor();
+  await picture(back, '52-new-stations');
+  await back.getByRole('button', { name: 'Show list' }).click();
+
+  step('and on a page that was left open, with the next prices');
+  const hilltop = ['n9003', 40.6, -89.7, 'Hilltop Gas', '480 Hill Rd', 'Peoria', 'IL', 1, ''];
+  const upriver = ['n9004', 40.55, -89.95, 'Upriver Gas', '9 Dock St', 'Peoria', 'IL', 1, ''];
+  stage.moveIn([...rows, riverFuel, bluffFuel, hilltop, upriver]);
+  Object.assign(stage.openPrices.stations, { n9003: read(3139), n9004: read(3179) });
+  await back.clock.fastForward(10 * 60 * 1000 + 5000);
+  await pricesOnMap(back, 5);
+  await picture(back, '53-left-open');
+
+  step('a slow site and no signal: the stations on the phone show without waiting');
+  stage.slowMs = 15000;
+  const slow = await regularContext.newPage();
+  pages.push(slow);
+  watch(slow, 'slow');
+  await slow.goto(`${SITE}#at=${lakesideRow[1]},${lakesideRow[2]}`);
+  await slow.locator('.row', { hasText: 'Lakeside Gas' }).waitFor({ timeout: 8000 });
+  stage.slowMs = 0;
+  await regularContext.setOffline(true);
+  await slow.reload();
+  await slow.locator('.row', { hasText: 'Lakeside Gas' }).waitFor({ timeout: 20000 });
+  assert.equal(await slow.getByText('didn’t load').count(), 0);
+  await regularContext.setOffline(false);
+
   console.log(`shared from: ${label}`);
 } catch (error) {
   // What was on the two phones when it went wrong.

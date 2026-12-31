@@ -53,17 +53,15 @@ async function newest(request, cacheName, savedAs) {
   return Promise.race([fresh.then((res) => (res.ok ? res : saved)).catch(() => saved), late]);
 }
 
-/** Stations and towns change once a month: use the saved copy now and refresh it for next time. */
+/** The saved copy right away, marked as one. The page then asks for the newest (see src/net/files.ts). */
 async function savedFirst(event) {
+  const { request } = event;
   const cache = await caches.open(DATA);
-  const saved = await cache.match(event.request);
-  const fresh = fetch(event.request, { cache: 'no-cache' }).then((res) => {
-    if (res.ok) void cache.put(event.request, res.clone());
-    return res;
-  });
-  if (!saved) return fresh;
-  event.waitUntil(fresh.catch(() => {}));
-  return saved;
+  const saved = request.headers.has('x-newest') ? undefined : await cache.match(request);
+  if (saved) return new Response(saved.body, { headers: { 'content-type': 'application/json', 'x-saved': '1' } });
+  const res = await fetch(request.url, { cache: 'no-cache' });
+  if (res.ok) event.waitUntil(cache.put(request.url, res.clone()));
+  return res;
 }
 
 /** The reader's address changes when the reader does, so a saved copy is always right, and an older one can go. */

@@ -5,7 +5,7 @@ import type { Box } from '../engine/geo.ts';
 import type { OpenPrices } from '../engine/open.ts';
 import type { Station } from '../engine/stations.ts';
 import type { Board } from '../net/board.ts';
-import { loadOpenStations, loadStations } from '../net/data.ts';
+import { loadOpenStations, loadStations, recheckOpenStations } from '../net/data.ts';
 
 /** Enough for a few hundred towns with prices, without loading the whole country's stations. */
 const MOST_FILES = 80;
@@ -15,13 +15,23 @@ const MOST_FILES = 80;
  * price, and no others. A report says which square of the map its station is
  * in, so only the station files for those squares are loaded.
  */
-export function useFar(box: Box | null, board: Board, version: number, open: OpenPrices): { list: Station[]; loading: boolean } {
+export function useFar(box: Box | null, board: Board, version: number, open: OpenPrices, fresh: number): { list: Station[]; loading: boolean } {
   const [openFiles, setOpenFiles] = useState<Record<string, string>>({});
   const [found, setFound] = useState<{ key: string; list: Station[] }>({ key: '', list: [] });
   const far = box !== null;
   useEffect(() => {
     if (far) loadOpenStations().then(setOpenFiles, () => {});
-  }, [far]);
+  }, [far, fresh]);
+  // A price for a station that isn't in the list comes from a camera that was added since.
+  useEffect(() => {
+    if (!far) return;
+    loadOpenStations().then(
+      (files) => {
+        if ([...open.keys()].some((id) => !(id in files))) void recheckOpenStations();
+      },
+      () => {},
+    );
+  }, [far, open]);
 
   const { ids, key } = useMemo(() => {
     void version;
@@ -59,7 +69,7 @@ export function useFar(box: Box | null, board: Board, version: number, open: Ope
     return () => {
       stale = true;
     };
-  }, [key]);
+  }, [key, fresh]);
 
   const words = board.words();
   const list = useMemo(() => (box ? withChanges(found.list, words).filter((s) => ids.has(s.id) && inBox(s, box)) : []), [box, found, words, ids]);

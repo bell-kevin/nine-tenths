@@ -31,6 +31,10 @@ export async function openStage(stations) {
     relays,
     /** The road cameras' prices. Missing at first, which the app has to take in its stride. */
     openPrices: null,
+    /** How long the site takes to answer when it's asked for stations. */
+    slowMs: 0,
+    /** Puts other stations on the site, the way a new version of it would. */
+    moveIn: (stations) => moveIn(dist, stations),
     file,
     picture: (page, name) => page.screenshot({ path: file(name) }),
     close: () => {
@@ -44,7 +48,7 @@ export async function openStage(stations) {
     const wanted = join(dist, path);
     if (!wanted.startsWith(dist) || !existsSync(wanted)) return res.writeHead(404).end();
     res.writeHead(200, { 'content-type': TYPES[extname(wanted)] ?? 'application/octet-stream' });
-    createReadStream(wanted).pipe(res);
+    setTimeout(() => createReadStream(wanted).pipe(res), path.startsWith('data/') ? stage.slowMs : 0);
   });
   await new Promise((r) => server.listen(7800, '127.0.0.1', r));
   return stage;

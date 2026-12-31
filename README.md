@@ -87,7 +87,7 @@ Every push to `main` runs the tests and the build, then publishes the site to Gi
 ### How the code is laid out
 
 - `src/engine`: the rules, with no browser code. `post.ts` makes and checks a report, `trust.ts` decides which price to show, `changes.ts` when a station someone added or renamed counts, `where.ts` works out which station a picture is of, `averages.ts` picks the average for a spot, `piles.ts` which prices show on a crowded map, and `search.ts` finds towns.
-- `src/net`: `relays.ts` talks to the relays, `worker.ts` does the slow arithmetic off the page, `board.ts` keeps what's been heard, `data.ts` loads the open data, and `open.ts` the road cameras' prices.
+- `src/net`: `relays.ts` talks to the relays, `worker.ts` does the slow arithmetic off the page, `board.ts` keeps what's been heard, `data.ts` loads the open data, `files.ts` shows the phone's saved copy first and the newest one right after, and `open.ts` the road cameras' prices.
 - `src/reader`: reads a sign from a picture. `ocr.ts` finds and reads text, `signs.ts` works out what it means, `together.ts` compares several pictures of one sign, `trip.ts` keeps the signs of one drive, and `worker.ts` runs it all off the page.
 - `src/components`: one file per part of the screen.
 - `src/sw.js`: the offline copy. The build fills in its file list.

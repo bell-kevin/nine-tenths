@@ -4,8 +4,10 @@ import './index.css';
 import { App } from './App.tsx';
 import { ErrorScreen } from './components/ErrorScreen.tsx';
 import { keepRoom } from './lib/room.ts';
+import { keepDataFresh } from './net/data.ts';
 
 keepRoom();
+keepDataFresh();
 
 // The page decides where it stands after Back closes something, not the browser.
 history.scrollRestoration = 'manual';
