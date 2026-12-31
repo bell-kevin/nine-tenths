@@ -220,7 +220,7 @@
       "station": "w60205084",
       "brand": "Chevron",
       "signs": [
-        { "fuel": "regular", "corners": [[851.2, 284.0], [880.0, 283.2], [880.0, 298.2], [851.2, 299.0]], "hold": "A pole covers the edge of the 2, and at night 2.89 can pass for 2.99." }
+        { "fuel": "regular", "corners": [[851.2, 284.0], [880.0, 283.2], [880.0, 298.2], [851.2, 299.0]], "turns": 10 }
       ]
     },
     {
@@ -309,19 +309,6 @@
       ]
     },
     {
-      "id": "lake-county-il-60-il-83-il-176-wireless-cctv-west-leg",
-      "source": "lake-county",
-      "picture": "https://www.lakecountypassage.com/snapshots/IL_60-IL_83_@_IL_176_(Wireless)_cctv_West_Leg.jpg",
-      "size": [800, 450],
-      "place": "IL 60 at IL 176, Mundelein",
-      "station": "w334840158",
-      "brand": "BP",
-      "signs": [
-        { "fuel": "regular", "corners": [[71.7, 349.1], [99.3, 349.5], [99.3, 361.0], [71.7, 360.6]] },
-        { "fuel": "diesel", "corners": [[66.6, 368.6], [103.7, 368.9], [103.7, 386.4], [66.6, 386.0]] }
-      ]
-    },
-    {
       "id": "seattle-cmr-0402",
       "source": "seattle",
       "picture": "https://www.seattle.gov/trafficcams/images/Aurora_N_85_EW.jpg",
@@ -330,7 +317,7 @@
       "brand": "76",
       "signs": [
         { "fuel": "regular", "corners": [[1212.7, 203.3], [1239.9, 203.2], [1239.7, 215.3], [1212.9, 215.4]] },
-        { "fuel": "diesel", "corners": [[1208.0, 243.0], [1229.5, 243.0], [1229.0, 253.5], [1207.0, 253.5]] }
+        { "fuel": "diesel", "corners": [[1208.0, 243.0], [1229.5, 243.0], [1229.0, 253.5], [1207.0, 253.5]], "hold": "At 6.79 it's past what a diesel price can be here, and 5.79 is a misreading." }
       ]
     },
     {
@@ -447,18 +434,6 @@
       "signs": [
         { "fuel": "regular", "corners": [[1879.2, 86.4], [1914.1, 86.4], [1914.1, 105.2], [1879.2, 105.2]] },
         { "fuel": "diesel", "corners": [[1887.9, 110.3], [1910.4, 110.3], [1910.4, 121.2], [1887.9, 121.2]] }
-      ]
-    },
-    {
-      "id": "utah-17266",
-      "source": "utah-dot",
-      "picture": "https://udottraffic.utah.gov/1_devices/aux17266.jpeg",
-      "place": "US 89 at 100 E, Kanab",
-      "station": "n8931105602",
-      "brand": "Chevron",
-      "signs": [
-        { "fuel": "regular", "corners": [[757.7, 199.0], [783.7, 199.0], [783.7, 212.3], [757.7, 212.3]] },
-        { "fuel": "diesel", "corners": [[757.7, 216.3], [783.7, 216.3], [783.7, 228.3], [757.7, 228.3]], "hold": "Its first digits blur together." }
       ]
     },
     {
