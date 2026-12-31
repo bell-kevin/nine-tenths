@@ -47,29 +47,30 @@ LISTS = {
 }
 only = sys.argv[1:]
 hosts = {}
-for name, url in LISTS.items():
-    if only and name not in only: continue
-    h = urllib.parse.urlparse(url).netloc
-    if h not in hosts:
-        try:
-            s, t, b = get(f"https://{h}/robots.txt", 5000, 20); txt = b.decode("utf8", "replace")
-            hosts[h] = " / ".join(x.strip() for x in txt.splitlines() if re.match(r"(?i)\s*(user-agent|disallow|allow|crawl)", x))[:400] or f"(no rules: {t} {len(b)})"
-        except Exception as e: hosts[h] = f"({e})"
-        print(f"ROBOTS {h}: {hosts[h]}")
-    try:
-        s, t, b = get(url); txt = b.decode("utf8", "replace")
-        n = ""
-        try:
-            d = json.loads(txt.lstrip("\ufeff"))
-            for k in ("features", "data"): 
-                if isinstance(d, dict) and k in d: d = d[k]
-            n = f"items={len(d)}"
-            txt = json.dumps(d[0] if isinstance(d, list) else d)
-        except Exception: txt = re.sub(r"\s+", " ", txt)
-        print(f"\n### {name} {s} {t} {len(b)} bytes {n}\n{txt[:1500]}")
-    except Exception as e:
-        body = ""
-        try: body = e.read(300).decode("utf8", "replace")
-        except Exception: pass
-        print(f"\n### {name} FAILED {type(e).__name__} {e} {re.sub(r'\s+',' ',body)}")
-    sys.stdout.flush()
+if __name__ == "__main__":
+  for name, url in LISTS.items():
+      if only and name not in only: continue
+      h = urllib.parse.urlparse(url).netloc
+      if h not in hosts:
+          try:
+              s, t, b = get(f"https://{h}/robots.txt", 5000, 20); txt = b.decode("utf8", "replace")
+              hosts[h] = " / ".join(x.strip() for x in txt.splitlines() if re.match(r"(?i)\s*(user-agent|disallow|allow|crawl)", x))[:400] or f"(no rules: {t} {len(b)})"
+          except Exception as e: hosts[h] = f"({e})"
+          print(f"ROBOTS {h}: {hosts[h]}")
+      try:
+          s, t, b = get(url); txt = b.decode("utf8", "replace")
+          n = ""
+          try:
+              d = json.loads(txt.lstrip("\ufeff"))
+              for k in ("features", "data"): 
+                  if isinstance(d, dict) and k in d: d = d[k]
+              n = f"items={len(d)}"
+              txt = json.dumps(d[0] if isinstance(d, list) else d)
+          except Exception: txt = re.sub(r"\s+", " ", txt)
+          print(f"\n### {name} {s} {t} {len(b)} bytes {n}\n{txt[:1500]}")
+      except Exception as e:
+          body = ""
+          try: body = e.read(300).decode("utf8", "replace")
+          except Exception: pass
+          print(f"\n### {name} FAILED {type(e).__name__} {e} {re.sub(r'\s+',' ',body)}")
+      sys.stdout.flush()
