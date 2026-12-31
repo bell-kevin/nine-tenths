@@ -32,6 +32,10 @@ try {
     try { await find(page, text, label); console.log(`${label}: ${await listed(page)} listed; average shown: ${await page.getByText(/average/i).count()}`); } catch (e) { problems.push(`search ${text}: ${String(e.message).split('\n')[0]}`); }
   }
   await find(page, 'guam', 'Guam'); await page.waitForTimeout(3500); await stage.picture(page, '1-guam');
+  // A station's page with no price yet.
+  await page.locator('.list button:not(.add)').first().click(); await page.waitForTimeout(1200);
+  await stage.picture(page, '8-no-price-guam'); console.log('no price page:', (await page.locator('dialog[open], [role=dialog]').first().innerText().catch(() => 'no dialog')).replace(/\n+/g, ' | ').slice(0, 400)); await checkAccess(page, 'no price guam');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(600);
   // Whole cents in Turks and Caicos, by typing.
   await find(page, 'providenciales', 'Providenciales, Turks and Caicos');
   await page.getByRole('button', { name: /^Add a price at/ }).first().click();
