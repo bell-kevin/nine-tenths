@@ -140,6 +140,11 @@ class Tally(unittest.TestCase):
         road = {"austin-1": {**self.camera["austin-1"], "place": "US 290 at A St"}}
         self.assertEqual(tally.tally(road, {"austin-1": seen("290", 10 * DAY)}, {}, AVERAGES, {"austin": "TX"}, 10 * DAY + 60)["cameras"], {})
 
+    def test_counts_and_marks_the_cameras_that_moved(self):
+        out = self.run_days({**seen("269", 10 * DAY), "view": "new", "looks": 1}, {**seen("269", 11 * DAY), "view": "turned away", "looks": 3, "ways": 2})
+        self.assertEqual(out["looked"], {"austin": {"cameras": 1, "pictures": 3, "moved": 1, "turning": 1}})
+        self.assertEqual(out["cameras"]["austin-1"]["moved"], 11 * DAY)
+
     def test_forgets_after_three_weeks(self):
         out = self.run_days(seen("269", 10 * DAY), {"at": 40 * DAY, "problem": "gone"})
         self.assertEqual(out["cameras"], {})
