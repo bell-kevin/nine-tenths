@@ -53,8 +53,8 @@ Once a day, in daylight, a [second workflow](../.github/workflows/camera-scan.ym
 
 1. [`catalog.py`](catalog.py) asks each owner in [`owners.json`](owners.json) for its open list of cameras, and measures how far each one is from the closest gas station on the map.
 2. [`scan.py`](scan.py) takes one picture from every camera within a kilometer of a station, and from a seventh of the others, so each of those gets its turn once a week. It takes one at a time from each owner, at least a second apart. Where an owner only has live video, it takes the newest few seconds and keeps one frame.
-3. [`finder.py`](finder.py) looks for text in the picture, and for numbers that could be a price.
-4. [`tally.py`](tally.py) adds them to what it saw in the last three weeks, on the [`camera-finds`](https://github.com/bell-kevin/nine-tenths/blob/camera-finds/signs.json) branch. A number in the same spot on several days is probably a sign.
+3. [`finder.py`](finder.py) looks for three digits that stand like a price. A small network of our own, [`spotter.onnx`](spotter.onnx), marks the spots. It learned that from made-up signs, drawn by [`training/signs.py`](training/signs.py) on top of road scenes that were never saved. Then the same reader as above reads each spot, and a text detector looks for a brand or a fuel close by.
+4. [`tally.py`](tally.py) leaves out clocks, road numbers and prices that gas can't cost, and adds the rest to what it saw in the last three weeks, on the [`camera-finds`](https://github.com/bell-kevin/nine-tenths/blob/camera-finds/signs.json) branch. A number in the same spot on several days is probably a sign.
 
 None of that goes on the map by itself. A person looks at the picture first, reads the brand and the fuel off the sign, and adds the camera as described below.
 
@@ -68,7 +68,7 @@ Published prices come only from an owner whose own pages set no limit on reading
 
 ## Adding a camera
 
-A camera needs its picture's address, its owner under `sources`, the station's id, the brand on the sign, and four corners for each price: top left, top right, bottom right, bottom left, in the picture's own pixels, close around the three big digits. The nearest station on the map isn't always the one on the sign, so read the brand off the picture. `check_list.py` compares it with the map; where the map has an old name or none, `"mapped"` gives that name. Look at several pictures, hours apart, before you trust a sign. Digits need to be about 5 pixels wide each: on a smaller sign, 2.89 and 2.69 look the same. Add `"hold": "why"` to a sign to read it without publishing, or to take back a price that was read wrong.
+A camera needs its picture's address (`"picture"`, or `"video"` or `"packed"` as in `catalog.py`), its owner under `sources`, the station's id, the brand on the sign, and four corners for each price: top left, top right, bottom right, bottom left, in the picture's own pixels, close around the three big digits. The nearest station on the map isn't always the one on the sign, so read the brand off the picture. `check_list.py` compares it with the map; where the map has an old name or none, `"mapped"` gives that name. Look at several pictures, hours apart, before you trust a sign. Digits need to be about 5 pixels wide each: on a smaller sign, 2.89 and 2.69 look the same. Add `"hold": "why"` to a sign to read it without publishing, or to take back a price that was read wrong.
 
 ```bash
 pip install -r cameras/requirements.txt
@@ -78,4 +78,4 @@ python cameras/check_list.py
 python cameras/run.py /tmp/camera-data
 ```
 
-The text model is PP-OCRv3 (Apache-2.0), as the `rapidocr-onnxruntime` package ships it.
+The text models are PP-OCRv3 (Apache-2.0), as the `rapidocr-onnxruntime` package ships them. The spotter is this project's own, under the project's license. To teach it again: `python cameras/training/train.py <catalog.json or a folder of road pictures> cameras/spotter.onnx <minutes>`.
