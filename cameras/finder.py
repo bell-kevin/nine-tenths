@@ -81,16 +81,21 @@ class Finder:
     def prices(self, picture, scale=1.0, most=12):
         """What could be prices, best first, and the words close to them, as (text, how sure, corners).
 
-        Each is {"spot", "digits", "share", "clear", "corners"}: how sure the spotter is, and the reader's own measures."""
-        found = []
-        shaped = [(sure, c) for sure, c in self.likely(picture, scale) if 1 <= side(c, 0, 1) / max(side(c, 1, 2), 1) <= 4.5]
+        Each is {"spot", "digits", "share", "others", "clear", "corners"}: how sure the spotter is, and the reader's own measures."""
+        found, shaped = [], []
+        # The spotter knows digits from 7 to 20 pixels high. Smaller copies of the picture bring bigger signs down to that.
+        everywhere = [f for part in (1, 0.42, 0.18) if part * scale * min(picture.shape[:2]) >= 96 for f in self.likely(picture, scale * part)]
+        for sure, c in sorted(everywhere, key=lambda f: -f[0]):
+            again = any(np.hypot(*(c.mean(axis=0) - k.mean(axis=0))) < 0.5 * max(side(c, 1, 2), side(k, 1, 2)) for _, k in shaped)
+            if 1 <= side(c, 0, 1) / max(side(c, 1, 2), 1) <= 4.5 and not again:
+                shaped.append((sure, c))
         for sure, corners in shaped[:most]:
             tries = [corners, grown(corners, 1.12, 1.2), grown(corners, 0.9, 1.0), corners - (corners[1] - corners[0]) * 0.12, corners + (corners[1] - corners[0]) * 0.12]
             looks = self.reader.glance(picture, tries)
             corners = tries[int(np.argmax(looks))]
             look = self.reader.read(picture, corners) if max(looks) > 0.02 else {"digits": ""}
             if look["digits"]:
-                found.append({"spot": round(sure, 3), "digits": look["digits"], "share": look["share"], "clear": look["clear"], "corners": corners})
+                found.append({"spot": round(sure, 3), **look, "corners": corners})
         found.sort(key=lambda f: -f["spot"] * f["share"] * f["clear"])
         words = []
         for f in found[:3]:

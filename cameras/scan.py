@@ -45,8 +45,8 @@ def scale_for(shape, near=True):
 
 def look(finder, seen, near=True):
     prices, words = finder.prices(seen, scale_for(seen.shape, near))
-    keep = [p for p in prices if LOW <= int(p["digits"]) <= HIGH and p["share"] >= 0.05]
-    return ([[p["digits"], p["share"], p["clear"], lit(seen, p["corners"]), [round(float(v), 1) for v in p["corners"].reshape(-1)], p["spot"]] for p in keep[:12]],
+    keep = [p for p in prices if p["share"] >= 0.05 and any(LOW <= int(d) <= HIGH for d in (p["digits"], *p["others"]))]
+    return ([[p["digits"], p["share"], p["clear"], lit(seen, p["corners"]), [round(float(v), 1) for v in p["corners"].reshape(-1)], p["spot"], {d: s for d, s in p["others"].items() if s >= 0.05}] for p in keep[:12]],
             [[w, *(round(float(v)) for v in c.mean(axis=0))] for w, sure, c in words if sure > 0.6 and BRANDS.search(w) and len(w) < 24][:12])
 
 

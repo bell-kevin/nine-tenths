@@ -2,7 +2,7 @@
 import unittest
 from zoneinfo import ZoneInfo
 
-from rules import KEEP, agreed, average_for, clock_time, dated_today, face, in_order, settle, slipped
+from rules import KEEP, agreed, average_for, clock_time, dated_today, face, in_order, possible, settle, slipped
 
 NOW = 1_798_530_000
 
@@ -92,6 +92,12 @@ class Rules(unittest.TestCase):
     def test_a_price_gas_cannot_have_is_no_rival(self):
         looks = [look(65, "339", 0.36, _939=0.07), look(35, "139", 0.366, _339=0.01), look(5, "339", 0.22, _139=0.18)]
         self.assertEqual(settle(looks, 2975, NOW)["tenths"], 3399)
+
+    def test_a_hooked_seven_is_no_one_when_gas_cannot_cost_that(self):
+        look = {"digits": "215", "share": 0.53, "others": {"275": 0.3, "271": 0.02}, "clear": 0.98}
+        self.assertEqual(possible(look, 2975), {"digits": "275", "share": 0.3, "others": {"271": 0.02}, "clear": 0.98})
+        self.assertEqual(possible(look, 2400), look)
+        self.assertEqual(possible({**look, "others": {}}, 2975)["digits"], "215")
 
     def test_four_faint_looks_that_all_agree_make_a_price(self):
         old = [look(545, "283"), look(515, "283")]

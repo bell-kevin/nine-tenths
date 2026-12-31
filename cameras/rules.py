@@ -35,6 +35,18 @@ def sensible(digits, average):
     return bool(digits) and (not average or LOW * average <= tenths(digits) <= HIGH * average)
 
 
+def possible(look, average):
+    """The same look without the prices that gas can't cost. On some signs a lit 7 has
+    a hook and passes for a 1, and then 2.75 is the likeliest price, not 2.15."""
+    if sensible(look["digits"], average):
+        return look
+    left = {digits: share for digits, share in look.get("others", {}).items() if sensible(digits, average)}
+    if not left:
+        return look
+    best = max(left, key=left.get)
+    return {**look, "digits": best, "share": left.pop(best), "others": left}
+
+
 def slipped(here, left):
     """Whether a spot sits one digit too far right, going by a second look one digit
     to its left. On a sign that says 3.35 and a small 9, the last two digits and

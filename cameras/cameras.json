@@ -21,6 +21,22 @@
         [[280, 0], [500, 0], [500, 24], [280, 24]]
       ]
     },
+    "austin": {
+      "kind": "camera",
+      "name": "City of Austin",
+      "link": "https://data.mobility.austin.gov/traffic-cameras/",
+      "area": "STX",
+      "zone": "America/Chicago",
+      "size": [1920, 1080]
+    },
+    "seattle": {
+      "kind": "camera",
+      "name": "Seattle Department of Transportation",
+      "link": "https://web.seattle.gov/Travelers/",
+      "area": "Y48SE",
+      "zone": "America/Los_Angeles",
+      "size": [1280, 720]
+    },
     "nj-turnpike": {
       "kind": "published",
       "name": "New Jersey Turnpike Authority",
@@ -134,6 +150,52 @@
       "mapped": "Phillips 66",
       "signs": [
         { "fuel": "regular", "corners": [[771, 208], [792, 211], [791, 221], [770, 219]] }
+      ]
+    },
+    {
+      "id": "austin-19",
+      "source": "austin",
+      "picture": "https://cctv.austinmobility.io/image/19.jpg",
+      "place": "Braker Ln at Lamar Blvd, Austin",
+      "station": "w260822954",
+      "brand": "Valero",
+      "signs": [
+        { "fuel": "regular", "corners": [[1639.1, 446.4], [1771.1, 476.9], [1753.4, 541.6], [1630.9, 509.5]] },
+        { "fuel": "diesel", "corners": [[1621.4, 544.4], [1749.9, 577.8], [1737.9, 644.5], [1610.0, 605.6]] }
+      ]
+    },
+    {
+      "id": "utah-435",
+      "source": "utah-dot",
+      "picture": "https://udottraffic.utah.gov/1_devices/aux435.jpeg",
+      "place": "Hill Field Rd at Antelope Dr, Layton",
+      "station": "w60205084",
+      "brand": "Chevron",
+      "signs": [
+        { "fuel": "regular", "corners": [[851.2, 284.0], [880.0, 283.2], [880.0, 298.2], [851.2, 299.0]] }
+      ]
+    },
+    {
+      "id": "utah-17454",
+      "source": "utah-dot",
+      "picture": "https://udottraffic.utah.gov/1_devices/aux17454.jpeg",
+      "place": "1900 W at 2550 S, West Haven",
+      "station": "w42707311",
+      "brand": "Chevron",
+      "signs": [
+        { "fuel": "regular", "corners": [[53.8, 276.5], [101.2, 274.5], [102.5, 294.5], [54.5, 296.5]] },
+        { "fuel": "diesel", "corners": [[56.2, 307.0], [102.5, 305.2], [103.8, 324.5], [57.0, 327.0]], "hold": "The words beside it aren't read yet." }
+      ]
+    },
+    {
+      "id": "seattle-cmr-0024",
+      "source": "seattle",
+      "picture": "https://www.seattle.gov/trafficcams/images/23_E_Cherry_NS.jpg",
+      "place": "23rd Ave at E Cherry St, Seattle",
+      "station": "w185485114",
+      "brand": "Arco",
+      "signs": [
+        { "fuel": "regular", "corners": [[1038.8, 231.0], [1085.0, 232.0], [1085.0, 253.5], [1038.0, 253.0]] }
       ]
     }
   ],

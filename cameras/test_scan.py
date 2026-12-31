@@ -13,7 +13,7 @@ AVERAGES = {"areas": {"STX": {"regular": [2.887]}, "R30": {"diesel": [4.438]}, "
 
 
 def seen(digits, at, x=100, share=0.8):
-    return {"at": at, "size": [960, 540], "prices": [[digits, share, 0.95, "red", [x, 50, x + 20, 50, x + 20, 62, x, 62], 0.9]]}
+    return {"at": at, "size": [960, 540], "prices": [[digits, share, 0.95, "red", [x, 50, x + 20, 50, x + 20, 62, x, 62], 0.9, {}]]}
 
 
 class Lists(unittest.TestCase):
@@ -126,13 +126,14 @@ class Tally(unittest.TestCase):
 
     def test_numbers_no_gas_could_cost_are_dropped(self):
         self.assertEqual(self.run_days(seen("199", 10 * DAY))["cameras"], {})
-        self.assertEqual(tally.fuels("289", AVERAGES, "TX"), ["regular"])
-        self.assertEqual(tally.fuels("459", AVERAGES, "TX"), ["diesel"])
+        self.assertEqual(tally.as_a_price(["215", 0.5, 0.9, None, [], 0.9, {"275": 0.3}], AVERAGES, "TX"), ["275", 0.3, 0.9, None, [], 0.9])
+        self.assertEqual(tally.as_a_price(["459", 0.5, 0.9, None, [], 0.9, {}], AVERAGES, "TX")[0], "459")
+        self.assertIsNone(tally.as_a_price(["199", 0.5, 0.9, None, [], 0.9, {}], AVERAGES, "TX"))
 
     def test_leaves_out_what_the_camera_prints_into_its_picture(self):
         cameras = {f"austin-{i}": self.camera["austin-1"] for i in range(9)}
         finds = {name: seen(f"26{i}", 10 * DAY) for i, name in enumerate(cameras)}  # a clock, in the same place everywhere
-        finds["austin-0"]["prices"].append(["271", 0.8, 0.95, "red", [500, 200, 520, 200, 520, 212, 500, 212], 0.9])
+        finds["austin-0"]["prices"].append(["271", 0.8, 0.95, "red", [500, 200, 520, 200, 520, 212, 500, 212], 0.9, {}])
         out = tally.tally(cameras, finds, {}, AVERAGES, {"austin": "TX"}, 10 * DAY + 60)
         self.assertEqual({n: [s["seen"][0][1] for s in c["spots"]] for n, c in out["cameras"].items()}, {"austin-0": ["271"]})
         road = {"austin-1": {**self.camera["austin-1"], "place": "US 290 at A St"}}

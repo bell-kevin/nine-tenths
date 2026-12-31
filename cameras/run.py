@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 import pictures
 import published
 from reader import Reader, lit, moved
-from rules import FAINT, average_for, clock_time, dated_today, face, in_order, sensible, settle
+from rules import FAINT, average_for, clock_time, dated_today, face, in_order, possible, sensible, settle
 
 HERE = pathlib.Path(__file__).parent
 OLD = 45 * 60
@@ -90,6 +90,8 @@ def look_at(camera, source, reader, memory, now, averages, picture, mark, change
             if not sign:
                 said.append(f"no price showing ({look['digits']} {look['share']:.2f})")
                 continue
+        else:
+            look = possible(look, averages[sign["fuel"]])
         memory.setdefault("looks", {}).setdefault(sign["fuel"], []).append(look)
         said.append(f"{sign['fuel']} {look['digits']} ({look['share']:.2f}, clear {look['clear']:.2f}, then {look['others']})")
     return f"{'clock' if printed else 'no clock'}, {round((now - taken) / 60)} minutes old: " + "; ".join(said)

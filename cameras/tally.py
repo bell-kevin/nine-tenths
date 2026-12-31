@@ -12,21 +12,24 @@ import re
 import sys
 import time
 
-from rules import average_for
+from rules import average_for, possible, sensible
 
 HERE = pathlib.Path(__file__).parent
 AREAS = {"CA": "SCA", "WA": "SWA", "CO": "SCO", "TX": "STX", "MN": "SMN", "OR": "R50", "UT": "R40", "NM": "R30", "AL": "R30",
          "DE": "R1Y", "MD": "R1Y", "VA": "R1Z"}  # the others are in the Midwest, R20
 KEEP = 21 * 24 * 3600
 MOST = 12  # looks per spot
-LOW, HIGH = 0.75, 1.4
 
 
-def fuels(digits, averages, state):
-    """Which fuels a number could be the price of, next to the area's averages."""
-    tenths = int(digits) * 10 + 9
-    known = {f: average_for(averages, AREAS.get(state, "R20"), f) for f in ("regular", "diesel")}
-    return [f for f, a in known.items() if a and LOW * a <= tenths <= HIGH * a]
+def as_a_price(price, averages, state):
+    """The same reading, as the likeliest number that regular or diesel could cost next to the area's averages, or None."""
+    look = {"digits": price[0], "share": price[1], "others": price[6]}
+    for fuel in ("regular", "diesel"):
+        average = average_for(averages, AREAS.get(state, "R20"), fuel)
+        fits = possible(look, average)
+        if sensible(fits["digits"], average):
+            return [fits["digits"], fits["share"], *price[2:6]]
+    return None
 
 
 def middle(corners):
@@ -93,8 +96,9 @@ def tally(catalog, finds, before, averages, states, now):
         count[1] += 1
         kept = {**cameras.get(name, {"spots": []}), **{k: v for k, v in camera.items() if k != "owner"}, "owner": camera["owner"]}
         for price in row.get("prices", []):
-            if fuels(price[0], averages, states[camera["owner"]]) and a_sign(price, row, name, camera, stamps):
-                add(kept["spots"], price, row["at"], row["size"])
+            fits = as_a_price(price, averages, states[camera["owner"]])
+            if fits and a_sign(price, row, name, camera, stamps):
+                add(kept["spots"], fits, row["at"], row["size"])
         if kept["spots"]:
             kept["words"] = [*{w[0]: w for w in [*kept.get("words", []), *row.get("words", [])]}.values()][-16:]  # each word where it was last
             cameras[name] = kept
