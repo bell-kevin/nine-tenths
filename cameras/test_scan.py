@@ -1,0 +1,126 @@
+import json
+import pathlib
+import unittest
+
+import catalog
+import pictures
+import scan
+import tally
+
+HERE = pathlib.Path(__file__).parent
+DAY = 86400
+AVERAGES = {"areas": {"STX": {"regular": [2.887]}, "R30": {"diesel": [4.438]}, "NUS": {"regular": [3.324], "diesel": [4.786]}}}
+
+
+def seen(digits, at, x=100, share=0.8):
+    return {"at": at, "size": [960, 540], "prices": [[digits, share, 0.95, "red", [x, 50, x + 20, 50, x + 20, 62, x, 62]]]}
+
+
+class Lists(unittest.TestCase):
+    def test_every_owner_has_a_list_and_its_rules_on_record(self):
+        owners = json.loads((HERE / "owners.json").read_text())["owners"]
+        self.assertEqual({o["id"] for o in owners}, set(catalog.OWNERS))
+        self.assertTrue(all(o["name"] and o["link"].startswith("https://") and o["says"] for o in owners))
+
+    def test_video_only_close_to_a_station(self):
+        both = {"still": "a", "video": "b"}
+        self.assertEqual(catalog.best(both, 120), {"video": "b"})
+        self.assertEqual(catalog.best(both, 900), {"still": "a"})
+        self.assertEqual(catalog.best(both, None), {"still": "a"})
+        self.assertEqual(catalog.best({"video": "b"}, None), {"video": "b"})
+        self.assertEqual(catalog.best({}, 5), {})
+
+    def test_nearest_station(self):
+        squares = {(3024, -9776): [["n1", 30.2400, -97.7500]]}
+        self.assertAlmostEqual(catalog.nearest(squares, 30.2410, -97.7500), 111, delta=1)
+        self.assertIsNone(catalog.nearest(squares, 30.2495, -97.7500))
+        self.assertIsNone(catalog.nearest(squares, 40, -97))
+
+    def test_robots(self):
+        kept = catalog.get
+        try:
+            catalog.get = lambda url, **_: ((b"User-agent: *\nDisallow: /private/\n" if "good" in url else b"User-Agent: *\nDisallow: /\n"), None)
+            self.assertEqual(catalog.welcome({"https://good.example/a.jpg", "https://good.example/private/b.jpg", "https://bad.example/c.jpg"}), {"https://good.example/a.jpg"})
+
+            def missing(url, **_):
+                raise OSError("404")
+            catalog.get = missing
+            self.assertEqual(catalog.welcome({"https://none.example/a.jpg"}), {"https://none.example/a.jpg"})
+        finally:
+            catalog.get = kept
+
+
+class Rounds(unittest.TestCase):
+    def test_close_cameras_every_day_and_the_others_once_a_week(self):
+        cameras = {**{f"near-{i}": {"owner": "a", "station": 300} for i in range(5)}, **{f"far-{i}": {"owner": "a"} for i in range(70)}}
+        days = [scan.due(cameras, day) for day in range(7)]
+        self.assertTrue(all(f"near-{i}" in d for d in days for i in range(5)))
+        self.assertTrue(all(sum(f"far-{i}" in d for d in days) == 1 for i in range(70)))
+
+    def test_one_machine_per_owner(self):
+        cameras = {f"{o}-{i}": {"owner": o} for o, n in (("a", 50), ("b", 30), ("c", 25), ("d", 2)) for i in range(n)}
+        shares = [scan.mine(cameras, part, 3) for part in (1, 2, 3)]
+        self.assertEqual(sum(len(s) for s in shares), len(cameras))
+        for owner in "abcd":
+            self.assertEqual(sum(any(c["owner"] == owner for c in s.values()) for s in shares), 1)
+
+    def test_a_broken_camera_stops_nothing(self):
+        kept = scan.picture, scan.PAUSE, scan.look
+        try:
+            def fake(camera):
+                if camera["still"] == "bad":
+                    raise OSError("gone")
+                return __import__("numpy").zeros((8, 8, 3), "uint8")
+            scan.picture, scan.PAUSE, scan.look = fake, 0, lambda finder, picture, near: ([["289"]], ["BP"])
+            out = scan.scan({"x": {"owner": "a", "still": "bad"}, "y": {"owner": "a", "still": "ok"}}, lambda: None)
+        finally:
+            scan.picture, scan.PAUSE, scan.look = kept
+        self.assertIn("gone", out["x"]["problem"])
+        self.assertEqual((out["y"]["prices"], out["y"]["words"]), ([["289"]], ["BP"]))
+
+
+class Videos(unittest.TestCase):
+    def test_takes_the_newest_piece_of_the_sharpest_version(self):
+        asked, kept = [], pictures.get
+        files = {
+            "https://v.example/live/playlist.m3u8": b"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=300000,RESOLUTION=320x240\nlow.m3u8\n#EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=900000\nhigh.m3u8\n",
+            "https://v.example/live/high.m3u8": b"#EXTM3U\n#EXTINF:4,\n1.ts\n#EXTINF:4,\n2.ts\n",
+            "https://v.example/live/2.ts": b"not a film",
+        }
+        try:
+            pictures.get = lambda url, **_: (asked.append(url), (files[url], None))[1]
+            self.assertIsNone(pictures.frame("https://v.example/live/playlist.m3u8"))
+        finally:
+            pictures.get = kept
+        self.assertEqual(asked[-1], "https://v.example/live/2.ts")
+        self.assertEqual(len(asked), 3)
+
+
+class Tally(unittest.TestCase):
+    camera = {"austin-1": {"owner": "austin", "place": "A St at B St", "lat": 30.2, "lng": -97.7, "still": "https://x.example/1.jpg", "station": 80}}
+
+    def run_days(self, *days):
+        out = {}
+        for row in days:
+            out = tally.tally(self.camera, {"austin-1": row}, out, AVERAGES, {"austin": "TX"}, row["at"] + 60)
+        return out
+
+    def test_the_same_spot_on_two_days_comes_before_one_clear_look(self):
+        out = self.run_days(seen("269", 10 * DAY), seen("271", 11 * DAY, x=104))
+        spots = out["cameras"]["austin-1"]["spots"]
+        self.assertEqual([[k[1] for k in s["seen"]] for s in spots], [["269", "271"]])
+        self.assertGreater(tally.score(spots[0]), 2)
+
+    def test_numbers_no_gas_could_cost_are_dropped(self):
+        self.assertEqual(self.run_days(seen("199", 10 * DAY))["cameras"], {})
+        self.assertEqual(tally.fuels("289", AVERAGES, "TX"), ["regular"])
+        self.assertEqual(tally.fuels("459", AVERAGES, "TX"), ["diesel"])
+
+    def test_forgets_after_three_weeks(self):
+        out = self.run_days(seen("269", 10 * DAY), {"at": 40 * DAY, "problem": "gone"})
+        self.assertEqual(out["cameras"], {})
+        self.assertEqual(out["looked"], {"austin": {"cameras": 1, "pictures": 0}})
+
+
+if __name__ == "__main__":
+    unittest.main()

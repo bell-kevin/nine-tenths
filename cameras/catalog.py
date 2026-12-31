@@ -1,9 +1,11 @@
 """Makes one list of every public road camera that this project may look at.
 
 owners.json names each owner and the page with its rules. No list here needs a key,
-an account or a sign-in. Each camera becomes
+an account or a sign-in, and a host whose robots.txt says no is left out. Each camera
+becomes, under a name of its own,
 
-  {"id", "owner", "place", "lat", "lng", and one of "still", "video" or "packed"}
+  {"owner", "place", "lat", "lng", one of "still", "video" or "packed", and "station",
+   the meters to the closest gas station when there is one within a kilometer}
 
   python cameras/catalog.py <file to write>
 """
@@ -51,8 +53,10 @@ def cars(url, video):
             continue
         for i, view in enumerate(row.get("views", [])):
             still = view.get("videoPreviewUrl") or (view["url"] if view.get("type") == "STILL_IMAGE" else None)
-            link = {"video": view["url"]} if video and ".m3u8" in view.get("url", "") else {"still": still}
-            if link.get("still") or link.get("video"):
+            link = {"still": still} if still else {}
+            if video and ".m3u8" in view.get("url", ""):
+                link["video"] = view["url"]
+            if link:
                 yield f"{row['id']}-{i}", row["location"]["latitude"], row["location"]["longitude"], row["name"], link
 
 
@@ -64,7 +68,7 @@ def caltrans(owner):
                 continue
             spot, film = c["location"], c["imageData"].get("streamingVideoURL", "")
             still = c["imageData"]["static"]["currentImageURL"]
-            link = {"video": film} if ".m3u8" in film else {"still": still}
+            link = {"still": still, **({"video": film} if ".m3u8" in film else {})}
             yield f"d{d}-{slug(still.split('/')[-1][:-4])}", spot["latitude"], spot["longitude"], f"{spot['locationName']}, {spot['nearbyPlace']}", link
 
 
@@ -238,6 +242,13 @@ def welcome(links):
     return fine
 
 
+def best(links, meters):
+    """The video is sharper than the still, and more work for the owner. So it's only for cameras close to a station."""
+    if len(links) == 2:
+        return {"video": links["video"]} if meters is not None and meters <= 400 else {"still": links["still"]}
+    return links
+
+
 def stations():
     """Every gas station on the map, in small squares, so the nearest one is quick to find."""
     squares = {}
@@ -248,11 +259,11 @@ def stations():
 
 
 def nearest(squares, lat, lng):
-    """Meters to the closest station, or None when there's none within about a kilometer."""
+    """Meters to the closest station, or None when there's none within a kilometer."""
     y, x = math.floor(lat * 100), math.floor(lng * 100)
     near = [math.hypot((row[1] - lat) * 111320, (row[2] - lng) * 111320 * math.cos(math.radians(lat)))
             for a in (-1, 0, 1) for b in (-1, 0, 1) for row in squares.get((y + a, x + b), [])]
-    return round(min(near)) if near else None
+    return round(min(near)) if near and min(near) <= 1000 else None
 
 
 OWNERS = {f.__name__.replace("_", "-"): f for f in (
@@ -267,13 +278,14 @@ def main(target):
         found = {}
         try:
             rows = list(cameras(None))
-            fine = welcome({next(iter(row[4].values())) for row in rows})
-            for code, lat, lng, place, link in rows:
-                if next(iter(link.values())) not in fine:
-                    continue
+            fine = welcome({address for row in rows for address in row[4].values()})
+            for code, lat, lng, place, links in rows:
                 lat, lng = round(float(lat), 5), round(float(lng), 5)
-                camera = {"owner": name, "place": " ".join(str(place).split()), "lat": lat, "lng": lng, **link}
                 meters = nearest(squares, lat, lng)
+                link = best({way: a for way, a in links.items() if a in fine}, meters)
+                if not link:
+                    continue
+                camera = {"owner": name, "place": " ".join(str(place).split()), "lat": lat, "lng": lng, **link}
                 if meters is not None:
                     camera["station"] = meters
                 found[f"{name}-{slug(code)}"] = camera

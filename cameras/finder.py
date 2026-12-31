@@ -84,8 +84,9 @@ class Finder:
             for spot in self.spots(picture[top:bottom, left:right], float(np.clip(30 / tall, 1, 8))):
                 spot = spot + np.float32([left, top])
                 spots += [spot] + halves(spot) * (side(spot, 0, 1) / max(side(spot, 1, 2), 1) > 3.6)
-            for spot in spots:
-                if 1.1 <= side(spot, 0, 1) / max(side(spot, 1, 2), 1) <= 5 and side(spot, 1, 2) >= 5:
+            spots = [s for s in spots if 1.1 <= side(s, 0, 1) / max(side(s, 1, 2), 1) <= 5 and side(s, 1, 2) >= 5]
+            for spot, clear in zip(spots, self.reader.glance(picture, spots)):
+                if clear > 0.75:
                     look = self.reader.read(picture, spot)
                     if look["digits"] and look["clear"] > 0.5:
                         found.append({"digits": look["digits"], "share": look["share"], "clear": look["clear"], "corners": spot})

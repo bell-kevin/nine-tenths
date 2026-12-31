@@ -47,9 +47,22 @@ It can still be wrong. A sign can be read wrong the same way twice, and nobody c
 
 The workflow asks GitHub for a round at 23 and 53 past every hour, but GitHub often starts scheduled runs hours late. To keep a steady pace, add an environment named `camera-pause` in the repository's settings, with a wait timer of 25 minutes. Each round then starts the next one when the timer ends. Waiting uses no machine.
 
+## Looking for new signs
+
+Once a day, in daylight, a [second workflow](../.github/workflows/camera-scan.yml) looks at thousands of public road cameras across the country for price signs that aren't in `cameras.json` yet.
+
+1. [`catalog.py`](catalog.py) asks each owner in [`owners.json`](owners.json) for its open list of cameras, and measures how far each one is from the closest gas station on the map.
+2. [`scan.py`](scan.py) takes one picture from every camera within a kilometer of a station, and from a seventh of the others, so each of those gets its turn once a week. It takes one at a time from each owner, at least a second apart. Where an owner only has live video, it takes the newest few seconds and keeps one frame.
+3. [`finder.py`](finder.py) looks for text in the picture, and for numbers that could be a price.
+4. [`tally.py`](tally.py) adds them to what it saw in the last three weeks, on the [`camera-finds`](https://github.com/bell-kevin/nine-tenths/blob/camera-finds/signs.json) branch. A number in the same spot on several days is probably a sign.
+
+None of that goes on the map by itself. A person looks at the picture first, reads the brand and the fuel off the sign, and adds the camera as described below.
+
+An owner is on the list when its cameras are open to anyone without a key or an account, and neither its published terms nor its `robots.txt` rules this out. `owners.json` names the page that was read for each. Are you an owner who would rather not be on it? Open an issue, and your cameras come off.
+
 ## What it leaves alone
 
-Pictures are read in memory and thrown away. Nothing about cars or people is looked for, kept or published. Each camera's picture is fetched once a round, a few seconds apart, and owners whose published rules forbid it are left out.
+Pictures are read in memory and thrown away. Nothing about cars or people is looked for, kept or published. Each camera's picture is fetched once a round, with a pause in between, and owners whose published rules forbid it are left out.
 
 Published prices come only from an owner whose own pages set no limit on reading or sharing them. Many chains and some toll roads post prices but forbid copying them, so they aren't here.
 

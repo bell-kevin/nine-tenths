@@ -1,0 +1,28 @@
+# Trial only, on this side branch: teaches the spotter on made-up signs in front of real
+# camera scenes. The scenes stay in memory; only the finished network is kept.
+name: Teach the spotter
+on:
+  push:
+    branches: [nationwide]
+    paths: ['probe3/**', '.github/workflows/probe3.yml']
+permissions:
+  contents: write
+jobs:
+  teach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: |
+          sudo apt-get install -y -q fonts-liberation fonts-dejavu fonts-freefont-ttf fonts-crosextra-carlito fonts-inter > /dev/null
+          pip install --quiet -r cameras/requirements.txt pillow onnx torch==2.16.0
+          mkdir -p /tmp/model && python cameras/catalog.py /tmp/c.json
+          if git fetch -q --depth 1 origin camera-model; then git show FETCH_HEAD:spotter.pt > /tmp/model/spotter.pt || rm -f /tmp/model/spotter.pt; fi
+          if [ "$(cat probe3/start)" = fresh ]; then rm -f /tmp/model/spotter.pt; fi
+          python cameras/training/train.py /tmp/c.json /tmp/model/spotter.onnx "$(cat probe3/minutes)"
+          cd /tmp/model && git init -q -b camera-model
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Trial: the spotter's network" && git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" camera-model

@@ -107,6 +107,14 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      # From 18:00 UTC on it's light across the lower 48. The first round after that starts the
+      # day's look for new signs (camera-scan.yml).
+      - name: Start today's look for new signs, if it hasn't been started
+        continue-on-error: true
+        run: |
+          if [ "$(date -u +%H)" -ge 18 ] && [ "$(gh run list --workflow camera-scan.yml --branch main --created "$(date -u +%F)" --json databaseId --jq length)" = 0 ]; then
+            gh workflow run camera-scan.yml --ref main
+          fi
       - name: Start the next round, unless a newer one already will
         run: |
           newest=$(gh run list --workflow cameras.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')
