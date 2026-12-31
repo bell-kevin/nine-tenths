@@ -53,6 +53,14 @@
       "zone": "America/Indiana/Indianapolis",
       "size": [352, 240]
     },
+    "missouri": {
+      "kind": "camera",
+      "name": "Missouri Department of Transportation",
+      "link": "https://traveler.modot.org/",
+      "area": "R20",
+      "zone": "America/Chicago",
+      "size": [800, 450]
+    },
     "nj-turnpike": {
       "kind": "published",
       "name": "New Jersey Turnpike Authority",
@@ -261,6 +269,19 @@
       "signs": [
         { "fuel": "regular", "corners": [[255.5, 139.5], [282.0, 138.5], [282.5, 158.5], [256.5, 160.0]], "hold": "The sign may show a cash and a credit price in turn." },
         { "fuel": "diesel", "corners": [[255.5, 171.5], [282.0, 170.5], [282.5, 181.0], [256.5, 182.5]], "hold": "Its digits break up in daylight." }
+      ]
+    },
+    {
+      "id": "missouri-west-bypass-and-chestnut-stream",
+      "source": "missouri",
+      "video": "https://6b0f0398b91a8.streamlock.net/live/West_Bypass_and_Chestnut.stream/playlist.m3u8",
+      "place": "West Bypass at Chestnut Expy, Springfield",
+      "station": "n2741523056",
+      "brand": "Maverik",
+      "mapped": "Kum & Go",
+      "signs": [
+        { "fuel": "regular", "corners": [[156, 200], [222, 201], [222, 230], [156, 229]] },
+        { "fuel": "diesel", "corners": [[156, 245], [224, 246], [224, 281], [156, 280]] }
       ]
     }
   ],
