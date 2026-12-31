@@ -20,6 +20,9 @@ test('flags, address and hours read well', () => {
   assert.equal(hoursText({ ...s, hours: 'Mo-Sa 06:00-24:00' }), '6 AM to 12 AM, Mon to Sat');
   assert.equal(hoursText({ ...s, hours: 'Mo-Fr 06:00-20:00; Sa off' }), '', "hours it can't read are left out");
   assert.equal(hoursText({ ...s, allDay: true }), 'Open 24 hours');
+  assert.equal(hoursText({ ...s, hours: 'Mo-Su 00:00-24:00' }), 'Open 24 hours', 'not "12 AM to 12 AM"');
+  assert.equal(hoursText({ ...s, hours: '00:00-23:59' }), 'Open 24 hours');
+  assert.equal(hoursText({ ...s, hours: 'Mo-Fr 00:00-00:00' }), 'Open 24 hours, Mon to Fri');
 });
 
 test('a guessed town says it is only near', () => {
