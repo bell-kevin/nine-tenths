@@ -15,8 +15,12 @@ class Rules(unittest.TestCase):
     def test_one_look_is_never_enough(self):
         self.assertIsNone(settle([look(5, "269")], 2975, NOW))
 
-    def test_two_looks_that_agree_make_a_price(self):
-        self.assertEqual(settle([look(35, "269"), look(5, "269")], 2975, NOW), {"tenths": 2699, "at": NOW - 300, "until": NOW - 300 + KEEP, "looks": 2})
+    def test_a_first_price_takes_three_looks(self):
+        self.assertIsNone(settle([look(35, "269"), look(5, "269")], 2975, NOW))
+        self.assertEqual(settle([look(65, "269"), look(35, "269"), look(5, "269")], 2975, NOW), {"tenths": 2699, "at": NOW - 300, "until": NOW - 300 + KEEP, "looks": 3})
+        # Austin on Dec 31: the sign said 4.29, with a wire across its last digit.
+        wire = [look(35, "424", 0.55, _429=0.12), look(30, "424", 0.66, _429=0.1), look(25, "429", 0.69, _424=0.11)]
+        self.assertIsNone(settle(wire, 4457, NOW))
 
     def test_one_slip_is_outvoted(self):
         looks = [look(65, "465", 0.6, _469=0.05), look(35, "465", 0.58, _469=0.05), look(5, "469", 0.2, _465=0.2)]
@@ -26,7 +30,7 @@ class Rules(unittest.TestCase):
         self.assertIsNone(agreed([look(35, "465", 0.3, _469=0.28), look(5, "465", 0.3, _469=0.29)]))
 
     def test_a_new_price_takes_over_after_three_looks(self):
-        old = [look(125, "269"), look(95, "269")]
+        old = [look(155, "269"), look(125, "269"), look(95, "269")]
         self.assertEqual(settle([*old, look(65, "275"), look(35, "275")], 2975, NOW)["tenths"], 2699)
         self.assertEqual(settle([*old, look(65, "275"), look(35, "275"), look(5, "275")], 2975, NOW)["tenths"], 2759)
 
@@ -47,23 +51,23 @@ class Rules(unittest.TestCase):
     def test_a_misread_does_not_pass_for_a_new_price(self):
         # West Jordan on the morning of Dec 29: the sign still said 2.69.
         slips = [look(65, "259", 0.436, _269=0.267), look(35, "259", 0.42, _269=0.092), look(5, "259", 0.42, _269=0.092)]
-        self.assertEqual(settle([look(425, "269"), look(395, "269"), *slips], 2975, NOW)["tenths"], 2699)
+        self.assertEqual(settle([look(455, "269"), look(425, "269"), look(395, "269"), *slips], 2975, NOW)["tenths"], 2699)
 
     def test_one_look_every_few_hours_keeps_a_price_alive(self):
         self.assertEqual(settle([look(900, "269"), look(400, "269"), look(5, "269")], 2975, NOW)["at"], NOW - 300)
 
     def test_far_from_the_average_stays_out(self):
-        self.assertIsNone(settle([look(35, "169"), look(5, "169")], 2975, NOW))
-        self.assertIsNone(settle([look(35, "869"), look(5, "869")], 2975, NOW))
+        self.assertIsNone(settle([look(m, "169") for m in (65, 35, 5)], 2975, NOW))
+        self.assertIsNone(settle([look(m, "869") for m in (65, 35, 5)], 2975, NOW))
 
     def test_blurry_looks_do_not_count(self):
-        self.assertIsNone(settle([look(35, "269", clear=0.5), look(5, "269", clear=0.5)], 2975, NOW))
-        self.assertIsNone(settle([look(35, "269", share=0.1), look(5, "269", share=0.1)], 2975, NOW))
+        self.assertIsNone(settle([look(m, "269", clear=0.5) for m in (65, 35, 5)], 2975, NOW))
+        self.assertIsNone(settle([look(65, "269", share=0.1), look(35, "269", share=0.1), look(5, "269", share=0.1)], 2975, NOW))
 
     def test_a_price_stays_for_a_week_like_one_that_a_person_shares(self):
         week = 7 * 24 * 60
-        self.assertEqual(settle([look(week - 5, "269"), look(week - 35, "269")], 2975, NOW)["at"], NOW - (week - 35) * 60)
-        self.assertIsNone(settle([look(week + 30, "269"), look(week + 5, "269")], 2975, NOW))
+        self.assertEqual(settle([look(week - m, "269") for m in (3, 5, 35)], 2975, NOW)["at"], NOW - (week - 35) * 60)
+        self.assertIsNone(settle([look(week + m, "269") for m in (60, 30, 5)], 2975, NOW))
         kept = {"tenths": 2699, "at": NOW - 6 * 86400, "until": NOW + 86400, "looks": 9}
         self.assertEqual(settle([], 2975, NOW, kept), kept)  # the single readings are long gone
         self.assertIsNone(settle([], 2975, NOW + 86400, kept))
@@ -75,11 +79,11 @@ class Rules(unittest.TestCase):
 
     def test_a_camera_that_turns_away_takes_nothing_back(self):
         # Cedar City on Dec 30: the view had dropped by a sign's height, so the reader saw the edge of it.
-        read = [look(m, "339", 0.3) for m in (1800, 1770)]
+        read = [look(m, "339", 0.3) for m in (1830, 1800, 1770)]
         off = [look(m, d, share) for m, d, share in ((200, "390", 0.088), (170, "390", 0.115), (140, "199", 0.19), (110, "333", 0.08), (50, "226", 0.17), (5, "390", 0.04))]
-        self.assertEqual(settle([*read, *off], 2975, NOW), {"tenths": 3399, "at": NOW - 1770 * 60, "until": NOW - 1770 * 60 + KEEP, "looks": 2})
+        self.assertEqual(settle([*read, *off], 2975, NOW), {"tenths": 3399, "at": NOW - 1770 * 60, "until": NOW - 1770 * 60 + KEEP, "looks": 3})
         # Riverdale on Dec 29: 2.83 became 3.09, too blurry to be sure of at first.
-        old = [look(245, "283"), look(215, "283")]
+        old = [look(275, "283"), look(245, "283"), look(215, "283")]
         faint = [look(95, "309", 0.154), look(65, "309", 0.109), look(5, "309", 0.098)]
         self.assertEqual(settle([*old, *faint], 2975, NOW)["at"], NOW - 215 * 60)
 
@@ -101,7 +105,7 @@ class Rules(unittest.TestCase):
     def test_a_picture_that_cannot_be_read_says_nothing(self):
         # Waukegan on Dec 30: the sign is only clear now and then.
         blurry = [look(m, d, 0.07, 0.88) for m, d in ((290, "407"), (260, "097"), (100, "437"))]
-        self.assertEqual(settle([look(320, "497"), *blurry, look(5, "497")], 4786, NOW)["tenths"], 4979)
+        self.assertEqual(settle([look(350, "497"), look(320, "497"), *blurry, look(5, "497")], 4786, NOW)["tenths"], 4979)
 
     def test_a_price_gas_cannot_have_is_no_rival(self):
         looks = [look(65, "339", 0.36, _939=0.07), look(35, "139", 0.366, _339=0.01), look(5, "339", 0.22, _139=0.18)]
@@ -114,20 +118,20 @@ class Rules(unittest.TestCase):
         self.assertEqual(possible({**look, "others": {}}, 2975)["digits"], "215")
 
     def test_four_faint_looks_that_all_agree_make_a_price(self):
-        old = [look(545, "283"), look(515, "283")]
+        old = [look(575, "283"), look(545, "283"), look(515, "283")]
         faint = [look(95 - 30 * i, "309", share, _909=0.03) for i, share in enumerate((0.154, 0.109, 0.098, 0.171))]
         self.assertEqual(settle([*old, *faint[:3]], 2975, NOW)["tenths"], 2839)
         self.assertEqual(settle([*old, *faint], 2975, NOW)["tenths"], 3099)
         self.assertIsNone(settle([look(95 - 30 * i, "309", 0.15, _809=0.06) for i in range(4)], 2975, NOW))
 
     def test_blurry_pictures_alone_do_not_take_a_price_away(self):
-        old = [look(245, "269"), look(215, "269")]
+        old = [look(275, "269"), look(245, "269"), look(215, "269")]
         self.assertEqual(settle([*old, look(95, "128", 0.001), look(65, "138", 0.001), look(5, "138", 0.001)], 2975, NOW)["tenths"], 2699)
         self.assertEqual(settle([*old, *(look(m, "259", 0.1, _269=0.06) for m in (95, 65, 5))], 2975, NOW)["tenths"], 2699)
 
     def test_faint_looks_at_the_same_price_keep_it(self):
         # Beach Park on Dec 29: 3.45 all along, with 8.45 close behind.
-        looks = [look(245, "345", 0.9), look(215, "345", 0.32), *(look(m, "345", 0.21, _845=0.154) for m in (125, 95, 65, 5))]
+        looks = [look(275, "345", 0.9), look(245, "345", 0.9), look(215, "345", 0.32), *(look(m, "345", 0.21, _845=0.154) for m in (125, 95, 65, 5))]
         self.assertEqual(settle(looks, 3686, NOW)["tenths"], 3459)
 
     def test_prices_that_take_turns_on_one_sign(self):

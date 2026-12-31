@@ -118,17 +118,21 @@ def settle(looks, average, now, kept=None):
     that can."""
     looks = sorted((k for k in looks if k["at"] <= now + 600), key=lambda k: k["at"])
     found = kept
-    for end in range(2, len(looks) + 1):
+    for end in range(1, len(looks) + 1):
         newest = looks[end - 1]
         if found and newest["at"] <= found["at"]:
             continue
+        if found and found["until"] <= newest["at"]:
+            found = None
         clear, last = [k for k in looks[:end] if good(k)][-WINDOW:], looks[max(0, end - STEADY):end]
-        digits = good(newest) and (agreed(clear, average) or agreed(clear[-2:], average)) or steady(last)
+        if found:
+            digits = agreed(clear, average) or agreed(clear[-2:], average)
+        else:  # a wire in the wind made 4.24 of 4.29 twice, so a first price takes three
+            digits = len(clear) == WINDOW and agreed(clear, average)
+        digits = good(newest) and digits or steady(last)
         if not digits or digits != newest["digits"] or not sensible(digits, average):
             continue
         price = tenths(digits)
-        if found and found["until"] <= newest["at"]:
-            found = None
         if found and price != found["tenths"]:
             # On a small sign 2.69 can be read as 2.59 twice in a row. So a new
             # price takes three pictures in a row, and in those the reader must
