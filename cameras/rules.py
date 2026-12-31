@@ -143,6 +143,28 @@ def settle(looks, average, now, kept=None):
     return found if found and found["until"] > now else None
 
 
+def in_turns(looks, gap, average, now, kept=None):
+    """The same as `settle`, for a sign that shows two prices in turn: a lower one for a
+    club card or cash, and `gap` cents above it the one that everybody pays. Only that
+    one counts, and only when both were seen with the right gap between them. A digit
+    that's read wrong has no partner, so this takes no price that `settle` wouldn't."""
+    looks = sorted((k for k in looks if good(k) and k["at"] <= now + 600), key=lambda k: k["at"])
+    found = kept
+    for end in range(WINDOW, len(looks) + 1):
+        newest = looks[end - 1]
+        if found and newest["at"] <= found["at"]:
+            continue
+        said = [k["digits"] for k in looks[max(0, end - 6):end] if k["at"] > newest["at"] - TOGETHER]
+        for high in (newest["digits"], str(int(newest["digits"]) + gap)):
+            low = str(int(high) - gap)
+            both = sum(d in (high, low) for d in said[-4:])
+            if high in said and low in said and both >= WINDOW and sensible(high, average):
+                same = found and found["tenths"] == tenths(high) and found["until"] > newest["at"]
+                found = {"tenths": tenths(high), "at": newest["at"], "until": newest["at"] + KEEP, "looks": found["looks"] + 1 if same else sum(d in (high, low) for d in said)}
+                break
+    return found if found and found["until"] > now else None
+
+
 def in_order(prices):
     """Drops everything when better gas is read as cheaper: a digit is wrong somewhere."""
     steps = [prices[f]["tenths"] for f in ("regular", "midgrade", "premium") if f in prices]
