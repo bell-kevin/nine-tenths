@@ -61,6 +61,30 @@
       "zone": "America/Chicago",
       "size": [800, 450]
     },
+    "redmond": {
+      "kind": "camera",
+      "name": "City of Redmond, Washington",
+      "link": "https://gis.redmond.gov/traffic/",
+      "area": "Y48SE",
+      "zone": "America/Los_Angeles",
+      "size": [1920, 1080]
+    },
+    "alabama": {
+      "kind": "camera",
+      "name": "Alabama Department of Transportation, ALGO Traffic",
+      "link": "https://algotraffic.com/",
+      "area": "R30",
+      "zone": "America/Chicago",
+      "size": [1280, 720]
+    },
+    "virginia": {
+      "kind": "camera",
+      "name": "Virginia Department of Transportation",
+      "link": "https://511.vdot.virginia.gov/",
+      "area": "R1Z",
+      "zone": "America/New_York",
+      "size": [320, 240]
+    },
     "nj-turnpike": {
       "kind": "published",
       "name": "New Jersey Turnpike Authority",
@@ -282,6 +306,195 @@
       "signs": [
         { "fuel": "regular", "corners": [[156, 200], [222, 201], [222, 230], [156, 229]], "turns": 15 },
         { "fuel": "diesel", "corners": [[156, 245], [224, 246], [224, 281], [156, 280]], "turns": 15 }
+      ]
+    },
+    {
+      "id": "lake-county-il-60-il-83-il-176-wireless-cctv-west-leg",
+      "source": "lake-county",
+      "picture": "https://www.lakecountypassage.com/snapshots/IL_60-IL_83_@_IL_176_(Wireless)_cctv_West_Leg.jpg",
+      "size": [800, 450],
+      "place": "IL 60 at IL 176, Mundelein",
+      "station": "w334840158",
+      "brand": "BP",
+      "signs": [
+        { "fuel": "regular", "corners": [[71.7, 349.1], [99.3, 349.5], [99.3, 361.0], [71.7, 360.6]] },
+        { "fuel": "diesel", "corners": [[66.6, 368.6], [103.7, 368.9], [103.7, 386.4], [66.6, 386.0]] }
+      ]
+    },
+    {
+      "id": "seattle-cmr-0402",
+      "source": "seattle",
+      "picture": "https://www.seattle.gov/trafficcams/images/Aurora_N_85_EW.jpg",
+      "place": "Aurora Ave at 85th St, Seattle",
+      "station": "w34618510",
+      "brand": "76",
+      "signs": [
+        { "fuel": "regular", "corners": [[1212.7, 203.3], [1239.9, 203.2], [1239.7, 215.3], [1212.9, 215.4]] },
+        { "fuel": "diesel", "corners": [[1208.0, 243.0], [1229.5, 243.0], [1229.0, 253.5], [1207.0, 253.5]] }
+      ]
+    },
+    {
+      "id": "austin-494",
+      "source": "austin",
+      "picture": "https://cctv.austinmobility.io/image/494.jpg",
+      "place": "Burnet Rd at Ohlen Rd, Austin",
+      "station": "w72502394",
+      "brand": "Shell",
+      "signs": [
+        { "fuel": "regular", "corners": [[1766.7, 253.7], [1815.7, 252.6], [1815.7, 280.9], [1766.7, 282.0]] },
+        { "fuel": "diesel", "corners": [[1771.0, 284.8], [1826.5, 285.6], [1826.5, 311.1], [1771.0, 310.3]] }
+      ]
+    },
+    {
+      "id": "austin-302",
+      "source": "austin",
+      "picture": "https://cctv.austinmobility.io/image/302.jpg",
+      "place": "Lamar Blvd at Payton Gin Rd, Austin",
+      "station": "w1222263131",
+      "brand": "Texaco",
+      "signs": [
+        { "fuel": "regular", "corners": [[1775.8, 147.5], [1814.6, 148.0], [1814.5, 166.0], [1775.9, 165.4]] }
+      ]
+    },
+    {
+      "id": "austin-1479",
+      "source": "austin",
+      "picture": "https://cctv.austinmobility.io/image/1479.jpg",
+      "place": "Anderson Ln at Wooten Park Dr, Austin",
+      "station": "w257040857",
+      "brand": "Chevron",
+      "signs": [
+        { "fuel": "regular", "corners": [[750.2, 302.3], [780.7, 302.3], [780.7, 319.0], [750.2, 319.0]], "hold": "Its 7 can pass for a 1." },
+        { "fuel": "diesel", "corners": [[762.6, 321.9], [785.1, 321.9], [785.1, 335.0], [762.6, 335.0]] }
+      ]
+    },
+    {
+      "id": "redmond-55",
+      "source": "redmond",
+      "picture": "https://gis.redmond.gov/traffic/tcimages/55.jpg",
+      "place": "Avondale Rd at 116th St, Redmond",
+      "station": "w1144431203",
+      "brand": "Shell",
+      "signs": [
+        { "fuel": "regular", "corners": [[837.0, 63.1], [883.8, 63.1], [883.8, 90.4], [837.0, 90.4]] },
+        { "fuel": "diesel", "corners": [[860.4, 95.8], [888.7, 95.8], [888.7, 112.7], [860.4, 112.7]] }
+      ]
+    },
+    {
+      "id": "alabama-17976",
+      "source": "alabama",
+      "picture": "https://api.algotraffic.com/v4/Cameras/17976/snapshot.jpg",
+      "place": "US 82 at Hargrove Rd, Tuscaloosa",
+      "station": "n12696369717",
+      "brand": "Murphy USA",
+      "signs": [
+        { "fuel": "regular", "corners": [[75.3, 217.0], [106.7, 217.0], [106.7, 246.3], [75.3, 246.3]] }
+      ]
+    },
+    {
+      "id": "utah-16755",
+      "source": "utah-dot",
+      "picture": "https://udottraffic.utah.gov/1_devices/aux16755.jpeg",
+      "place": "3900 S at 2300 E, Millcreek",
+      "station": "n5032685263",
+      "brand": "Chevron",
+      "signs": [
+        { "fuel": "regular", "corners": [[109.0, 231.5], [132.0, 231.5], [132.0, 243.5], [109.0, 243.5]] },
+        { "fuel": "diesel", "corners": [[109.5, 246.5], [132.5, 246.5], [132.5, 257.0], [109.5, 257.0]], "hold": "A pole covers its edge." }
+      ]
+    },
+    {
+      "id": "austin-1151",
+      "source": "austin",
+      "picture": "https://cctv.austinmobility.io/image/1151.jpg",
+      "place": "Lamar Blvd at Powell Ln, Austin",
+      "station": "n1484203975",
+      "brand": "Texaco",
+      "signs": [
+        { "fuel": "regular", "corners": [[1595.8, 566.5], [1625.6, 566.5], [1625.6, 583.2], [1595.8, 583.2]] }
+      ]
+    },
+    {
+      "id": "alabama-31318",
+      "source": "alabama",
+      "picture": "https://api.algotraffic.com/v4/Cameras/31318/snapshot.jpg",
+      "place": "US 80 at AL 61, Uniontown",
+      "station": "n13759397488",
+      "brand": "Chevron",
+      "signs": [
+        { "fuel": "regular", "corners": [[937.0, 257.0], [977.0, 257.0], [977.0, 274.0], [937.0, 274.0]] }
+      ]
+    },
+    {
+      "id": "austin-241",
+      "source": "austin",
+      "picture": "https://cctv.austinmobility.io/image/241.jpg",
+      "place": "Brodie Ln at Davis Ln, Austin",
+      "station": "w904199580",
+      "brand": "Valero",
+      "signs": [
+        { "fuel": "regular", "corners": [[1470.2, 153.1], [1495.6, 152.4], [1495.6, 167.7], [1470.2, 169.1]], "hold": "A wire crosses it, and 2.89 can pass for 2.99." },
+        { "fuel": "diesel", "corners": [[1466.6, 174.9], [1494.2, 174.2], [1494.2, 190.2], [1466.6, 190.9]] }
+      ]
+    },
+    {
+      "id": "austin-633",
+      "source": "austin",
+      "picture": "https://cctv.austinmobility.io/image/633.jpg",
+      "place": "TX 71 at Fletcher Ln, Austin",
+      "station": "w880842106",
+      "brand": "Exxon",
+      "signs": [
+        { "fuel": "regular", "corners": [[1879.2, 86.4], [1914.1, 86.4], [1914.1, 105.2], [1879.2, 105.2]] },
+        { "fuel": "diesel", "corners": [[1887.9, 110.3], [1910.4, 110.3], [1910.4, 121.2], [1887.9, 121.2]] }
+      ]
+    },
+    {
+      "id": "utah-17266",
+      "source": "utah-dot",
+      "picture": "https://udottraffic.utah.gov/1_devices/aux17266.jpeg",
+      "place": "US 89 at 100 E, Kanab",
+      "station": "n8931105602",
+      "brand": "Chevron",
+      "signs": [
+        { "fuel": "regular", "corners": [[757.7, 199.0], [783.7, 199.0], [783.7, 212.3], [757.7, 212.3]] },
+        { "fuel": "diesel", "corners": [[757.7, 216.3], [783.7, 216.3], [783.7, 228.3], [757.7, 228.3]], "hold": "Its first digits blur together." }
+      ]
+    },
+    {
+      "id": "utah-14634",
+      "source": "utah-dot",
+      "picture": "https://udottraffic.utah.gov/1_devices/aux14634.jpeg",
+      "place": "US 191 at 400 E, Moab",
+      "station": "w185544370",
+      "brand": "Maverik",
+      "signs": [
+        { "fuel": "regular", "corners": [[925.5, 272.0], [943.0, 271.5], [943.0, 285.0], [925.5, 285.5]] },
+        { "fuel": "diesel", "corners": [[923.5, 288.5], [941.0, 287.5], [941.0, 300.5], [923.5, 301.5]] }
+      ]
+    },
+    {
+      "id": "virginia-4477",
+      "source": "virginia",
+      "video": "https://media-sfs6.vdotcameras.com/rtplive/RI0113/playlist.m3u8",
+      "place": "US 58 at mile 365, Baskerville",
+      "station": "n6322486304",
+      "brand": "Exxon",
+      "signs": [
+        { "fuel": "regular", "corners": [[237.7, 184.0], [267.6, 184.3], [267.6, 198.8], [237.7, 198.6]] }
+      ]
+    },
+    {
+      "id": "missouri-30-at-366-chippewa-stream",
+      "source": "missouri",
+      "video": "https://6af82f7536985.streamlock.net/live/30_at_366_-_Chippewa.stream/playlist.m3u8",
+      "size": [1920, 1080],
+      "place": "Gravois Ave at Chippewa St, St. Louis",
+      "station": "w1057739650",
+      "brand": "QuikTrip",
+      "signs": [
+        { "fuel": "regular", "corners": [[1520.5, 346.3], [1556.4, 347.5], [1556.4, 364.2], [1520.5, 363.0]] },
+        { "fuel": "diesel", "corners": [[1518.9, 372.2], [1552.3, 373.2], [1552.3, 388.9], [1518.9, 388.0]] }
       ]
     }
   ],
