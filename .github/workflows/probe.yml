@@ -6,13 +6,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     if: "!startsWith(github.event.head_commit.message, '[results]')"
-    strategy: { fail-fast: false, matrix: { part: [islands] } }
+    strategy: { fail-fast: false, matrix: { part: [islands, phones, layout] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: |
-          npm ci --silent; for i in 1 2 3; do timeout 300 npx playwright install --with-deps chromium && break; done
+          npm ci --silent; for i in 1 2 3; do timeout 300 npx playwright install --with-deps chromium webkit && break; done
           case ${{ matrix.part }} in islands) c="node islands-look.mjs";; phones) c="npm run -s test:browser";; layout) c="npm run -s test:layout";; esac
           mkdir -p test-results; rc=0; timeout 840 $c > test-results/log.txt 2>&1 || rc=$?; echo "exit $rc" >> test-results/log.txt; tail -40 test-results/log.txt
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

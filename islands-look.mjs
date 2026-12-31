@@ -28,9 +28,11 @@ const listed = (page) => page.getByRole('button', { name: /^Add a price at/ }).c
 try {
   const page = await open(1);
   await page.goto(SITE);
-  for (const [text, label] of [['guam', 'Guam'], ['Tamuning', 'Tamuning, GU'], ['saipan', 'Saipan'], ['rota', 'Rota'], ['pago pago', 'Pago Pago, AS'], ['96799', '96799'], ['st croix', 'St. Croix'], ['charlotte amalie', 'Charlotte Amalie, USVI'], ['us virgin islands', 'US Virgin Islands'], ['road town bvi', 'Road Town, BVI'], ['virgin gorda', 'Virgin Gorda'], ['providenciales', 'Providenciales, Turks and Caicos'], ['grand turk', 'Grand Turk'], ['koror', 'Koror, Palau'], ['majuro', 'Majuro, Marshall Islands'], ['ebeye', 'Ebeye, Marshall Islands'], ['kolonia', 'Kolonia, Micronesia'], ['chuuk', 'Chuuk'], ['yap', 'Yap'], ['kosrae', 'Kosrae'], ['96950', '96950']]) {
+  for (const [text, label] of [['guam', 'Guam'], ['Tamuning', 'Tamuning, GU'], ['saipan', 'Saipan, CNMI'], ['rota', 'Rota, CNMI'], ['pago pago', 'Pago Pago, AS'], ['96799', '96799'], ['st croix', 'St. Croix, USVI'], ['charlotte amalie', 'Charlotte Amalie, USVI'], ['us virgin islands', 'US Virgin Islands'], ['road town bvi', 'Road Town, BVI'], ['virgin gorda', 'Virgin Gorda, BVI'], ['providenciales', 'Providenciales, Turks and Caicos'], ['grand turk', 'Grand Turk, Turks and Caicos'], ['koror', 'Koror, Palau'], ['majuro', 'Majuro, Marshall Islands'], ['ebeye', 'Ebeye, Marshall Islands'], ['kolonia', 'Kolonia, Micronesia'], ['chuuk', 'Chuuk, Micronesia'], ['yap', 'Yap, Micronesia'], ['kosrae', 'Kosrae, Micronesia'], ['96950', '96950']]) {
     try { await find(page, text, label); console.log(`${label}: ${await listed(page)} listed; average shown: ${await page.getByText(/average/i).count()}`); } catch (e) { problems.push(`search ${text}: ${String(e.message).split('\n')[0]}`); }
   }
+  await find(page, 'st croix', 'St. Croix, USVI'); await page.waitForTimeout(3000); await stage.picture(page, '9-st-croix');
+  await page.getByRole('combobox').fill('st'); await page.waitForTimeout(500); await page.getByRole('combobox').fill('saint'); await page.waitForTimeout(800); await stage.picture(page, '10-search-saint');
   await find(page, 'guam', 'Guam'); await page.waitForTimeout(3500); await stage.picture(page, '1-guam');
   // A station's page with no price yet.
   await page.locator('.list button:not(.add)').first().click(); await page.waitForTimeout(1200);
@@ -62,10 +64,11 @@ try {
   const far = await open(1); await far.goto(`${SITE}#at=13.48,144.8`); await far.waitForTimeout(3500);
   await far.getByRole('button', { name: /full map/i }).first().click().catch(() => {});
   await far.waitForTimeout(800);
+  const far0 = await far.locator('.pill').count(); console.log('pills on Guam', far0);
   const canvas = far.locator('canvas').first(); await canvas.focus().catch(() => {});
   for (let i = 0; i < 10; i++) { await far.keyboard.press('Minus'); await far.waitForTimeout(500); }
   await far.waitForTimeout(2500);
-  for (let i = 0; i < 3; i++) { await far.keyboard.press('ArrowRight'); await far.waitForTimeout(500); }
+  for (let i = 0; i < 1; i++) { await far.keyboard.press('ArrowRight'); await far.waitForTimeout(500); }
   await far.waitForTimeout(3000); await stage.picture(far, '6-pacific');
   console.log('pills', await far.locator('.pill').evaluateAll((p) => p.map((x) => `${x.getAttribute('aria-label')} ${x.style.visibility}`)));
   // The states are as they were.
