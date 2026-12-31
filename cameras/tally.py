@@ -8,6 +8,7 @@ sign, and then adds the camera to cameras.json.
 """
 import json
 import pathlib
+import re
 import sys
 import time
 
@@ -32,9 +33,33 @@ def middle(corners):
     return sum(corners[0::2]) / 4, sum(corners[1::2]) / 4
 
 
+def zone(price, size, dx=0, dy=0):
+    """The part of the picture a number is in, in fortieths."""
+    x, y = middle(price[4])
+    return round(x / size[0] * 40) + dx, round(y / size[1] * 40) + dy
+
+
+def printed(finds, catalog):
+    """Where an owner's cameras print a clock or a name into their pictures: a spot with numbers in five of them or more."""
+    where = {}
+    for name, row in finds.items():
+        for price in row.get("prices", []) if name in catalog else []:
+            where.setdefault((catalog[name]["owner"], tuple(row["size"]), zone(price, row["size"])), set()).add(name)
+    return {key for key, names in where.items() if len(names) >= 5}
+
+
+def a_sign(price, row, name, camera, stamps):
+    """Whether a number could be on a sign, not in a clock or a road's name."""
+    if price[0] in re.findall(r"\d+", f"{camera['place']} {name}"):
+        return False
+    y = middle(price[4])[1] / row["size"][1]
+    near = {(camera["owner"], tuple(row["size"]), zone(price, row["size"], a, b)) for a in (-1, 0, 1) for b in (-1, 0, 1)}
+    return 0.05 < y < 0.95 and not near & stamps
+
+
 def add(spots, price, at, size):
     """Puts one number with the spot it belongs to: the same place in the picture, give or take the wind."""
-    digits, share, clear, color, corners = price
+    digits, share, clear, color, corners, sure = price
     x, y = middle(corners)
     reach = max(10, 0.012 * size[0])
     for spot in spots:
@@ -44,19 +69,19 @@ def add(spots, price, at, size):
     else:
         spot = {"size": size, "corners": corners, "best": 0, "seen": []}
         spots.append(spot)
-    if share * clear > spot["best"]:
-        spot["best"], spot["corners"] = round(share * clear, 3), corners
-    spot["seen"] = [*spot["seen"], [at, digits, share, clear, color]][-MOST:]
+    if share * clear * sure > spot["best"]:
+        spot["best"], spot["corners"] = round(share * clear * sure, 3), corners
+    spot["seen"] = [*spot["seen"], [at, digits, share, clear, color, sure]][-MOST:]
 
 
 def score(spot):
     """More days and surer readings first. The same place on two days beats one clear look."""
     days = {look[0] // 86400 for look in spot["seen"]}
-    return len(days) + max(look[2] * look[3] for look in spot["seen"])
+    return len(days) + max(look[2] * look[3] * look[5] for look in spot["seen"])
 
 
 def tally(catalog, finds, before, averages, states, now):
-    cameras, owners = dict(before.get("cameras", {})), {}
+    cameras, owners, stamps = dict(before.get("cameras", {})), {}, printed(finds, catalog)
     for name, row in finds.items():
         camera = catalog.get(name)
         if not camera:
@@ -68,7 +93,7 @@ def tally(catalog, finds, before, averages, states, now):
         count[1] += 1
         kept = {**cameras.get(name, {"spots": []}), **{k: v for k, v in camera.items() if k != "owner"}, "owner": camera["owner"]}
         for price in row.get("prices", []):
-            if fuels(price[0], averages, states[camera["owner"]]):
+            if fuels(price[0], averages, states[camera["owner"]]) and a_sign(price, row, name, camera, stamps):
                 add(kept["spots"], price, row["at"], row["size"])
         if kept["spots"]:
             kept["words"] = sorted({*kept.get("words", []), *row.get("words", [])})[-12:]

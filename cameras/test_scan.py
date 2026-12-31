@@ -13,7 +13,7 @@ AVERAGES = {"areas": {"STX": {"regular": [2.887]}, "R30": {"diesel": [4.438]}, "
 
 
 def seen(digits, at, x=100, share=0.8):
-    return {"at": at, "size": [960, 540], "prices": [[digits, share, 0.95, "red", [x, 50, x + 20, 50, x + 20, 62, x, 62]]]}
+    return {"at": at, "size": [960, 540], "prices": [[digits, share, 0.95, "red", [x, 50, x + 20, 50, x + 20, 62, x, 62], 0.9]]}
 
 
 class Lists(unittest.TestCase):
@@ -24,7 +24,7 @@ class Lists(unittest.TestCase):
 
     def test_video_only_close_to_a_station(self):
         both = {"still": "a", "video": "b"}
-        self.assertEqual(catalog.best(both, 120), {"video": "b"})
+        self.assertEqual(catalog.best(both, 120), both)
         self.assertEqual(catalog.best(both, 900), {"still": "a"})
         self.assertEqual(catalog.best(both, None), {"still": "a"})
         self.assertEqual(catalog.best({"video": "b"}, None), {"video": "b"})
@@ -96,6 +96,19 @@ class Videos(unittest.TestCase):
         self.assertEqual(len(asked), 3)
 
 
+    def test_a_still_when_the_video_fails(self):
+        kept = pictures.frame, pictures.decode, pictures.get
+
+        def broken(url):
+            raise OSError("403")
+        try:
+            pictures.frame, pictures.decode, pictures.get = broken, lambda data: data, lambda url, **_: (url, None)
+            self.assertEqual(pictures.picture({"video": "v", "still": "s"}), "s")
+            self.assertRaises(OSError, pictures.picture, {"video": "v"})
+        finally:
+            pictures.frame, pictures.decode, pictures.get = kept
+
+
 class Tally(unittest.TestCase):
     camera = {"austin-1": {"owner": "austin", "place": "A St at B St", "lat": 30.2, "lng": -97.7, "still": "https://x.example/1.jpg", "station": 80}}
 
@@ -115,6 +128,15 @@ class Tally(unittest.TestCase):
         self.assertEqual(self.run_days(seen("199", 10 * DAY))["cameras"], {})
         self.assertEqual(tally.fuels("289", AVERAGES, "TX"), ["regular"])
         self.assertEqual(tally.fuels("459", AVERAGES, "TX"), ["diesel"])
+
+    def test_leaves_out_what_the_camera_prints_into_its_picture(self):
+        cameras = {f"austin-{i}": self.camera["austin-1"] for i in range(9)}
+        finds = {name: seen(f"26{i}", 10 * DAY) for i, name in enumerate(cameras)}  # a clock, in the same place everywhere
+        finds["austin-0"]["prices"].append(["271", 0.8, 0.95, "red", [500, 200, 520, 200, 520, 212, 500, 212], 0.9])
+        out = tally.tally(cameras, finds, {}, AVERAGES, {"austin": "TX"}, 10 * DAY + 60)
+        self.assertEqual({n: [s["seen"][0][1] for s in c["spots"]] for n, c in out["cameras"].items()}, {"austin-0": ["271"]})
+        road = {"austin-1": {**self.camera["austin-1"], "place": "US 290 at A St"}}
+        self.assertEqual(tally.tally(road, {"austin-1": seen("290", 10 * DAY)}, {}, AVERAGES, {"austin": "TX"}, 10 * DAY + 60)["cameras"], {})
 
     def test_forgets_after_three_weeks(self):
         out = self.run_days(seen("269", 10 * DAY), {"at": 40 * DAY, "problem": "gone"})

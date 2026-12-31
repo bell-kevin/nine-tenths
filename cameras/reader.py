@@ -60,12 +60,14 @@ class Reader:
         return {"digits": best, "share": shares.pop(best, 0.0), "others": shares, "clear": round(float(np.mean(clear)), 3)}
 
     def glance(self, picture, spots):
-        """How much each spot looks like digits at all: a tenth of the work of reading it."""
-        crops, clear = [c for spot in spots for c in quick(picture, spot, (0, 0))], []
+        """A quick look at many spots: how likely the best three digits are in each, times how much it looks like digits."""
+        crops, out = [c for spot in spots for c in quick(picture, spot, (0, 0))], []
         for start in range(0, len(crops), 16):
-            mass = self.steps(crops[start:start + 16]).sum(axis=2)
-            clear += np.exp(np.log(mass + 1e-6).mean(axis=1)).tolist()
-        return [max(clear[i:i + 2]) for i in range(0, len(clear), 2)]
+            for steps in self.steps(crops[start:start + 16]):
+                mass = steps.sum(axis=1)
+                clear = float(np.exp(np.log(mass + 1e-6).mean()))
+                out.append(clear * max(three_digits(steps / (mass[:, None] + 1e-6), keep=8).values(), default=0) if clear > 0.6 else 0)
+        return [max(out[i:i + 2]) for i in range(0, len(out), 2)]
 
     def find(self, picture, signs, likely, last=(0, 0)):
         """How far the camera has turned, in pixels, since the corners were measured.

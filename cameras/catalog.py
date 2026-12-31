@@ -4,7 +4,7 @@ owners.json names each owner and the page with its rules. No list here needs a k
 an account or a sign-in, and a host whose robots.txt says no is left out. Each camera
 becomes, under a name of its own,
 
-  {"owner", "place", "lat", "lng", one of "still", "video" or "packed", and "station",
+  {"owner", "place", "lat", "lng", a "still", a "video" or both, or "packed", and "station",
    the meters to the closest gas station when there is one within a kilometer}
 
   python cameras/catalog.py <file to write>
@@ -243,9 +243,9 @@ def welcome(links):
 
 
 def best(links, meters):
-    """The video is sharper than the still, and more work for the owner. So it's only for cameras close to a station."""
-    if len(links) == 2:
-        return {"video": links["video"]} if meters is not None and meters <= 400 else {"still": links["still"]}
+    """The video is often sharper than the still, and more work for the owner. So it's only for cameras close to a station."""
+    if len(links) == 2 and (meters is None or meters > 400):
+        return {"still": links["still"]}
     return links
 
 

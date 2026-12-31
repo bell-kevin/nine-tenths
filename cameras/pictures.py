@@ -27,13 +27,22 @@ def decode(data):
 
 
 def picture(camera):
-    """The camera's newest picture, or None."""
+    """The camera's newest picture, or None. Where there's a video and a still, the still is for when the video fails."""
+    if "video" in camera:
+        try:
+            found = frame(camera["video"])
+        except Exception:
+            if "still" not in camera:
+                raise
+            found = None
+        if found is not None:
+            return found
     if "still" in camera:
         return decode(get(camera["still"])[0])
     if "packed" in camera:  # a picture inside an answer in JSON
         answer = json.loads(get(camera["packed"])[0])
         return decode(base64.b64decode(answer["snippet"].split(",")[-1])) if answer.get("snippet") else None
-    return frame(camera["video"])
+    return None
 
 
 def lines(url):

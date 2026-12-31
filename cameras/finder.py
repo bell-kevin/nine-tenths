@@ -1,20 +1,18 @@
 """Finds anything in a picture that could be a gas price.
 
-The first model (PP-OCRv3's detector, Apache-2.0, in the same package as the
-reader's model) marks where there is text. The second reads each spot. What's left
-is what looks like a price: three digits, maybe with a small nine tenths after them.
+A small network of our own, spotter.onnx, marks where three digits stand like a price.
+It learned that from made-up signs (see training/). The reader then reads each spot.
+Around those, a text detector (PP-OCRv3, Apache-2.0, from the same package as the
+reader's model) looks for words, like a brand or a fuel.
+
 It only finds. What it finds counts for nothing until a person has looked at the sign.
 """
 import importlib.util
 import pathlib
-import re
 
 import cv2
 import numpy as np
 import onnxruntime as ort
-
-LETTERS = re.compile(r"[A-Za-z]")
-
 
 class Finder:
     def __init__(self, reader, threads=0):
@@ -23,7 +21,24 @@ class Finder:
         options.log_severity_level = 3
         options.intra_op_num_threads = threads
         self.session = ort.InferenceSession(str(pathlib.Path(spec.origin).parent / "models" / "ch_PP-OCRv3_det_infer.onnx"), options, providers=["CPUExecutionProvider"])
+        self.spotter = ort.InferenceSession(str(pathlib.Path(__file__).parent / "spotter.onnx"), options, providers=["CPUExecutionProvider"])
         self.reader = reader
+
+    def likely(self, picture, scale, least=0.35):
+        """Where three digits seem to stand, as (how sure, four corners), surest first."""
+        high, wide = (max(48, round(side * scale / 16) * 16) for side in picture.shape[:2])
+        x = cv2.resize(picture, (wide, high), interpolation=cv2.INTER_LINEAR if scale > 1 else cv2.INTER_AREA).astype(np.float32)
+        heat = 1 / (1 + np.exp(-self.spotter.run(None, {"picture": x.transpose(2, 0, 1)[None]})[0][0]))
+        shapes, _ = cv2.findContours((heat > least).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        back, out = np.float32([picture.shape[1] / wide, picture.shape[0] / high]) * 4, []
+        for shape in shapes:
+            x, y, w, h = cv2.boundingRect(shape)
+            sure = float(heat[y:y + h, x:x + w].max())
+            middle, (a, b), turn = cv2.minAreaRect(shape)
+            corners = upright(cv2.boxPoints((middle, (a + 1, b + 1), turn)))  # a dot is a square one wide
+            center = corners.mean(axis=0)
+            out.append((sure, ((center + (corners - center) / np.float32([0.85, 0.7])) + 0.5) * back))
+        return sorted(out, key=lambda f: -f[0])
 
     def spots(self, picture, scale):
         """Where there is text, as four corners each, in the picture's own pixels."""
@@ -35,7 +50,7 @@ class Finder:
         back = np.float32([picture.shape[1] / wide, picture.shape[0] / high])
         for shape in shapes:
             box = cv2.minAreaRect(shape)
-            (_, (a, b), _) = box
+            _, (a, b), _ = box
             if min(a, b) < 3 or max(a, b) > 0.5 * wide:
                 continue
             mask = np.zeros(heat.shape, np.uint8)
@@ -63,44 +78,32 @@ class Finder:
                     out.append(("".join(self.reader.letters[best[k]] for k in keep).strip(), float(steps[keep, best[keep]].mean()), spots[i]))
         return out
 
-    def prices(self, picture, scale=1.0):
-        """What could be prices, best first, and the words in the picture.
+    def prices(self, picture, scale=1.0, most=12):
+        """What could be prices, best first, and the words close to them.
 
-        Each is {"digits", "share", "clear", "corners"}: the same measures as the reader's.
-        Small signs fool the first look, so each spot gets a closer one too."""
-        words = self.words(picture, scale)
-        found, seen = [], []
-        for text, sure, corners in words:
-            tall, long = side(corners, 1, 2), side(corners, 0, 1)
-            if not 1.2 <= long / tall <= 9 or tall > 90 or (sure > 0.75 and len(LETTERS.findall(text)) > 2) or re.search(r"\d[:/-]\d", text):
-                continue
-            middle = corners.mean(axis=0)
-            if any(np.abs(middle - m).max() < t for m, t in seen):
-                continue
-            seen.append((middle, tall))
-            spots = [corners] + halves(corners) * (long / tall > 3.6)
-            left, top = np.maximum(0, middle - (max(long, 5 * tall), 3.5 * tall)).astype(int)
-            right, bottom = (middle + (max(long, 5 * tall), 3.5 * tall)).astype(int)
-            for spot in self.spots(picture[top:bottom, left:right], float(np.clip(30 / tall, 1, 8))):
-                spot = spot + np.float32([left, top])
-                spots += [spot] + halves(spot) * (side(spot, 0, 1) / max(side(spot, 1, 2), 1) > 3.6)
-            spots = [s for s in spots if 1.1 <= side(s, 0, 1) / max(side(s, 1, 2), 1) <= 5 and side(s, 1, 2) >= 5]
-            for spot, clear in zip(spots, self.reader.glance(picture, spots)):
-                if clear > 0.75:
-                    look = self.reader.read(picture, spot)
-                    if look["digits"] and look["clear"] > 0.5:
-                        found.append({"digits": look["digits"], "share": look["share"], "clear": look["clear"], "corners": spot})
-        best = []
-        for f in sorted(found, key=lambda f: -f["share"] * f["clear"]):
-            if all(np.abs(f["corners"].mean(axis=0) - k["corners"].mean(axis=0)).max() > 0.6 * side(k["corners"], 1, 2) for k in best):
-                best.append(f)
-        return best, words
+        Each is {"spot", "digits", "share", "clear", "corners"}: how sure the spotter is, and the reader's own measures."""
+        found = []
+        shaped = [(sure, c) for sure, c in self.likely(picture, scale) if 1 <= side(c, 0, 1) / max(side(c, 1, 2), 1) <= 4.5]
+        for sure, corners in shaped[:most]:
+            tries = [corners, grown(corners, 1.12, 1.2), grown(corners, 0.9, 1.0), corners - (corners[1] - corners[0]) * 0.12, corners + (corners[1] - corners[0]) * 0.12]
+            looks = self.reader.glance(picture, tries)
+            corners = tries[int(np.argmax(looks))]
+            look = self.reader.read(picture, corners) if max(looks) > 0.02 else {"digits": ""}
+            if look["digits"]:
+                found.append({"spot": round(sure, 3), "digits": look["digits"], "share": look["share"], "clear": look["clear"], "corners": corners})
+        found.sort(key=lambda f: -f["spot"] * f["share"] * f["clear"])
+        words = []
+        for f in found[:3]:
+            tall, (x, y) = max(side(f["corners"], 1, 2), 6), f["corners"].mean(axis=0)
+            left, top = max(0, int(x - 14 * tall)), max(0, int(y - 12 * tall))
+            words += self.words(picture[top:int(y + 10 * tall), left:int(x + 14 * tall)], float(np.clip(28 / tall, 1, 4)))
+        return found, words
 
 
-def halves(c):
-    """The left and right half of a spot: two prices side by side often look like one."""
-    top, bottom = (c[0] + c[1]) / 2, (c[3] + c[2]) / 2
-    return [np.float32([c[0], top, bottom, c[3]]), np.float32([top, c[1], c[2], bottom])]
+def grown(c, wide, high):
+    """The same spot, wider and higher or the other way round."""
+    middle, along, down = c.mean(axis=0), ((c[1] - c[0]) + (c[2] - c[3])) / 4, ((c[3] - c[0]) + (c[2] - c[1])) / 4
+    return np.float32([middle - along * wide - down * high, middle + along * wide - down * high, middle + along * wide + down * high, middle - along * wide + down * high])
 
 
 def side(corners, i, j):
