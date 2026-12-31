@@ -49,6 +49,16 @@ def segment(text, high, ink, board):
     return image
 
 
+def glow(image, high):
+    """Lit digits at night: they spill light around them, and their middle turns white."""
+    light = np.clip(image.astype(np.float32).max(axis=2, keepdims=True) - 150, 0, 105) / 105
+    halo = cv2.GaussianBlur(image.astype(np.float32) * light, (0, 0), high * random.uniform(0.08, 0.35))
+    core = cv2.GaussianBlur(light, (0, 0), high * 0.03)
+    core = core if core.ndim == 3 else core[:, :, None]
+    out = image + halo * random.uniform(0.6, 2.2)
+    return np.clip(out + (255 - out) * core * random.uniform(0, 0.9), 0, 255).astype(np.uint8)
+
+
 def printed(text, high, ink, board, font=None):
     face = ImageFont.truetype(font or random.choice(FONTS), int(high * 1.35))
     left, top, right, bottom = face.getbbox(text)
@@ -152,6 +162,9 @@ def decoy(high=64):
 def place(scene, image, boxes, tall):
     """Puts a sign into a scene, turned a bit, so that its digits are `tall` pixels high."""
     scale = tall / 64
+    lit = bool(boxes) and random.random() < 0.4
+    if lit:
+        image = glow(image, 64)
     high, wide = image.shape[:2]
     w, h = wide * scale * random.uniform(0.7, 1.1), high * scale
     lean, skew = h * random.uniform(-0.04, 0.04), w * random.uniform(-0.16, 0.16)
@@ -171,6 +184,8 @@ def place(scene, image, boxes, tall):
     mask = cv2.warpPerspective(np.ones(small.shape[:2], np.float32), turn @ back, tuple(int(v) for v in size))[:, :, None]
     spot = scene[at[1]:at[1] + size[1], at[0]:at[0] + size[0]].astype(np.float32)
     bright = np.clip(spot.mean() / 110, 0.35, 1.4) if random.random() < 0.7 else random.uniform(0.6, 1.3)
+    if lit:  # its own light, whatever the scene's
+        bright = random.uniform(0.9, 1.6)
     patch = np.clip(patch.astype(np.float32) * bright * random.uniform(0.6, 1.1) + random.uniform(0, 50), 0, 255)
     if random.random() < 0.12:  # washed out at night
         patch = np.clip(patch * random.uniform(1.2, 2) + 20, 0, 255)
