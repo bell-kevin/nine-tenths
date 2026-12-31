@@ -745,6 +745,48 @@ try {
   const yellow = await yellowAt({ x: pillBox.x + pillBox.width / 2, y: pillBox.y + pillBox.height + 6 });
   assert.ok(yellow > 20, `${yellow} yellow dots of the screen where the station is`);
 
+  step('a network that blocks the prices from cameras and toll roads: the page says so, and stops once they come');
+  stage.openPrices = cameraPrices({ 'Lakeside Gas': { regular: 2999 } }, Math.floor(Date.now() / 1000) - 240);
+  let blocked = true;
+  const walled = await android.newPage({ viewport: { width: 412, height: 860 }, reducedMotion: 'reduce', locale: 'en-US', serviceWorkers: 'block' });
+  pages.push(walled);
+  watch(walled, 'walled');
+  await walled.route('**/open-prices.json', (route) => (blocked ? route.abort() : route.fallback()));
+  await walled.goto(`${SITE}#at=${lakesideRow[1]},${lakesideRow[2]}`);
+  const blockedNote = walled.getByText('Prices from traffic cameras and toll roads can’t load right now. This network may be blocking them.');
+  await blockedNote.waitFor({ timeout: 30000 });
+  await walled.locator('.row', { hasText: 'Lakeside Gas' }).waitFor();
+  await mapIsIn(walled);
+  await walled.getByRole('button', { name: 'Full map' }).click();
+  await walled.waitForTimeout(1200);
+  assert.ok(await blockedNote.isVisible(), 'on the full map too');
+  await picture(walled, '50-blocked-full-map');
+  await checkAccess(walled, 'blocked');
+  await fits(walled, 'blocked');
+  blocked = false;
+  await walled.evaluate(() => dispatchEvent(new Event('online')));
+  await walled.locator('.pill', { hasText: '2.99' }).waitFor({ timeout: 15000 });
+  assert.equal(await blockedNote.count(), 0);
+
+  step('a network that blocks everything but the site itself');
+  const shut = await android.newPage({ viewport: { width: 412, height: 860 }, reducedMotion: 'reduce', locale: 'en-US', serviceWorkers: 'block' });
+  pages.push(shut);
+  watch(shut, 'shut');
+  await shut.addInitScript(() => {
+    const Real = WebSocket;
+    window.WebSocket = class extends Real {
+      constructor() {
+        super('ws://127.0.0.1:7809');
+      }
+    };
+  });
+  await shut.route('**/open-prices.json', (route) => route.abort());
+  await shut.goto(`${SITE}#at=${lakesideRow[1]},${lakesideRow[2]}`);
+  await shut.getByText('Prices can’t load right now. This network may be blocking them. Stations and averages still work.').waitFor({ timeout: 40000 });
+  assert.equal(await shut.getByText('Can’t reach the shared prices').count(), 0, 'one note is enough');
+  assert.equal(await shut.getByText('Nobody has shared a price').count(), 0);
+  await picture(shut, '51-all-blocked');
+
   console.log(`shared from: ${label}`);
 } catch (error) {
   // What was on the two phones when it went wrong.

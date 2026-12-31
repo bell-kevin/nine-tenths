@@ -10,9 +10,9 @@ import type { Fuel, Prices } from './engine/prices.ts';
 import type { Place } from './engine/search.ts';
 import type { Station } from './engine/stations.ts';
 import type { Shown } from './engine/trust.ts';
-import type { OpenPrices } from './engine/open.ts';
 import { useBack } from './hooks/useBack.ts';
 import { useFar } from './hooks/useFar.ts';
+import { useOpenPrices } from './hooks/useOpenPrices.ts';
 import { otherFuel, useRows } from './hooks/useRows.ts';
 import type { Row } from './hooks/useRows.ts';
 import { Fixes } from './lib/fixes.ts';
@@ -23,7 +23,6 @@ import { read, write } from './lib/storage.ts';
 import { Board } from './net/board.ts';
 import type { Mine, SendResult } from './net/board.ts';
 import { loadAverages, loadNames, loadStations } from './net/data.ts';
-import { loadOpenPrices } from './net/open.ts';
 import { EVERYWHERE } from './net/relays.ts';
 import { readText, warmUp } from './reader/client.ts';
 import { takenOf } from './reader/exif.ts';
@@ -69,8 +68,6 @@ const ASK_REACH = 5;
 const STAYED = 0.3;
 const MOST_ASKS = 2;
 const NO_WORD: Pick<Word, 'others' | 'mine'> = { others: [], mine: null };
-/** How often to look for new prices from road cameras. */
-const OPEN_EVERY_MS = 10 * 60 * 1000;
 
 type Panel =
   | { kind: 'station'; id: string }
@@ -149,7 +146,7 @@ export function App() {
   const gallery = useRef<HTMLInputElement>(null);
   const galleryFor = useRef<{ known?: Station | null; same?: number | null }>({});
   const cameraFor = useRef<{ known: Station | null; same: number | null }>({ known: null, same: null });
-  const [openPrices, setOpenPrices] = useState<OpenPrices>(() => new Map());
+  const { openPrices, blocked } = useOpenPrices();
   const [names, setNames] = useState<string[]>([]);
   const version = useSyncExternalStore(board.subscribe, board.snapshot);
   useSyncExternalStore(trip.subscribe, trip.snapshot);
@@ -178,15 +175,7 @@ export function App() {
     loadNames().then(setNames, () => {});
     void board.sendWaiting();
     const timer = setInterval(() => setNow(seconds()), 30000);
-    const refresh = () => {
-      if (document.visibilityState === 'visible') void loadOpenPrices().then((prices) => prices && setOpenPrices(prices));
-    };
-    refresh();
-    const again = setInterval(refresh, OPEN_EVERY_MS);
-    return () => {
-      clearInterval(timer);
-      clearInterval(again);
-    };
+    return () => clearInterval(timer);
   }, []);
 
   // Stations and prices for wherever the map is looking.
@@ -778,15 +767,20 @@ export function App() {
         {signs.length > 0 && <Waiting count={signs.length} onOpen={() => setPanel({ kind: 'check', sign: null })} />}
         <FuelTabs fuel={fuel} onPick={pickFuel} />
         {other && (
-          <p className="other-fuel">
+          <p className="tabs-note">
             {other.count === 1 ? `There’s one ${FUEL_NAMES[other.fuel].toLowerCase()} price here` : `There are ${other.count} ${FUEL_NAMES[other.fuel].toLowerCase()} prices here`}, but none for {FUEL_NAMES[fuel].toLowerCase()} yet.{' '}
             <button type="button" className="link" onClick={() => pickFuel(other.fuel)}>
               Show {FUEL_NAMES[other.fuel].toLowerCase()}
             </button>
           </p>
         )}
+        {blocked && (
+          <p className="tabs-note">
+            {cutOff ? 'Prices can’t load right now. This network may be blocking them. Stations and averages still work.' : 'Prices from traffic cameras and toll roads can’t load right now. This network may be blocking them.'}
+          </p>
+        )}
         <div className="panel-rest" hidden={full}>
-          {cutOff && <p className="hint hint-late">Can’t reach the shared prices right now. Stations and averages still work.</p>}
+          {cutOff && !blocked && <p className="hint hint-late">Can’t reach the shared prices right now. Stations and averages still work.</p>}
           {forgotten.length > 0 && (
             <Forgotten
               list={forgotten}
@@ -808,7 +802,7 @@ export function App() {
             <p className="hint hint-late">Nobody has shared a price here this week. Be the first: snap a gas sign, or tap Add to type one.</p>
           )}
           {far && rows.length === 0 ? (
-            <p className="hint hint-late">{distant.loading || relays.caughtUp === 0 ? 'Looking for prices…' : 'No prices on this part of the map yet. Zoom in to see the stations.'}</p>
+            <p className="hint hint-late">{cutOff ? 'Zoom in to see the stations.' : distant.loading || relays.caughtUp === 0 ? 'Looking for prices…' : `No ${blocked ? 'shared ' : ''}prices on this part of the map yet. Zoom in to see the stations.`}</p>
           ) : !far && stations.failed ? (
             <p className="hint">
               The list of stations didn’t load.{' '}

@@ -265,6 +265,15 @@ async function look({ width, height, scale, scheme, all }) {
     await page.getByRole('button', { name: 'Full map' }).click();
     await page.waitForTimeout(1000);
     await see('23-only-another-fuel-full-map');
+    // On a network that blocks the prices from cameras and toll roads.
+    await page.route('**/open-prices.json', (route) => route.abort());
+    await page.reload();
+    await page.getByText('This network may be blocking them.').waitFor({ timeout: 30000 });
+    await page.waitForTimeout(1000);
+    await see('24-blocked');
+    await page.getByRole('button', { name: 'Full map' }).click();
+    await page.waitForTimeout(1000);
+    await see('25-blocked-full-map');
   } catch (error) {
     problems.push(`${who}: ${error.message.split('\n')[0]}`);
     await stage.picture(page, `${who}-failed`).catch(() => {});
