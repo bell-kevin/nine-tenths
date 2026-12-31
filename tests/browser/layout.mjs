@@ -152,6 +152,14 @@ async function look({ width, height, scale, scheme, all }) {
     const counted = await page.locator('.pill:visible').evaluateAll((all) => all.reduce((sum, p) => sum + 1 + Number(p.dataset.more ?? 0), 0));
     const known = 26 + 3 + farRows.length;
     if (counted !== known) problems.push(`${who}: ${counted} of ${known} prices are on the map of the whole country`);
+    // One step closer the coast has its own price, and its stations count there and nowhere else.
+    await page.keyboard.press('+');
+    await page.waitForTimeout(2000);
+    const coast = await page.locator('.pill[aria-label^="Pike Fuel"]:visible').evaluateAll((all) => all.map((p) => p.dataset.more ?? ''));
+    if (coast.join() !== '+6') problems.push(`${who}: the seven stations on the coast show as ${JSON.stringify(coast)}`);
+    await see('4-the-coast');
+    await page.keyboard.press('-');
+    await page.waitForTimeout(1500);
     await page.getByRole('button', { name: 'Show list' }).click();
     await page.getByText(`${known} prices on this map`).waitFor();
     await see('4-whole-country-list');

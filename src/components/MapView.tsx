@@ -5,6 +5,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { miles } from '../engine/geo.ts';
 import type { Box, Spot } from '../engine/geo.ts';
+import { pileUp } from '../engine/piles.ts';
 import { isBest } from '../hooks/useRows.ts';
 import { plainPrice, signText } from '../engine/prices.ts';
 import type { Row } from '../hooks/useRows.ts';
@@ -36,8 +37,6 @@ const MOST_PILLS = 100;
 /** The list's rounded top lies over this much of the map, in pixels. */
 const LIP = 20;
 const TAP_REACH = 14;
-/** Room to leave between two prices, in pixels. */
-const GAP = 3;
 /** How long the map's credits stay open before they fold into their button. */
 const CREDITS_MS = 6000;
 
@@ -179,27 +178,16 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
     // Prices that would lie on top of each other or under the search box: the best one shows, the others wait as dots until there's room.
     makeRoom.current = () => {
       const edge = m.getContainer().clientHeight - (covered > 0 ? LIP : 0);
-      const taken: { id: string; left: number; right: number; top: number; bottom: number }[] = [
-        { id: '', left: -Infinity, right: Infinity, top: -Infinity, bottom: covered },
-        { id: '', left: -Infinity, right: Infinity, top: edge, bottom: Infinity },
-      ];
-      const under = new Map<string, string[]>();
-      const hidden = new Set<string>();
       const order = [...pills.current].sort(([a], [b]) => Number(b === latest.current.selected) - Number(a === latest.current.selected) || rank(a) - rank(b));
-      for (const [id, marker] of order) {
+      const bubbles = order.map(([id, marker]) => {
         const pill = marker.getElement();
-        const at = m.project(marker.getLngLat());
-        const half = pill.offsetWidth / 2 + GAP;
-        const box = { left: at.x - half, right: at.x + half, top: at.y - pill.offsetHeight - GAP * 3, bottom: at.y + GAP };
-        const inTheWay = taken.find((t) => t.left < box.right && t.right > box.left && t.top < box.bottom && t.bottom > box.top);
-        if (inTheWay) {
-          hidden.add(id);
-          under.set(inTheWay.id, [...(under.get(inTheWay.id) ?? []), id]);
-        } else taken.push({ id, ...box });
-        pill.style.visibility = hidden.has(id) ? 'hidden' : '';
-      }
+        const { x, y } = m.project(marker.getLngLat());
+        return { id, x, y, half: pill.offsetWidth / 2, high: pill.offsetHeight };
+      });
+      const { hidden, piles: under } = pileUp(bubbles, covered, edge);
+      for (const [id, marker] of order) marker.getElement().style.visibility = hidden.has(id) ? 'hidden' : '';
       for (const [id, marker] of pills.current) {
-        const more = latest.current.far && !hidden.has(id) ? (under.get(id) ?? []) : [];
+        const more = latest.current.far ? (under.get(id) ?? []) : [];
         piles.current.set(id, more);
         const pill = marker.getElement();
         const label = pill.dataset.label ?? '';
