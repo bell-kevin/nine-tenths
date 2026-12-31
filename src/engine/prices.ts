@@ -37,10 +37,10 @@ export function cashBeside(cash: Prices, card: Prices): Prices {
   return out;
 }
 
-/** 2899 becomes ["2.89", "9"], for a big number with a small raised nine. */
+/** 2899 becomes ["2.89", "9"], for a big number with a small raised nine. 7700 has none: ["7.70", ""]. */
 export function signText(tenths: number): [string, string] {
   const text = (tenths / 1000).toFixed(3);
-  return [text.slice(0, -1), text.slice(-1)];
+  return [text.slice(0, -1), text.slice(-1).replace('0', '')];
 }
 
 /** For screen readers and sentences: "$2.89". */

@@ -6,7 +6,7 @@ export function Sign({ tenths, tone = 'plain' }: { tenths: number; tone?: 'plain
   return (
     <span className={`sign sign-${tone}`} role="img" aria-label={plainPrice(tenths)}>
       <span className="sign-digits">{main}</span>
-      <span className="sign-nine">{last}</span>
+      {last && <span className="sign-nine">{last}</span>}
     </span>
   );
 }

@@ -24,7 +24,7 @@ export const round = (n, places) => Number(n.toFixed(places));
 export function plain(text) {
   return text
     .normalize('NFD')
-    .replace(/[\u0300-\u036f'’.]/g, '')
+    .replace(/[\u0300-\u036f'’‘ʻ.]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();

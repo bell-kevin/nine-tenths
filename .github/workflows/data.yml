@@ -57,8 +57,8 @@ jobs:
               "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_${part}_national.zip"
             unzip -q -o "$RUNNER_TEMP/$part.zip" -d "$RUNNER_TEMP/gazetteer"
           done
-          node scripts/data/places.mjs "$RUNNER_TEMP/gazetteer" "$RUNNER_TEMP/towns.json" public/data
           bash scripts/data/fetch-stations.sh "$RUNNER_TEMP/downloads" "$RUNNER_TEMP/stations"
+          node scripts/data/places.mjs "$RUNNER_TEMP/gazetteer" "$RUNNER_TEMP/stations" "$RUNNER_TEMP/towns.json" public/data
           node scripts/data/stations.mjs "$RUNNER_TEMP/stations" "$RUNNER_TEMP/towns.json" public/data
 
       - name: Save what changed and republish

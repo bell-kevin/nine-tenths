@@ -2,6 +2,7 @@
 import { miles } from './geo.ts';
 import type { Spot } from './geo.ts';
 import type { Fuel } from './prices.ts';
+import { isIsland } from './islands.ts';
 
 export interface Averages {
   /** Mondays, oldest first. */
@@ -55,8 +56,9 @@ const REGIONS: [code: string, name: string, states: string][] = [
   ['R50', 'West Coast', 'AK AZ CA HI NV OR WA'],
 ];
 
-/** The closest fit first: the city, then the state, then the region, then the country. */
+/** The closest fit first: the city, then the state, then the region, then the country. The averages leave out the islands, where gas costs a lot more. */
 export function areasFor(spot: Spot, state: string): [code: string, name: string][] {
+  if (isIsland(state)) return [];
   const found: [string, string][] = [];
   for (const [code, name, lat, lng] of CITIES) {
     if (miles(spot, { lat, lng }) <= CITY_REACH) found.push([code, name]);

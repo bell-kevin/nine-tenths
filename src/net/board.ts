@@ -6,6 +6,7 @@ import { KEEP_CHANGE_SECONDS } from '../engine/changes.ts';
 import type { Change, Said, Word } from '../engine/changes.ts';
 import { geohash } from '../engine/geo.ts';
 import type { Spot } from '../engine/geo.ts';
+import { asSigned } from '../engine/islands.ts';
 import { KEEP_SECONDS, makeWithdrawal, newKey } from '../engine/post.ts';
 import type { RelayEvent, Report } from '../engine/post.ts';
 import type { Prices } from '../engine/prices.ts';
@@ -213,7 +214,7 @@ export class Board {
     if (before && seen < before.at) return 'older';
     const { secret, key } = before ?? newKey();
     const at = Math.max(Math.min(seen, now()), (before?.at ?? 0) + 1);
-    return this.sendNew(station.id, { secret, key, cell: geohash(station), prices, cash, at, event: null, sent: false, sure: true });
+    return this.sendNew(station.id, { secret, key, cell: geohash(station), prices: asSigned(prices, station.state), cash: asSigned(cash, station.state), at, event: null, sent: false, sure: true });
   }
 
   private async sendNew(slot: string, mine: Mine): Promise<SendResult> {

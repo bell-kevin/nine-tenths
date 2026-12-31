@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { ZIPS, islandAt, islandTowns } from '../scripts/data/islands.mjs';
 import { tileOf } from '../scripts/data/lib.mjs';
 import { readTable, townName } from '../scripts/data/places.mjs';
 import { corner, metresTo, shorten } from '../scripts/data/streets.mjs';
@@ -90,4 +91,38 @@ test('distance to a road is measured to the nearest part of it, not its ends', (
   const away = metresTo(40, -90, [-90.01, 40.001], [-89.99, 40.001]);
   assert.ok(Math.abs(away - 111.2) < 1, String(away));
   assert.ok(Math.abs(metresTo(40, -90, [-90, 40.002], [-90, 40.004]) - 222.4) < 1);
+});
+
+test('every spot on the islands gets the right one, also where two are close', () => {
+  const spots = {
+    GU: [[13.44, 144.66], [13.6, 144.93]],
+    MP: [[14.14, 145.14], [15.25, 145.8]],
+    AS: [[-14.33, -170.74], [-14.23, -169.47]],
+    // St. Croix, St. Thomas, Cruz Bay and Coral Bay
+    VI: [[17.73, -64.73], [18.34, -64.93], [18.33, -64.79], [18.35, -64.713]],
+    // Road Town, the West End ferry, Jost Van Dyke and Virgin Gorda
+    VG: [[18.42, -64.62], [18.39, -64.7], [18.443, -64.752], [18.45, -64.43]],
+    TC: [[21.78, -72.2], [21.47, -71.14]],
+    PW: [[7.34, 134.48], [7.5, 134.62]],
+    // Yap, Chuuk, Pohnpei and Kosrae
+    FM: [[9.51, 138.13], [7.45, 151.84], [6.96, 158.21], [5.32, 163.0]],
+    // Majuro, Ebeye and Enewetak
+    MH: [[7.1, 171.37], [8.78, 167.74], [11.35, 162.34]],
+  };
+  for (const [code, list] of Object.entries(spots)) for (const [lat, lng] of list) assert.equal(islandAt(lat, lng), code, `${lat}, ${lng}`);
+  // San Juan, Anguilla, the Dominican Republic and Nauru
+  for (const [lat, lng] of [[18.45, -66.1], [18.2, -63.05], [19.8, -70.7], [-0.53, 166.92]]) assert.equal(islandAt(lat, lng), null);
+});
+
+test('the islands, their towns, ZIP codes and stations are in the data', () => {
+  const read = (path) => JSON.parse(readFileSync(new URL(`../public/data/${path}.json`, import.meta.url), 'utf8'));
+  for (const { name, state, lat, lng } of islandTowns('')) {
+    const file = read(`places/${name[0].toLowerCase()}`);
+    assert.ok(file.some((r) => r[0] === name && r[1] === state), name);
+    // Whoever picks it should land where there are stations.
+    const tiles = new Set(read('stations').tiles);
+    const near = [-0.5, 0, 0.5].flatMap((y) => [-0.5, 0, 0.5].map((x) => tileOf(lat + y, lng + x))).filter((t) => tiles.has(t));
+    assert.ok(near.some((t) => read(`stations/${t}`).some((r) => r[6] === state)), `a station at ${name}`);
+  }
+  for (const [zip] of ZIPS) assert.equal(read(`places/${zip[0]}`).filter((r) => r[0] === zip).length, 1, zip);
 });

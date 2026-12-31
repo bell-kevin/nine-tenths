@@ -13,7 +13,7 @@ test('three digits become a price that ends in nine tenths', () => {
 
 test('a price shows the way the sign does', () => {
   assert.deepEqual(signText(2899), ['2.89', '9']);
-  assert.deepEqual(signText(3000), ['3.00', '0']);
+  assert.deepEqual(signText(3000), ['3.00', ''], 'a sign in whole cents has no small digit');
   assert.equal(plainPrice(2899), '$2.89');
 });
 

@@ -1,6 +1,6 @@
 // Turns the raw OpenStreetMap lines into small files the app can load.
 //
-//   node scripts/data/stations.mjs <folder with UT.jsonl and so on> <towns.json> <public/data>
+//   node scripts/data/stations.mjs <results of fetch-stations.sh> <towns.json> <public/data>
 //
 // Each file covers a half-degree square. A station is one short list:
 //   [id, lat, lng, name, street, town, state, flags, hours]
@@ -9,6 +9,7 @@
 // 8 (members only). A town that starts with ~ is the nearest one, not the address.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { islandAt } from './islands.mjs';
 import { shorten } from './streets.mjs';
 import { km, nearestFinder, plain, round, tileOf, writeRows } from './lib.mjs';
 
@@ -121,7 +122,9 @@ function main(inDir, townsFile, outDir) {
     const streets = existsSync(corners) ? JSON.parse(readFileSync(corners, 'utf8')) : {};
     for (const line of readFileSync(join(inDir, file), 'utf8').split('\n')) {
       const s = line && toStation(JSON.parse(line), file.slice(0, 2));
-      if (s) stations.push({ ...s, street: s.street ? shorten(s.street) : (streets[s.id] ?? '') });
+      // An island's file can hold several of them, and stretches of a neighbor.
+      if (s && file.startsWith('islands-')) s.state = islandAt(s.lat, s.lng);
+      if (s?.state) stations.push({ ...s, street: s.street ? shorten(s.street) : (streets[s.id] ?? '') });
     }
   }
   // A state's file reaches a little past its border, so a border station can come twice.

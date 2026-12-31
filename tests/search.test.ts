@@ -41,3 +41,21 @@ test('ZIP codes match from the start', () => {
   const rows: PlaceRow[] = [['62701', 39.8, -89.65], ['62702', 39.82, -89.64], ['60601', 41.88, -87.62]];
   assert.deepEqual(findPlaces(readQuery('627')!, rows, null).map((p) => p.label), ['62701', '62702']);
 });
+
+test('an island is found by any of its names, and helps to find its towns', () => {
+  assert.deepEqual(readQuery('British Virgin Islands'), { text: 'british virgin islands', state: '', file: 'b' });
+  assert.deepEqual(readQuery('Guam'), { text: 'guam', state: '', file: 'g' });
+  assert.deepEqual(readQuery('U.S. Virgin Islands'), { text: 'us virgin islands', state: '', file: 'u' });
+  assert.deepEqual(readQuery('Road Town, BVI'), { text: 'road town', state: 'VG', file: 'r' });
+  assert.deepEqual(readQuery('east end british virgin islands'), { text: 'east end', state: 'VG', file: 'e' });
+  assert.deepEqual(readQuery('Grand Turk, Turks and Caicos Islands'), { text: 'grand turk', state: 'TC', file: 'g' });
+  assert.deepEqual(readQuery('Dededo GU'), { text: 'dededo', state: 'GU', file: 'd' });
+
+  const rows: PlaceRow[] = [['Guam', 'GU', 13.48, 144.79], ['East End', 'VG', 18.43, -64.56], ['East End', 'VI', 18.34, -64.67], ['Hagåtña', 'GU', 13.475, 144.75], ['Fagaʻitua', 'AS', -14.27, -170.62]];
+  const labels = (text: string) => findPlaces(readQuery(text)!, rows, null).map((p) => p.label);
+  assert.deepEqual(labels('guam'), ['Guam']);
+  assert.deepEqual(labels('East End'), ['East End, BVI', 'East End, USVI']);
+  assert.deepEqual(labels('east end usvi'), ['East End, USVI']);
+  assert.deepEqual(labels('hagatna'), ['Hagåtña, GU']);
+  assert.deepEqual(labels('fagaitua'), ['Fagaʻitua, AS']);
+});

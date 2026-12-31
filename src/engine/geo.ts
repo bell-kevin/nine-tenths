@@ -24,8 +24,10 @@ export interface Box {
   east: number;
 }
 
-export const inBox = (s: Spot, box: Box) => s.lat >= box.south && s.lat <= box.north && s.lng >= box.west && s.lng <= box.east;
-export const touch = (a: Box, b: Box) => a.south <= b.north && a.north >= b.south && a.west <= b.east && a.east >= b.west;
+/** Zoomed out over the Pacific, the map runs past 180 degrees, so Hawaii is at -156 and at 204 too. */
+const TURNS = [0, 360, -360];
+export const inBox = (s: Spot, box: Box) => s.lat >= box.south && s.lat <= box.north && TURNS.some((t) => s.lng + t >= box.west && s.lng + t <= box.east);
+export const touch = (a: Box, b: Box) => a.south <= b.north && a.north >= b.south && TURNS.some((t) => a.west + t <= b.east && a.east + t >= b.west);
 
 /** A box that reaches this many miles from a spot in every direction. */
 export function around(spot: Spot, reach: number): Box {

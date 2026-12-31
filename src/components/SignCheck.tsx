@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { averageFor } from '../engine/averages.ts';
+import { endsInNine } from '../engine/islands.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import { miles, milesText } from '../engine/geo.ts';
 import type { Spot } from '../engine/geo.ts';
@@ -187,6 +188,7 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onMiss
         given={found ? given : undefined}
         start="regular"
         averages={averages}
+        nine={endsInNine(near?.state ?? '')}
         farAway={false}
         help={help}
         caution={caution}

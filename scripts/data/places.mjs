@@ -1,12 +1,13 @@
 // Turns the Census Bureau's Gazetteer into the small files behind the search box.
 //
-//   node scripts/data/places.mjs <folder with the unzipped .txt files> <towns.json> <public/data>
+//   node scripts/data/places.mjs <folder with the unzipped .txt files> <results of fetch-stations.sh> <towns.json> <public/data>
 //
 // Towns are split by first letter and ZIP codes by first digit, so a search
 // loads one small file and is finished on the phone. towns.json is only for
 // stations.mjs, which uses it to name the nearest town.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ZIPS, islandTowns } from './islands.mjs';
 import { plain, round, writeRows } from './lib.mjs';
 
 // States where towns and townships are often what people call the place they live in.
@@ -41,7 +42,7 @@ export function townName(raw) {
   return SHORTER[name] ?? name;
 }
 
-function main(inDir, townsFile, outDir) {
+function main(inDir, islandsDir, townsFile, outDir) {
   const find = (part) => readTable(readFileSync(join(inDir, readdirSync(inDir).find((f) => f.includes(part) && f.endsWith('.txt'))), 'utf8'));
   const towns = new Map();
   const add = (row) => {
@@ -61,15 +62,18 @@ function main(inDir, townsFile, outDir) {
     byKey.get(key).push(row);
   };
   for (const t of all) push(plain(t.name)[0], [t.name, t.state, t.lat, t.lng]);
+  const islands = islandTowns(islandsDir);
+  for (const t of islands) push(plain(t.name)[0], [t.name, t.state, t.lat, t.lng]);
   let zips = 0;
   for (const row of find('zcta_national')) {
     push(row.GEOID[0], [row.GEOID, round(Number(row.INTPTLAT), 3), round(Number(row.INTPTLONG), 3)]);
     zips++;
   }
+  for (const [zip, lat, lng] of ZIPS) if (!byKey.get(zip[0])?.some(([known]) => known === zip)) push(zip[0], [zip, lat, lng]);
   if (all.length < 20000 || zips < 30000) throw new Error(`Only ${all.length} towns and ${zips} ZIP codes came in; keeping the old files.`);
   writeRows(join(outDir, 'places'), byKey);
-  writeFileSync(townsFile, JSON.stringify(all));
-  console.log(`${all.length} towns, ${zips} ZIP codes`);
+  writeFileSync(townsFile, JSON.stringify([...all, ...islands.filter((t) => !t.whole)]));
+  console.log(`${all.length} towns, ${zips} ZIP codes, ${islands.length} islands and their towns`);
 }
 
-if (process.argv[1]?.endsWith('places.mjs')) main(...process.argv.slice(2, 5));
+if (process.argv[1]?.endsWith('places.mjs')) main(...process.argv.slice(2, 6));

@@ -1,3 +1,4 @@
+import { endsInNine } from '../engine/islands.ts';
 import type { Fuel, Prices } from '../engine/prices.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import { addressText } from '../engine/stations.ts';
@@ -34,7 +35,7 @@ export function PostSheet({ station, start, averages, farAway, onSaved, onCamera
         </button>
       </div>
       <p className="ways-or">or type the prices</p>
-      <PriceEntry start={start} averages={averages} farAway={farAway} onPost={onPost} />
+      <PriceEntry start={start} averages={averages} nine={endsInNine(station.state)} farAway={farAway} onPost={onPost} />
     </div>
   );
 }

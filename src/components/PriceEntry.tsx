@@ -12,6 +12,8 @@ interface Props {
   given?: Partial<Typed>;
   start: Fuel;
   averages: Partial<Record<Fuel, LocalAverage | null>>;
+  /** Signs here end in nine tenths of a cent. */
+  nine: boolean;
   farAway: boolean;
   /** What to say when there's nothing to warn about. */
   help?: string;
@@ -28,7 +30,7 @@ interface Props {
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 /** Three taps per price: the point and the nine tenths fill themselves in, and the next fuel comes up. */
-export function PriceEntry({ given, start, averages, farAway, help, caution = false, blocked, later = false, onPost }: Props) {
+export function PriceEntry({ given, start, averages, nine, farAway, help, caution = false, blocked, later = false, onPost }: Props) {
   const [typed, setTyped] = useState<Typed>({ ...BLANK, ...given });
   const unsure = SLOTS.find((s) => typed[s].includes('?'));
   const [slot, setSlot] = useState<Slot | null>(() => (given ? (SLOTS.find((s) => given[s]?.includes('?')) ?? null) : start));
@@ -94,8 +96,8 @@ export function PriceEntry({ given, start, averages, farAway, help, caution = fa
           <div key={pair[0]} className="two">
           {pair.map((f) => (
             <div key={f} className="entry-fuel">
-              <Entry name={FUEL_NAMES[f]} digits={typed[f]} on={f === slot} onPick={() => setSlot(f)} />
-              {cashToo && <Entry name="Cash" label={`${FUEL_NAMES[f]} with cash`} digits={typed[cashSlot(f)]} on={cashSlot(f) === slot} onPick={() => setSlot(cashSlot(f))} />}
+              <Entry name={FUEL_NAMES[f]} nine={nine} digits={typed[f]} on={f === slot} onPick={() => setSlot(f)} />
+              {cashToo && <Entry name="Cash" label={`${FUEL_NAMES[f]} with cash`} nine={nine} digits={typed[cashSlot(f)]} on={cashSlot(f) === slot} onPick={() => setSlot(cashSlot(f))} />}
             </div>
           ))}
           </div>
@@ -159,14 +161,14 @@ export function PriceEntry({ given, start, averages, farAway, help, caution = fa
 const nameOf = (slot: Slot) => `${FUEL_NAMES[fuelOf(slot)].toLowerCase()}${CASH_SLOTS.includes(slot) ? ' with cash' : ''}`;
 
 /** One price: the three digits so far, with the point and the nine already there. */
-function Entry({ name, label, digits, on, onPick }: { name: string; label?: string; digits: string; on: boolean; onPick: () => void }) {
+function Entry({ name, label, nine, digits, on, onPick }: { name: string; label?: string; nine: boolean; digits: string; on: boolean; onPick: () => void }) {
   const shown = digits.padEnd(3, '-');
   return (
     <button type="button" role="radio" aria-checked={on} aria-label={label && `${label} ${shown[0]}.${shown.slice(1)}`} className={`entry${label ? ' entry-cash' : ''}${digits.includes('?') ? ' entry-unsure' : ''}`} onClick={onPick}>
       <span className="fuel-name">{name}</span>
       <span className={`entry-digits ${digits ? '' : 'entry-blank'}`}>
         {shown[0]}.{shown.slice(1)}
-        <span className="sign-nine">9</span>
+        {nine && <span className="sign-nine">9</span>}
       </span>
     </button>
   );

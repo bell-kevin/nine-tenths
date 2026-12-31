@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cellsNear, geohash, measureFrom, miles, milesText, nearest, tilesNear } from '../src/engine/geo.ts';
+import { cellsNear, geohash, inBox, measureFrom, miles, milesText, nearest, tileBox, tilesNear, touch } from '../src/engine/geo.ts';
 import { tileOf } from '../scripts/data/lib.mjs';
 
 const PARK = { lat: 40.7826, lng: -73.9656 };
@@ -32,6 +32,19 @@ test('the squares asked for cover every spot in the circle', () => {
     }
     assert.ok(cells.size <= 60, `${cells.size} squares is too many to ask for`);
   }
+});
+
+test('a map that reaches over the 180th meridian finds both sides', () => {
+  // The middle is near Guam, so Hawaii is at 202 and Pago Pago at 189.
+  const pacific = { south: -30, north: 40, west: 100, east: 210 };
+  for (const spot of [{ lat: 13.48, lng: 144.8 }, { lat: 21.3, lng: -157.86 }, { lat: -14.28, lng: -170.7 }]) {
+    assert.ok(inBox(spot, pacific));
+    assert.ok(touch(tileBox(tileOf(spot.lat, spot.lng)), pacific));
+  }
+  assert.ok(!inBox(PARK, pacific));
+  assert.ok(!touch(tileBox(tileOf(PARK.lat, PARK.lng)), pacific));
+  // The same from Hawaii's side, where Guam is at -215.
+  assert.ok(inBox({ lat: 13.48, lng: 144.8 }, { south: -30, north: 40, west: -220, east: -110 }));
 });
 
 test('distances read naturally', () => {

@@ -2,7 +2,7 @@
 
 Open it here: <https://bell-kevin.github.io/nine-tenths/>
 
-Find and share gas prices near you, anywhere in the United States. It runs in the browser on any phone, tablet or computer. There's nothing to install, no sign-in, no ads and no tracking, and it's free and open source. It's named for the little nine at the end of every price on a gas sign.
+Find and share gas prices near you, anywhere in the United States. It also covers nine groups of islands where people speak English and pay in US dollars: Guam, the Northern Marianas, American Samoa, the US and British Virgin Islands, Turks and Caicos, Palau, Micronesia and the Marshall Islands. It runs in the browser on any phone, tablet or computer. There's nothing to install, no sign-in, no ads and no tracking, and it's free and open source. It's named for the little nine at the end of every price on a gas sign.
 
 <p>
   <img src="docs/pictures/list.png" width="240" alt="A map with price signs on it and a list of stations from cheapest up">
@@ -22,7 +22,7 @@ The prices in these pictures are made up for testing.
 
 The camera is for a passenger, or for once you're parked. Please don't use it while driving.
 
-A few prices come from elsewhere and say so: read by a computer from [public road cameras](cameras/README.md) that have a gas sign in view, or posted online by whoever runs the stations. Everywhere else the app starts with no prices, and it never fills the gap with guesses. Until people near you share some, it still shows the stations around you, directions to them, and the government's weekly average for your area, so you can tell a good price when you drive past one. The quickest way to get it going is to invite a few neighbors: there's a button for that behind the **i**.
+A few prices come from elsewhere and say so: read by a computer from [public road cameras](cameras/README.md) that have a gas sign in view, or posted online by whoever runs the stations. Everywhere else the app starts with no prices, and it never fills the gap with guesses. Until people near you share some, it still shows the stations around you, directions to them, and the government's weekly average for your area, so you can tell a good price when you drive past one. (There's no such average for the islands.) The quickest way to get it going is to invite a few neighbors: there's a button for that behind the **i**.
 
 ## How it works without a server
 
@@ -59,7 +59,7 @@ Most of those photos also helped to build it, so expect a little less from a sig
 | A few more prices | [Road cameras and station operators](cameras/README.md) | Twice an hour |
 | Weekly averages by region | U.S. Energy Information Administration, public domain | Every week |
 | Stations | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Open Database License | Every month |
-| Towns and ZIP codes | U.S. Census Bureau, public domain | Every month |
+| Towns and ZIP codes | U.S. Census Bureau, public domain. Towns on the islands: OpenStreetMap | Every month |
 | Text models | [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) PP-OCRv6 small, Apache License 2.0 | |
 | The map | [OpenFreeMap](https://openfreemap.org), from OpenStreetMap | |
 
@@ -86,7 +86,7 @@ Every push to `main` runs the tests and the build, then publishes the site to Gi
 
 ### How the code is laid out
 
-- `src/engine`: the rules, with no browser code. `post.ts` makes and checks a report, `trust.ts` decides which price to show, `changes.ts` when a station someone added or renamed counts, `where.ts` works out which station a picture is of, `averages.ts` picks the average for a spot, `piles.ts` which prices show on a crowded map, and `search.ts` finds towns.
+- `src/engine`: the rules, with no browser code. `post.ts` makes and checks a report, `trust.ts` decides which price to show, `changes.ts` when a station someone added or renamed counts, `where.ts` works out which station a picture is of, `averages.ts` picks the average for a spot, `piles.ts` which prices show on a crowded map, `islands.ts` what's different outside the 50 states, and `search.ts` finds towns.
 - `src/net`: `relays.ts` talks to the relays, `worker.ts` does the slow arithmetic off the page, `board.ts` keeps what's been heard, `data.ts` loads the open data, `files.ts` shows the phone's saved copy first and the newest one right after, and `open.ts` the road cameras' prices.
 - `src/reader`: reads a sign from a picture. `ocr.ts` finds and reads text, `signs.ts` works out what it means, `together.ts` compares several pictures of one sign, `trip.ts` keeps the signs of one drive, and `worker.ts` runs it all off the page.
 - `src/components`: one file per part of the screen.

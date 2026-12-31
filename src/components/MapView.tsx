@@ -298,10 +298,12 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
       const button = marker.getElement();
       const [main, last] = signText(tenths);
       button.textContent = main;
-      const nine = document.createElement('span');
-      nine.className = 'sign-nine';
-      nine.textContent = last;
-      button.append(nine);
+      if (last) {
+        const nine = document.createElement('span');
+        nine.className = 'sign-nine';
+        nine.textContent = last;
+        button.append(nine);
+      }
       button.dataset.label = `${row.station.name}, ${plainPrice(tenths)}`;
       button.setAttribute('aria-label', button.dataset.label);
       delete button.dataset.more;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { averageFor, areasFor } from '../src/engine/averages.ts';
+import { ISLANDS } from '../src/engine/islands.ts';
 import type { Averages } from '../src/engine/averages.ts';
 
 const averages: Averages = {
@@ -27,6 +28,10 @@ test('a week that is not out yet falls back to the one before', () => {
 test('no numbers, no average', () => {
   assert.equal(averageFor(null, 'regular', DENVER, 'CO'), null);
   assert.equal(averageFor(averages, 'premium', DENVER, 'CO'), null);
+});
+
+test('the islands have no average, because the country’s says nothing about them', () => {
+  for (const state of Object.keys(ISLANDS)) assert.equal(averageFor(averages, 'diesel', { lat: 13.48, lng: 144.8 }, state), null, state);
 });
 
 test('every state is in a region', () => {

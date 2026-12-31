@@ -815,7 +815,7 @@ export function App() {
             <p className="hint">Looking for stations…</p>
           ) : rows.length === 0 ? (
             <p className="hint">
-              No gas stations on the map within {COUNTRY_REACH} miles. Nine Tenths covers the United States for now.{' '}
+              No gas stations on the map within {COUNTRY_REACH} miles. For now, Nine Tenths covers the United States and a few islands that use its money.{' '}
               <button type="button" className="link" onClick={() => middle && setPanel({ kind: 'missing', start: middle, sign: null })}>
                 Add a missing one
               </button>
