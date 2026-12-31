@@ -111,11 +111,6 @@ def kirkland(owner):
             yield row["TRAFCAM_ID"], lat, lng, row["LOCATION"], {"still": row["IMAGE_"]}
 
 
-def boise(owner):
-    for row, lat, lng in layer("https://gis.achdidaho.org/server/rest/services/Traffic/Traffic_Cameras/MapServer/26"):
-        yield f"{row['camID']:.0f}", lat, lng, row["label"], {"still": row["hyperlink"].replace("HTTPS://", "https://")}
-
-
 def colorado(owner):
     yield from cars("https://cotg.carsprogram.org/cameras_v1/api/cameras", video=True)
 
@@ -261,7 +256,7 @@ def nearest(squares, lat, lng):
 
 
 OWNERS = {f.__name__.replace("_", "-"): f for f in (
-    caltrans, wsdot, oregon, seattle, redmond, issaquah, sammamish, kirkland, boise, colorado, colorado_springs,
+    caltrans, wsdot, oregon, seattle, redmond, issaquah, sammamish, kirkland, colorado, colorado_springs,
     loveland, utah, new_mexico, austin, texas, north_dakota, south_dakota, minnesota, missouri, alabama, indiana,
     lake_county, delaware, maryland, virginia)}
 
