@@ -1,7 +1,7 @@
 """Finds anything in a picture that could be a gas price.
 
-A small network of our own, spotter.onnx, marks where three digits stand like a price.
-It learned that from made-up signs (see training/). The reader then reads each spot.
+A small network of our own, spotter.onnx, says where three digits stand like a price,
+and where their four corners are. It learned that from made-up signs (see training/). The reader then reads each spot.
 Around those, a text detector (PP-OCRv3, Apache-2.0, from the same package as the
 reader's model) looks for words, like a brand or a fuel.
 
@@ -13,6 +13,7 @@ import pathlib
 import cv2
 import numpy as np
 import onnxruntime as ort
+
 
 class Finder:
     def __init__(self, reader, threads=0):
@@ -91,10 +92,9 @@ class Finder:
         Each is {"spot", "digits", "share", "others", "clear", "corners"}: how sure the spotter is, and the reader's own measures."""
         found, shaped = [], []
         # The spotter knows digits from 7 to 20 pixels high. Smaller copies of the picture bring bigger signs down to that.
-        everywhere = [f for part in (1, 0.42, 0.18) if part * scale * min(picture.shape[:2]) >= 96 for f in self.likely(picture, scale * part)]
+        everywhere = [f for part in (1, 0.6, 0.36, 0.2) if part * scale * min(picture.shape[:2]) >= 96 for f in self.likely(picture, scale * part)]
         for sure, c in sorted(everywhere, key=lambda f: -f[0]):
-            again = any(np.hypot(*(c.mean(axis=0) - k.mean(axis=0))) < 0.5 * max(side(c, 1, 2), side(k, 1, 2)) for _, k in shaped)
-            if 1 <= side(c, 0, 1) / max(side(c, 1, 2), 1) <= 4.5 and not again:
+            if 1 <= side(c, 0, 1) / max(side(c, 1, 2), 1) <= 4.5 and not any(close(c, k) for _, k in shaped):
                 shaped.append((sure, c))
         for sure, corners in shaped[:most]:
             tries = [corners, grown(corners, 1.12, 1.2), grown(corners, 0.9, 1.0), corners - (corners[1] - corners[0]) * 0.12, corners + (corners[1] - corners[0]) * 0.12]
@@ -104,6 +104,7 @@ class Finder:
             if look["digits"]:
                 found.append({"spot": round(sure, 3), **look, "corners": corners})
         found.sort(key=lambda f: -f["spot"] * f["share"] * f["clear"])
+        found = [f for i, f in enumerate(found) if not any(close(f["corners"], other["corners"]) for other in found[:i])]
         words = []
         for f in found[:3]:
             tall, (x, y) = max(side(f["corners"], 1, 2), 6), f["corners"].mean(axis=0)
@@ -116,6 +117,11 @@ def grown(c, wide, high):
     """The same spot, wider and higher or the other way round."""
     middle, along, down = c.mean(axis=0), ((c[1] - c[0]) + (c[2] - c[3])) / 4, ((c[3] - c[0]) + (c[2] - c[1])) / 4
     return np.float32([middle - along * wide - down * high, middle + along * wide - down * high, middle + along * wide + down * high, middle - along * wide + down * high])
+
+
+def close(one, other):
+    """Whether two spots are the same price."""
+    return np.hypot(*(one.mean(axis=0) - other.mean(axis=0))) < 0.5 * max(side(one, 1, 2), side(other, 1, 2))
 
 
 def side(corners, i, j):
