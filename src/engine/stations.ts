@@ -67,5 +67,7 @@ export function hoursText(s: Station): string {
   if (!one) return '';
   const [, from, to, open, close] = one;
   const days = !from || (from === 'Mo' && to === 'Su') ? 'every day' : `${DAY_NAMES[from]} to ${DAY_NAMES[to]}`;
+  // Midnight to midnight.
+  if (open === '00:00' && ['00:00', '23:59', '24:00'].includes(close)) return days === 'every day' ? 'Open 24 hours' : `Open 24 hours, ${days}`;
   return `${clock(open)} to ${clock(close)}, ${days}`;
 }
