@@ -24,7 +24,7 @@ from reader import Reader, lit
 PAUSE = 1.0  # seconds between two pictures from one owner
 WORKERS = 4
 LOW, HIGH = 190, 660  # cents
-BRANDS = re.compile(r"(?i)maver|chevr|sincl|shell|exxon|mobil|conoco|phillip|texaco|valero|7.?elev|elevn|circle|costco|sam.?s|smith|walmart|murphy|love.?s|pilot|flying|speedw|marath|sunoco|wawa|sheetz|quik|qt|racet|kwik|holiday|casey|cenex|citgo|gulf|arco|76|thornt|buc|stripes|h.?e.?b|kum|diesel|unlead|regular|super|cash|credit|gas")
+BRANDS = re.compile(r"(?i)maver|chevr|sincl|shell|exxon|mobil|conoco|phillip|texaco|valero|7.?elev|elevn|circle|costco|sam.?s|smith|walmart|murphy|love.?s|pilot|flying|speedw|marath|sunoco|wawa|sheetz|quik|qt|racet|kwik|holiday|casey|cenex|citgo|gulf|arco|76|thornt|buc|stripes|h.?e.?b|kum|^bp$|alon|amoco|kroger|raceway|safeway|meijer|getgo|cefco|diesel|unlead|regular|super|cash|credit|gas")
 
 
 def due(cameras, day):
@@ -45,7 +45,7 @@ def look(finder, seen, near=True):
     prices, words = finder.prices(seen, scale_for(seen.shape, near))
     keep = [p for p in prices if LOW <= int(p["digits"]) <= HIGH and p["share"] >= 0.05]
     return ([[p["digits"], p["share"], p["clear"], lit(seen, p["corners"]), [round(float(v), 1) for v in p["corners"].reshape(-1)], p["spot"]] for p in keep[:12]],
-            sorted({w for w, sure, _ in words if sure > 0.6 and BRANDS.search(w) and len(w) < 24})[:8])
+            [[w, *(round(float(v)) for v in c.mean(axis=0))] for w, sure, c in words if sure > 0.6 and BRANDS.search(w) and len(w) < 24][:12])
 
 
 def scan(cameras, finder_of=lambda: Finder(Reader(1), 1)):

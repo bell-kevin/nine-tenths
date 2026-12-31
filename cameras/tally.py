@@ -96,7 +96,7 @@ def tally(catalog, finds, before, averages, states, now):
             if fuels(price[0], averages, states[camera["owner"]]) and a_sign(price, row, name, camera, stamps):
                 add(kept["spots"], price, row["at"], row["size"])
         if kept["spots"]:
-            kept["words"] = sorted({*kept.get("words", []), *row.get("words", [])})[-12:]
+            kept["words"] = [*{w[0]: w for w in [*kept.get("words", []), *row.get("words", [])]}.values()][-16:]  # each word where it was last
             cameras[name] = kept
     for name in list(cameras):
         spots = [{**s, "seen": [k for k in s["seen"] if k[0] > now - KEEP]} for s in cameras[name]["spots"]]

@@ -79,7 +79,7 @@ class Finder:
         return out
 
     def prices(self, picture, scale=1.0, most=12):
-        """What could be prices, best first, and the words close to them.
+        """What could be prices, best first, and the words close to them, as (text, how sure, corners).
 
         Each is {"spot", "digits", "share", "clear", "corners"}: how sure the spotter is, and the reader's own measures."""
         found = []
@@ -96,7 +96,7 @@ class Finder:
         for f in found[:3]:
             tall, (x, y) = max(side(f["corners"], 1, 2), 6), f["corners"].mean(axis=0)
             left, top = max(0, int(x - 14 * tall)), max(0, int(y - 12 * tall))
-            words += self.words(picture[top:int(y + 10 * tall), left:int(x + 14 * tall)], float(np.clip(28 / tall, 1, 4)))
+            words += [(w, sure, c + np.float32([left, top])) for w, sure, c in self.words(picture[top:int(y + 10 * tall), left:int(x + 14 * tall)], float(np.clip(28 / tall, 1, 4)))]
         return found, words
 
 
