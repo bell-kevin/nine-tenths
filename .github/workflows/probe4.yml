@@ -18,12 +18,12 @@ jobs:
       - run: |
           pip install --quiet -r cameras/requirements.txt
           python cameras/catalog.py /tmp/catalog.json
-          mkdir /tmp/v; if git fetch -q --depth 1 origin camera-views; then git archive FETCH_HEAD | tar -x -C /tmp/v; fi
+          mkdir /tmp/v; if git fetch -q --depth 1 origin camera-turns; then git archive FETCH_HEAD | tar -x -C /tmp/v; fi
           for wait in $(cat probe4/go); do
             sleep "$wait"
-            timeout 1500 python probe4/views_now.py /tmp/catalog.json "/tmp/v/$(date -u +%d%H%M).npz" 100 || true
-            rm -rf /tmp/push && mkdir /tmp/push && cp /tmp/v/*.npz /tmp/push/ && cd /tmp/push
-            git init -q -b camera-views && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A && git commit -qm "Trial: views" && git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" camera-views
+            timeout 1500 python probe4/views_now.py /tmp/catalog.json /tmp/v 100 || true
+            rm -rf /tmp/push && mkdir /tmp/push && cp /tmp/v/* /tmp/push/ && cd /tmp/push
+            git init -q -b camera-turns && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A && git commit -qm "Trial: views" && git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" camera-turns
             cd "$GITHUB_WORKSPACE"
           done
