@@ -55,7 +55,7 @@ Published prices come only from an owner whose own pages set no limit on reading
 
 ## Adding a camera
 
-A camera needs its picture's address, its owner under `sources`, the station's id, the brand on the sign, and four corners for each price: top left, top right, bottom right, bottom left, in the picture's own pixels, close around the three big digits. The nearest station on the map isn't always the one on the sign, so read the brand off the picture. `check_list.py` compares it with the map; where the map has an old name or none, `"mapped"` gives that name. Look at several pictures, hours apart, before you trust a sign. Digits need to be about 5 pixels wide each: on a smaller sign, 2.89 and 2.69 look the same. Add `"hold": "why"` to a sign to read it without publishing, or to take back a price that was read wrong.
+A camera needs its picture's address (`"picture"`; or `"video"` for a live video's playlist, or `"packed"` for a picture inside a JSON answer), its owner under `sources`, the station's id, the brand on the sign, and four corners for each price: top left, top right, bottom right, bottom left, in the picture's own pixels, close around the three big digits. The nearest station on the map isn't always the one on the sign, so read the brand off the picture. `check_list.py` compares it with the map; where the map has an old name or none, `"mapped"` gives that name. Look at several pictures, hours apart, before you trust a sign. Digits need to be about 5 pixels wide each: on a smaller sign, 2.89 and 2.69 look the same. Add `"hold": "why"` to a sign to read it without publishing, or to take back a price that was read wrong.
 
 ```bash
 pip install -r cameras/requirements.txt
