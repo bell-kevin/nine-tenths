@@ -218,6 +218,13 @@ def missouri(owner):
             yield slug(urllib.parse.unquote(link.split("/")[-2])), c["y"], c["x"], c["location"].replace("_", " "), {"video": link}
 
 
+def virginia(owner):
+    for row in ask("https://511.vdot.virginia.gov/services/511/map/layers/map/cams")["features"]:
+        c, (lng, lat) = row["properties"], row["geometry"]["coordinates"][:2]
+        if c.get("active") is not False and c.get("https_url"):
+            yield c["id"], lat, lng, c.get("description") or c["name"], {"video": c["https_url"]}
+
+
 def stations():
     """Every gas station on the map, in small squares, so the nearest one is quick to find."""
     squares = {}
@@ -238,7 +245,7 @@ def nearest(squares, lat, lng):
 OWNERS = {f.__name__.replace("_", "-"): f for f in (
     caltrans, wsdot, oregon, seattle, redmond, issaquah, sammamish, kirkland, boise, colorado, colorado_springs,
     loveland, utah, new_mexico, austin, texas, north_dakota, south_dakota, minnesota, missouri, alabama, indiana,
-    lake_county, delaware, maryland)}
+    lake_county, delaware, maryland, virginia)}
 
 
 def main(target):
