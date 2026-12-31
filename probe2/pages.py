@@ -1,12 +1,5 @@
-import sys, json, random, time, collections; sys.path.insert(0, "cameras")
-import catalog, pictures
-from concurrent.futures import ThreadPoolExecutor
-catalog.main("/tmp/c.json"); d = json.load(open("/tmp/c.json"))
-va = {k: c for k, c in d.items() if c["owner"] == "virginia"}
-near = [k for k, c in va.items() if c.get("station", 9999) <= 250]; random.seed(3)
-def one(k):
-    t = time.time()
-    try: p = pictures.picture(va[k]); return f"{k} {va[k]['place']} {None if p is None else (p.shape[1], p.shape[0])} {time.time()-t:.1f}s"
-    except Exception as e: return f"{k} {e} {va[k]['video']}"
-with ThreadPoolExecutor(3) as ex:
-    for r in ex.map(one, random.sample(near, 12)): print(r)
+import sys; sys.path.insert(0, "cameras")
+from pictures import get
+for u in ("https://www.trimarc.org/robots.txt","https://more.achdidaho.org/robots.txt","https://www.trimarc.org/images/milestone/CCTV_05_71_0103.jpg","https://goky.ky.gov/robots.txt","https://goky.ky.gov/","https://maps.kytc.ky.gov/robots.txt","https://chart.maryland.gov/robots.txt"):
+    try: b, h = get(u, timeout=12); print("##", u, h.get("Content-Type"), len(b), b[:600] if "text" in str(h.get("Content-Type")) else "")
+    except Exception as e: print("##", u, e)
