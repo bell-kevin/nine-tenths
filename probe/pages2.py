@@ -46,5 +46,6 @@ JOBS = [
  ("algo-terms", "https://algotraffic.com/terms-of-use", None, 0, 0, 600),
  ("iowa-robots", "https://atmsqf.iowadot.gov/robots.txt", None, 0, 0, 300),
 ]
-with ThreadPoolExecutor(8) as ex:
-    for r in ex.map(lambda j: show(*j), JOBS): print(r)
+if __name__ == "__main__":
+  with ThreadPoolExecutor(8) as ex:
+      for r in ex.map(lambda j: show(*j), JOBS): print(r)
