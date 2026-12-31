@@ -13,8 +13,9 @@ import pathlib
 import re
 import sys
 import urllib.parse
+import urllib.robotparser
 
-from pictures import get
+from pictures import AGENT, get
 
 HERE = pathlib.Path(__file__).parent
 
@@ -222,7 +223,24 @@ def virginia(owner):
     for row in ask("https://511.vdot.virginia.gov/services/511/map/layers/map/cams")["features"]:
         c, (lng, lat) = row["properties"], row["geometry"]["coordinates"][:2]
         if c.get("active") is not False and c.get("https_url"):
-            yield c["id"], lat, lng, c.get("description") or c["name"], {"video": c["https_url"]}
+            if c.get("jurisdiction") != "Arlington County":  # that county's own rules don't allow it
+                yield c["id"], lat, lng, c.get("description") or c["name"], {"video": c["https_url"]}
+
+
+def welcome(links):
+    """Which hosts let programs read these addresses, going by their robots.txt. No such file means no such rule."""
+    rules, fine = {}, set()
+    for link in links:
+        host = "/".join(link.split("/")[:3])
+        if host not in rules:
+            rules[host] = urllib.robotparser.RobotFileParser()
+            try:
+                rules[host].parse(get(f"{host}/robots.txt", timeout=10, most=500_000)[0].decode("utf-8", "replace").splitlines())
+            except Exception:
+                rules[host].allow_all = True
+        if rules[host].can_fetch(AGENT, link):
+            fine.add(link)
+    return fine
 
 
 def stations():
@@ -253,7 +271,11 @@ def main(target):
     for name, cameras in OWNERS.items():
         found = {}
         try:
-            for code, lat, lng, place, link in cameras(None):
+            rows = list(cameras(None))
+            fine = welcome({next(iter(row[4].values())) for row in rows})
+            for code, lat, lng, place, link in rows:
+                if next(iter(link.values())) not in fine:
+                    continue
                 lat, lng = round(float(lat), 5), round(float(lng), 5)
                 camera = {"owner": name, "place": " ".join(str(place).split()), "lat": lat, "lng": lng, **link}
                 meters = nearest(squares, lat, lng)
