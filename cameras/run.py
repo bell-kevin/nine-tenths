@@ -93,16 +93,39 @@ def swinging(cameras, memory):
             yield camera, [picture for picture, _ in kept]
 
 
+def tune(camera, some, reader, averages):
+    """Trial: the corners with which each sign reads best."""
+    import itertools
+    likely = lambda sign, digits: sensible(digits, averages[sign["fuel"]])
+    try:
+        top = [max(reader.clearest(p, camera["signs"], likely).values()) for p in some]
+        picture = some[int(np.argmax(top))]
+        print("TUNE", camera["id"], [round(float(v), 2) for v in top])
+        step = reader.find(picture, camera["signs"], likely, (0, 0), False)
+        for sign in camera["signs"]:
+            (x0, y0), (x1, y1), (x2, y2), (x3, y3) = moved(sign["corners"], step)
+            w, h, rows = x1 - x0, y3 - y0, []
+            for l, r, u, d in itertools.product((-0.1, -0.03, 0.04), (-0.15, -0.08, 0, 0.08), (-0.25, -0.1, 0.05), (-0.05, 0.1, 0.25)):
+                c = [[x0 + l * w, y0 + u * h], [x1 + r * w, y1 + u * h], [x2 + r * w, y2 + d * h], [x3 + l * w, y3 + d * h]]
+                k = reader.read(picture, c)
+                rows.append((k["digits"], round(k["share"], 2), round(k["clear"], 2), [[round(x - step[0], 1), round(y - step[1], 1)] for x, y in c]))
+            rows.sort(key=lambda r: -min(r[1], 3 * (r[2] - 0.7)) if r[0] else 0)
+            said = {}
+            for r in rows:
+                said[r[0]] = said.get(r[0], 0) + 1
+            print("TUNE", camera["id"], sign["fuel"], step, sorted(said.items(), key=lambda s: -s[1])[:5])
+            for r in rows[:5]:
+                print("    TUNE", *r)
+        return picture
+    except Exception as trouble:
+        print("TUNE", trouble)
+        return some[0]
+
+
 def facing(camera, some, reader, averages):
     """Of several pictures, one in which all of the camera's signs read well, or None."""
     likely = lambda sign, digits: sensible(digits, averages[sign["fuel"]])
-    try:
-        for n, picture in enumerate(some):
-            step = reader.find(picture, camera["signs"], likely, (0, 0), False)
-            looks = [possible(reader.read(picture, moved(s["corners"], step)), averages[s["fuel"]]) for s in camera["signs"]]
-            print("FACE", camera["id"], n, len(some), picture.shape, {k: round(float(v), 2) for k, v in reader.clearest(picture, camera["signs"], likely).items()}, [(k["digits"], round(k["share"], 2), round(k["clear"], 2)) for k in looks], step)
-    except Exception as trouble:
-        print('FACE', trouble)
+    some = some and [tune(camera, some, reader, averages)] + some
     if len(some) > 3:  # a quick look at all of them first
         some = sorted(some, key=lambda picture: -max(reader.clearest(picture, camera["signs"], likely).values()))[:3]
     best, most = None, 0
@@ -206,6 +229,8 @@ def look_at(camera, source, reader, memory, now, averages, picture, mark, change
         return f"the date in the picture isn't today's: {dates}"
     if not now - OLD <= taken <= now + 600:
         return f"picture is {round((now - taken) / 60)} minutes old"
+    if "swings" not in camera and camera["source"] in ("missouri", "austin") and camera["id"][:9] in ("missouri-", "austin-12"):
+        tune(camera, [picture], reader, averages)
     how, over, seen = place(memory, picture, now)
     lies = np.eye(2, 3) if over is None else over
     signs = [{**s, "corners": (np.float64(s["corners"]) @ lies[:, :2].T + lies[:, 2]).tolist()} for s in camera["signs"]]
