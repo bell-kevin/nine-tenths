@@ -73,11 +73,25 @@ class Rounds(unittest.TestCase):
                     raise OSError("gone")
                 return __import__("numpy").zeros((8, 8, 3), "uint8")
             scan.picture, scan.PAUSE, scan.look = fake, 0, lambda finder, picture, near: ([["289"]], ["BP"])
-            out = scan.scan({"x": {"owner": "a", "still": "bad"}, "y": {"owner": "a", "still": "ok"}}, lambda: None)
+            out, _ = scan.scan({"x": {"owner": "a", "still": "bad"}, "y": {"owner": "a", "still": "ok"}}, lambda: None)
         finally:
             scan.picture, scan.PAUSE, scan.look = kept
         self.assertIn("gone", out["x"]["problem"])
         self.assertEqual((out["y"]["prices"], out["y"]["words"]), ([["289"]], ["BP"]))
+
+
+    def test_leaves_an_owner_alone_that_does_not_answer(self):
+        kept, asked = (scan.picture, scan.PAUSE), []
+
+        def refused(camera):
+            asked.append(camera)
+            raise OSError("refused")
+        try:
+            scan.picture, scan.PAUSE = refused, 0
+            out, views = scan.scan({f"x{i}": {"owner": "a"} for i in range(90)}, lambda: None)
+        finally:
+            scan.picture, scan.PAUSE = kept
+        self.assertEqual((len(asked), len(out), views), (scan.REFUSED, scan.REFUSED, {}))
 
 
 class Videos(unittest.TestCase):
@@ -140,10 +154,15 @@ class Tally(unittest.TestCase):
         road = {"austin-1": {**self.camera["austin-1"], "place": "US 290 at A St"}}
         self.assertEqual(tally.tally(road, {"austin-1": seen("290", 10 * DAY)}, {}, AVERAGES, {"austin": "TX"}, 10 * DAY + 60)["cameras"], {})
 
+    def test_counts_and_marks_the_cameras_that_moved(self):
+        out = self.run_days({**seen("269", 10 * DAY), "view": "new", "looks": 1}, {**seen("269", 11 * DAY), "view": "turned away", "looks": 3, "ways": 2})
+        self.assertEqual(out["looked"], {"austin": {"cameras": 1, "pictures": 3, "moved": 1, "turning": 1}})
+        self.assertEqual(out["cameras"]["austin-1"]["moved"], 11 * DAY)
+
     def test_forgets_after_three_weeks(self):
         out = self.run_days(seen("269", 10 * DAY), {"at": 40 * DAY, "problem": "gone"})
         self.assertEqual(out["cameras"], {})
-        self.assertEqual(out["looked"], {"austin": {"cameras": 1, "pictures": 0}})
+        self.assertEqual(out["looked"], {"austin": {"cameras": 1, "pictures": 0, "moved": 0, "turning": 0}})
 
     def test_a_streets_name_is_no_price(self):
         for place, kept in (("700 E at 3300 S", []), ("7300 S", ["330"])):

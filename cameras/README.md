@@ -32,9 +32,10 @@ A source's `kind` is `camera`, or `published` for prices its owner posts. A publ
 - A camera's first price takes three readable pictures within a day. At least two of them give the same three digits, and no other possible price comes close. After that, two such pictures are enough to say it's still the same. Pictures in between that can't be read don't matter. When they're all blurry, it takes four in a row that say the same.
 - The picture's own clock or date says it's recent, where the camera prints one.
 - It's between 0.75 and 1.4 times the government's weekly average for the area.
-- A new price needs three pictures in a row, with hardly a trace of the old one. On a small sign, 2.69 can pass for 2.59 more than once.
+- A new price needs three pictures in a row, with hardly a trace of the old one. On a small sign, 2.69 can pass for 2.59 more than once. When it's read only half as surely as the old one was, it has to stay that way for 16 hours, because in the dark a sign's lights bleed into each other.
 - Midgrade and premium can't be cheaper than regular.
 - Some signs show two prices in turn, a lower one for a club card or cash. Such a sign has `"turns": 15`, the cents between them. The higher price counts, once both were seen that far apart.
+- The camera still points where it did when the sign was measured. [`views.py`](views.py) knows that from up to 80 small spots in the picture, such as the corner of a roof or a painted line, which are remembered as numbers from pictures where the price was read. When all of them have shifted together, the camera turned a little, and the reader follows the sign. When none of them are there, a reading only counts if it says the same price as before.
 
 Wind and heat turn a camera by a few pixels, which is half a digit on a small sign. So the reader first looks for the signs within 8 pixels of where they were measured. One digit too far right, 3.35 and its small nine tenths can pass for 3.58, so it checks the spot to the left too. Some signs show regular in red and diesel in green in turn, in the same place; those are told apart by color, or by the price when the color isn't clear.
 
@@ -53,7 +54,8 @@ The workflow asks GitHub for a round at 23 and 53 past every hour, but GitHub of
 Once a day, in daylight, a [second workflow](../.github/workflows/camera-scan.yml) looks at thousands of public road cameras across the country for price signs that aren't in `cameras.json` yet.
 
 1. [`catalog.py`](catalog.py) asks each owner in [`owners.json`](owners.json) for its open list of cameras, and measures how far each one is from the closest gas station on the map.
-2. [`scan.py`](scan.py) takes one picture from every camera within a kilometer of a station, and from a seventh of the others, so each of those gets its turn once a week. It takes one at a time from each owner, at least a second apart. Where an owner only has live video, it takes the newest few seconds and keeps one frame.
+2. [`scan.py`](scan.py) takes one picture from every camera within a kilometer of a station, and from a seventh of the others, so each of those gets its turn once a week. It takes one at a time from each owner, at least a second apart, and leaves an owner alone for the day after 40 failures in a row. Where an owner only has live video, it takes the newest few seconds and keeps one frame.
+   It also compares each picture with where that camera pointed before ([`views.py`](views.py)). When a camera has moved, it takes a few more pictures, a little later, and looks for signs in each direction the camera shows now. Some turn through several directions all day long, and those get a look in each, every day.
 3. [`finder.py`](finder.py) looks for three digits that stand like a price. A small network of our own, [`spotter.onnx`](spotter.onnx), marks the spots. It learned that from made-up signs, drawn by [`training/signs.py`](training/signs.py) on top of road scenes that were never saved. Then the same reader as above reads each spot, and a text detector looks for a brand or a fuel close by.
 4. [`tally.py`](tally.py) leaves out clocks, road numbers and prices that gas can't cost, and adds the rest to what it saw in the last three weeks, on the [`camera-finds`](https://github.com/bell-kevin/nine-tenths/blob/camera-finds/signs.json) branch. A number in the same spot on several days is probably a sign.
 
@@ -63,7 +65,7 @@ An owner is on the list when its cameras are open to anyone without a key or an 
 
 ## What it leaves alone
 
-Pictures are read in memory and thrown away. Nothing about cars or people is looked for, kept or published. Each camera's picture is fetched once a round, with a pause in between, and owners whose published rules forbid it are left out.
+Pictures are read in memory and thrown away. What's remembered of where a camera points is 16 bytes for each of a few dozen spots, too little to make a picture from. Nothing about cars or people is looked for, kept or published. Each camera's picture is fetched once a round, with a pause in between, and owners whose published rules forbid it are left out.
 
 Published prices come only from an owner whose own pages set no limit on reading or sharing them. Many chains and some toll roads post prices but forbid copying them, so they aren't here.
 

@@ -53,7 +53,7 @@ def main(file=None):
         if not near:
             continue
         count += 1
-        print(f"\n{name}, {camera['place']}\n  {camera.get('still') or camera.get('video') or camera.get('packed')}")
+        print(f"\n{name}, {camera['place']}{time.strftime(', moved on %b %d', time.gmtime(camera['moved'])) if 'moved' in camera else ''}\n  {camera.get('still') or camera.get('video') or camera.get('packed')}")
         print("  near: " + ", ".join(f"{brand} {far} m ({station})" for far, brand, station in near[:4]))
         for spot in camera["spots"][:4]:
             seen = ", ".join(f"{look[1]}{' ' + look[4] if look[4] else ''} ({time.strftime('%b %d', time.gmtime(look[0]))})" for look in spot["seen"][-5:])

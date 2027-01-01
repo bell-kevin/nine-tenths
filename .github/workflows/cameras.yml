@@ -112,7 +112,7 @@ jobs:
       - name: Start today's look for new signs, if it hasn't been started
         continue-on-error: true
         run: |
-          if [ "$(date -u +%H)" -ge 18 ] && [ "$(gh run list --workflow camera-scan.yml --branch main --created "$(date -u +%F)" --json databaseId --jq length)" = 0 ]; then
+          if [ "$(date -u +%H)" -ge 18 ] && [ "$(gh run list --workflow camera-scan.yml --branch main --created ">=$(date -u +%F)T18:00:00Z" --json databaseId --jq length)" = 0 ]; then
             gh workflow run camera-scan.yml --ref main
           fi
       - name: Start the next round, unless a newer one already will
