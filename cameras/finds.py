@@ -34,17 +34,17 @@ def looked_at(name, spot, looked):
     return any(abs(at[0] - x) < reach and abs(at[1] - y) < reach for at in (row["at"] for row in looked if row["id"] == name))
 
 
-def fresh(cameras, have, looked):
+def fresh(cameras, have, looked):  # `have` holds the names and addresses of the cameras on the site
     """The finds that nobody looked at yet, without the cameras that are read already."""
     for name, camera in cameras.items():
         spots = [s for s in camera["spots"] if not looked_at(name, s, looked)]
-        if spots and name not in have:
+        if spots and not have & {name, camera.get("still"), camera.get("video")}:
             yield name, {**camera, "spots": spots}
 
 
 def main(file=None):
     text = pathlib.Path(file).read_text() if file else urllib.request.urlopen(FINDS, timeout=60).read()
-    have = {c["id"] for c in json.loads((HERE / "cameras.json").read_text())["cameras"]}
+    have = {c.get(key) for c in json.loads((HERE / "cameras.json").read_text())["cameras"] for key in ("id", "picture", "video")} - {None}
     looked = json.loads((HERE / "looked.json").read_text())
     stations = [row for part in (HERE.parent / "public/data/stations").glob("*.json") for row in json.loads(part.read_text())]
     count = 0
