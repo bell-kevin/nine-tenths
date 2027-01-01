@@ -1,0 +1,14 @@
+args: [-p, com.duckduckgo.mobile.android, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.duckduckgo.mobile.android"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.duckduckgo.mobile.android"
+data="android.intent.category.LAUNCHER"
+0 undefined ["Hi there.","Ready for a faster browser that puts you in control?","AI is always optional, and privacy protection is always on.","Let's get started!"]
+error: closed
+failed Command failed: adb exec-out screencap -p
+error: closed
+
+error: device offline
