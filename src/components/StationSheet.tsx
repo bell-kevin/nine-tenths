@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import type { From } from '../engine/geo.ts';
 import { nitroText } from '../engine/nitro.ts';
 import type { NitroPrice } from '../engine/nitro.ts';
-import { DEAL_TEXT, FUELS, FUEL_NAMES, againstAverage, ageText, centsFrom, plainPrice } from '../engine/prices.ts';
+import { COMMON, DEAL_TEXT, FREE, FUELS, FUEL_NAMES, againstAverage, ageText, centsFrom, plainPrice } from '../engine/prices.ts';
 import type { Fuel, SignPrices } from '../engine/prices.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import { sourceText } from '../engine/open.ts';
@@ -44,8 +44,9 @@ interface Props {
 }
 
 export function StationSheet({ station, distance, from, shown, nitro, averages, mine, now, onAdd, onCamera, onSaved, ask, word, onRename, onAgree, onUnsay, onStillRight, onTakeBack }: Props) {
-  const facts = [hoursText(station), station.diesel && 'Diesel', station.e85 && 'E85'].filter((fact) => typeof fact === 'string' && fact !== '') as string[];
+  const facts = [hoursText(station), station.diesel && 'Diesel', station.e85 && 'E85', station.ethanolfree && 'Ethanol-free gas'].filter((fact) => typeof fact === 'string' && fact !== '') as string[];
   const entry = entryFor(station);
+  const hasFree = station.ethanolfree || Boolean(shown[FREE] ?? nitro[FREE]);
   const prices = FUELS.flatMap((fuel) => (shown[fuel] ? [shown[fuel]] : []));
   const source = prices.find((p) => p.open)?.open;
   const newest = Math.max(0, ...[...prices, ...Object.values(nitro)].map((p) => p.at));
@@ -98,7 +99,7 @@ export function StationSheet({ station, distance, from, shown, nitro, averages, 
 
       <ul className="fuels">
         {/* The ones with a price first, so the empty ones can be small. */}
-        {[...FUELS].sort((a, b) => Number(!shown[a] && !nitro[a]) - Number(!shown[b] && !nitro[b])).map((fuel) => {
+        {[...(hasFree ? FUELS : COMMON)].sort((a, b) => Number(!shown[a] && !nitro[a]) - Number(!shown[b] && !nitro[b])).map((fuel) => {
           const price = shown[fuel] ?? null;
           const less = nitro[fuel];
           const average = averages[fuel];
@@ -141,6 +142,11 @@ export function StationSheet({ station, distance, from, shown, nitro, averages, 
           );
         })}
       </ul>
+      {!hasFree && (
+        <button type="button" className="link small" onClick={() => onAdd(FREE)}>
+          Add an ethanol-free price
+        </button>
+      )}
       {Object.keys(nitro).length > 0 && <p className="small">Nitro is Maverik’s own card, which pays from your checking account. Without it you pay the normal price.</p>}
 
       {canConfirm && (

@@ -555,7 +555,7 @@ try {
   step('a Maverik, whose sign takes turns: both prices typed, and the normal one is the one that counts');
   const atMaverik = one.locator('.row-main', { hasText: 'Maverik' });
   /** What the relays have for it, by what each report is for. */
-  const maverikHas = (relay = relays[0]) => Object.fromEntries([...relay.events.values()].map((e) => [e.tags.find((t) => t[0] === 'd')?.[1], e]).filter(([slot]) => /^(nitro:)?n1012$/.test(slot)).map(([slot, e]) => [slot, JSON.parse(e.content)]));
+  const maverikHas = (relay = relays[0]) => Object.fromEntries([...relay.events.values()].map((e) => [e.tags.find((t) => t[0] === 'd')?.[1], e]).filter(([slot]) => /^(nitro:)?(ethanolfree:)?n1012$/.test(slot)).map(([slot, e]) => [slot, JSON.parse(e.content)]));
   await oneContext.setGeolocation(SPOT);
   await atMaverik.click();
   await one.locator('.fuel', { hasText: 'Regular' }).click();
@@ -620,6 +620,74 @@ try {
   await two.locator('.row', { hasText: 'Maverik' }).locator('.add').waitFor({ timeout: 30000 });
   await one.getByRole('button', { name: 'Close' }).click();
   await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
+
+  step('gas without ethanol: typed in a place of its own, beside the normal price and never instead of it');
+  const atOak = one.locator('.row-main', { hasText: 'Big Oak Truck Stop' });
+  const oakHas = () => Object.fromEntries([...relays[0].events.values()].map((e) => [e.tags.find((t) => t[0] === 'd')?.[1], e]).filter(([slot]) => /^(ethanolfree:)?n1004$/.test(slot)).map(([slot, e]) => [slot, JSON.parse(e.content)]));
+  const oak = { sign: await two.locator('.row', { hasText: 'Big Oak Truck Stop' }).locator('.sign').getAttribute('aria-label'), has: oakHas() };
+  const freeTab = (page) => page.getByRole('radio', { name: 'Ethanol-free' });
+  assert.equal(await freeTab(one).count(), 0, 'no button for it while nobody here has any');
+  await atOak.click();
+  await one.getByRole('button', { name: 'Add an ethanol-free price' }).click();
+  await one.locator('.entry[aria-checked="true"]', { hasText: 'Ethanol-free' }).waitFor();
+  await type(one, '356');
+  await picture(one, '61-ethanol-free-typed');
+  await checkAccess(one, 'ethanol-free typed');
+  await fits(one, 'ethanol-free typed');
+  await one.getByRole('button', { name: 'Share price' }).click();
+  await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
+  await one.locator('.fuel', { hasText: 'Ethanol-free' }).locator('.sign[aria-label="$3.56"]').waitFor();
+  await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
+  await picture(one, '62-station-with-ethanol-free');
+  await checkAccess(one, 'station with ethanol-free');
+  await one.getByRole('button', { name: 'Close' }).click();
+  assert.deepEqual(oakHas(), { ...oak.has, 'ethanolfree:n1004': { ethanolfree: 3.569 } });
+  await two.locator('.row', { hasText: '$3.56 ethanol-free' }).locator(`.sign[aria-label="${oak.sign}"]`).waitFor({ timeout: 30000 });
+  await freeTab(one).click();
+  await one.locator('.row', { hasText: 'Big Oak Truck Stop' }).locator('.sign[aria-label="$3.56"]').waitFor();
+  assert.equal(await one.locator('.list .sign').count(), 1, 'the only one around');
+  await picture(one, '63-by-ethanol-free');
+  await checkAccess(one, 'list by ethanol-free');
+  await one.getByRole('radio', { name: 'Regular' }).click();
+
+  step('and read off a sign that names it');
+  await atOak.click();
+  await snap(one, one.getByRole('button', { name: 'Upload the sign' }), [await earlier('Big Oak', [['Regular', '2.85'], ['Ethanol Free', '3.55'], ['Diesel', '3.45']], { taken: stamp(hours(0)) })]);
+  await one.getByRole('button', { name: 'Share 3 prices' }).waitFor({ timeout: 60000 });
+  await one.waitForTimeout(400);
+  await picture(one, '64-ethanol-free-read');
+  await checkAccess(one, 'ethanol-free read');
+  await fits(one, 'ethanol-free read');
+  await one.getByRole('button', { name: 'Share 3 prices' }).click();
+  await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
+  assert.deepEqual(oakHas()['ethanolfree:n1004'], { ethanolfree: 3.559 });
+  assert.deepEqual(Object.values(oakHas()).filter((prices) => prices.regular === 2.859), [{ regular: 2.859, diesel: 3.459 }]);
+  await two.locator('.row', { hasText: '$3.55 ethanol-free' }).waitFor({ timeout: 30000 });
+  await one.getByRole('button', { name: 'Take them back' }).click();
+  await two.locator('.row', { hasText: 'ethanol-free' }).waitFor({ state: 'detached', timeout: 30000 });
+  await one.getByRole('button', { name: 'Close' }).click();
+  await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
+
+  step('a Maverik sign under NITRO that names it too: that price goes out apart from the grades, and never as what everybody pays');
+  await atMaverik.click();
+  await snap(one, one.getByRole('button', { name: 'Upload the sign' }), [await earlier('MAVERIK', [['Unleaded', '2.74'], ['Ethanol Free', '3.14'], ['Diesel', '3.34']], { taken: stamp(hours(0)) }, 'NITRO')]);
+  await one.getByRole('button', { name: 'Share 3 prices' }).waitFor({ timeout: 60000 });
+  await one.waitForTimeout(400);
+  await picture(one, '65-ethanol-free-nitro');
+  await checkAccess(one, 'ethanol-free with Nitro');
+  await fits(one, 'ethanol-free with Nitro');
+  await one.getByRole('button', { name: 'Share 3 prices' }).click();
+  await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
+  assert.deepEqual(Object.fromEntries(Object.entries(maverikHas()).filter(([, prices]) => Object.keys(prices).length > 0)), { 'nitro:n1012': { regular: 2.749, diesel: 3.349 }, 'nitro:ethanolfree:n1012': { ethanolfree: 3.149 } });
+  await one.locator('.fuel', { hasText: '$3.14 with Nitro card' }).waitFor();
+  await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
+  await picture(one, '66-station-ethanol-free-nitro');
+  await one.getByRole('button', { name: 'Take them back' }).click();
+  await one.getByRole('button', { name: 'Take them back' }).waitFor({ state: 'detached' });
+  // They go one after the other.
+  for (let i = 0; i < 100 && Object.values(maverikHas()).some((prices) => Object.keys(prices).length > 0); i++) await one.waitForTimeout(200);
+  assert.deepEqual(Object.values(maverikHas()).filter((prices) => Object.keys(prices).length > 0), []);
+  await one.getByRole('button', { name: 'Close' }).click();
 
   step('a station the map does not have: phone one adds it, prices and all, and only sees it itself');
   await oneContext.setGeolocation(SPOT);
@@ -748,8 +816,8 @@ try {
   await wide.locator('.row-main').first().click();
   await picture(wide, '13-computer');
   await wide.getByRole('button', { name: 'Close' }).click();
-  // One more than the map has: the station that phone one added and phone two agreed to.
-  assert.equal(await wide.locator('.pill').count(), 12);
+  // One more than the map has: the station that phone one added and phone two agreed to. Big Oak's price was taken back.
+  assert.equal(await wide.locator('.pill').count(), 11);
 
   step('miles are from the middle of the map, and it says so, until the person says where they are');
   const note = wide.getByText('Miles are from the middle of the map');

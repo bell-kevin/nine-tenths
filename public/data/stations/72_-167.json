@@ -1,7 +1,7 @@
 [
 ["n11297779975",36.02338,-83.40474,"Exxon","E Meeting St & Sugar Fork Rd","~Dandridge","TN"],
 ["n11297779979",36.01694,-83.4223,"BP","US 25W","~Dandridge","TN"],
-["n11297779989",36.03609,-83.4352,"Weigel's","657 SR 92","Dandridge","TN"],
+["n11297779989",36.03609,-83.4352,"Weigel's","657 SR 92","Dandridge","TN",32],
 ["n11297779990",36.03681,-83.43383,"Marathon","SR 92 & Timberlie Way","~Dandridge","TN"],
 ["n11303278122",36.12718,-83.46925,"Murphy USA","N Chucky Pike & Andrew Johnson Hwy","~Jefferson City","TN"],
 ["n11303278132",36.1257,-83.4688,"BP","Andrew Johnson Hwy & N Chucky Pike","~Jefferson City","TN"],
@@ -59,5 +59,5 @@
 ["w929857727",36.14302,-83.27902,"Weigel's","Davy Crockett Pkwy & Progress Pkwy","~White Pine","TN",1],
 ["w930319365",36.10865,-83.33418,"Pilot","Roy Messer Hwy & Phillips Rd","~White Pine","TN"],
 ["w931222429",36.14261,-83.27725,"","Thoroughbred Run Rd & Davy Crockett Pkwy","~White Pine","TN"],
-["w931222439",36.14329,-83.2803,"Weigel's","5290 Davy Crockett Pkwy","Morristown","TN",3]
+["w931222439",36.14329,-83.2803,"Weigel's","5290 Davy Crockett Pkwy","Morristown","TN",35]
 ]

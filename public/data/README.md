@@ -8,7 +8,7 @@ These files are made by the scripts in `scripts/data` and refreshed by `.github/
 | `places/*.json` | Towns by first letter and ZIP codes by first digit, with their middle point | U.S. Census Bureau Gazetteer, public domain. Towns on the islands: © OpenStreetMap contributors, Open Database License |
 | `averages.json` | The last 13 weeks of average prices by region, in dollars per gallon | U.S. Energy Information Administration, public domain |
 
-A station is one list: `[id, lat, lng, name, street, town, state, flags, hours]`. `flags` adds up 1 (sells diesel), 2 (open 24 hours), 4 (sells E85), 8 (members only), 16 (on a military base) and 64 (a military exchange outside the gate). `street` is the address, or the nearest corner when the map has no address. A town that starts with `~` is the nearest one, not the address. Empty values at the end are left off.
+A station is one list: `[id, lat, lng, name, street, town, state, flags, hours]`. `flags` adds up 1 (sells diesel), 2 (open 24 hours), 4 (sells E85), 8 (members only), 16 (on a military base), 32 (sells gas without ethanol) and 64 (a military exchange outside the gate). `street` is the address, or the nearest corner when the map has no address. A town that starts with `~` is the nearest one, not the address. Empty values at the end are left off.
 
 Is a station missing, closed or in the wrong place? Fix it on [OpenStreetMap](https://www.openstreetmap.org/fixthemap) and it shows up here with the next monthly refresh.
 

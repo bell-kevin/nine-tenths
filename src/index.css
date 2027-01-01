@@ -102,6 +102,7 @@ svg {
    nothing with words in it has a fixed width or height. */
 .two { flex: 1 1 auto; display: grid; grid-template-columns: auto auto; gap: inherit; }
 .entries .two { grid-template-columns: 1fr 1fr; }
+.two.alone, .entries .two.alone { grid-template-columns: auto; }
 
 /* The sign */
 .sign {

@@ -11,6 +11,8 @@ export interface Station extends Spot {
   diesel: boolean;
   allDay: boolean;
   e85: boolean;
+  /** Sells gas without ethanol. Few stations on the map say so, and most that don't just haven't been asked. */
+  ethanolfree: boolean;
   /** Sells gas only to members, as warehouse clubs do. */
   members: boolean;
   /** Stands on a military base. */
@@ -39,6 +41,7 @@ export function toStation(row: StationRow): Station {
     diesel: (flags & 1) > 0,
     allDay: (flags & 2) > 0,
     e85: (flags & 4) > 0,
+    ethanolfree: (flags & 32) > 0,
     members: (flags & 8) > 0,
     base: (flags & 16) > 0,
     exchange: (flags & 64) > 0,

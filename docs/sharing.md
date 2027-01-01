@@ -46,6 +46,10 @@ Maverik's signs take turns between two prices. Under CREDIT is the one everyone 
 
 Such a report is like any other, with `nitro:` in front of the station in `d`, as in `["d", "nitro:n123456789"]`, and a key of its own. Its `content` has the prices with Nitro. They only ever show beside the normal prices, and have no say in the order of the list or in what's cheapest. Apps that don't know about them skip them, and still get the normal prices right.
 
+### Gas without ethanol
+
+Few stations have it, and it often has a sign of its own, so its price goes in a report of its own too: `["d", "ethanolfree:n123456789"]`, with `content` such as `{"ethanolfree":3.699}`. Nothing else may be in it. An app that doesn't know about it skips it, and still gets the other prices right. What it costs with Nitro goes in `["d", "nitro:ethanolfree:n123456789"]`.
+
 ## A note about a station
 
 A station that's missing from the map, or whose sign says something else now, gets a note of its own. It has the same `kind` and proof of work as a report, and differs in three tags and what's inside:

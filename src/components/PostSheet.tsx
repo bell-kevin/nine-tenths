@@ -36,7 +36,7 @@ export function PostSheet({ station, start, averages, farAway, onSaved, onCamera
         </button>
       </div>
       <p className="ways-or">or type the prices</p>
-      <PriceEntry start={start} averages={averages} nine={endsInNine(station.state)} farAway={farAway} deal={isMaverik(station) ? 'nitro' : 'cash'} onPost={onPost} />
+      <PriceEntry start={start} averages={averages} nine={endsInNine(station.state)} farAway={farAway} deal={isMaverik(station) ? 'nitro' : 'cash'} free={station.ethanolfree} onPost={onPost} />
     </div>
   );
 }

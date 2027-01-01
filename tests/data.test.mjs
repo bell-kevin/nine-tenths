@@ -6,7 +6,7 @@ import { ZIPS, islandAt, islandTowns } from '../scripts/data/islands.mjs';
 import { tileOf } from '../scripts/data/lib.mjs';
 import { readTable, townName } from '../scripts/data/places.mjs';
 import { corner, metresTo, shorten } from '../scripts/data/streets.mjs';
-import { corrected, osmId, toStation, withoutDuplicates } from '../scripts/data/stations.mjs';
+import { corrected, osmId, sellsEthanolFree, toStation, withoutDuplicates } from '../scripts/data/stations.mjs';
 
 const feature = (properties, id = 'n1', geometry = { type: 'Point', coordinates: [-90, 40] }) => ({ id, geometry, properties: { amenity: 'fuel', ...properties } });
 
@@ -29,6 +29,7 @@ test('places a driver cannot use are left out', () => {
   }
   assert.ok(toStation(feature({ access: 'customers' }), 'IL'));
   assert.ok(toStation(feature({ 'fuel:lpg': 'yes', 'fuel:octane_91': 'yes' }), 'IL'));
+  assert.ok(toStation(feature({ 'fuel:Regular': 'yes' }), 'IL'));
 });
 
 test('warehouse clubs are for members, and stations that only sound like one are not', () => {
@@ -51,6 +52,14 @@ test('a place that is known better loses the note or gets another one, and nothi
   const known = { everyone: [{ lat: 40, lng: -90 }], outside: [{ lat: 41, lng: -90 }, { lat: 43, lng: -90, exchange: true }] };
   const flags = withEntry([at(40.0005, 1 + MEMBERS), at(40.01, MEMBERS), at(41, 2 + BASE), at(42, BASE), at(41.0001, MEMBERS), at(43, 1 + BASE), at(43.0001, 1)], known).map((s) => s.flags);
   assert.deepEqual(flags, [1, MEMBERS, 2, BASE, MEMBERS, 1 + EXCHANGE, 1 + EXCHANGE]);
+});
+
+test('gas without ethanol, however the map says it', () => {
+  for (const tags of [{ 'fuel:ethanol_free': 'yes' }, { 'fuel:ethanol-free': 'yes' }, { 'fuel:ethanol_free': 'octane_90' }, { 'fuel:ethanol_free_90': 'yes' }, { 'fuel:e0': 'yes' }, { 'fuel:no-ethanol': 'yes' }]) {
+    assert.ok(sellsEthanolFree(tags), JSON.stringify(tags));
+    assert.equal(toStation(feature(tags), 'IL')?.flags, 32, 'and it is a gas station for that');
+  }
+  for (const tags of [{ 'fuel:ethanol_free': 'no' }, { 'fuel:ethanol': 'no' }, { 'fuel:e10': 'yes' }, { 'fuel:e85': 'yes' }, {}]) assert.ok(!sellsEthanolFree(tags), JSON.stringify(tags));
 });
 
 test('a station drawn twice is kept once; two real neighbors both stay', () => {

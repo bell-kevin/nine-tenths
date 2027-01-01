@@ -98,7 +98,7 @@ export function addedStation(id: string, { name, spot }: { name: string; spot: S
   let next: Station | null = null;
   for (const s of map) if (!isAdded(s.id) && (!next || miles(s, spot) < miles(next, spot))) next = s;
   const town = next && next.town && miles(next, spot) < 5 ? `~${next.town.replace(/^~/, '')}` : '';
-  return { id, name, lat: spot.lat, lng: spot.lng, street: '', town, state: next?.state ?? '', diesel: false, allDay: false, e85: false, members: clubIn(name) !== null, base: false, exchange: false, hours: '' };
+  return { id, name, lat: spot.lat, lng: spot.lng, street: '', town, state: next?.state ?? '', diesel: false, allDay: false, e85: false, ethanolfree: false, members: clubIn(name) !== null, base: false, exchange: false, hours: '' };
 }
 
 /** Around the stations of a list, with some room. Stations people added anywhere else aren't this list's business. */

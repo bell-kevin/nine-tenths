@@ -6,8 +6,9 @@
 //   [id, lat, lng, name, street, town, state, flags, hours]
 // street is the address, or the corner it's on when the map has no address.
 // flags adds up 1 (sells diesel), 2 (open 24 hours), 4 (sells E85), 8 (members
-// only), 16 (on a military base) and 64 (a military exchange outside the gate).
-// A town that starts with ~ is the nearest one, not the address.
+// only), 16 (on a military base), 32 (sells gas without ethanol) and 64 (a
+// military exchange outside the gate). A town that starts with ~ is the nearest
+// one, not the address.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BASE, MEMBERS, isForMembers, readLand, withEntry } from './entry.mjs';
@@ -17,7 +18,7 @@ import { km, nearestFinder, plain, round, tileOf, writeRows } from './lib.mjs';
 
 const DUPLICATE_KM = 0.045;
 const CLOSED_TO_DRIVERS = ['private', 'no', 'permit', 'employees', 'military'];
-const ROAD_FUEL = /^(octane|diesel|hgv|e\d|gasoline|petrol|gtl|biodiesel|b\d)/i;
+const ROAD_FUEL = /^(octane|diesel|hgv|e\d|gasoline|petrol|gtl|biodiesel|b\d|regular|unleaded|midgrade|premium|super|ethanol[_-]?free|non?[_-]?ethanol)/i;
 
 /** The middle of the station's outline, or the spot itself. */
 export function middle(geometry) {
@@ -53,7 +54,8 @@ export function toStation(feature, state) {
     (sells.some((f) => /diesel/i.test(f)) ? 1 : 0) +
     (allDay ? 2 : 0) +
     (sells.includes('e85') ? 4 : 0) +
-    (isForMembers(t) ? MEMBERS : 0);
+    (isForMembers(t) ? MEMBERS : 0) +
+    (sellsEthanolFree(t) ? 32 : 0);
   return {
     id: osmId(String(feature.id)),
     lat: round(lat, 5),
@@ -66,6 +68,9 @@ export function toStation(feature, state) {
     hours: allDay || hours.length > 40 ? '' : hours,
   };
 }
+
+/** People write it in several ways: fuel:ethanol_free=yes, fuel:ethanol_free_90=yes, fuel:ethanol_free=octane_90, fuel:e0=yes, fuel:no-ethanol=yes. */
+export const sellsEthanolFree = (tags) => Object.entries(tags).some(([k, v]) => /^fuel:(ethanol[_-]?free([_-]?\d+)?|e0|non?[_-]?ethanol)$/i.test(k) && !/^(no|unknown|none)$/i.test(v));
 
 /** Some stations are drawn twice, as a spot and as an outline. Keeps the one that says more. */
 export function withoutDuplicates(stations) {

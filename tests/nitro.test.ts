@@ -52,7 +52,7 @@ test('a camera that knows both prices of a sign says so, and its lower one goes 
   assert.equal(show([nitro(0, 2839)], normal(1, 2999), both), 2839, 'somebody saw it later');
 });
 
-const station = (id: string, name: string, miles: number): Station => ({ id, name, lat: 40 + miles / 69, lng: -90, street: '', town: 'Springfield', state: 'IL', diesel: true, allDay: false, e85: false, members: false, base: false, hours: '' });
+const station = (id: string, name: string, miles: number): Station => ({ id, name, lat: 40 + miles / 69, lng: -90, street: '', town: 'Springfield', state: 'IL', diesel: true, allDay: false, e85: false, ethanolfree: false, members: false, base: false, hours: '' });
 
 test('prices with Nitro have no say in what the normal ones are, or in which is the lowest', () => {
   const reports: [Station, Report[], Report[]][] = [
@@ -67,7 +67,7 @@ test('prices with Nitro have no say in what the normal ones are, or in which is 
   const shown = judgeAll(all, new Map(), 'regular', null, NOW);
   assert.deepEqual(shown, without);
   assert.equal(shown.has('n4'), false);
-  const prices = { regular: shown, midgrade: new Map(), premium: new Map(), diesel: new Map() } as AllPrices;
+  const prices = { regular: shown, midgrade: new Map(), premium: new Map(), diesel: new Map(), ethanolfree: new Map() } as AllPrices;
   const less = judgeNitro(all, new Map(), prices, null, NOW);
   assert.deepEqual([...less].map(([id, here]) => [id, here.regular?.tenths]), [['n1', 2849], ['n4', 2859]]);
   assert.deepEqual(pricesShown({ regular: shown.get('n1') }, less.get('n1')), { prices: { regular: 2999 }, cash: {}, nitro: { regular: 2849 } });

@@ -186,3 +186,80 @@ test('two prices in one line, and the point of only one of them came out', () =>
   for (const text of ['302 4.029', '3029 4.029', '3.029 402', '3.029 4029']) assert.deepEqual(digits([...names, line(text, 100, 190, 80)]), { regular: '302', diesel: '402' }, text);
   assert.deepEqual(digits([line('Regular', 0, 100, 40), line('87 2.899', 300, 100, 80)]), { regular: '289' });
 });
+
+test('gas without ethanol goes by many names, and none of them is a grade', () => {
+  for (const name of ['ETHANOL FREE', 'Ethanol-Free 90', 'NON-ETHANOL', 'NO ETHANOL 91', 'Unleaded Non-Ethanol', 'PREMIUM NON ETHANOL', 'Ethanol Free Premium 91', '87 ethanol-free', 'E0', 'E0 88', 'REC 90', 'REC-90 ETHANOL FREE', 'Rec Fuel', 'RECREATIONAL', 'ZERO ETHANOL', 'CLEAR', 'Clear 91', 'Premium clear', 'NON ETHAN0L', 'ETHANOL FREF']) {
+    assert.equal(nameOf(name), 'ethanolfree', name);
+  }
+  const others: [string, string | null][] = [['E85', 'other'], ['ETHANOL', 'other'], ['10% ETHANOL', 'other'], ['1OETHANOL', 'other'], ['Clear diesel', 'diesel'], ['CLEAR FLEX', 'other'], ['Unleaded 88', 'other'], ['MARINE', 'other'], ['May contain up to 10% ethanol', null], ['Ethanol free gas sold here', null], ['FREE', null], ['FREE COFFEE', null], ['Free air', null], ['Recycling', null]];
+  for (const [name, label] of others) assert.equal(nameOf(name), label, name);
+});
+
+test('a price for gas without ethanol stands by itself, and the grades keep theirs', () => {
+  const grades = [line('Regular', 100, 200, 40), line('2.999', 400, 200, 80), line('Premium', 100, 300, 40), line('3.599', 400, 300, 80), line('Diesel', 100, 400, 40), line('3.499', 400, 400, 80)];
+  assert.deepEqual(digits([...grades, line('Non-Ethanol', 100, 500, 40), line('3.899', 420, 500, 80)]), { regular: '299', premium: '359', diesel: '349', ethanolfree: '389' });
+  // All it sells of it is premium: that isn't what premium costs.
+  assert.deepEqual(digits([...grades.slice(0, 2), line('PREMIUM', 100, 290, 36), line('NON-ETHANOL', 100, 334, 36), line('3.999', 420, 312, 80)]), { regular: '299', ethanolfree: '399' });
+  // The name in two pieces, over each other or side by side.
+  assert.deepEqual(digits([...grades.slice(0, 2), line('ETHANOL', 100, 290, 36), line('FREE', 100, 334, 36), line('3.999', 420, 312, 80)]), { regular: '299', ethanolfree: '399' });
+  assert.deepEqual(digits([...grades.slice(0, 2), line('NON', 20, 312, 40), line('ETHANOL', 110, 312, 40), line('3.999', 420, 312, 80)]), { regular: '299', ethanolfree: '399' });
+  // Two grades of it.
+  assert.deepEqual(digits([line('87 Ethanol Free', 0, 100, 40), line('3.499', 420, 100, 80), line('91 Ethanol Free', 0, 200, 40), line('3.999', 420, 200, 80)]), { ethanolfree: '349' });
+});
+
+test('half the name of gas without ethanol gives no price at all', () => {
+  const sign = [line('Regular', 100, 200, 40), line('2.999', 400, 200, 80), line('ETHANOL', 100, 300, 40), line('2.499', 400, 300, 80)];
+  assert.deepEqual(digits(sign), { regular: '299' });
+});
+
+test('"ethanol-free" in two lines, above its price or beside it', () => {
+  const rest = [line('UNLEADED', 100, 100, 26), line('2.999', 100, 170, 80)];
+  assert.deepEqual(digits([...rest, line('ETHANOL-', 100, 260, 24), line('FREE', 100, 288, 24), line('3.499', 100, 350, 80)]), { regular: '299', ethanolfree: '349' });
+  // The second line is easy to miss, and the hyphen says that there is one.
+  assert.deepEqual(digits([...rest, line('ETHANOL-', 100, 260, 24), line('3.499', 100, 350, 80)]), { regular: '299', ethanolfree: '349' });
+  const beside = [line('2.999', 100, 100, 60), line('UNLEADED', 320, 100, 24), line('3.499', 100, 180, 60), line('ETHANOL-', 320, 168, 20), line('FREE', 320, 192, 20), line('4.299', 100, 260, 60), line('DIESEL', 320, 260, 24)];
+  assert.deepEqual(digits(beside), { regular: '299', ethanolfree: '349', diesel: '429' });
+});
+
+test('gas without ethanol for half as much again as regular: one of the two was read wrong', () => {
+  const sign = (regular: string, free: string) => [line('Regular', 100, 100, 40), line(regular, 400, 100, 80), line('Ethanol-free', 0, 200, 40), line(free, 400, 200, 80)];
+  assert.deepEqual(digits(sign('2.199', '3.499')), { regular: '???', ethanolfree: '???' });
+  assert.deepEqual(digits(sign('2.199', '3.499'), { regular: 2950 }), { regular: '???', ethanolfree: '349' });
+  assert.deepEqual(digits(sign('2.999', '4.599'), { regular: 2950 }), { regular: '299', ethanolfree: '???' });
+});
+
+/** A station's tall sign with its names above the prices, and its small one at the curb with the names beside them. */
+const tallSign = (regular: string, free: string, diesel: string, doubt: [number[], number[], number[]] = [[], [], []]) => [line('MAVERIK', 100, 0, 50), line('UNLEADED', 100, 100, 26), line(regular, 100, 170, 80, doubt[0]), line('ETHANOL-FREE', 100, 260, 26), line(free, 100, 330, 80, doubt[1]), line('DIESEL', 100, 420, 26), line(diesel, 100, 490, 80, doubt[2])];
+const smallSign = (regular: string, free: string, diesel: string) => [line(regular, 900, 700, 30), line('UNLEADED', 1010, 700, 14), line(free, 900, 742, 30), line('ETHANOL-FREE', 1010, 742, 14), line(diesel, 900, 784, 30), line('DIESEL', 1010, 784, 14)];
+
+test('two signs of one station: a price that is whole on one beats a broken one on the other', () => {
+  const whole = { regular: '299', ethanolfree: '349', diesel: '429' };
+  assert.deepEqual(digits([...tallSign('2.999', '3.499', '4.299'), ...smallSign('2.999', '3.499', '4.299')]), whole);
+  // The lights of the tall one were caught halfway: 2.99 looks like 2.19, and it's not a clean 1.
+  assert.deepEqual(digits([...tallSign('2.199', '3.499', '4.299', [[2], [], []]), ...smallSign('2.999', '3.499', '4.299')]), whole);
+  assert.deepEqual(digits([...tallSign('2.199', '3.499', '1.299', [[2], [], [0]]), ...smallSign('2.999', '3.499', '4.299')]), whole);
+  // By itself it gives the one price that is whole, and asks for the others.
+  assert.deepEqual(digits(tallSign('2.199', '3.499', '1.299', [[2], [], [0]])), { regular: '2?9', ethanolfree: '349', diesel: '?29' });
+});
+
+test('two signs of one station that are both whole and say different things: the person is asked', () => {
+  assert.deepEqual(digits([...tallSign('2.899', '3.499', '4.299'), ...smallSign('2.999', '3.499', '4.299')]), { regular: '???', ethanolfree: '349', diesel: '429' });
+});
+
+test('another brand across the street has no say, even with a price in common', () => {
+  const across = [line('Chevron', 900, 650, 30), ...smallSign('3.099', '3.499', '4.399')];
+  assert.deepEqual(digits([...tallSign('2.999', '3.499', '4.299'), ...across]), { regular: '299', ethanolfree: '349', diesel: '429' });
+  assert.deepEqual(digits([...tallSign('2.199', '3.499', '4.299', [[2], [], []]), ...across]), { regular: '2?9', ethanolfree: '349', diesel: '429' });
+});
+
+test('the word that a Maverik sign has lit counts for the sign it is on', () => {
+  const lit = (word: string, at: [number, number, number]) => readSign([...tallSign('2.999', '3.499', '4.299'), line(word, ...at), ...smallSign('3.149', '3.499', '4.449')], {}, true).lit;
+  assert.equal(lit('CREDIT', [100, 560, 40]), 'credit');
+  assert.equal(lit('NITRO', [920, 830, 14]), null);
+});
+
+test('"Unleaded Plus" as the only name, with a cash and a card price', () => {
+  const sign = [line('CASH', 300, 40, 30), line('CREDIT', 600, 40, 30), line('UNLEADED PLUS', 0, 100, 30), line('2.899', 300, 100, 80), line('2.999', 600, 100, 80)];
+  assert.deepEqual(digits(sign), { regular: '299' });
+  assert.deepEqual(cash(sign), { regular: '289' });
+});

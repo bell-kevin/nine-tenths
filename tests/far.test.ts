@@ -7,7 +7,7 @@ import { isBest, judgeAll, otherAt, otherFuel, together } from '../src/hooks/use
 import type { AllPrices, Row } from '../src/hooks/useRows.ts';
 
 const NOW = 1_800_000_000;
-const station = (id: string, lat: number, lng: number, name = 'Fuel Stop'): Station => ({ id, lat, lng, name, street: '', town: 'Springfield', state: 'IL', diesel: false, allDay: false, e85: false, members: false, base: false, hours: '' });
+const station = (id: string, lat: number, lng: number, name = 'Fuel Stop'): Station => ({ id, lat, lng, name, street: '', town: 'Springfield', state: 'IL', diesel: false, allDay: false, e85: false, ethanolfree: false, members: false, base: false, hours: '' });
 const row = (id: string, tenths: number | null, more: { name?: string; owner?: string; camera?: boolean } = {}): Row => ({
   station: station(id, 40, -90, more.name),
   distance: 1,
@@ -60,7 +60,7 @@ test('every station a camera or an operator gives a price for is in the open dat
 
 test('a price for another fuel is never passed off as no price at all', () => {
   const shown = (tenths: number) => ({ tenths, at: NOW, reports: 1, odd: false, rival: null });
-  const prices: AllPrices = { regular: new Map(), midgrade: new Map(), premium: new Map([['n1', shown(4649)]]), diesel: new Map([['n1', shown(4999)], ['n2', shown(5099)]]) };
+  const prices: AllPrices = { regular: new Map(), midgrade: new Map(), premium: new Map([['n1', shown(4649)]]), diesel: new Map([['n1', shown(4999)], ['n2', shown(5099)]]), ethanolfree: new Map() };
   const rows = [row('n1', null), row('n2', null), row('n3', null)];
   assert.deepEqual(otherAt(prices, 'regular', 'n1'), { fuel: 'premium', shown: shown(4649) });
   assert.equal(otherAt(prices, 'regular', 'n3'), undefined);

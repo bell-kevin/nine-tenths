@@ -1,7 +1,7 @@
 [
 ["n12167585796",43.53921,-123.28928,"","John Long Rd","~Yoncalla","OR"],
 ["n6353351354",43.99744,-123.01174,"Pacific Pride","Old Willamette Hwy & Highway 99 S","~Springfield","OR"],
-["w1040432861",43.79986,-123.03467,"Pacific Pride","Palmer Ave & E Davidson Ave","~Cottage Grove","OR",1],
+["w1040432861",43.79986,-123.03467,"Pacific Pride","Palmer Ave & E Davidson Ave","~Cottage Grove","OR",33],
 ["w1053452039",43.80459,-123.05688,"Sinclair","1115 Highway 99","Cottage Grove","OR",1],
 ["w1065349880",43.9182,-123.01703,"76","66 N Mill St","Creswell","OR",1],
 ["w1071437248",43.53751,-123.29104,"Arco","614 John Long Rd","Oakland","OR"],
@@ -15,7 +15,7 @@
 ["w261971113",43.53907,-123.28864,"Flying J","800 John Long Rd","Oakland","OR"],
 ["w361048821",43.79757,-123.0517,"Safeway","1560 E Main St","Cottage Grove","OR",1],
 ["w397007542",43.79848,-123.05878,"76","160 N 9th St","Cottage Grove","OR",1,"Mo-Su 07:00-21:00"],
-["w397688343",43.79777,-123.04123,"76","E Whiteaker Ave & E Main St","Cottage Grove","OR",1],
+["w397688343",43.79777,-123.04123,"76","E Whiteaker Ave & E Main St","Cottage Grove","OR",33],
 ["w494786723",43.80484,-123.05524,"Shell","1220 Highway 99","Cottage Grove","OR",1,"Mo-Su 06:00-22:00"],
-["w505854131",43.80141,-123.03983,"Chevron","670 Row River Rd","Cottage Grove","OR",1,"10:00-20:00"]
+["w505854131",43.80141,-123.03983,"Chevron","670 Row River Rd","Cottage Grove","OR",33,"10:00-20:00"]
 ]

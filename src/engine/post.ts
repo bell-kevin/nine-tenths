@@ -10,6 +10,9 @@
  * A Maverik sign shows the two in turn, so people often see only one of them, and
  * a relay keeps the newest report for each station: one would wipe out the other.
  *
+ * So does gas without ethanol, which often has a sign of its own. Copies of the app
+ * from before it was added drop a report with a fuel they don't know.
+ *
  * Another kind of note is about the station itself: its name, and where it is
  * when the map doesn't have it. changes.ts decides what counts.
  */
@@ -19,7 +22,7 @@ import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import { KEEP_CHANGE_SECONDS, cleanName, isAdded } from './changes.ts';
 import type { Change, Said } from './changes.ts';
 import { geohash } from './geo.ts';
-import { FUELS, cashBeside, isPrice } from './prices.ts';
+import { COMMON, FREE, FUELS, cashBeside, isPrice } from './prices.ts';
 import type { Prices } from './prices.ts';
 
 export const KIND = 34871;
@@ -50,6 +53,8 @@ export interface Report {
   cash?: Prices;
   /** These are the prices with Nitro, and say nothing about the normal ones. */
   nitro?: boolean;
+  /** It's about gas without ethanol, and says nothing about the grades. */
+  free?: boolean;
   at: number;
   key: string;
   id: string;
@@ -107,15 +112,18 @@ function readCash(tags: string[][], prices: Prices): Prices {
 }
 
 /**
- * What a note is for: a station's normal prices, its prices with Nitro, or the station itself. Each has a place of its
- * own at the relays. Copies of this app from before there were the last two skip them.
+ * What a note is for: a station's normal prices, its gas without ethanol, either of those with Nitro, or the station
+ * itself. Each has a place of its own at the relays. Copies of this app from before a kind was added skip it.
  */
-export const nitroAt = (station: string) => `nitro:${station}`;
+export const freeAt = (station: string) => `${FREE}:${station}`;
+export const nitroAt = (slot: string) => `nitro:${slot}`;
 export const aboutStation = (station: string) => `about:${station}`;
 const isAbout = (slot: string) => slot.startsWith(aboutStation(''));
-const altOf = (slot: string) => (isAbout(slot) ? 'About a gas station' : slot.startsWith(nitroAt('')) ? 'Gas prices with Nitro at a Maverik station' : 'Gas prices at a station');
+const altOf = (slot: string) => (isAbout(slot) ? 'About a gas station' : slot.startsWith(nitroAt('')) ? 'Gas prices with Nitro at a Maverik station' : slot.startsWith(freeAt('')) ? 'The price of ethanol-free gas at a station' : 'Gas prices at a station');
+/** The station a note is about, whatever it says about it. */
+export const stationOf = (slot: string) => slot.replace(/^(about:|(nitro:)?(ethanolfree:)?)/, '');
 
-/** Makes a report and does its proof of work: about a second on a phone. "slot" is the station, or nitroAt() of it. */
+/** Makes a report and does its proof of work: about a second on a phone. "slot" is the station, freeAt() of it, or nitroAt() of either. */
 export function makeReport(secret: string, slot: string, cell: string, prices: Prices, at: number, bits = WORK_BITS, cash: Prices = {}): RelayEvent {
   const tags = [
     ['d', slot],
@@ -174,14 +182,17 @@ const looksLikeEvent = (e: unknown): e is RelayEvent => {
  */
 export function readReport(raw: unknown, now: number, bits = WORK_BITS): Report | null {
   const read = readNote(raw, now, KEEP_SECONDS);
-  const nitro = read?.slot.startsWith(nitroAt('')) ?? false;
-  const station = read?.slot.slice(nitro ? nitroAt('').length : 0) ?? '';
-  if (!read || !STATION.test(station)) return null;
+  if (!read || isAbout(read.slot)) return null;
+  const station = stationOf(read.slot);
+  if (!STATION.test(station)) return null;
+  const nitro = read.slot.startsWith(nitroAt(''));
+  const free = read.slot.endsWith(freeAt(station));
+  const known: readonly string[] = free ? [FREE] : COMMON;
   const { event, cell, content } = read;
   const prices: Prices = {};
   for (const [name, dollars] of Object.entries(content)) {
     const fuel = FUELS.find((f) => f === name);
-    if (!fuel || typeof dollars !== 'number') return null;
+    if (!fuel || !known.includes(fuel) || typeof dollars !== 'number') return null;
     const tenths = Math.round(dollars * 1000);
     if (!isPrice(tenths)) return null;
     prices[fuel] = tenths;
@@ -189,7 +200,7 @@ export function readReport(raw: unknown, now: number, bits = WORK_BITS): Report 
 
   // Taking a report back needs no work: it can only affect the same key's own report.
   if (!isSigned(event, Object.keys(prices).length > 0 ? bits : 0)) return null;
-  return { station, prices, ...(nitro ? { nitro } : { cash: readCash(event.tags, prices) }), at: event.created_at, key: event.pubkey, id: event.id, cell };
+  return { station, prices, ...(nitro ? { nitro } : { cash: readCash(event.tags, prices) }), ...(free && { free }), at: event.created_at, key: event.pubkey, id: event.id, cell };
 }
 
 /** The same for a note about a station. Null for "name" means the person took it back. */

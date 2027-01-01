@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { DEALS, FUELS, FUEL_NAMES, FUEL_PAIRS, againstAverage, plainPrice } from '../engine/prices.ts';
+import { COMMON, DEALS, FREE, FUELS, FUEL_NAMES, FUEL_PAIRS, againstAverage, fuelWord, plainPrice } from '../engine/prices.ts';
 import type { Deal, Fuel, SignPrices } from '../engine/prices.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import { BLANK, SLOTS, dealOf, eraseDigit, filled, fuelOf, pressDigit, slotFor, slotsWith, swapped } from '../engine/typing.ts';
@@ -17,6 +17,8 @@ interface Props {
   farAway: boolean;
   /** The lower price a station like this one can have besides the normal one. */
   deal: Deal;
+  /** This station is known to sell gas without ethanol. */
+  free?: boolean;
   /** The picture shows one of a Maverik sign's two prices, and not which. */
   whichOne?: boolean;
   /** What to say when there's nothing to warn about. */
@@ -38,14 +40,17 @@ const WORDS: Record<Deal, { name: string; word: string; normal: string }> = {
 };
 
 /** Three taps per price: the point and the nine tenths fill themselves in, and the next fuel comes up. */
-export function PriceEntry({ given, start, averages, nine, farAway, deal, whichOne = false, help, caution = false, blocked, later = false, onPost }: Props) {
+export function PriceEntry({ given, start, averages, nine, farAway, deal, free = false, whichOne = false, help, caution = false, blocked, later = false, onPost }: Props) {
   const [typed, setTyped] = useState<Typed>({ ...BLANK, ...given });
   const unsure = SLOTS.find((s) => typed[s].includes('?'));
   const [slot, setSlot] = useState<Slot | null>(() => (given ? (SLOTS.find((s) => given[s]?.includes('?')) ?? null) : start));
   /** Most stations have one price for everyone, so the lower ones only show up when they're wanted. */
   const [deals, setDeals] = useState(() => DEALS.filter((d) => FUELS.some((f) => given?.[slotFor(f, d)])));
   const both = deals.includes(deal);
-  const slots = slotsWith(deals);
+  /** Few stations have gas without ethanol, so its place only shows up when it's wanted, too. */
+  const [withFree, setWithFree] = useState(() => free || start === FREE || [FREE, ...DEALS.map((d) => slotFor(FREE, d))].some((s) => given?.[s as Slot]));
+  const slots = slotsWith(deals, withFree ? FUELS : COMMON);
+  const groups: Fuel[][] = withFree ? [...FUEL_PAIRS, [FREE]] : FUEL_PAIRS;
   /** Which of a Maverik sign's two prices this is, once they've said. */
   const [answer, setAnswer] = useState<'normal' | 'nitro' | null>(null);
   const asking = whichOne && answer === null && !unsure;
@@ -114,8 +119,8 @@ export function PriceEntry({ given, start, averages, nine, farAway, deal, whichO
   return (
     <>
       <div className="entries" role="radiogroup" aria-label="Which price are you typing?">
-        {FUEL_PAIRS.map((pair) => (
-          <div key={pair[0]} className="two">
+        {groups.map((pair) => (
+          <div key={pair[0]} className={pair.length > 1 ? 'two' : 'two alone'}>
           {pair.map((f) => (
             <div key={f} className="entry-fuel">
               <Entry name={FUEL_NAMES[f]} nine={nine} digits={typed[f]} on={f === slot} onPick={() => setSlot(f)} />
@@ -151,12 +156,12 @@ export function PriceEntry({ given, start, averages, nine, farAway, deal, whichO
         ) : wrong && wrong.why !== 'gap' ? (
           <span className="over">
             {wrong.why === 'alone'
-              ? `Type the ${wordsOn(wrong.slot).normal} of ${FUEL_NAMES[fuelOf(wrong.slot)].toLowerCase()} too.`
-              : `The ${wordsOn(wrong.slot).word} price of ${FUEL_NAMES[fuelOf(wrong.slot)].toLowerCase()} has to be a little under the ${wordsOn(wrong.slot).normal}.`}
+              ? `Type the ${wordsOn(wrong.slot).normal} of ${fuelWord(fuelOf(wrong.slot))} too.`
+              : `The ${wordsOn(wrong.slot).word} price of ${fuelWord(fuelOf(wrong.slot))} has to be a little under the ${wordsOn(wrong.slot).normal}.`}
           </span>
         ) : slot && dealOf(slot) && typed[slot] === '' ? (
           <span>
-            Now the <strong>{wordsOn(slot).word}</strong> price of {FUEL_NAMES[fuelOf(slot)].toLowerCase()}.
+            Now the <strong>{wordsOn(slot).word}</strong> price of {fuelWord(fuelOf(slot))}.
           </span>
         ) : warnings.length > 0 ? (
           <span className="over">{warnings[0]} Is that what the sign says?</span>
@@ -191,6 +196,18 @@ export function PriceEntry({ given, start, averages, nine, farAway, deal, whichO
       <button type="button" className="big wide" disabled={!ready} onClick={() => onPost(sign, typed)}>
         {why && complete ? why : later ? 'Looks right' : warnings.length > 0 || caution ? (count > 1 ? `Yes, share ${count} prices` : 'Yes, share it') : count > 1 ? `Share ${count} prices` : 'Share price'}
       </button>
+      {!withFree && (
+        <button
+          type="button"
+          className="link small center"
+          onClick={() => {
+            setWithFree(true);
+            setSlot(FREE);
+          }}
+        >
+          Add an ethanol-free price
+        </button>
+      )}
       {!later && (
         <p className="small center">
           {farAway && 'You’re not near this station right now, so share only what you saw there today. '}
@@ -202,7 +219,7 @@ export function PriceEntry({ given, start, averages, nine, farAway, deal, whichO
 }
 
 const wordsOn = (slot: Slot) => WORDS[dealOf(slot) ?? 'cash'];
-const nameOf = (slot: Slot) => `${FUEL_NAMES[fuelOf(slot)].toLowerCase()}${dealOf(slot) ? ` with ${wordsOn(slot).word}` : ''}`;
+const nameOf = (slot: Slot) => `${fuelWord(fuelOf(slot))}${dealOf(slot) ? ` with ${wordsOn(slot).word}` : ''}`;
 
 /** One price: the three digits so far, with the point and the nine already there. */
 function Entry({ name, label, nine, digits, on, onPick }: { name: string; label?: string; nine: boolean; digits: string; on: boolean; onPick: () => void }) {

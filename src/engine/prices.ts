@@ -4,7 +4,11 @@
  * whole tenths of a cent, 2899, so there's never a rounding surprise.
  */
 
-export const FUELS = ['regular', 'midgrade', 'premium', 'diesel'] as const;
+/** What nearly every station sells. */
+export const COMMON = ['regular', 'midgrade', 'premium', 'diesel'] as const;
+/** And gas without ethanol, for boats, mowers and old cars. Few stations have it, under many names, and it always costs more than regular. */
+export const FREE = 'ethanolfree';
+export const FUELS = [...COMMON, FREE] as const;
 export type Fuel = (typeof FUELS)[number];
 /** In twos, so a row of four breaks evenly when there's no room for it. */
 export const FUEL_PAIRS: Fuel[][] = [['regular', 'midgrade'], ['premium', 'diesel']];
@@ -15,7 +19,11 @@ export const FUEL_NAMES: Record<Fuel, string> = {
   midgrade: 'Midgrade',
   premium: 'Premium',
   diesel: 'Diesel',
+  ethanolfree: 'Ethanol-free',
 };
+
+/** In the middle of a sentence. */
+export const fuelWord = (fuel: Fuel) => (fuel === FREE ? 'ethanol-free gas' : FUEL_NAMES[fuel].toLowerCase());
 
 /** Outside these, it's a slip or a prank anywhere in the country. */
 export const LOWEST = 500;

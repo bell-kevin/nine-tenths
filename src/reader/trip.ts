@@ -6,7 +6,7 @@
  * Pictures from separate presses are only put together when they clearly show
  * the same sign. Two stations on one corner stay two signs.
  */
-import { averageFor } from '../engine/averages.ts';
+import { aboutUsual } from '../engine/averages.ts';
 import type { Averages } from '../engine/averages.ts';
 import { miles } from '../engine/geo.ts';
 import type { Spot } from '../engine/geo.ts';
@@ -340,7 +340,7 @@ export class Trip {
     const turns = snaps.some(this.maverik);
     const readings = snaps.flatMap((snap) => {
       const near = this.nearest(snap);
-      const usual = near ? Object.fromEntries(FUELS.map((f) => [f, averageFor(this.averages, f, near, near.state)?.tenths ?? null])) : {};
+      const usual = near ? Object.fromEntries(FUELS.map((f) => [f, aboutUsual(this.averages, f, near, near.state)])) : {};
       return snap.shots.flatMap((s) => (s.text ? [this.understand(s.text, near?.id ?? '', usual, turns)] : []));
     });
     return turns ? readTurns(readings) : readTogether(readings);
@@ -457,7 +457,7 @@ export class Trip {
     if (this.unlit(snap)) return 'pay';
     if (this.doubt(snap)) return 'look';
     const together = this.together(snap);
-    const odd = (Object.entries({ ...nitro, ...prices }) as [Fuel, number][]).some(([fuel, tenths]) => isOdd(tenths, averageFor(this.averages, fuel, station, station.state)?.tenths ?? null));
+    const odd = (Object.entries({ ...nitro, ...prices }) as [Fuel, number][]).some(([fuel, tenths]) => isOdd(tenths, aboutUsual(this.averages, fuel, station, station.state)));
     return !together?.agreed || together.reading.guessedFuels || together.reading.twoPrices || odd ? 'look' : 'nothing';
   }
 

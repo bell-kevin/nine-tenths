@@ -5,7 +5,7 @@ import { alreadyAdded, askedNear, isAdded, isAgreed, nameKey, newStationId, sett
 import type { Said, Word } from './engine/changes.ts';
 import { cellsNear, geohash, measureFrom, miles, milesText, nearest, tilesNear } from './engine/geo.ts';
 import type { Me, Spot } from './engine/geo.ts';
-import { FUELS, FUEL_NAMES } from './engine/prices.ts';
+import { FUELS, FUEL_NAMES, fuelWord } from './engine/prices.ts';
 import type { Fuel, SignPrices } from './engine/prices.ts';
 import type { Place } from './engine/search.ts';
 import type { Station } from './engine/stations.ts';
@@ -782,10 +782,10 @@ export function App() {
         <h1 className="hidden">Gas prices near {placeName || 'you'}</h1>
         <Handle full={full} movable={mapWorks} onFull={showFull} onAbout={() => setPanel({ kind: 'about' })} />
         {signs.length > 0 && <Waiting count={signs.length} onOpen={() => setPanel({ kind: 'check', sign: null })} />}
-        <FuelTabs fuel={fuel} onPick={pickFuel} />
+        <FuelTabs fuel={fuel} free={rows.some((r) => r.free || r.station.ethanolfree)} onPick={pickFuel} />
         {other && (
           <p className="tabs-note">
-            {other.count === 1 ? `There’s one ${FUEL_NAMES[other.fuel].toLowerCase()} price here` : `There are ${other.count} ${FUEL_NAMES[other.fuel].toLowerCase()} prices here`}, but none for {FUEL_NAMES[fuel].toLowerCase()} yet.{' '}
+            {other.count === 1 ? `There’s one ${FUEL_NAMES[other.fuel].toLowerCase()} price here` : `There are ${other.count} ${FUEL_NAMES[other.fuel].toLowerCase()} prices here`}, but none for {fuelWord(fuel)} yet.{' '}
             <button type="button" className="link" onClick={() => pickFuel(other.fuel)}>
               Show {FUEL_NAMES[other.fuel].toLowerCase()}
             </button>

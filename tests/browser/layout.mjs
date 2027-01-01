@@ -9,7 +9,7 @@
  */
 import { chromium } from 'playwright';
 import { geohash } from '../../src/engine/geo.ts';
-import { makeChange, makeReport, newKey, nitroAt } from '../../src/engine/post.ts';
+import { freeAt, makeChange, makeReport, newKey, nitroAt } from '../../src/engine/post.ts';
 import { SITE, openStage, spotProblems } from './stage.mjs';
 import { SPOT, baseRow, busyRows, cameraPrices, clubRow, drawSign, fakeCamera, farRows, maverikRow, outside } from './town.mjs';
 
@@ -36,6 +36,12 @@ for (const [slot, regular, ago] of [[maverik, 2859, 9000], [nitroAt(maverik), 27
 for (const [i, [id, lat, lng]] of [clubRow, baseRow].entries()) {
   const event = makeReport(secret, id, geohash({ lat, lng }), { regular: 2779 + i * 20 }, now - 1500 * (i + 1));
   for (const relay of stage.relays) relay.events.set(id, event);
+}
+// One with gas without ethanol, which puts a button for it above the list.
+{
+  const [id, lat, lng] = busyRows[2];
+  const event = makeReport(secret, freeAt(id), geohash({ lat, lng }), { ethanolfree: 3659 }, now - 900);
+  for (const relay of stage.relays) relay.events.set(freeAt(id), event);
 }
 // Two stations that one other person added, so there's something to ask.
 for (const [i, name] of ['Farmers Co-op', 'Nobody Knows This One'].entries()) {
@@ -152,8 +158,8 @@ async function look({ width, height, scale, scheme, all }) {
     await see('1-list');
     const first = await page.locator('.list .row').first().boundingBox();
     console.log(`${who}: the first station starts ${Math.round(first.y)} of ${height} down`);
-    // Sideways, with letters twice as big, there's room for the name of the first one.
-    if (first.y > height * (sideways ? (scale > 1.6 ? 1 : 0.85) : scale > 1.6 || height < 760 ? 0.7 : 0.52)) problems.push(`${who}: the first station starts ${Math.round((first.y / height) * 100)}% down the screen`);
+    // The button for gas without ethanol takes a line of its own when letters are big. Sideways, with letters twice as big, only what's above the first one fits.
+    if (first.y > height * (sideways ? (scale > 1.6 ? 1.08 : 0.85) : scale > 1.6 || height < 760 ? 0.7 : 0.56)) problems.push(`${who}: the first station starts ${Math.round((first.y / height) * 100)}% down the screen`);
     await page.evaluate(() => scrollTo(0, 420));
     await see('2-scrolled');
     await page.evaluate(() => scrollTo(0, 0));
@@ -256,6 +262,19 @@ async function look({ width, height, scale, scheme, all }) {
     for (const key of '279') await page.locator('.key', { hasText: key }).click();
     await see('6-typing-cash');
     await page.getByRole('button', { name: 'Close' }).click();
+    // Gas without ethanol, as the fuel that's picked, on the station's page and typed.
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.getByRole('radio', { name: 'Ethanol-free' }).click();
+    await page.locator('.row', { hasText: busyRows[2][4] }).locator('.sign[aria-label="$3.65"]').waitFor();
+    await page.locator('.row', { hasText: 'Sells ethanol-free gas' }).waitFor();
+    await see('6-ethanol-free-list');
+    await page.locator('.row-main').first().click();
+    await see('6-ethanol-free');
+    await page.locator('.fuel', { hasText: 'Ethanol-free' }).click();
+    for (const key of '364') await page.locator('.key', { hasText: key }).click();
+    await see('6-ethanol-free-typing');
+    await page.getByRole('button', { name: 'Close' }).click();
+    await page.getByRole('radio', { name: 'Regular' }).click();
     // Two where not everybody can fill up: it says so in the list and on their pages.
     for (const [what, text, note] of [['club', 'Costco', 'You need a Costco membership'], ['base', 'Express', 'unless you can access the base']]) {
       const row = page.locator('.row', { hasText: text }).filter({ has: page.locator('.row-need') });

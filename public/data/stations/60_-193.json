@@ -26,7 +26,7 @@
 ["w1328265304",30.10531,-96.07821,"Shell","US 290 Business & 11th St","~Hempstead","TX"],
 ["w1328725832",30.09634,-96.0648,"Conoco","Austin St","~Hempstead","TX"],
 ["w1378684662",30.39571,-96.09438,"Exxon","N La Salle St & Northside St","~Navasota","TX"],
-["w1561739457",30.178,-96.38392,"Circle K","N Blue Bell Rd & Brown St","~Brenham","TX",1],
+["w1561739457",30.178,-96.38392,"Circle K","N Blue Bell Rd & Brown St","~Brenham","TX",33],
 ["w346416442",30.09764,-96.07818,"Valero","US 290 Business & Austin St","~Hempstead","TX"],
 ["w452962289",30.37652,-96.06602,"Shell","State Highway 105 & State Highway 6","~Navasota","TX"],
 ["w452962290",30.37586,-96.06577,"Sunoco","State Highway 105 & State Highway 6","~Navasota","TX"],
@@ -36,7 +36,7 @@
 ["w735360411",30.14066,-96.39551,"Murphy USA","2615 State Highway 36 S","Brenham","TX",1],
 ["w735361511",30.13535,-96.39582,"K&M Grocery","State Highway 36 S & Salem Rd","~Brenham","TX"],
 ["w735378142",30.17873,-96.38491,"Exxon","TX 105 & E Blue Bell Rd","~Brenham","TX",1],
-["w735378143",30.17824,-96.38417,"Valero","TX 105 & N Blue Bell Rd","~Brenham","TX",1],
+["w735378143",30.17824,-96.38417,"Valero","TX 105 & N Blue Bell Rd","~Brenham","TX",33],
 ["w855676113",30.39699,-96.07012,"Shell","E Washington Ave & State Highway 6","~Navasota","TX"],
 ["w871456497",30.1779,-96.38543,"Waves","TX 105 & E Blue Bell Rd","~Brenham","TX"],
 ["w881766437",30.3969,-96.07234,"Exxon","E Washington Ave & State Highway 6","~Navasota","TX"]

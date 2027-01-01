@@ -37,7 +37,7 @@
 ["n5305360434",35.4961,-81.24449,"Citgo","N Aspen St","~Lincolnton","NC"],
 ["n5307334588",35.46817,-81.26347,"Sunoco","Riverside Dr & W Water Street Extension","~Lincolnton","NC"],
 ["n5307480070",35.4695,-81.26185,"Shell","W Main St & Riverside Dr","~Lincolnton","NC"],
-["n5315067975",35.01262,-81.03998,"BP","3900 Mount Gallant Rd","Rock Hill","SC",1],
+["n5315067975",35.01262,-81.03998,"BP","3900 Mount Gallant Rd","Rock Hill","SC",33],
 ["n5317437428",35.10658,-81.21076,"Circle K","Bethel St & Quinn Rd","~Clover","SC"],
 ["n5317575242",35.12912,-81.21749,"Citgo","Main St N & Old North Main St","~Clover","SC"],
 ["n5321335846",35.01356,-81.24706,"Marathon","Kings Mountain St & Highway 321 Bypass","~York","SC"],
@@ -90,6 +90,6 @@
 ["w683752915",35.44989,-81.00479,"Murphy Express","NC 73","~Lowesville","NC"],
 ["w722988862",35.24626,-81.40552,"BP","Shelby Rd & Vestibule Church Rd","~Kings Mountain","NC"],
 ["w749895175",35.48757,-81.38829,"Shell","W State Highway 27 & Cat Square Rd","~Crouse","NC"],
-["w888784111",35.2714,-81.4968,"Murphy USA","1800 E Dixon Blvd","Shelby","NC",1],
+["w888784111",35.2714,-81.4968,"Murphy USA","1800 E Dixon Blvd","Shelby","NC",33],
 ["w970896548",35.15272,-81.09196,"Lake Wylie Mini Market","State Highway 274 & Union Rd","~Lake Wylie","SC"]
 ]

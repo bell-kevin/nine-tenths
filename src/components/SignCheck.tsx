@@ -4,7 +4,7 @@ import { endsInNine } from '../engine/islands.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import { miles, milesText } from '../engine/geo.ts';
 import type { Spot } from '../engine/geo.ts';
-import { FUELS, FUEL_NAMES } from '../engine/prices.ts';
+import { FUELS, fuelWord } from '../engine/prices.ts';
 import type { Fuel } from '../engine/prices.ts';
 import { addressText } from '../engine/stations.ts';
 import type { Station } from '../engine/stations.ts';
@@ -143,7 +143,7 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onMiss
           : twoPrices
             ? 'This sign shows two prices for a fuel. Are these the ones everyone pays with a card?'
             : hidden
-              ? `The normal price of ${FUEL_NAMES[hidden].toLowerCase()} couldn’t be read. Tap it to type it, if you can see it.`
+              ? `The normal price of ${fuelWord(hidden)} couldn’t be read. Tap it to type it, if you can see it.`
               : 'Same as the sign? Tap a price to change it.';
 
   return (

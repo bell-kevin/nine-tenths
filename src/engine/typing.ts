@@ -1,5 +1,5 @@
 /** What the number pad does to the three digits of each price. A ? is a digit the sign reader left for the person. */
-import { DEALS, FUELS, fromDigits, isUnder } from './prices.ts';
+import { COMMON, DEALS, FUELS, fromDigits, isUnder } from './prices.ts';
 import type { Deal, Fuel, SignPrices } from './prices.ts';
 
 /** A place for a price: a fuel's normal price, which is the only one on most signs, and what it costs with cash or with Nitro. */
@@ -8,8 +8,8 @@ const ENDS = { cash: 'Cash', nitro: 'Nitro' } as const;
 export const slotFor = (fuel: Fuel, deal: Deal | null): Slot => (deal ? `${fuel}${ENDS[deal]}` : fuel);
 export const dealOf = (slot: Slot): Deal | null => DEALS.find((d) => slot.endsWith(ENDS[d])) ?? null;
 export const fuelOf = (slot: Slot) => slot.replace(/Cash|Nitro/, '') as Fuel;
-/** The places for the normal prices and these lower ones, in the order a sign with two prices shows them. */
-export const slotsWith = (deals: readonly Deal[]): readonly Slot[] => FUELS.flatMap((f) => [f, ...deals.map((d) => slotFor(f, d))]);
+/** The places for these fuels' normal prices and these lower ones, in the order a sign with two prices shows them. */
+export const slotsWith = (deals: readonly Deal[], fuels: readonly Fuel[] = FUELS): readonly Slot[] => fuels.flatMap((f) => [f, ...deals.map((d) => slotFor(f, d))]);
 /** Every place there is. */
 export const SLOTS = slotsWith(DEALS);
 
@@ -22,7 +22,7 @@ export interface Typing {
 }
 
 /** "fromPhoto" moves on to the next ? instead of the next empty price, and stops when none are left. */
-export function pressDigit(typed: Typed, slot: Slot, key: string, fromPhoto: boolean, slots: readonly Slot[] = FUELS): Typing {
+export function pressDigit(typed: Typed, slot: Slot, key: string, fromPhoto: boolean, slots: readonly Slot[] = COMMON): Typing {
   const before = typed[slot];
   const gap = before.indexOf('?');
   const digits = gap >= 0 ? before.slice(0, gap) + key + before.slice(gap + 1) : before.length === 3 ? key : before + key;
@@ -35,7 +35,7 @@ export function pressDigit(typed: Typed, slot: Slot, key: string, fromPhoto: boo
   return { typed: next, slot: empty ?? slot };
 }
 
-export function eraseDigit(typed: Typed, slot: Slot, slots: readonly Slot[] = FUELS): Typing {
+export function eraseDigit(typed: Typed, slot: Slot, slots: readonly Slot[] = COMMON): Typing {
   // A price with a gap goes all at once: half a price from a photo is no use to anyone.
   if (typed[slot].includes('?')) return { typed: { ...typed, [slot]: '' }, slot };
   // With nothing typed here yet, step back to the price before, so a slip is one tap to fix.

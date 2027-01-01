@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { averageFor } from '../engine/averages.ts';
+import { aboutUsual } from '../engine/averages.ts';
 import type { Averages } from '../engine/averages.ts';
 import { miles } from '../engine/geo.ts';
 import type { Spot } from '../engine/geo.ts';
@@ -7,7 +7,7 @@ import { isMaverik, nitroFor } from '../engine/nitro.ts';
 import type { NitroPrice, NitroPrices } from '../engine/nitro.ts';
 import { withOpen } from '../engine/open.ts';
 import type { OpenPrices } from '../engine/open.ts';
-import { FUELS } from '../engine/prices.ts';
+import { FREE, FUELS } from '../engine/prices.ts';
 import type { Fuel } from '../engine/prices.ts';
 import type { Report } from '../engine/post.ts';
 import type { Station } from '../engine/stations.ts';
@@ -27,6 +27,10 @@ export interface Row {
   other?: { fuel: Fuel; shown: Shown };
   /** What the chosen fuel is with Nitro. It has no say in the order, or in which price is the lowest. */
   nitro?: NitroPrice;
+  /** What gas without ethanol is there, when another fuel is picked. */
+  free?: Shown;
+  /** Nobody has shared a price for the fuel that's picked, gas without ethanol, but the map says it's sold here. */
+  sells?: boolean;
 }
 
 export type AllPrices = Record<Fuel, Map<string, Shown>>;
@@ -50,7 +54,7 @@ export function otherFuel(rows: Row[], prices: AllPrices, fuel: Fuel): { fuel: F
 
 /** Judges every station with a price, for one fuel, against its neighbors and the area's average. */
 export function judgeAll(reported: { station: Station; reports: Report[] }[], open: OpenPrices, fuel: Fuel, averages: Averages | null, now: number): Map<string, Shown> {
-  const average = (s: Station) => averageFor(averages, fuel, s, s.state)?.tenths ?? null;
+  const average = (s: Station) => aboutUsual(averages, fuel, s, s.state);
   const first = reported.map(({ station, reports }) => ({ station, reports, shown: judge(reports, fuel, average(station)) }));
   const steady = first.filter((f) => f.shown && !f.shown.odd);
   const result = new Map<string, Shown>();
@@ -72,7 +76,7 @@ export function judgeNitro(reported: { station: Station; nitro: Report[] }[], op
     if (!isMaverik(station) && !FUELS.some((f) => posted[f]?.nitro)) continue;
     const here: Partial<Record<Fuel, NitroPrice>> = {};
     for (const fuel of FUELS) {
-      const price = nitroFor(nitro, posted[fuel], prices[fuel].get(station.id) ?? null, fuel, averageFor(averages, fuel, station, station.state)?.tenths ?? null, now);
+      const price = nitroFor(nitro, posted[fuel], prices[fuel].get(station.id) ?? null, fuel, aboutUsual(averages, fuel, station, station.state), now);
       if (price) here[fuel] = price;
     }
     if (Object.keys(here).length > 0) result.set(station.id, here);
@@ -128,13 +132,16 @@ export function useRows(stations: Station[], from: Spot, fuel: Fuel, averages: A
       stations
         .map((station): Row => {
           const shown = prices[fuel].get(station.id) ?? null;
-          return { station, distance: miles(from, station), shown, standing: standing(shown, now), other: shown ? undefined : otherAt(prices, fuel, station.id), nitro: nitro.get(station.id)?.[fuel] };
+          return { station, distance: miles(from, station), shown, standing: standing(shown, now), other: shown ? undefined : otherAt(prices, fuel, station.id), free: fuel === FREE ? undefined : prices[FREE].get(station.id), sells: fuel === FREE && !shown && station.ethanolfree, nitro: nitro.get(station.id)?.[fuel] };
         })
-        .sort((a, b) =>
-          byPrice(
-            { standing: a.standing, tenths: a.shown?.tenths ?? 0, distance: a.distance },
-            { standing: b.standing, tenths: b.shown?.tenths ?? 0, distance: b.distance },
-          ),
+        .sort(
+          (a, b) =>
+            // Without a price, the few that are known to have gas without ethanol come first.
+            (a.standing === b.standing ? Number(b.sells ?? false) - Number(a.sells ?? false) : 0) ||
+            byPrice(
+              { standing: a.standing, tenths: a.shown?.tenths ?? 0, distance: a.distance },
+              { standing: b.standing, tenths: b.shown?.tenths ?? 0, distance: b.distance },
+            ),
         ),
     [stations, prices, nitro, fuel, from, now],
   );

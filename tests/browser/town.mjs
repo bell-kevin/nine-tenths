@@ -27,7 +27,7 @@ export const busyRows = Array.from({ length: 44 }, (_, i) => {
   const names = ['Corner Fuel', 'Prairie Gas & Go', "Smitherson's Fuel Center", 'QuickWay', 'Big Oak Truck Stop', 'Lakeside', 'Old Road Filling Station', 'Farmers Co-op'];
   const streets = ['W Meadowlark Way', 'N Martin Luther King Jr Dr', 'S 6th St', 'County Road 12', 'E Cook St & S Main St'];
   const ring = 0.004 + (i % 11) * 0.0045;
-  return [`n${2000 + i}`, Number((SPOT.latitude + Math.sin(i * 2.4) * ring).toFixed(5)), Number((SPOT.longitude + Math.cos(i * 2.4) * ring * 1.3).toFixed(5)), names[i % 8], i % 7 === 6 ? '' : `${i % 5 === 4 ? '' : `${1200 + i * 37} `}${streets[i % 5]}`, i % 7 === 6 ? '~Springfield' : 'Springfield', 'IL', 1, ''];
+  return [`n${2000 + i}`, Number((SPOT.latitude + Math.sin(i * 2.4) * ring).toFixed(5)), Number((SPOT.longitude + Math.cos(i * 2.4) * ring * 1.3).toFixed(5)), names[i % 8], i % 7 === 6 ? '' : `${i % 5 === 4 ? '' : `${1200 + i * 37} `}${streets[i % 5]}`, i % 7 === 6 ? '~Springfield' : 'Springfield', 'IL', i === 31 ? 33 : 1, ''];
 });
 
 /** And a Maverik, whose sign takes turns between two prices. There's none in the real town. */
@@ -83,8 +83,8 @@ export async function drawSign(browser, name, prices, word = null) {
     p { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; font-size: 46px; font-weight: bold; }
     b { background: black; color: #ff4a2e; padding: 6px 16px; font-size: 92px; display: flex; align-items: flex-start; } sup { font-size: 40px; line-height: 1.2; }
     .two { width: 800px; } .two p { display: grid; grid-template-columns: 1fr 260px 260px; justify-items: center; } .two p :first-child { justify-self: start; }
-    div.turns { width: 660px; } .turns p { font-size: 40px; gap: 16px; } .turns em { padding: 2px 14px; background: black; color: #ffd23e; font-style: normal; }
-  </style>${word !== null ? `<div class="sign turns"><h1>${name}</h1><p><span>${prices[0][0]}</span>${word && `<em>${word}</em>`}<span>${prices[1][0]}</span></p><p>${prices.map(([, price]) => digits(price)).join('')}</p></div>` : `<div class="sign${cashToo ? ' two' : ''}"><h1>${name}</h1>${cashToo ? '<p><i></i><span>CASH</span><span>CREDIT</span></p>' : ''}${prices.map(([fuel, price, cash]) => `<p><span>${fuel}</span>${cash ? digits(cash) : ''}${digits(price)}</p>`).join('')}</div>`}`);
+    div.turns { width: 660px; } .turns p { font-size: 40px; gap: 16px; } em { padding: 2px 14px; background: black; color: #ffd23e; font-style: normal; }
+  </style>${word !== null && prices.length === 2 ? `<div class="sign turns"><h1>${name}</h1><p><span>${prices[0][0]}</span>${word && `<em>${word}</em>`}<span>${prices[1][0]}</span></p><p>${prices.map(([, price]) => digits(price)).join('')}</p></div>` : `<div class="sign${cashToo ? ' two' : ''}"><h1>${name}</h1>${word ? `<p><i></i><em>${word}</em><i></i></p>` : ''}${cashToo ? '<p><i></i><span>CASH</span><span>CREDIT</span></p>' : ''}${prices.map(([fuel, price, cash]) => `<p><span>${fuel}</span>${cash ? digits(cash) : ''}${digits(price)}</p>`).join('')}</div>`}`);
   // A busy computer can fail to take a picture, and that says nothing about the app.
   const take = () => page.screenshot({ type: 'jpeg', quality: 80 });
   const picture = await take().catch(() => page.waitForTimeout(1000).then(take));

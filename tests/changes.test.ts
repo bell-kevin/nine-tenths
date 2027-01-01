@@ -7,7 +7,7 @@ import { NOW } from './helpers.ts';
 
 const HERE = { lat: 39.78, lng: -89.65 };
 const near = (miles: number) => ({ lat: HERE.lat + miles / 69, lng: HERE.lng });
-const station = (id: string, name: string, miles: number): Station => ({ id, name, ...near(miles), street: '1 Main St', town: 'Springfield', state: 'IL', diesel: true, allDay: false, e85: false, members: false, base: false, hours: '' });
+const station = (id: string, name: string, miles: number): Station => ({ id, name, ...near(miles), street: '1 Main St', town: 'Springfield', state: 'IL', diesel: true, allDay: false, e85: false, ethanolfree: false, members: false, base: false, hours: '' });
 let count = 0;
 const says = (name: string, spot: Change['spot'] = null, station = 'n1'): Change => ({ station, name, spot, at: NOW + ++count, key: `key${count}`, id: `id${count}`, cell: '9q8y' });
 const word = (station: string, others: Change[], mine: Word['mine'] = null): Word => ({ station, others, mine });

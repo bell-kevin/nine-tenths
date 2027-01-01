@@ -1,6 +1,7 @@
 /** The government's weekly averages, and which one applies to a spot. */
 import { miles } from './geo.ts';
 import type { Spot } from './geo.ts';
+import { FREE } from './prices.ts';
 import type { Fuel } from './prices.ts';
 import { isIsland } from './islands.ts';
 
@@ -69,6 +70,14 @@ export function areasFor(spot: Spot, state: string): [code: string, name: string
   }
   found.push(['NUS', 'US']);
   return found;
+}
+
+/** Gas without ethanol has no average of its own. It runs about a fifth over regular, which is enough to tell a slip. */
+const FREE_OVER_REGULAR = 1.2;
+/** About what a fuel costs here, for telling whether a price can be right. */
+export function aboutUsual(averages: Averages | null, fuel: Fuel, spot: Spot, state: string): number | null {
+  const average = averageFor(averages, fuel === FREE ? 'regular' : fuel, spot, state)?.tenths;
+  return average === undefined ? null : Math.round(average * (fuel === FREE ? FREE_OVER_REGULAR : 1));
 }
 
 export function averageFor(averages: Averages | null, fuel: Fuel, spot: Spot, state: string): LocalAverage | null {
