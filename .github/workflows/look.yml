@@ -8,7 +8,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { which: [c], name: [phones, quick], include: [{ name: phones, run: 'test:browser' }, { name: quick, run: 'test:quick' }] } }
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env: { RES: '5${{ matrix.which }}-${{ matrix.name }}' }
+    env: { RES: '6${{ matrix.which }}-${{ matrix.name }}' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

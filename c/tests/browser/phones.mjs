@@ -684,6 +684,8 @@ try {
   await picture(one, '66-station-ethanol-free-nitro');
   await one.getByRole('button', { name: 'Take them back' }).click();
   await one.getByRole('button', { name: 'Take them back' }).waitFor({ state: 'detached' });
+  // They go one after the other.
+  for (let i = 0; i < 100 && Object.values(maverikHas()).some((prices) => Object.keys(prices).length > 0); i++) await one.waitForTimeout(200);
   assert.deepEqual(Object.values(maverikHas()).filter((prices) => Object.keys(prices).length > 0), []);
   await one.getByRole('button', { name: 'Close' }).click();
 
