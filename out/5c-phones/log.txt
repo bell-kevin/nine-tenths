@@ -1,0 +1,62 @@
+
+> nine-tenths@1.0.0 test:browser
+> node tests/browser/phones.mjs
+
+- phone one already allows location, so it opens on the stations around it (11 s)
+- phone two types a town instead (15 s)
+- phone one shares two prices in seven taps (17 s)
+- phone two sees it without touching anything (20 s)
+- phone two says it is still right, and phone one hears two reports agree (24 s)
+- a prank price is questioned, then kept out of the running (27 s)
+- Undo takes it back on both phones (28 s)
+- a few more prices, to see the list and map with some life in them (28 s)
+- no signal: the page still opens, and a price waits its turn (59 s)
+- relays that say yes and forget it: the page says so, keeps trying, and the price gets out in the end (63 s)
+- prices from an older copy of the page that never got out: they wait for the person’s word (144 s)
+- a picture of a sign: the station and the prices fill themselves in, and one tap shares them (158 s)
+- a drive past three stations: one press each, the first one twice, and all shared at the end (173 s)
+- one of them is wrong: it is fixed by hand, and Back goes to the list, not off the page (224 s)
+- closed by accident, page and all: the signs are still there (226 s)
+- an iPhone that keeps its location to itself: the person picks the station (230 s)
+- and with its own camera app: the next sign joins the list (236 s)
+- home again: pictures from earlier, one with its place, one whose place the phone took out, one too old (240 s)
+- from a station’s Add button: a saved picture instead of typing, and one tap says when (270 s)
+- an iPhone picture that says nothing about itself: the person says when (295 s)
+- the whole map: a drag still moves it when the browser changes the page’s height under the finger (299 s)
+- a sign far down the road: one tap or two fingers bring it closer, and it stays that close for the next one (309 s)
+- a picture with no sign in it (341 s)
+- cash and card prices: typed, shared together, and seen on the other phone (374 s)
+- and read off a sign with both (388 s)
+- a club and a station on a base: the list and their pages say who can fill up there (413 s)
+- a Maverik, whose sign takes turns: both prices typed, and the normal one is the one that counts (417 s)
+- two saved pictures of its sign, one under each word: one sign with both prices (432 s)
+- a picture in which neither word can be read: the person says which, and the normal prices stay as they were (453 s)
+- Undo takes back what just went out, and "Take them back" the rest (461 s)
+- gas without ethanol: typed in a place of its own, beside the normal price and never instead of it (468 s)
+- and read off a sign that names it (483 s)
+- a Maverik sign under NITRO that names it too: that price goes out apart from the grades, and never as what everybody pays (499 s)
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     ethanolfree: 3.149
++   }
++ ]
+- []
+
+    at file:///home/runner/work/nine-tenths/nine-tenths/c/tests/browser/phones.mjs:687:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [ { ethanolfree: 3.149 } ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.24.0
+exit 1
