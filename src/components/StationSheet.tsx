@@ -1,7 +1,9 @@
 import { Fragment } from 'react';
 import type { From } from '../engine/geo.ts';
-import { FUELS, FUEL_NAMES, againstAverage, ageText, centsFrom, plainPrice } from '../engine/prices.ts';
-import type { Fuel, Prices } from '../engine/prices.ts';
+import { nitroText } from '../engine/nitro.ts';
+import type { NitroPrice } from '../engine/nitro.ts';
+import { DEAL_TEXT, FUELS, FUEL_NAMES, againstAverage, ageText, centsFrom, plainPrice } from '../engine/prices.ts';
+import type { Fuel, SignPrices } from '../engine/prices.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import { sourceText } from '../engine/open.ts';
 import { isAdded, nameKey } from '../engine/changes.ts';
@@ -10,7 +12,6 @@ import type { Station } from '../engine/stations.ts';
 import { OLDER, pricesShown } from '../engine/trust.ts';
 import type { Shown } from '../engine/trust.ts';
 import { directionsTo, osmPage } from '../lib/directions.ts';
-import type { Mine } from '../net/board.ts';
 import { CameraIcon, CheckIcon, PicturesIcon, RouteIcon } from './Icons.tsx';
 import { Away } from './Away.tsx';
 import { Dot, Sign } from './Sign.tsx';
@@ -20,10 +21,11 @@ interface Props {
   distance: number;
   from: From;
   shown: Partial<Record<Fuel, Shown | null>>;
+  /** What the fuels are with Nitro, at a Maverik. */
+  nitro: Partial<Record<Fuel, NitroPrice>>;
   averages: Partial<Record<Fuel, LocalAverage | null>>;
-  mine: Mine | null;
-  /** This phone's report has reached a relay, so others can see it. */
-  isOut: boolean;
+  /** What this phone shared here: when, whether it goes out by itself, and whether it has reached a relay, so others can see it. */
+  mine: { at: number; sure: boolean; isOut: boolean } | null;
   now: number;
   onAdd: (fuel?: Fuel) => void;
   onCamera: () => void;
@@ -36,18 +38,18 @@ interface Props {
   onRename: () => void;
   onAgree: (yes: boolean) => void;
   onUnsay: () => void;
-  onStillRight: (current: { prices: Prices; cash: Prices }) => void;
+  onStillRight: (current: SignPrices) => void;
   onTakeBack: () => void;
 }
 
-export function StationSheet({ station, distance, from, shown, averages, mine, isOut, now, onAdd, onCamera, onSaved, ask, word, onRename, onAgree, onUnsay, onStillRight, onTakeBack }: Props) {
+export function StationSheet({ station, distance, from, shown, nitro, averages, mine, now, onAdd, onCamera, onSaved, ask, word, onRename, onAgree, onUnsay, onStillRight, onTakeBack }: Props) {
   const facts = [hoursText(station), station.diesel && 'Diesel', station.e85 && 'E85', station.members && 'Members only'].filter((fact) => typeof fact === 'string' && fact !== '') as string[];
   const prices = FUELS.flatMap((fuel) => (shown[fuel] ? [shown[fuel]] : []));
   const source = prices.find((p) => p.open)?.open;
-  const newest = Math.max(0, ...prices.map((p) => p.at));
-  const current = pricesShown(shown);
+  const newest = Math.max(0, ...[...prices, ...Object.values(nitro)].map((p) => p.at));
+  const current = pricesShown(shown, nitro);
   // Worth asking once the newest price has had time to change, and only while it's recent enough to be likely.
-  const canConfirm = Object.keys(current.prices).length > 0 && now - newest <= OLDER && !(mine && now - mine.at < 3600);
+  const canConfirm = Object.keys({ ...current.prices, ...current.nitro }).length > 0 && now - newest <= OLDER && !(mine && now - mine.at < 3600);
 
   return (
     <>
@@ -93,17 +95,19 @@ export function StationSheet({ station, distance, from, shown, averages, mine, i
 
       <ul className="fuels">
         {/* The ones with a price first, so the empty ones can be small. */}
-        {[...FUELS].sort((a, b) => Number(!shown[a]) - Number(!shown[b])).map((fuel) => {
-          const price = shown[fuel];
+        {[...FUELS].sort((a, b) => Number(!shown[a] && !nitro[a]) - Number(!shown[b] && !nitro[b])).map((fuel) => {
+          const price = shown[fuel] ?? null;
+          const less = nitro[fuel];
           const average = averages[fuel];
+          const deal = less ? nitroText(less, price, now) : price?.cash !== undefined ? `${plainPrice(price.cash)} ${DEAL_TEXT.cash}` : '';
           return (
             <li key={fuel}>
-              <button type="button" className={price ? 'fuel' : 'fuel fuel-none'} onClick={() => onAdd(fuel)} aria-label={price ? `${FUEL_NAMES[fuel]} ${plainPrice(price.tenths)}${price.cash === undefined ? '' : `, ${plainPrice(price.cash)} with cash`}: change the price` : `${FUEL_NAMES[fuel]}: add a price`}>
+              <button type="button" className={price || less ? 'fuel' : 'fuel fuel-none'} onClick={() => onAdd(fuel)} aria-label={`${[`${FUEL_NAMES[fuel]}${price ? ` ${plainPrice(price.tenths)}` : ''}`, deal].filter(Boolean).join(', ')}: ${price ? 'change the' : 'add a'} price`}>
                 <span className="fuel-name">{FUEL_NAMES[fuel]}</span>
                 {price ? (
                   <>
                     <Sign tenths={price.tenths} tone={price.odd ? 'unsure' : now - price.at > OLDER ? 'faded' : 'plain'} />
-                    {price.cash !== undefined && <span className="fuel-cash">{plainPrice(price.cash)} with cash</span>}
+                    {deal && <span className="fuel-cash">{deal}</span>}
                     <span className="fuel-note">
                       {ageText(now - price.at)}
                       {price.open && <Dot />}
@@ -124,13 +128,17 @@ export function StationSheet({ station, distance, from, shown, averages, mine, i
                     )}
                   </>
                 ) : (
-                  <span className="fuel-empty">Add price</span>
+                  <>
+                    {deal && <span className="fuel-cash">{deal}</span>}
+                    <span className="fuel-empty">{deal ? 'Add the normal price' : 'Add price'}</span>
+                  </>
                 )}
               </button>
             </li>
           );
         })}
       </ul>
+      {Object.keys(nitro).length > 0 && <p className="small">Nitro is Maverik’s own card, which pays from your checking account. Without it you pay the normal price.</p>}
 
       {canConfirm && (
         <button type="button" className="big second" onClick={() => onStillRight(current)}>
@@ -167,7 +175,7 @@ export function StationSheet({ station, distance, from, shown, averages, mine, i
       )}
       {mine && (
         <p className="small">
-          {isOut ? `You shared prices here ${ageText(now - mine.at)}.` : !mine.sure ? 'Your prices here never got out, so only this phone shows them.' : "Your prices here are still on their way, so nobody else sees them yet. Keep this page open and it keeps trying."}{' '}
+          {mine.isOut ? `You shared prices here ${ageText(now - mine.at)}.` : !mine.sure ? 'Your prices here never got out, so only this phone shows them.' : "Your prices here are still on their way, so nobody else sees them yet. Keep this page open and it keeps trying."}{' '}
           <button type="button" className="link" onClick={onTakeBack}>
             Take them back
           </button>

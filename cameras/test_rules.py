@@ -2,7 +2,7 @@
 import unittest
 from zoneinfo import ZoneInfo
 
-from rules import KEEP, agreed, average_for, clock_time, dated_today, face, in_order, in_turns, possible, settle, slipped
+from rules import KEEP, agreed, average_for, clock_time, dated_today, face, in_order, in_turns, possible, settle, slipped, with_nitro
 
 NOW = 1_798_530_000
 
@@ -38,6 +38,12 @@ class Rules(unittest.TestCase):
         looks = [look(65, "335"), look(35, "320"), look(5, "335")]
         self.assertEqual(in_turns(looks, 15, 2975, NOW), {"tenths": 3359, "at": NOW - 300, "until": NOW - 300 + KEEP, "looks": 3})
         self.assertEqual(in_turns([look(65, "320"), look(35, "335"), look(5, "320")], 15, 2975, NOW)["tenths"], 3359)
+
+    def test_the_lower_one_goes_along_as_the_price_with_nitro(self):
+        signs = [{"fuel": "regular", "turns": 15}, {"fuel": "diesel"}]
+        prices = {"regular": {"tenths": 3359, "at": NOW}, "diesel": {"tenths": 4459, "at": NOW}}
+        self.assertEqual(with_nitro(prices, signs), {"regular": {"tenths": 3359, "at": NOW, "nitro": 3209}, "diesel": {"tenths": 4459, "at": NOW}})
+        self.assertNotIn("nitro", prices["regular"])  # what the next round starts from stays as it was
 
     def test_a_price_without_its_partner_stays_out(self):
         self.assertIsNone(in_turns([look(65, "320"), look(35, "320"), look(5, "320")], 15, 2975, NOW))

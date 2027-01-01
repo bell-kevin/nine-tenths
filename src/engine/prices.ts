@@ -24,15 +24,33 @@ export const HIGHEST = 14999;
 export const isPrice = (tenths: unknown): tenths is number =>
   typeof tenths === 'number' && Number.isInteger(tenths) && tenths >= LOWEST && tenths <= HIGHEST;
 
-/** A cash price further under the card price than this is something else, or a slip. */
-const CASH_LOW = 0.7;
+/**
+ * A lower price that isn't for everyone: for paying with cash, or with Nitro, Maverik's own card. The normal price is
+ * the one that stations are compared by.
+ */
+export const DEALS = ['cash', 'nitro'] as const;
+export type Deal = (typeof DEALS)[number];
+/** "$2.79 with cash". */
+export const DEAL_TEXT: Record<Deal, string> = { cash: 'with cash', nitro: 'with Nitro card' };
+
+/** What one sign says: the normal prices, and the lower ones where it has those. */
+export interface SignPrices {
+  prices: Prices;
+  cash: Prices;
+  /** The sign takes turns, so somebody can have seen only these. */
+  nitro: Prices;
+}
+
+/** A lower price further under the normal one than this is something else, or a slip. */
+const LOWEST_DEAL = 0.7;
+export const isUnder = (less: number, more: number) => less < more && less >= more * LOWEST_DEAL;
 
 /** The cash prices that make sense beside the card prices: for a fuel that has one, and lower. */
 export function cashBeside(cash: Prices, card: Prices): Prices {
   const out: Prices = {};
   for (const fuel of FUELS) {
     const [less, more] = [cash[fuel], card[fuel]];
-    if (isPrice(less) && more !== undefined && less < more && less >= more * CASH_LOW) out[fuel] = less;
+    if (isPrice(less) && more !== undefined && isUnder(less, more)) out[fuel] = less;
   }
   return out;
 }

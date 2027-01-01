@@ -36,7 +36,14 @@ export interface SignReading {
   words: string[];
   /** Every fuel named on it, with or without a price that could be read. */
   named: Fuel[];
+  /** Which of its two prices a Maverik sign is showing, when that word could be read. */
+  lit: Lit | null;
+  /** What each fuel costs with Nitro. Only for a Maverik sign, which takes together.ts to tell. */
+  nitro: SignPrice[];
 }
+
+/** Maverik's signs take turns: CREDIT for the price everyone pays, and NITRO for the lower one. */
+export type Lit = 'credit' | 'nitro';
 
 type Label = Fuel | 'other';
 
@@ -204,6 +211,11 @@ export function pricesIn(line: Line, low: number, high: number, tilt = 0): Price
       // A digit in front is the raised nine of the price before, or the edge of the frame read as a 1.
       add(places, Math.min(text.length, end + cents), !/\d/.test(before) || before === '1' || pointed.length > 1, /\d/.test(before) && pointed.length === 1);
     }
+    // Side by side, one price's point can come out and the other's not: "280 4.449".
+    for (const m of mostlyNumber ? text.matchAll(/(?<![^ ])\d{3}(?=9? |9?$)/g) : []) {
+      const places = [0, 1, 2].map((i) => m.index + i);
+      if (pointed.every((p) => places[2] < p.index || places[0] > p.index + p[0].length)) add(places, places[2] + 1 + (text[places[2] + 1] === '9' ? 1 : 0));
+    }
     return found;
   }
   if (!mostlyNumber) return found;
@@ -256,6 +268,14 @@ export function payOf(text: string): 'cash' | 'card' | 'both' | null {
   const letters = text.toUpperCase();
   if (/\bCASH\b/.test(letters)) return /\bCREDIT\b/.test(letters) ? 'both' : 'cash';
   return /\b(CREDIT|DEBIT|CARDS?)\b/.test(letters) ? 'card' : null;
+}
+
+/** The word that a Maverik sign has lit. Those are hard to read, so a slip is fine; with both there's no telling. */
+function litOn(lines: Line[]): Lit | null {
+  const words = lines.flatMap((l) => l.text.toUpperCase().replace(/0/g, 'O').replace(/1/g, 'I').split(/[^A-Z]+/));
+  const nitro = words.some((w) => w.length >= 4 && slips(w, 'NITRO') <= 1);
+  const credit = words.some((w) => w.length >= 5 && slips(w, 'CREDIT') <= 1.5);
+  return nitro === credit ? null : nitro ? 'nitro' : 'credit';
 }
 
 /** Where the sign says "cash" and "credit". One line can name both, over two columns of prices. */
@@ -397,7 +417,9 @@ export function signsIn(prices: Price[]): Price[][] {
       g.some((p) => {
         const tall = Math.max(p.height, price.height);
         const short = Math.min(p.height, price.height);
-        return tall < short * 2.4 && Math.hypot(spaceBetween(p.left, p.right, price.left, price.right), spaceBetween(p.top, p.bottom, price.top, price.bottom)) < tall * 3;
+        // In one row, a fuel's name or another word can stand between two of them.
+        const reach = overlap(p.top, p.bottom, price.top, price.bottom) > 0.5 ? 4 : 3;
+        return tall < short * 2.4 && Math.hypot(spaceBetween(p.left, p.right, price.left, price.right), spaceBetween(p.top, p.bottom, price.top, price.bottom)) < tall * reach;
       }),
     );
     const joined = [price, ...near.flat()];
@@ -419,13 +441,13 @@ interface Sign {
 }
 
 /** The sign with the most fuel names beside its prices; without names, the one with the most numbers shaped like prices. */
-function bestSign(lines: Line[], low: number, high: number): Sign {
+function bestSign(lines: Line[], low: number, high: number, turns = false): Sign {
   const tilt = tiltOf(lines.filter((l) => pricesIn(l, low, high).length > 0));
   const all = lines
     .flatMap((line) => pricesIn(line, low, high, tilt))
     // The raised 9/10 can come out as a small number of its own, inside the price it belongs to.
     .filter((p, _, list) => !list.some((q) => q.height > p.height * 1.2 && overlap(p.left, p.right, q.left, q.right) > 0.5 && overlap(p.top, p.bottom, q.top, q.bottom) > 0.5));
-  const cashWords = lines.some((l) => payOf(l.text) !== null);
+  const cashWords = !turns && lines.some((l) => payOf(l.text) !== null);
   let best: Sign = { tilt, prices: [], names: [], pairs: new Map(), cashWords };
   let most = 0;
   for (const prices of signsIn(all)) {
@@ -461,14 +483,14 @@ export function expected(lines: Line[]): Box[] {
   });
 }
 
-/** Reads the whole sign. */
-export function readSign(lines: Line[], usual: Usual = {}): SignReading {
+/** Reads the whole sign. "turns" is for a Maverik's: CREDIT stands between the names of its fuels, and has nothing to do with cash. */
+export function readSign(lines: Line[], usual: Usual = {}, turns = false): SignReading {
   const known = FUELS.flatMap((f) => (usual[f] ? [usual[f] as number] : []));
   const low = known.length > 0 ? Math.min(...known) * 0.6 : 1000;
   const high = known.length > 0 ? Math.max(...known) * 1.6 : 9999;
-  const { tilt, prices, pairs, cashWords } = bestSign(lines, low, high);
+  const { tilt, prices, pairs, cashWords } = bestSign(lines, low, high, turns);
 
-  const paying = payingIn(lines, tilt);
+  const paying = turns ? [] : payingIn(lines, tilt);
   /** What the words right beside or above a price say it's for. */
   const payFor = (price: Price) => {
     const [first] = paying.map((p) => ({ pay: p.pay, fit: belongs({ ...p, weight: 1 }, price) })).sort((a, b) => b.fit - a.fit);
@@ -530,7 +552,7 @@ export function readSign(lines: Line[], usual: Usual = {}): SignReading {
   for (const [fuel, price] of guesses) byFuel.set(fuel, price);
 
   // Without a word about cash, the lower price could be for members or with a car wash.
-  const cash = cashWords ? lower : new Map<Fuel, Price>();
+  const cash = cashWords || turns ? lower : new Map<Fuel, Price>();
   /** Fuels whose cash price is all that could be read of two. */
   const half = new Set<Fuel>();
   const middleOf = (all: Price[]) => all.reduce((sum, p) => sum + (p.left + p.right) / 2, 0) / all.length;
@@ -563,9 +585,11 @@ export function readSign(lines: Line[], usual: Usual = {}): SignReading {
     }),
     boxes: [...byFuel.values(), ...cash.values()].flatMap((p) => [p.box, ...(pairs.has(p) ? [(pairs.get(p) as Name).box] : [])]),
     guessedFuels,
-    twoPrices: !cashWords && lower.size > 0,
+    twoPrices: cash.size === 0 && lower.size > 0,
     words: lines.map((l) => l.text).filter((t) => /[A-Za-z0-9]{2}/.test(t)),
     named: FUELS.filter((fuel) => lines.some((l) => nameOf(l.text) === fuel)),
+    lit: litOn(lines),
+    nitro: [],
   };
 }
 

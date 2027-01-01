@@ -431,6 +431,8 @@ svg {
 .photo-title { padding-right: 3.2rem; font-size: 1.5rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; }
 .picture { display: block; width: auto; max-width: 100%; height: auto; max-height: 34svh; margin-inline: auto; border-radius: var(--round); background: var(--press); }
 .picture-small { max-height: 18svh; }
+/* A Maverik sign's two prices, each in its own picture. */
+.turns { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 0.5rem; }
 .picture-point { display: block; justify-self: center; align-self: center; max-width: 100%; border-radius: var(--round); }
 .picture-point .picture-small { max-height: 44svh; }
 .facts-list { display: grid; gap: 0.7rem; }

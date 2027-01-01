@@ -7,9 +7,9 @@ import type { Change, Said, Word } from '../engine/changes.ts';
 import { geohash } from '../engine/geo.ts';
 import type { Spot } from '../engine/geo.ts';
 import { asSigned } from '../engine/islands.ts';
-import { KEEP_SECONDS, makeWithdrawal, newKey } from '../engine/post.ts';
+import { KEEP_SECONDS, aboutStation, makeWithdrawal, newKey, nitroAt } from '../engine/post.ts';
 import type { RelayEvent, Report } from '../engine/post.ts';
-import type { Prices } from '../engine/prices.ts';
+import type { Prices, SignPrices } from '../engine/prices.ts';
 import type { Station } from '../engine/stations.ts';
 import { OLDER, latestByKey } from '../engine/trust.ts';
 import { read, write } from '../lib/storage.ts';
@@ -40,15 +40,17 @@ export interface Mine {
   said?: Said;
 }
 
-/** Where this phone keeps what it said about a station, apart from its prices there. */
-const about = (station: string) => `about:${station}`;
-const stationOf = (slot: string) => slot.replace(/^about:/, '');
+/** This phone keeps its prices at a station under the station's id, and its other notes there under the names they have at the relays. */
+const stationOf = (slot: string) => slot.replace(/^(about|nitro):/, '');
 const keepFor = (m: Mine) => (m.said ? KEEP_CHANGE_SECONDS : KEEP_SECONDS);
 
 const same = (a: Mine | undefined, b: Mine) => a?.key === b.key && a.at === b.at;
 
-/** "older": this phone already shared something newer there, so nothing was sent. */
-export type SendResult = 'shared' | 'waiting' | 'refused' | 'older';
+/** How sending went, the worst first. "older": this phone already shared something newer there, so nothing was sent. */
+const RESULTS = ['refused', 'waiting', 'shared', 'older'] as const;
+export type SendResult = (typeof RESULTS)[number];
+
+const any = (prices: Prices) => Object.keys(prices).length > 0;
 
 const now = () => Math.floor(Date.now() / 1000);
 const BATCH_MS = 60;
@@ -106,13 +108,13 @@ export class Board {
 
   snapshot = () => this.version;
 
-  /** What's been reported about a station lately, this phone's own report included. */
-  about(station: Station): Report[] {
+  /** What's been reported about a station lately, this phone's own report included: its normal prices, or the ones with Nitro. */
+  about(station: Station, nitro = false): Report[] {
     const cell = geohash(station);
-    const list = [...(this.reports.get(station.id)?.values() ?? [])].filter((r) => r.cell === cell && r.at > now() - KEEP_SECONDS);
-    const mine = this.mine[station.id];
+    const list = [...(this.reports.get(station.id)?.values() ?? [])].filter((r) => (r.nitro ?? false) === nitro && r.cell === cell && r.at > now() - KEEP_SECONDS);
+    const mine = this.mine[nitro ? nitroAt(station.id) : station.id];
     if (mine && !(mine.event && list.some((r) => r.id === mine.event?.id))) {
-      list.push({ station: station.id, prices: mine.prices, cash: mine.cash, at: mine.at, key: mine.key, id: 'mine', cell });
+      list.push({ station: station.id, prices: mine.prices, cash: mine.cash, nitro, at: mine.at, key: mine.key, id: 'mine', cell });
     }
     return latestByKey(list);
   }
@@ -121,7 +123,7 @@ export class Board {
   reported(): { station: string; cell: string }[] {
     const oldest = now() - KEEP_SECONDS;
     const heard = [...this.reports.values()].flatMap((list) => [...list.values()].filter((r) => r.at > oldest).map(({ station, cell }) => ({ station, cell })));
-    return [...heard, ...Object.entries(this.mine).flatMap(([station, { cell, said }]) => (said ? [] : [{ station, cell }]))];
+    return [...heard, ...Object.entries(this.mine).flatMap(([slot, { cell, said }]) => (said ? [] : [{ station: stationOf(slot), cell }]))];
   }
 
   /** What people say about the stations themselves, this phone's owner included. The same list until something changes. */
@@ -140,28 +142,30 @@ export class Board {
   private said: { version: number; text: string; list: Word[] } = { version: -1, text: '[]', list: [] };
 
   /** What this phone said about a station itself. */
-  myWord = (station: string): Mine | null => this.mine[about(station)] ?? null;
+  myWord = (station: string): Mine | null => this.mine[aboutStation(station)] ?? null;
 
   /** Says something about a station itself: what its sign says, or that it's there and the map doesn't have it. */
   async say(station: string, at: Spot, said: Said): Promise<SendResult> {
     this.recall();
-    const before = this.mine[about(station)];
+    const before = this.mine[aboutStation(station)];
     const { secret, key } = before ?? newKey();
-    return this.sendNew(about(station), { secret, key, cell: geohash(at), prices: {}, said, at: Math.max(now(), (before?.at ?? 0) + 1), event: null, sent: false, sure: true });
+    return this.sendNew(aboutStation(station), { secret, key, cell: geohash(at), prices: {}, said, at: Math.max(now(), (before?.at ?? 0) + 1), event: null, sent: false, sure: true });
   }
 
   /** Takes it back, so the map counts again. */
-  unsay = (station: string) => this.takeBackFrom(about(station));
+  unsay = (station: string) => this.takeBackFrom(aboutStation(station));
 
-  myReport = (station: string): Mine | null => this.mine[station] ?? null;
+  /** This phone's prices at a station: the normal ones, the ones with Nitro, or both. */
+  myReports = (station: string): Mine[] => [this.mine[station] ?? [], this.mine[nitroAt(station)] ?? []].flat();
 
   /** Whether this phone's report has left the phone, going by what the relays show, or else by what they showed last time. */
   isOut = (mine: Mine): boolean => mine.event !== null && (this.relays.has(mine.event.id) ?? mine.sent);
 
-  /** How many of this phone's reports nobody else can see yet, though they've had time to get out. */
+  /** At how many stations nobody else can see this phone's prices yet, or what it said about the station, though that has had time to get out. */
   stuck(): { prices: number; stations: number } {
-    const late = Object.values(this.mine).filter((m) => m.sure && m.at < now() - STUCK_SECONDS && !this.isOut(m));
-    return { prices: late.filter((m) => !m.said).length, stations: late.filter((m) => m.said).length };
+    const late = Object.entries(this.mine).filter(([, m]) => m.sure && m.at < now() - STUCK_SECONDS && !this.isOut(m));
+    const count = (said: boolean) => new Set(late.filter(([, m]) => (m.said !== undefined) === said).map(([slot]) => stationOf(slot))).size;
+    return { prices: count(false), stations: count(true) };
   }
 
   /** Reports that never got out and need the person's word before they do, by station. */
@@ -207,14 +211,23 @@ export class Board {
    * Posts prices for a station, as seen at that time (in seconds). The board shows them right away; the promise
    * says how sending went.
    */
-  async post(station: Station, prices: Prices, cash: Prices, seen = now()): Promise<SendResult> {
+  async post(station: Station, { prices, cash, nitro }: SignPrices, seen = now()): Promise<SendResult> {
+    const results = await Promise.all([
+      ...(any(prices) ? [this.postTo(station.id, station, prices, cash, seen)] : []),
+      // Somebody who saw only one of a Maverik sign's two prices leaves the other as it was.
+      ...(any(nitro) ? [this.postTo(nitroAt(station.id), station, nitro, {}, seen)] : []),
+    ]);
+    return RESULTS.find((r) => results.includes(r)) ?? 'older';
+  }
+
+  private async postTo(slot: string, station: Station, prices: Prices, cash: Prices, seen: number): Promise<SendResult> {
     // The same key as last time replaces this phone's earlier report instead of adding a second voice.
     this.recall();
-    const before = this.mine[station.id];
+    const before = this.mine[slot];
     if (before && seen < before.at) return 'older';
     const { secret, key } = before ?? newKey();
     const at = Math.max(Math.min(seen, now()), (before?.at ?? 0) + 1);
-    return this.sendNew(station.id, { secret, key, cell: geohash(station), prices: asSigned(prices, station.state), cash: asSigned(cash, station.state), at, event: null, sent: false, sure: true });
+    return this.sendNew(slot, { secret, key, cell: geohash(station), prices: asSigned(prices, station.state), cash: asSigned(cash, station.state), at, event: null, sent: false, sure: true });
   }
 
   private async sendNew(slot: string, mine: Mine): Promise<SendResult> {
@@ -225,8 +238,11 @@ export class Board {
     return result;
   }
 
-  /** Takes this phone's report back everywhere it can. */
-  takeBack = (station: Station) => this.takeBackFrom(station.id);
+  /** Takes this phone's prices at a station back everywhere it can, or only the kinds that are in "what". */
+  takeBack(station: Station, what?: SignPrices) {
+    if (!what || any(what.prices)) void this.takeBackFrom(station.id);
+    if (!what || any(what.nitro)) void this.takeBackFrom(nitroAt(station.id));
+  }
 
   private async takeBackFrom(slot: string) {
     this.recall();
@@ -234,9 +250,9 @@ export class Board {
     if (!mine) return;
     delete this.mine[slot];
     if (mine.event) {
-      this.reports.get(slot)?.delete(mine.event.id);
+      this.reports.get(stationOf(slot))?.delete(mine.event.id);
       this.changes.get(stationOf(slot))?.delete(mine.key);
-      this.owed.push(...makeWithdrawal(mine.secret, stationOf(slot), mine.cell, mine.event.id, Math.max(now(), mine.at + 1), mine.said !== undefined));
+      this.owed.push(...makeWithdrawal(mine.secret, slot, mine.cell, mine.event.id, Math.max(now(), mine.at + 1)));
     }
     this.save();
     this.changed();
@@ -314,12 +330,12 @@ export class Board {
     this.changed();
   }
 
-  private make(station: string, mine: Mine): Promise<RelayEvent> {
+  private make(slot: string, mine: Mine): Promise<RelayEvent> {
     const job = ++this.jobCount;
     return new Promise((resolve) => {
       this.jobs.set(job, resolve);
       const { secret, cell, at, said, prices, cash = {} } = mine;
-      this.ask(said ? { type: 'say', job, secret, station: stationOf(station), cell, said, at } : { type: 'make', job, secret, station, cell, prices, cash, at });
+      this.ask(said ? { type: 'say', job, secret, station: stationOf(slot), cell, said, at } : { type: 'make', job, secret, slot, cell, prices, cash, at });
     });
   }
 

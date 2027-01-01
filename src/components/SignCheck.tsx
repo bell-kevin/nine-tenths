@@ -4,10 +4,11 @@ import { endsInNine } from '../engine/islands.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import { miles, milesText } from '../engine/geo.ts';
 import type { Spot } from '../engine/geo.ts';
-import { FUELS } from '../engine/prices.ts';
-import type { Fuel, Prices } from '../engine/prices.ts';
+import { FUELS, FUEL_NAMES } from '../engine/prices.ts';
+import type { Fuel } from '../engine/prices.ts';
 import { addressText } from '../engine/stations.ts';
 import type { Station } from '../engine/stations.ts';
+import { SLOTS, slotFor } from '../engine/typing.ts';
 import type { Typed } from '../engine/typing.ts';
 import { KEEP_MS } from '../reader/trip.ts';
 import type { Snap, Trip, Why } from '../reader/trip.ts';
@@ -33,7 +34,7 @@ interface Props {
   onRename: (station: Station, name: string) => void;
   onRemove: () => void;
   /** The prices are right. With one sign they go out now; with more, back to the list. */
-  onDone: (station: Station, prices: Prices, cash: Prices, typed: Typed) => void;
+  onDone: (station: Station, typed: Typed) => void;
 }
 
 /** A sign is read from across the street. Only a picture from farther off is worth a word. */
@@ -48,6 +49,7 @@ const FAILED: Record<Why, string> = {
 export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onMissing, onRename, onRemove, onDone }: Props) {
   const [choosing, setChoosing] = useState(false);
   const { file, text, reading } = trip.shown(sign);
+  const second = trip.shownNitro(sign);
 
   const cameraRow = (
     <div className="again">
@@ -76,7 +78,7 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onMiss
     return (
       <div className="post">
         <h2 className="photo-title">That one is too old</h2>
-        <SignPicture file={file} text={null} reading={null} />
+        <SignPicture file={file} text={null} boxes={null} />
         <p>It was taken {whenText(sign.at)}. Gas prices change, so only pictures from the last {KEEP_MS / 86_400_000} days can be shared.</p>
         {cameraRow}
       </div>
@@ -88,7 +90,7 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onMiss
     return (
       <div className="post">
         <h2 className="photo-title">Reading the sign…</h2>
-        <SignPicture file={file} text={null} reading={null} />
+        <SignPicture file={file} text={null} boxes={null} />
         <p className="center" role="status">
           {trip.part > 0 && trip.part < 1
             ? `Getting the sign reader, just this once: ${Math.round(trip.part * 100)}%`
@@ -108,7 +110,11 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onMiss
   const near = station ?? (spot ? (choices[0] ?? null) : null);
   const averages = Object.fromEntries(FUELS.map((f) => [f, near ? averageFor(trip.averages, f, near, near.state) : null])) as Record<Fuel, LocalAverage | null>;
   const given = trip.digits(sign);
-  const found = Object.values(given).some((d) => d !== '');
+  /** The places that have something in them. Which ones those are can depend on the station. */
+  const places = SLOTS.filter((s) => given[s]);
+  const found = places.length > 0;
+  /** With both of a Maverik sign's prices here, a fuel that has only the one with Nitro. */
+  const hidden = FUELS.some((f) => given[f]) && FUELS.find((f) => !given[f] && given[slotFor(f, 'nitro')]);
   const needs = trip.needs(sign);
   const twice = needs === 'twice';
   const agreed = trip.together(sign)?.agreed ?? true;
@@ -131,10 +137,14 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onMiss
       : guessed
         ? 'The fuel names were hard to read. Is each price under the right one?'
         : !agreed
-          ? 'The pictures didn’t all say the same. Is this what’s on the sign?'
+          ? second
+            ? 'The lower prices went in as the ones with Nitro. Is that right?'
+            : 'The pictures didn’t all say the same. Is this what’s on the sign?'
           : twoPrices
             ? 'This sign shows two prices for a fuel. Are these the ones everyone pays with a card?'
-            : 'Same as the sign? Tap a price to change it.';
+            : hidden
+              ? `The normal price of ${FUEL_NAMES[hidden].toLowerCase()} couldn’t be read. Tap it to type it, if you can see it.`
+              : 'Same as the sign? Tap a price to change it.';
 
   return (
     <div className="post">
@@ -183,18 +193,28 @@ export function SignCheck({ trip, sign, more, onAgain, onNext, onEarlier, onMiss
           <strong>Tap the sign in the picture</strong> to look closer there, or type the prices.
         </p>
       )}
-      <SignPicture file={file} text={text} reading={reading} onPoint={tappable ? (at) => trip.lookAt(sign.id, at) : undefined} />
+      {second ? (
+        <div className="turns">
+          <SignPicture file={file} text={text} boxes={reading?.boxes ?? null} />
+          <SignPicture {...second} />
+        </div>
+      ) : (
+        <SignPicture file={file} text={text} boxes={reading?.boxes ?? null} onPoint={tappable ? (at) => trip.lookAt(sign.id, at) : undefined} />
+      )}
       <PriceEntry
+        key={places.join()}
         given={found ? given : undefined}
         start="regular"
         averages={averages}
         nine={endsInNine(near?.state ?? '')}
         farAway={false}
+        deal={trip.deal(sign)}
+        whichOne={trip.unlit(sign)}
         help={help}
         caution={caution}
         later={more}
         blocked={!station ? 'Pick the station first' : sign.undated ? 'Say when it was first' : undefined}
-        onPost={(prices, cash, typed) => station && onDone(station, prices, cash, typed)}
+        onPost={(_, typed) => station && onDone(station, typed)}
       />
       {cameraRow}
     </div>

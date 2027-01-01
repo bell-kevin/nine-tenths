@@ -10,21 +10,22 @@ import { averageFor } from '../engine/averages.ts';
 import type { Averages } from '../engine/averages.ts';
 import { miles } from '../engine/geo.ts';
 import type { Spot } from '../engine/geo.ts';
+import { isMaverik } from '../engine/nitro.ts';
 import { FUELS } from '../engine/prices.ts';
-import type { Fuel, Prices } from '../engine/prices.ts';
+import type { Deal, Fuel, Prices, SignPrices } from '../engine/prices.ts';
 import type { Station } from '../engine/stations.ts';
 import { OLDER, isOdd } from '../engine/trust.ts';
-import { cashSlot, filled } from '../engine/typing.ts';
+import { filled, slotFor } from '../engine/typing.ts';
 import type { Typed } from '../engine/typing.ts';
-import { otherBrand, stationsFor, whichStation } from '../engine/where.ts';
+import { brandsOn, otherBrand, stationsFor, whichStation } from '../engine/where.ts';
 import { ROUGH } from '../lib/fixes.ts';
 import type { Fix } from '../lib/fixes.ts';
 import type { PictureText } from './client.ts';
 import type { Taken } from './exif.ts';
-import type { Point } from './image.ts';
+import type { Box, Point } from './image.ts';
 import { readSign } from './signs.ts';
 import type { SignReading } from './signs.ts';
-import { alike, clash, readTogether } from './together.ts';
+import { alike, clash, readTogether, readTurns } from './together.ts';
 import type { Together } from './together.ts';
 
 export type Why = 'loading' | 'picture' | 'reading';
@@ -74,8 +75,8 @@ export interface Snap {
 }
 
 /** What a sign needs from the person before it can go out. */
-/** "old": from too long ago to help anyone. "newer": another picture here shows the same station later on. */
-export type Needs = 'old' | 'wait' | 'digits' | 'station' | 'when' | 'twice' | 'newer' | 'look' | 'nothing';
+/** "old": from too long ago to help anyone. "newer": another picture here shows the same station later on. "pay": whether it's the price under CREDIT or under NITRO. */
+export type Needs = 'old' | 'wait' | 'digits' | 'station' | 'when' | 'twice' | 'newer' | 'pay' | 'look' | 'nothing';
 
 /** The parts of the phone a trip uses, so the tests can bring their own. */
 export interface Phone {
@@ -103,6 +104,8 @@ const AWAY = 1;
 const TOWN = 15;
 /** Signs wait this long to be shared. The board calls a price older than this one it's not sure of, so then it's too late. */
 export const KEEP_MS = OLDER * 1000;
+
+const priced = (reading: SignReading | undefined) => reading !== undefined && reading.prices.length + reading.nitro.length > 0;
 
 export class Trip {
   snaps: Snap[] = [];
@@ -292,11 +295,11 @@ export class Trip {
   }
 
   /** These went out: what's needed to share them, and they leave the list. */
-  finish(ids: number[]): { station: Station; prices: Prices; cash: Prices; at: number }[] {
+  finish(ids: number[]): { station: Station; given: SignPrices; at: number }[] {
     const out = ids.flatMap((id) => {
       const snap = this.find(id);
       const station = snap && this.stationOf(snap);
-      return snap && station ? [{ id, station, prices: this.prices(snap), cash: this.cash(snap), at: snap.at }] : [];
+      return snap && station ? [{ id, station, given: this.given(snap), at: snap.at }] : [];
     });
     // A sign that was held back because its station was taken must not get that station now.
     const late = this.signs.filter((s) => !ids.includes(s.id) && this.needs(s) === 'newer' && out.some((o) => o.station.id === this.stationOf(s)?.id));
@@ -327,10 +330,45 @@ export class Trip {
     const key = `${read.length} ${snap.shots.some((s) => s.sign)} ${near?.id ?? ''} ${this.averages !== null}`;
     const before = this.seen.get(snap);
     if (before?.key === key) return before.together;
-    const usual = near ? Object.fromEntries(FUELS.map((f) => [f, averageFor(this.averages, f, near, near.state)?.tenths ?? null])) : {};
-    const together = read.length === 0 ? null : readTogether(read.map((t) => this.understand(t, near?.id ?? '', usual)));
+    const together = read.length === 0 ? null : this.asOne([snap]);
     this.seen.set(snap, { key, together });
     return together;
+  }
+
+  /** The pictures of these signs as if they were all of one. */
+  private asOne(snaps: Snap[]): Together {
+    const turns = snaps.some(this.maverik);
+    const readings = snaps.flatMap((snap) => {
+      const near = this.nearest(snap);
+      const usual = near ? Object.fromEntries(FUELS.map((f) => [f, averageFor(this.averages, f, near, near.state)?.tenths ?? null])) : {};
+      return snap.shots.flatMap((s) => (s.text ? [this.understand(s.text, near?.id ?? '', usual, turns)] : []));
+    });
+    return turns ? readTurns(readings) : readTogether(readings);
+  }
+
+  /** A Maverik's sign takes turns between two prices, so its pictures are read in their own way. */
+  private maverik = (snap: Snap): boolean => {
+    const station = snap.known ?? snap.picked;
+    if (station) return isMaverik(station);
+    const words = snap.shots.flatMap((s) => s.text?.lines.map((l) => l.text) ?? []);
+    const brands = brandsOn(words);
+    if (brands.length > 0) return brands.includes('Maverik');
+    const near = snap.fix && whichStation(snap.around ?? [], snap.fix, snap.fix.accuracy, words).station;
+    return near ? isMaverik(near) : false;
+  };
+
+  /** The lower price that this sign can have besides the normal one. */
+  deal = (snap: Snap): Deal => (this.maverik(snap) ? 'nitro' : 'cash');
+
+  /** Whether the pictures of two signs can be of one: a Maverik's shows two prices in turn, and any other sign only one. */
+  private fit(a: Snap, b: Snap): boolean {
+    const [ra, rb] = [this.together(a)?.reading, this.together(b)?.reading];
+    if (!ra || !rb) return true;
+    if (!this.maverik(a) && !this.maverik(b)) return !clash(ra, rb);
+    if (!priced(ra) || !priced(rb)) return true;
+    const { used } = this.asOne([a, b]);
+    const count = a.shots.filter((s) => s.text).length;
+    return used.some((i) => i < count) && used.some((i) => i >= count);
   }
 
   /** The picture to show beside the prices, and what was read in it. */
@@ -344,22 +382,42 @@ export class Trip {
     return { file: snap.shots.find((s) => s.file)?.file ?? null, text: null, reading };
   }
 
+  /** At a Maverik: the picture with the Nitro prices, when the one above has the normal ones. */
+  shownNitro(snap: Snap): { file: Blob; text: PictureText | null; boxes: Box[] } | null {
+    const nitro = this.together(snap)?.nitro;
+    if (!nitro) return null;
+    const { file, text } = snap.shots.filter((s) => s.text)[nitro.best];
+    return file && { file, text, boxes: nitro.boxes };
+  }
+
+  /** The picture shows one of a Maverik sign's two prices, and doesn't say which. */
+  unlit(snap: Snap): boolean {
+    const reading = this.together(snap)?.reading;
+    return !snap.typed && this.maverik(snap) && reading !== undefined && reading.lit === null && reading.prices.length > 0 && reading.cash.length === 0;
+  }
+
   /** Still reading, or still finding out where it was. */
   busy = (snap: Snap): boolean =>
     this.snaps.some((s) => s.meant === snap.id && this.busy(s)) || snap.around === undefined || snap.shots.some((_, i) => this.toRead(snap, i));
 
   digits(snap: Snap): Partial<Typed> {
+    if (snap.typed) return snap.typed;
     const reading = this.together(snap)?.reading;
-    return snap.typed ?? Object.fromEntries([...(reading?.prices ?? []).map((p) => [p.fuel, p.digits]), ...(reading?.cash ?? []).map((p) => [cashSlot(p.fuel), p.digits])]);
+    if (!reading) return {};
+    // Maverik has no cash price, so a second one on its sign is the one with Nitro.
+    const lower = [...reading.cash.map((p) => [slotFor(p.fuel, this.deal(snap)), p.digits]), ...reading.nitro.map((p) => [slotFor(p.fuel, 'nitro'), p.digits])];
+    return Object.fromEntries([...reading.prices.map((p) => [p.fuel, p.digits]), ...lower]);
   }
 
   /** All read, and no prices in it. */
   empty = (snap: Snap) => !this.busy(snap) && Object.values(this.digits(snap)).every((d) => d === '');
 
-  /** The card prices, or the only ones. */
-  prices = (snap: Snap): Prices => filled(this.digits(snap)).prices;
-  /** What it costs with cash, for fuels where that's less. */
-  cash = (snap: Snap): Prices => filled(this.digits(snap)).cash;
+  /** The prices that are all there: the normal ones, and the lower ones with cash or with Nitro. */
+  given(snap: Snap): SignPrices {
+    const { prices, cash, nitro } = filled(this.digits(snap));
+    return { prices, cash, nitro };
+  }
+  prices = (snap: Snap): Prices => this.given(snap).prices;
 
   guess(snap: Snap): { station: Station | null; choices: Station[] } {
     if (snap.known) return { station: snap.known, choices: [] };
@@ -387,8 +445,8 @@ export class Trip {
   needs(snap: Snap): Needs {
     if (this.old(snap)) return 'old';
     if (this.busy(snap)) return 'wait';
-    const { prices, wrong } = filled(this.digits(snap));
-    if (wrong || Object.keys(prices).length === 0) return 'digits';
+    const { prices, nitro, wrong } = filled(this.digits(snap));
+    if (wrong || Object.keys({ ...prices, ...nitro }).length === 0) return 'digits';
     const station = this.stationOf(snap);
     if (!station) return 'station';
     if (snap.undated) return 'when';
@@ -396,9 +454,10 @@ export class Trip {
     if (others.some((s) => this.sameVisit(s, snap))) return 'twice';
     if (others.some((s) => s.at > snap.at && !this.old(s))) return 'newer';
     if (snap.checked) return 'nothing';
+    if (this.unlit(snap)) return 'pay';
     if (this.doubt(snap)) return 'look';
     const together = this.together(snap);
-    const odd = (Object.entries(this.prices(snap)) as [Fuel, number][]).some(([fuel, tenths]) => isOdd(tenths, averageFor(this.averages, fuel, station, station.state)?.tenths ?? null));
+    const odd = (Object.entries({ ...nitro, ...prices }) as [Fuel, number][]).some(([fuel, tenths]) => isOdd(tenths, averageFor(this.averages, fuel, station, station.state)?.tenths ?? null));
     return !together?.agreed || together.reading.guessedFuels || together.reading.twoPrices || odd ? 'look' : 'nothing';
   }
 
@@ -446,11 +505,11 @@ export class Trip {
   }
 
   /** Pictures don't change, so each is made sense of once for every station it could belong to. */
-  private understand(text: PictureText, key: string, usual: Partial<Record<Fuel, number | null>>): SignReading {
-    const full = `${key} ${this.averages !== null}`;
+  private understand(text: PictureText, key: string, usual: Partial<Record<Fuel, number | null>>, turns: boolean): SignReading {
+    const full = `${key} ${this.averages !== null} ${turns}`;
     const before = this.understood.get(text);
     if (before?.key === full) return before.reading;
-    const reading = readSign(text.lines, usual);
+    const reading = readSign(text.lines, usual, turns);
     this.understood.set(text, { key: full, reading });
     return reading;
   }
@@ -462,9 +521,12 @@ export class Trip {
 
   /** Two pictures that agree on everything are enough; the third is a spare. */
   private wanted(snap: Snap, shot: number): boolean {
-    if (snap.shots.slice(0, shot).filter((s) => s.text).length < 2 || snap.shots.length > 3) return true;
+    // The third picture of a Maverik sign can be the only one with its other price.
+    if (snap.shots.slice(0, shot).filter((s) => s.text).length < 2 || snap.shots.length > 3 || (snap.earlier && this.maverik(snap))) return true;
     const together = this.together(snap);
-    return !together?.agreed || together.reading.guessedFuels || together.reading.prices.length === 0 || [...together.reading.prices, ...together.reading.cash].some((p) => p.digits.includes('?'));
+    if (!together?.agreed || together.reading.guessedFuels) return true;
+    const { prices, cash, nitro } = together.reading;
+    return prices.length + nitro.length === 0 || [...prices, ...cash, ...nitro].some((p) => p.digits.includes('?'));
   }
 
   private async locate(snap: Snap) {
@@ -529,9 +591,10 @@ export class Trip {
       }
       snap.meant = null;
     }
-    // The person sees one picture; the others have done their work.
+    // The person sees one picture of each price; the others have done their work.
     const { file } = this.shown(snap);
-    if (file) for (const shot of snap.shots) if (shot.file !== file) shot.file = null;
+    const nitro = this.shownNitro(snap);
+    if (file) for (const shot of snap.shots) if (shot.file !== file && shot.file !== nitro?.file) shot.file = null;
     this.touched(snap);
     for (const other of this.snaps) {
       if (other === snap || other.meant !== null || this.busy(other)) continue;
@@ -545,13 +608,16 @@ export class Trip {
 
   /** For pictures from separate presses: only when everything points to one sign. */
   private sameSign(a: Snap, b: Snap): boolean {
-    if (a.typed || b.typed || a.apart || b.apart || a.undated || b.undated || Math.abs(a.at - b.at) > SAME_SIGN_MS) return false;
+    if (a.typed || b.typed || a.apart || b.apart || !this.sameVisit(a, b)) return false;
     if (a.fix && b.fix && miles(a.fix, b.fix) > SAME_SIGN_MILES) return false;
+    const [here, there] = [this.guess(a).station, this.guess(b).station];
     const [ra, rb] = [this.together(a)?.reading, this.together(b)?.reading];
-    if (!ra || !rb || clash(ra, rb)) return false;
+    if (!ra || !rb || !this.fit(a, b)) return false;
+    // One Maverik, and a picture of each of its prices: whoever waits for the sign to change can take a while.
+    if (here && here.id === there?.id && isMaverik(here)) return priced(ra) && priced(rb);
+    if (Math.abs(a.at - b.at) > SAME_SIGN_MS) return false;
     const { prices, brand } = alike(ra, rb);
     if (prices > 0 && brand) return true;
-    const [here, there] = [this.guess(a).station, this.guess(b).station];
     if (!here || here.id !== there?.id) return false;
     return prices > 1 || (prices > 0 && ra.prices.length === prices && rb.prices.length === prices);
   }
@@ -563,9 +629,10 @@ export class Trip {
   }
 
   private join(into: Snap, from: Snap) {
-    const [a, b] = [this.together(into)?.reading, this.together(from)?.reading];
     // The person says they're one, but the prices say otherwise: leave both for them to sort out.
-    if (a && b && clash(a, b)) return;
+    if (!this.fit(into, from)) return;
+    // What was typed stays, and a Maverik's other price goes beside it.
+    if (into.typed && !from.typed && this.maverik(into)) into.typed = { ...this.digits(from), ...Object.fromEntries(Object.entries(into.typed).filter(([, digits]) => digits)) };
     into.shots.push(...from.shots);
     into.picked ??= from.picked;
     if (from.typed && !into.typed) {
@@ -580,7 +647,7 @@ export class Trip {
   private addTo(sign: Snap, extra: Snap) {
     extra.meant = null;
     const [a, b] = [this.together(sign)?.reading, this.together(extra)?.reading];
-    if (a && b && a.prices.length > 0 && b.prices.length > 0 && readTogether([a, b]).used.length < 2) {
+    if (a && b && priced(a) && priced(b) && (this.maverik(sign) ? !this.fit(sign, extra) : readTogether([a, b]).used.length < 2)) {
       extra.apart = true;
       if (extra.known) {
         // Then it isn't at the station whose page was open either.

@@ -9,6 +9,8 @@ Everything here happens in the browser on the phone. The pictures never leave it
 3. **Read it.** A second model reads each piece. Prices are read three times, cut slightly differently each time. A digit counts only when the readings agree.
 4. **Make sense of it.** Rules in [`signs.ts`](../src/reader/signs.ts) turn the picture level, find the numbers shaped like prices, and give each one the fuel name that fits best: beside it, above it or below it. They know the raised nine in its many forms, cash and card prices, names in two lines, and brands that call their fuels something else. If a fuel is named and its price wasn't found, they look where the price should be.
    A sign with a cash and a card price for the same fuel gives both, when it says which is which. Two prices and no word about cash could also be a car wash or a members' price, so the app takes the higher one and asks for a check. One price alone is just the price.
+
+   A Maverik's sign shows two prices in turn, under the words CREDIT and NITRO. The word says which one is in the picture, and prices under NITRO go in their own place. Pictures of both are read as one sign. Glowing words are often too blurry to read, so without one the other pictures settle it: what's a little lower for every fuel is the price with Nitro. If that doesn't settle it, the app asks.
 5. **Check it.** Regular can't cost more than premium, and a price far from the area's average isn't trusted. Those digits are left for the person.
 6. **Put the pictures together.** One tap takes three quick pictures of the sign. Each is read by itself, and [`together.ts`](../src/reader/together.ts) keeps what they agree on. The next section says how.
 

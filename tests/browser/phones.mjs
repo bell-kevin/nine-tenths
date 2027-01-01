@@ -326,8 +326,8 @@ try {
   step('home again: pictures from earlier, one with its place, one whose place the phone took out, one too old');
   const stamp = (ms) => new Date(ms).toISOString().slice(0, 19).replaceAll('-', ':').replace('T', ' ');
   const hours = (n) => Math.floor(Date.now() / 1000) * 1000 - n * 3600_000;
-  const earlier = async (name, prices, tags) => {
-    const drawn = await drawSign(android, name, prices);
+  const earlier = async (name, prices, tags, word = null) => {
+    const drawn = await drawSign(android, name, prices, word);
     return { ...drawn, name: `${name}.jpg`, buffer: Buffer.from(tagged(drawn.buffer, { zone: '+00:00', ...tags })) };
   };
   const at = (name) => ({ lat: outside(name).latitude, lng: outside(name).longitude });
@@ -536,6 +536,75 @@ try {
   await one.getByRole('button', { name: 'Share 4 prices' }).click();
   await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
   assert.deepEqual(cashOf('{"regular":2.739,"diesel":3.349}'), [['cash', 'regular', '2.639'], ['cash', 'diesel', '3.249']]);
+  await one.getByRole('button', { name: 'Close' }).click();
+  await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
+
+  step('a Maverik, whose sign takes turns: both prices typed, and the normal one is the one that counts');
+  const atMaverik = one.locator('.row-main', { hasText: 'Maverik' });
+  /** What the relays have for it, by what each report is for. */
+  const maverikHas = (relay = relays[0]) => Object.fromEntries([...relay.events.values()].map((e) => [e.tags.find((t) => t[0] === 'd')?.[1], e]).filter(([slot]) => /^(nitro:)?n1012$/.test(slot)).map(([slot, e]) => [slot, JSON.parse(e.content)]));
+  await oneContext.setGeolocation(SPOT);
+  await atMaverik.click();
+  await one.locator('.fuel', { hasText: 'Regular' }).click();
+  await one.getByText('Type the three big digits under CREDIT.').waitFor();
+  await type(one, '288');
+  await one.getByRole('button', { name: 'Nitro prices too' }).click();
+  await one.getByText('Now the Nitro price of regular.').waitFor();
+  await type(one, '298');
+  await one.getByText('has to be a little under the normal price').waitFor();
+  await one.getByRole('radio', { name: /^Regular with Nitro/ }).click();
+  await type(one, '273');
+  await picture(one, '57-nitro-typed');
+  await checkAccess(one, 'Nitro typed');
+  await fits(one, 'Nitro typed');
+  await one.getByRole('button', { name: 'Share 2 prices' }).click();
+  await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
+  await one.locator('.fuel', { hasText: '$2.73 with Nitro card' }).waitFor();
+  await one.getByText('Without it you pay the normal price.').waitFor();
+  await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
+  await picture(one, '58-station-with-nitro');
+  await checkAccess(one, 'station with Nitro');
+  await one.getByRole('button', { name: 'Close' }).click();
+  assert.deepEqual(maverikHas(), { n1012: { regular: 2.889 }, 'nitro:n1012': { regular: 2.739 } });
+  const seenBy = two.locator('.row', { hasText: '$2.73 with Nitro card' });
+  await seenBy.locator('.sign[aria-label="$2.88"]').waitFor({ timeout: 30000 });
+  const inOrder = (await two.locator('.list .sign').evaluateAll((all) => all.map((s) => Number(s.getAttribute('aria-label').slice(1))))).slice(0, 6);
+  assert.deepEqual(inOrder, [...inOrder].sort((a, b) => a - b), 'the order goes by the normal prices');
+
+  step('two saved pictures of its sign, one under each word: one sign with both prices');
+  const turning = (word, regular, diesel) => earlier('MAVERIK', [['Unleaded', regular], ['Diesel', diesel]], { taken: stamp(hours(0)) }, word);
+  await atMaverik.click();
+  await snap(one, one.getByRole('button', { name: 'Upload the sign' }), [await turning('CREDIT', '2.89', '3.49'), await turning('NITRO', '2.74', '3.34')]);
+  await one.getByRole('button', { name: 'Share 4 prices' }).waitFor({ timeout: 60000 });
+  assert.equal(await one.locator('.turns .picture').count(), 2, 'a picture to compare each of them with');
+  await one.waitForTimeout(400);
+  await picture(one, '59-nitro-read');
+  await checkAccess(one, 'Nitro read');
+  await fits(one, 'Nitro read');
+  await one.getByRole('button', { name: 'Share 4 prices' }).click();
+  await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
+  assert.deepEqual(maverikHas(), { n1012: { regular: 2.899, diesel: 3.499 }, 'nitro:n1012': { regular: 2.749, diesel: 3.349 } });
+  await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
+
+  step('a picture in which neither word can be read: the person says which, and the normal prices stay as they were');
+  await snap(one, one.getByRole('button', { name: 'Upload the sign' }), [await turning('', '2.72', '3.32')]);
+  await one.getByText('Does the sign say CREDIT or NITRO?').waitFor({ timeout: 60000 });
+  assert.ok(await one.getByRole('button', { name: 'Say which price it is first' }).isDisabled());
+  await picture(one, '60-credit-or-nitro');
+  await checkAccess(one, 'CREDIT or NITRO');
+  await fits(one, 'CREDIT or NITRO');
+  await one.getByRole('button', { name: 'Nitro', exact: true }).click();
+  await one.getByRole('button', { name: 'Share 2 prices' }).click();
+  await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
+  assert.deepEqual(maverikHas(), { n1012: { regular: 2.899, diesel: 3.499 }, 'nitro:n1012': { regular: 2.729, diesel: 3.329 } });
+  await two.locator('.row', { hasText: '$2.72 with Nitro card' }).locator('.sign[aria-label="$2.89"]').waitFor({ timeout: 30000 });
+
+  step('Undo takes back what just went out, and "Take them back" the rest');
+  await one.getByRole('button', { name: 'Undo' }).click();
+  await two.locator('.row', { hasText: 'with Nitro card' }).waitFor({ state: 'detached', timeout: 30000 });
+  await two.locator('.row', { hasText: 'Maverik' }).locator('.sign[aria-label="$2.89"]').waitFor();
+  await one.getByRole('button', { name: 'Take them back' }).click();
+  await two.locator('.row', { hasText: 'Maverik' }).locator('.add').waitFor({ timeout: 30000 });
   await one.getByRole('button', { name: 'Close' }).click();
   await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
 

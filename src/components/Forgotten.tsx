@@ -1,4 +1,4 @@
-import { FUELS, FUEL_NAMES, ageText, plainPrice } from '../engine/prices.ts';
+import { DEAL_TEXT, FUELS, FUEL_NAMES, ageText, plainPrice } from '../engine/prices.ts';
 import { addressText } from '../engine/stations.ts';
 import type { Station } from '../engine/stations.ts';
 import type { Mine } from '../net/board.ts';
@@ -19,7 +19,7 @@ export function Forgotten({ list, now, onShare, onRemove }: { list: { station: S
           </p>
           <p>
             {FUELS.filter((f) => mine.prices[f] !== undefined)
-              .map((f) => `${FUEL_NAMES[f]} ${plainPrice(mine.prices[f] as number)}${mine.cash?.[f] ? ` (${plainPrice(mine.cash[f])} with cash)` : ''}`)
+              .map((f) => `${FUEL_NAMES[f]} ${plainPrice(mine.prices[f] as number)}${mine.cash?.[f] ? ` (${plainPrice(mine.cash[f])} ${DEAL_TEXT.cash})` : ''}`)
               .join(', ')}
             <Dot />
             {ageText(now - mine.at)}

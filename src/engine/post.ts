@@ -6,7 +6,11 @@
  * so there's nothing rude or misleading to show, and it's signed with a key made
  * up for that one station and thrown away a week later.
  *
- * A second kind of note is about the station itself: its name, and where it is
+ * What a fuel costs with Nitro, Maverik's own card, goes in a report of its own.
+ * A Maverik sign shows the two in turn, so people often see only one of them, and
+ * a relay keeps the newest report for each station: one would wipe out the other.
+ *
+ * Another kind of note is about the station itself: its name, and where it is
  * when the map doesn't have it. changes.ts decides what counts.
  */
 import { schnorr } from '@noble/curves/secp256k1.js';
@@ -44,6 +48,8 @@ export interface Report {
   prices: Prices;
   /** Lower prices for cash, at a station where that makes a difference. Then the ones above are for cards. */
   cash?: Prices;
+  /** These are the prices with Nitro, and say nothing about the normal ones. */
+  nitro?: boolean;
   at: number;
   key: string;
   id: string;
@@ -100,24 +106,30 @@ function readCash(tags: string[][], prices: Prices): Prices {
   return cashBeside(cash, prices);
 }
 
-/** Makes a report and does its proof of work: about a second on a phone. */
-export function makeReport(secret: string, station: string, cell: string, prices: Prices, at: number, bits = WORK_BITS, cash: Prices = {}): RelayEvent {
+/**
+ * What a note is for: a station's normal prices, its prices with Nitro, or the station itself. Each has a place of its
+ * own at the relays. Copies of this app from before there were the last two skip them.
+ */
+export const nitroAt = (station: string) => `nitro:${station}`;
+export const aboutStation = (station: string) => `about:${station}`;
+const isAbout = (slot: string) => slot.startsWith(aboutStation(''));
+const altOf = (slot: string) => (isAbout(slot) ? 'About a gas station' : slot.startsWith(nitroAt('')) ? 'Gas prices with Nitro at a Maverik station' : 'Gas prices at a station');
+
+/** Makes a report and does its proof of work: about a second on a phone. "slot" is the station, or nitroAt() of it. */
+export function makeReport(secret: string, slot: string, cell: string, prices: Prices, at: number, bits = WORK_BITS, cash: Prices = {}): RelayEvent {
   const tags = [
-    ['d', station],
+    ['d', slot],
     ['g', cell],
-    ['alt', 'Gas prices at a station'],
+    ['alt', altOf(slot)],
     ['expiration', String(at + KEEP_SECONDS)],
     ...cashTags(cashBeside(cash, prices)),
   ];
   return signWithWork(secret, at, tags, writePrices(prices), bits);
 }
 
-/** Where a note about a station goes, apart from its prices. Copies of this app from before there were any skip it. */
-const aboutStation = (station: string) => `about:${station}`;
-
 /** Makes a note about a station itself, with the same proof of work. */
 export function makeChange(secret: string, station: string, cell: string, { name, spot }: Said, at: number, bits = WORK_BITS): RelayEvent {
-  const tags = [['d', aboutStation(station)], ['g', cell], ['t', ABOUT], ['alt', 'About a gas station'], ['expiration', String(at + KEEP_CHANGE_SECONDS)]];
+  const tags = [['d', aboutStation(station)], ['g', cell], ['t', ABOUT], ['alt', altOf(aboutStation(station))], ['expiration', String(at + KEEP_CHANGE_SECONDS)]];
   return signWithWork(secret, at, tags, JSON.stringify(spot ? { name, lat: spot.lat, lng: spot.lng } : { name }), bits);
 }
 
@@ -133,10 +145,10 @@ function signWithWork(secret: string, at: number, tags: string[][], content: str
   }
 }
 
-/** Takes a report back: an empty one replaces it, and a delete note asks relays to drop both. */
-export function makeWithdrawal(secret: string, station: string, cell: string, oldId: string, at: number, about = false): RelayEvent[] {
-  const slot = about ? aboutStation(station) : station;
-  const tags = [['d', slot], ['g', cell], ...(about ? [['t', ABOUT]] : []), ['alt', about ? 'About a gas station' : 'Gas prices at a station'], ['expiration', String(at + (about ? KEEP_CHANGE_SECONDS : KEEP_SECONDS))]];
+/** Takes a report or a note about a station back: an empty one replaces it, and a delete note asks relays to drop both. */
+export function makeWithdrawal(secret: string, slot: string, cell: string, oldId: string, at: number): RelayEvent[] {
+  const about = isAbout(slot);
+  const tags = [['d', slot], ['g', cell], ...(about ? [['t', ABOUT]] : []), ['alt', altOf(slot)], ['expiration', String(at + (about ? KEEP_CHANGE_SECONDS : KEEP_SECONDS))]];
   const empty = sign(secret, at, KIND, tags, '{}');
   const gone = sign(secret, at + 1, DELETE_KIND, [['e', oldId], ['a', `${KIND}:${empty.pubkey}:${slot}`], ['k', String(KIND)]], '');
   return [empty, gone];
@@ -162,8 +174,10 @@ const looksLikeEvent = (e: unknown): e is RelayEvent => {
  */
 export function readReport(raw: unknown, now: number, bits = WORK_BITS): Report | null {
   const read = readNote(raw, now, KEEP_SECONDS);
-  if (!read || !STATION.test(read.slot)) return null;
-  const { event, slot: station, cell, content } = read;
+  const nitro = read?.slot.startsWith(nitroAt('')) ?? false;
+  const station = read?.slot.slice(nitro ? nitroAt('').length : 0) ?? '';
+  if (!read || !STATION.test(station)) return null;
+  const { event, cell, content } = read;
   const prices: Prices = {};
   for (const [name, dollars] of Object.entries(content)) {
     const fuel = FUELS.find((f) => f === name);
@@ -175,13 +189,13 @@ export function readReport(raw: unknown, now: number, bits = WORK_BITS): Report 
 
   // Taking a report back needs no work: it can only affect the same key's own report.
   if (!isSigned(event, Object.keys(prices).length > 0 ? bits : 0)) return null;
-  return { station, prices, cash: readCash(event.tags, prices), at: event.created_at, key: event.pubkey, id: event.id, cell };
+  return { station, prices, ...(nitro ? { nitro } : { cash: readCash(event.tags, prices) }), at: event.created_at, key: event.pubkey, id: event.id, cell };
 }
 
 /** The same for a note about a station. Null for "name" means the person took it back. */
 export function readChange(raw: unknown, now: number, bits = WORK_BITS): (Omit<Change, 'name'> & { name: string | null }) | null {
   const read = readNote(raw, now, KEEP_CHANGE_SECONDS);
-  if (!read?.slot.startsWith(aboutStation(''))) return null;
+  if (!read || !isAbout(read.slot)) return null;
   const { event, cell, content } = read;
   const station = read.slot.slice(aboutStation('').length);
   if (!STATION.test(station)) return null;

@@ -1,6 +1,6 @@
-import { FUELS, FUEL_NAMES } from '../engine/prices.ts';
+import { DEALS, FUELS, FUEL_NAMES } from '../engine/prices.ts';
 import { addressText } from '../engine/stations.ts';
-import { cashSlot } from '../engine/typing.ts';
+import { slotFor } from '../engine/typing.ts';
 import type { Needs, Snap, Trip } from '../reader/trip.ts';
 import { CameraIcon, CloseIcon, PicturesIcon } from './Icons.tsx';
 import { Dot } from './Sign.tsx';
@@ -22,6 +22,7 @@ const NOTES: Record<Exclude<Needs, 'wait' | 'nothing' | 'digits'>, string> = {
   newer: 'A later picture here has this station',
   station: 'Which station is it?',
   twice: 'Two signs for one station',
+  pay: 'Does it say CREDIT or NITRO?',
   look: 'Are these right?',
 };
 
@@ -55,7 +56,7 @@ export function SignList({ trip, onOpen, onNext, onEarlier, onShare }: Props) {
           return (
             <li key={sign.id} className={needs === 'nothing' || needs === 'wait' ? 'card' : 'card card-wants'}>
               <button type="button" className="card-open" onClick={() => onOpen(sign)} aria-label={`${name}. ${note || 'Ready to share.'} Open to change it.`}>
-                <SignPicture file={file} text={text} reading={reading} />
+                <SignPicture file={file} text={text} boxes={reading?.boxes ?? null} />
                 <span className="card-words">
                   <span className="card-name">{name}</span>
                   {station && (
@@ -66,10 +67,10 @@ export function SignList({ trip, onOpen, onNext, onEarlier, onShare }: Props) {
                     </span>
                   )}
                   <span className="card-prices">
-                    {FUELS.filter((f) => digits[f]).map((f) => (
+                    {FUELS.filter((f) => [f, ...DEALS.map((d) => slotFor(f, d))].some((s) => digits[s])).map((f) => (
                       <span key={f}>
-                        <span>{FUEL_NAMES[f]}</span> <strong>{priceText(digits[f])}</strong>
-                        {digits[cashSlot(f)] && <span>{priceText(digits[cashSlot(f)])} cash</span>}
+                        <span>{FUEL_NAMES[f]}</span> {digits[f] && <strong>{priceText(digits[f])}</strong>}
+                        {DEALS.map((d) => digits[slotFor(f, d)] && <span key={d}>{priceText(digits[slotFor(f, d)])} {d === 'cash' ? 'cash' : 'Nitro'}</span>)}
                       </span>
                     ))}
                   </span>

@@ -24,7 +24,7 @@ import pictures
 import published
 import views
 from reader import Reader, lit, moved
-from rules import FAINT, average_for, clock_time, dated_today, face, good, in_order, in_turns, possible, sensible, settle
+from rules import FAINT, average_for, clock_time, dated_today, face, good, in_order, in_turns, possible, sensible, settle, with_nitro
 
 HERE = pathlib.Path(__file__).parent
 OLD = 45 * 60
@@ -268,7 +268,7 @@ def main(folder):
             confirmed(mine, *rest, now)
         prices = in_order(prices)
         if prices:
-            seen[camera["id"]] = {"source": camera["source"], "place": camera["place"], "prices": prices}
+            seen[camera["id"]] = {"source": camera["source"], "place": camera["place"], "prices": with_nitro(prices, camera["signs"]) if camera.get("brand") == "Maverik" else prices}
 
     for camera in setup["cameras"]:  # in the list's own order, whichever picture came first
         if camera["id"] in seen:

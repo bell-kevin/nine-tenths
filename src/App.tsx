@@ -6,7 +6,7 @@ import type { Said, Word } from './engine/changes.ts';
 import { cellsNear, geohash, measureFrom, miles, milesText, nearest, tilesNear } from './engine/geo.ts';
 import type { Me, Spot } from './engine/geo.ts';
 import { FUELS, FUEL_NAMES } from './engine/prices.ts';
-import type { Fuel, Prices } from './engine/prices.ts';
+import type { Fuel, SignPrices } from './engine/prices.ts';
 import type { Place } from './engine/search.ts';
 import type { Station } from './engine/stations.ts';
 import type { Shown } from './engine/trust.ts';
@@ -228,7 +228,7 @@ export function App() {
 
   const from = useMemo(() => measureFrom(me, { lat: lat ?? 0, lng: lng ?? 0 }, box), [me, lat, lng, box]);
 
-  const { rows, prices } = useRows(far ? distant.list : nearby, from.spot, fuel, averages, board, version, openPrices, now);
+  const { rows, prices, nitro } = useRows(far ? distant.list : nearby, from.spot, fuel, averages, board, version, openPrices, now);
   const state = far ? '' : (nearby[0]?.state ?? '');
   const average = middle && state ? averageFor(averages, fuel, middle, state) : null;
 
@@ -389,7 +389,7 @@ export function App() {
 
   const find = (id: string) => all.find((s) => s.id === id) ?? distant.list.find((s) => s.id === id) ?? null;
   const open = panel && 'id' in panel && panel.id !== null ? find(panel.id) : null;
-  const mine = open && board.myReport(open.id);
+  const mine = open ? board.myReports(open.id) : [];
   const { signs } = trip;
   const inList = panel?.kind === 'check' ? (trip.find(panel.sign ?? -1) ?? (signs.length === 1 ? signs[0] : null)) : null;
   const again = panel?.kind === 'finder' && panel.again !== null ? trip.find(panel.again) : null;
@@ -430,10 +430,10 @@ export function App() {
   const shownAt = (id: string) => Object.fromEntries(FUELS.map((f) => [f, prices[f].get(id) ?? null])) as Record<Fuel, Shown | null>;
   const averagesAt = (s: Station) => Object.fromEntries(FUELS.map((f) => [f, averageFor(averages, f, s, s.state)])) as Record<Fuel, LocalAverage | null>;
 
-  const sent = (results: SendResult[], places: Station[]) => {
+  const sent = (results: SendResult[], places: { station: Station; given?: SignPrices }[]) => {
     setNow(seconds());
     const undo = () => {
-      for (const station of places) void board.takeBack(station);
+      for (const { station, given } of places) board.takeBack(station, given);
       setNotice({ text: 'Taken back.' });
     };
     const many = places.length > 1;
@@ -445,11 +445,11 @@ export function App() {
     else if (results.includes('waiting')) setNotice({ text: `${navigator.onLine ? 'No answer from the price relays yet.' : 'No signal right now.'} ${many ? "They're saved and go out by themselves." : "It's saved and goes out by itself."}`, undo });
     else setNotice({ text: many ? `Shared ${places.length} stations. Thank you!` : 'Shared. Thank you!', undo });
   };
-  const post = async (station: Station, given: Prices, cash: Prices, at?: number) => {
+  const post = async (station: Station, given: SignPrices, at?: number) => {
     setPanel({ kind: 'station', id: station.id });
     setNow(seconds());
     setNotice({ text: 'Sharing…' });
-    sent([await board.post(station, given, cash, at)], [station]);
+    sent([await board.post(station, given, at)], [{ station, given }]);
   };
   /** Shares signs that were photographed, each with the time of its own picture. */
   const shareSigns = async (ready: Snap[]) => {
@@ -458,10 +458,10 @@ export function App() {
     if (!last) return;
     setPlaceName('');
     goTo(last.station, 14);
-    if (out.length === 1 && trip.signs.length === 0) return post(last.station, last.prices, last.cash, Math.floor(last.at / 1000));
+    if (out.length === 1 && trip.signs.length === 0) return post(last.station, last.given, Math.floor(last.at / 1000));
     if (trip.signs.length === 0) setPanel(null);
     setNotice({ text: 'Sharing…' });
-    sent(await Promise.all(out.map((o) => board.post(o.station, o.prices, o.cash, Math.floor(o.at / 1000)))), out.map((o) => o.station));
+    sent(await Promise.all(out.map((o) => board.post(o.station, o.given, Math.floor(o.at / 1000)))), out);
   };
 
   /** Where a picture was taken can be far from what the map shows now, so its own stations count for a missing one. */
@@ -549,7 +549,7 @@ export function App() {
   }, [started, mapWorks]);
 
   const relays = board.relays.status();
-  const anyPrice = rows.some((r) => r.shown);
+  const anyPrice = rows.some((r) => r.shown || r.nitro);
   const other = otherFuel(rows, prices, fuel);
   const { prices: stuck, stations: stuckStations } = board.stuck();
   const askOn = (s: Station) => {
@@ -638,7 +638,7 @@ export function App() {
                 trip.remove(inList.id);
                 setPanel({ kind: 'check', sign: null });
               }}
-              onDone={(station, _, __, typed) => {
+              onDone={(station, typed) => {
                 trip.pick(inList.id, station);
                 trip.check(inList.id, typed);
                 if (signs.length > 1) setPanel({ kind: 'check', sign: null });
@@ -661,9 +661,9 @@ export function App() {
               distance={miles(from.spot, open)}
               from={from}
               shown={shownAt(open.id)}
+              nitro={nitro.get(open.id) ?? {}}
               averages={averagesAt(open)}
-              mine={mine}
-              isOut={mine !== null && board.isOut(mine)}
+              mine={mine.length > 0 ? { at: Math.max(...mine.map((m) => m.at)), sure: mine.every((m) => m.sure), isOut: mine.every(board.isOut) } : null}
               now={now}
               onAdd={(f) => setPanel({ kind: 'post', id: open.id, fuel: f ?? fuel })}
               onCamera={() => openCamera(open.id)}
@@ -679,9 +679,9 @@ export function App() {
                 void board.unsay(open.id);
                 setNotice({ text: 'Taken back.' });
               }}
-              onStillRight={({ prices, cash }) => void post(open, prices, cash)}
+              onStillRight={(current) => void post(open, current)}
               onTakeBack={() => {
-                void board.takeBack(open);
+                board.takeBack(open);
                 setNotice({ text: 'Taken back.' });
               }}
             />
@@ -723,7 +723,7 @@ export function App() {
               farAway={me !== null && miles(me, open) - me.accuracy > FAR_FROM_STATION}
               onSaved={() => pickEarlier({ known: open })}
               onCamera={() => openCamera(open.id)}
-              onPost={(given, cash) => void post(open, given, cash)}
+              onPost={(given) => void post(open, given)}
             />
           )}
           {notice && <Toast notice={notice} onDone={() => setNotice(null)} />}
@@ -819,7 +819,7 @@ export function App() {
               now={now}
               onShare={(s) => {
                 setNotice({ text: 'Sharing…' });
-                void board.sendAfterAll(s.id).then((result) => sent([result], [s]));
+                void board.sendAfterAll(s.id).then((result) => sent([result], [{ station: s }]));
               }}
               onRemove={(s) => board.forget(s.id)}
             />

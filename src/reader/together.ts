@@ -9,8 +9,9 @@
 import { brandsOn } from '../engine/where.ts';
 import { FUELS } from '../engine/prices.ts';
 import type { Fuel } from '../engine/prices.ts';
+import type { Box } from './image.ts';
 import { SURE } from './signs.ts';
-import type { SignPrice, SignReading } from './signs.ts';
+import type { Lit, SignPrice, SignReading } from './signs.ts';
 
 /** A reading this unsure of a digit doesn't count against another picture. */
 const HARDLY = 0.5;
@@ -43,10 +44,15 @@ function compare(a: SignReading, b: SignReading): { same: Fuel[]; differ: Fuel[]
 
 const wordsOf = (r: SignReading) => new Set(r.words.map((w) => w.toUpperCase().replace(/[^A-Z]/g, '')).filter((w) => w.length >= 4));
 
+/** Another chain's name on each. */
+function brandClash(a: SignReading, b: SignReading): boolean {
+  const [brandsA, brandsB] = [brandsOn(a.words), brandsOn(b.words)];
+  return brandsA.length > 0 && brandsB.length > 0 && !brandsA.some((x) => brandsB.includes(x));
+}
+
 /** True when something in the two pictures says they show different signs. */
 export function clash(a: SignReading, b: SignReading): boolean {
-  const [brandsA, brandsB] = [brandsOn(a.words), brandsOn(b.words)];
-  if (brandsA.length > 0 && brandsB.length > 0 && !brandsA.some((x) => brandsB.includes(x))) return true;
+  if (brandClash(a, b)) return true;
   const { same, differ } = compare(a, b);
   // One slip among several prices that agree is a misread. Otherwise it could be the sign across the street.
   return differ.length > 0 && differ.length >= same.length;
@@ -107,6 +113,8 @@ export interface Together {
   reading: SignReading;
   /** Which picture to show beside the prices. */
   best: number;
+  /** And the one with a Maverik's Nitro prices, when that's another one, with where they are in it. */
+  nitro: { best: number; boxes: Box[] } | null;
   /** The pictures the prices come from. Any others show something else. */
   used: number[];
   /** False when there were several pictures and the prices rest on one of them, or another one says something else. */
@@ -144,6 +152,95 @@ function sortFuels(group: SignReading[]): { base: SignReading[]; moved: boolean 
   return { base: moved ? kept : kept.filter((r) => r.prices.length === most), moved };
 }
 
+/** How much less a fuel can cost with Nitro, in tenths of a cent. */
+const LEAST_OFF = 30;
+const MOST_OFF = 500;
+
+/** How two pictures of a Maverik sign go together: the same prices, or one has a little less for every fuel that both have. */
+function side(a: SignReading, b: SignReading): 'same' | 'less' | 'more' | null {
+  const apart = FUELS.flatMap((fuel) => {
+    const [p, q] = [priceOf(a, fuel), priceOf(b, fuel)];
+    return whole(p) && whole(q) ? [(Number(q.digits) - Number(p.digits)) * 10] : [];
+  });
+  if (apart.length === 0) return null;
+  if (apart.every((off) => off === 0)) return 'same';
+  const fits = (off: number) => off >= LEAST_OFF && off <= MOST_OFF;
+  return apart.every(fits) ? 'less' : apart.every((off) => fits(-off)) ? 'more' : null;
+}
+
+/** Which of its two prices the Maverik sign shows in each picture, from the word on it or else from the other pictures. */
+function litIn(all: SignReading[]): { lit: (Lit | null)[]; guessed: boolean } {
+  const lit = all.map((r) => r.lit);
+  const learn = () => {
+    for (let pass = 0; pass < all.length; pass++) {
+      all.forEach((r, i) => {
+        if (lit[i]) return;
+        const says = new Set(all.flatMap((o, j) => {
+          const how = lit[j] && !brandClash(r, o) ? side(r, o) : null;
+          return how === 'same' ? [lit[j]] : how === 'less' && lit[j] === 'credit' ? ['nitro' as const] : how === 'more' && lit[j] === 'nitro' ? ['credit' as const] : [];
+        }));
+        if (says.size === 1) [lit[i]] = [...says] as Lit[];
+      });
+    }
+  };
+  learn();
+  if (lit.some((l) => l !== null)) return { lit, guessed: false };
+  for (const [i, a] of all.entries()) {
+    const j = all.findIndex((b) => !brandClash(a, b) && side(a, b) === 'less');
+    if (j < 0) continue;
+    [lit[i], lit[j]] = ['nitro', 'credit'];
+    learn();
+    return { lit, guessed: true };
+  }
+  return { lit, guessed: false };
+}
+
+/** What to show of a Maverik sign, for the parts that couldn't be read too: the word is over the prices, and two fuels stand side by side. */
+const around = ({ prices, boxes }: SignReading): Box[] => [
+  ...boxes,
+  ...boxes.map((b) => ({ ...b, y: b.y - b.height })),
+  ...(prices.length === 1 ? boxes.flatMap((b) => [-1.2, 1.2].map((by) => ({ ...b, x: b.x + b.width * by }))) : []),
+];
+
+/** Reads pictures of one Maverik sign as one: the prices under CREDIT, or under no word at all, and the ones under NITRO. */
+export function readTurns(all: SignReading[]): Together {
+  const { lit, guessed } = litIn(all);
+  const which = (on: (l: Lit | null) => boolean) => all.flatMap((r, i) => (on(lit[i]) && r.prices.length > 0 ? [i] : []));
+  const [less, more] = [which((l) => l === 'nitro'), which((l) => l !== 'nitro')];
+  const some = (places: number[]) => {
+    const read = readTogether(places.map((i) => all[i]));
+    return { ...read, best: places[read.best], used: read.used.map((i) => places[i]) };
+  };
+  if (less.length === 0) {
+    const read = readTogether(all);
+    return { ...read, reading: { ...read.reading, boxes: around(read.reading), lit: read.used.some((i) => lit[i]) ? 'credit' : null } };
+  }
+  const nitro = some(less);
+  const normal = more.length > 0 ? some(more) : null;
+  // Prices that don't go with the Nitro ones are from another sign, such as the one across the road.
+  const shared = normal !== null && normal.reading.prices.some((p) => whole(p) && whole(priceOf(nitro.reading, p.fuel)));
+  const apart = normal !== null && (brandClash(normal.reading, nitro.reading) || (shared && side(nitro.reading, normal.reading) !== 'less'));
+  const top = normal && !apart ? normal : nitro;
+  return {
+    reading: {
+      ...top.reading,
+      prices: top === normal ? normal.reading.prices : [],
+      cash: [],
+      boxes: around(top.reading),
+      nitro: nitro.reading.prices,
+      guessedFuels: nitro.reading.guessedFuels || top.reading.guessedFuels,
+      twoPrices: nitro.reading.twoPrices || top.reading.twoPrices,
+      words: [...new Set([...top.reading.words, ...nitro.reading.words])],
+      named: FUELS.filter((f) => top.reading.named.includes(f) || nitro.reading.named.includes(f)),
+      lit: 'nitro',
+    },
+    best: top.best,
+    nitro: top === nitro ? null : { best: nitro.best, boxes: around(nitro.reading) },
+    used: top === nitro ? nitro.used : [...top.used, ...nitro.used],
+    agreed: nitro.agreed && (normal === null || (normal.agreed && !apart && more.every((i) => lit[i]))) && !guessed,
+  };
+}
+
 /** Reads pictures of one sign as one. Any that turn out to show another sign are left out. */
 export function readTogether(all: SignReading[]): Together {
   const readings = all.map((r) => asCash(r, all));
@@ -159,7 +256,7 @@ export function readTogether(all: SignReading[]): Together {
   const top = readings[best];
   const group = used.map((i) => readings[i]).filter((r) => r.prices.length + r.cash.length > 0);
   const agreed = readings.length < 2 || (group.length > 1 && readings.every((r, i) => r.prices.length === 0 || used.includes(i)));
-  if (group.length < 2) return { reading: top, best, used, agreed };
+  if (group.length < 2) return { reading: top, best, nitro: null, used, agreed };
 
   const { base, moved } = sortFuels(group);
   // Where they disagree about a price, they could still be neighbors. Then only what the shown picture has counts.
@@ -185,8 +282,11 @@ export function readTogether(all: SignReading[]): Together {
       twoPrices: cash.length === 0 && group.some((r) => r.twoPrices),
       words: [...new Set(group.flatMap((r) => r.words))],
       named: FUELS.filter((f) => group.some((r) => r.named.includes(f))),
+      lit: top.lit,
+      nitro: [],
     },
     best,
+    nitro: null,
     used,
     agreed,
   };

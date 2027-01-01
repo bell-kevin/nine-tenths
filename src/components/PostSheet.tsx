@@ -1,5 +1,6 @@
 import { endsInNine } from '../engine/islands.ts';
-import type { Fuel, Prices } from '../engine/prices.ts';
+import { isMaverik } from '../engine/nitro.ts';
+import type { Fuel, SignPrices } from '../engine/prices.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import { addressText } from '../engine/stations.ts';
 import type { Station } from '../engine/stations.ts';
@@ -15,7 +16,7 @@ interface Props {
   /** With a picture from the phone's gallery instead, or with the camera. */
   onSaved: () => void;
   onCamera: () => void;
-  onPost: (prices: Prices, cash: Prices) => void;
+  onPost: (given: SignPrices) => void;
 }
 
 /** Prices typed by hand, or read from a picture of the sign. */
@@ -35,7 +36,7 @@ export function PostSheet({ station, start, averages, farAway, onSaved, onCamera
         </button>
       </div>
       <p className="ways-or">or type the prices</p>
-      <PriceEntry start={start} averages={averages} nine={endsInNine(station.state)} farAway={farAway} onPost={onPost} />
+      <PriceEntry start={start} averages={averages} nine={endsInNine(station.state)} farAway={farAway} deal={isMaverik(station) ? 'nitro' : 'cash'} onPost={onPost} />
     </div>
   );
 }

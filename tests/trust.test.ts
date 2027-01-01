@@ -99,13 +99,13 @@ test('the list runs from today, to older, to unsure, to none', () => {
 
 test('"still right" repeats only prices that are trusted', () => {
   const shown = { regular: judge([report(1, { regular: 2899 })], 'regular', USUAL), diesel: judge([report(1, { diesel: 999 })], 'diesel', 3600) };
-  assert.deepEqual(pricesShown(shown), { prices: { regular: 2899 }, cash: {} });
+  assert.deepEqual(pricesShown(shown), { prices: { regular: 2899 }, cash: {}, nitro: {} });
 });
 
 test('the cash price comes from the newest report that agrees and has one', () => {
   const both = { ...report(3, { regular: 3099 }), cash: { regular: 2899 } };
   const shown = judge([both, report(1, { regular: 3099 })], 'regular', USUAL);
   assert.equal(shown?.cash, 2899, 'someone who only typed the card price takes nothing away');
-  assert.deepEqual(pricesShown({ regular: shown }), { prices: { regular: 3099 }, cash: { regular: 2899 } });
+  assert.deepEqual(pricesShown({ regular: shown }), { prices: { regular: 3099 }, cash: { regular: 2899 }, nitro: {} });
   assert.equal(judge([both, report(1, { regular: 2999 })], 'regular', USUAL)?.cash, undefined, 'a new price needs a new cash price');
 });

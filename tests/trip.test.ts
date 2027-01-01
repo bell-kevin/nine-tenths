@@ -11,7 +11,7 @@ import { line, sign } from './helpers.ts';
 const MILE = 1 / 69;
 const at = (id: string, name: string, miles: number): Station => ({ id, name, lat: 40 + miles * MILE, lng: -90, street: '', town: '', state: 'IL' }) as unknown as Station;
 /** One road going north: two stations across from each other, and two more farther on. */
-const TOWN = [at('shell', 'Shell', 0), at('chevron', 'Chevron', 0.03), at('mobil', 'Mobil', 2), at('sinclair', 'Sinclair', 4)];
+const TOWN = [at('shell', 'Shell', 0), at('chevron', 'Chevron', 0.03), at('mobil', 'Mobil', 2), at('sinclair', 'Sinclair', 4), at('maverik', 'Maverik', 30)];
 
 /** A phone whose pictures already hold what will be read in them. */
 function phone(where: (time: number) => Spot | null, middle: Spot | null = null) {
@@ -61,7 +61,7 @@ test('several signs in a row: each keeps its own station, prices and time', asyn
   await rest();
   assert.deepEqual(trip.signs.map((s) => trip.needs(s)), ['nothing', 'nothing']);
   const out = trip.finish(trip.signs.map((s) => s.id));
-  assert.deepEqual(out.map((o) => ({ station: o.station.id, prices: o.prices, at: o.at })), [
+  assert.deepEqual(out.map((o) => ({ station: o.station.id, prices: o.given.prices, at: o.at })), [
     { station: 'shell', prices: { regular: 2899, midgrade: 3199, diesel: 3499 }, at: T },
     { station: 'mobil', prices: { regular: 3099, diesel: 3699 }, at: T + 180_000 },
   ]);
@@ -327,7 +327,7 @@ test('two visits to one station: only the later prices go out, each with its own
   trip.addEarlier([{ file: picture(SHELL()), taken: taken(at, spot(0)) }, { file: picture(later()), taken: taken(at + 26 * HOUR, spot(0)) }]);
   await rest();
   assert.deepEqual(trip.signs.map((s) => trip.needs(s)), ['newer', 'nothing']);
-  assert.deepEqual(trip.finish([trip.signs[1].id]).map((o) => o.prices.regular), [2799]);
+  assert.deepEqual(trip.finish([trip.signs[1].id]).map((o) => o.given.prices.regular), [2799]);
   // And the older one doesn't get another turn.
   assert.equal(trip.signs.length, 0);
 });
@@ -352,7 +352,7 @@ test('saved pictures added from a station belong to it, and those of one visit a
   const [snap] = trip.signs;
   assert.equal(snap.id, id);
   assert.equal(trip.needs(snap), 'nothing');
-  assert.deepEqual(trip.finish([snap.id]).map((o) => [o.station.id, o.at, o.prices.midgrade]), [['shell', at + 60_000, 3199]]);
+  assert.deepEqual(trip.finish([snap.id]).map((o) => [o.station.id, o.at, o.given.prices.midgrade]), [['shell', at + 60_000, 3199]]);
 });
 
 test('a saved picture that shows another chain, or was taken miles away, asks for a look first', async () => {
@@ -400,7 +400,7 @@ test('a sign with cash and card prices goes out with both, and fixing one by han
   trip.check(snap.id, { ...read, regular: '279' });
   assert.equal(trip.needs(trip.signs[0]), 'digits', 'cash over the card price is a slip');
   trip.check(snap.id, { ...read, regular: '309' });
-  assert.deepEqual(trip.finish([snap.id]).map((o) => [o.prices, o.cash]), [[{ regular: 3099, diesel: 3599 }, { regular: 2899, diesel: 3499 }]]);
+  assert.deepEqual(trip.finish([snap.id]).map((o) => [o.given.prices, o.given.cash]), [[{ regular: 3099, diesel: 3599 }, { regular: 2899, diesel: 3499 }]]);
 });
 
 test('a sign with another brand than its station: saying that is its name now settles it', async () => {
@@ -413,4 +413,98 @@ test('a sign with another brand than its station: saying that is its name now se
   assert.equal(trip.doubt(snap), null);
   assert.equal(trip.stationOf(snap)?.name, 'Chevron');
   assert.equal(trip.needs(snap), 'nothing');
+});
+
+/** A made-up Maverik sign: for some seconds under CREDIT, then under NITRO. */
+const maverik = (word: string, rows: [string, string][]) => [...sign('MAVERIK', rows), ...(word ? [line(word, 600, 50, 40)] : [])];
+const CREDIT = (word = 'CREDIT') => maverik(word, [['Unleaded', '3.169'], ['Diesel', '4.169']]);
+const NITRO = (word = 'NITRO') => maverik(word, [['Unleaded', '3.019'], ['Diesel', '4.019']]);
+const BOTH = { prices: { regular: 3169, diesel: 4169 }, cash: {}, nitro: { regular: 3019, diesel: 4019 } };
+
+test('a Maverik sign snapped twice, once for each of its prices, is one sign with both', async () => {
+  const { trip, picture, rest } = phone(() => spot(30.01));
+  trip.add([picture(CREDIT()), picture(CREDIT()), picture(CREDIT())], T);
+  // It took a while to change.
+  trip.add([picture(NITRO()), picture(NITRO()), picture(NITRO())], T + 90_000);
+  await rest();
+  assert.equal(trip.signs.length, 1);
+  const [snap] = trip.signs;
+  assert.equal(trip.needs(snap), 'nothing');
+  assert.ok(trip.shown(snap).file && trip.shownNitro(snap)?.file && trip.shown(snap).file !== trip.shownNitro(snap)?.file, 'there is a picture to compare each of them with');
+  assert.equal(snap.shots.filter((s) => s.file).length, 2, 'and the others are let go');
+  assert.deepEqual(trip.finish([snap.id]).map((o) => [o.station.id, o.given]), [['maverik', BOTH]]);
+});
+
+test('saved pictures of one visit to a Maverik: all of them are read, and both prices go in', async () => {
+  const { trip, picture, rest, reads } = phone(() => null);
+  const taken = (seconds: number) => ({ at: T + seconds * 1000, place: null, hidden: true });
+  trip.addEarlier([{ file: picture(CREDIT('')), taken: taken(0) }, { file: picture(CREDIT('')), taken: taken(5) }, { file: picture(NITRO()), taken: taken(70) }], { known: TOWN[4] });
+  await rest();
+  assert.equal(reads(), 3);
+  assert.equal(trip.needs(trip.signs[0]), 'nothing');
+  assert.deepEqual(trip.given(trip.signs[0]), BOTH);
+});
+
+test('two saved pictures without a place become one sign once the person says both are that Maverik', async () => {
+  const { trip, picture, rest } = phone(() => null, spot(30));
+  const taken = (seconds: number) => ({ at: T + seconds * 1000, place: null, hidden: true });
+  trip.addEarlier([{ file: picture(NITRO()), taken: taken(0) }, { file: picture(CREDIT()), taken: taken(70) }]);
+  await rest();
+  const [first, second] = trip.signs;
+  trip.pick(first.id, TOWN[4]);
+  assert.deepEqual(trip.given(first), { prices: {}, cash: {}, nitro: BOTH.nitro });
+  assert.equal(trip.needs(first), 'nothing', 'the Nitro prices alone are worth sharing');
+  trip.pick(second.id, TOWN[4]);
+  assert.equal(trip.signs.length, 1);
+  assert.deepEqual(trip.given(trip.signs[0]), BOTH);
+});
+
+test('a Maverik sign without a word that could be read: the person says which price it is', async () => {
+  const { trip, picture, rest } = phone(() => spot(30.01));
+  trip.add([picture(NITRO(''))], T);
+  await rest();
+  const [snap] = trip.signs;
+  assert.deepEqual([trip.needs(snap), trip.unlit(snap)], ['pay', true]);
+  trip.check(snap.id, { regular: '', regularNitro: '301', diesel: '', dieselNitro: '401' });
+  assert.deepEqual([trip.needs(snap), trip.unlit(snap)], ['nothing', false]);
+  assert.deepEqual(trip.finish([snap.id]).map((o) => o.given), [{ prices: {}, cash: {}, nitro: BOTH.nitro }]);
+});
+
+test('the other price, taken again for the same sign, settles which one the first was', async () => {
+  const { trip, picture, rest } = phone(() => spot(30.01));
+  const id = trip.add([picture(CREDIT(''))], T);
+  await rest();
+  assert.equal(trip.needs(trip.signs[0]), 'pay');
+  trip.add([picture(NITRO())], T + 40_000, { same: id });
+  await rest();
+  assert.deepEqual([trip.signs.length, trip.needs(trip.signs[0])], [1, 'nothing']);
+  assert.deepEqual(trip.given(trip.signs[0]), BOTH);
+});
+
+test('a price fixed by hand stays when the other one of the sign is added later', async () => {
+  const { trip, picture, rest } = phone(() => spot(30.01));
+  const id = trip.add([picture(CREDIT())], T);
+  await rest();
+  trip.check(id, { regular: '317', diesel: '416', regularNitro: '' });
+  trip.add([picture(NITRO())], T + 40_000, { same: id });
+  await rest();
+  assert.deepEqual(trip.given(trip.signs[0]), { ...BOTH, prices: { regular: 3179, diesel: 4169 } });
+});
+
+test('the same two pictures at a station that is no Maverik stay two prices that disagree', async () => {
+  const { trip, picture, rest } = phone(() => null);
+  const plain = (regular: string) => sign('', [['Regular', regular], ['Diesel', '4.019']]);
+  trip.addEarlier([{ file: picture(plain('3.169')), taken: { at: T, place: null, hidden: true } }, { file: picture(plain('3.019')), taken: { at: T + 5000, place: null, hidden: true } }], { known: TOWN[3] });
+  await rest();
+  assert.notEqual(trip.needs(trip.signs[0]), 'nothing');
+  assert.deepEqual(trip.given(trip.signs[0]).nitro, {});
+});
+
+test('signs kept on the phone by an older copy of the page still go out with what was typed', async () => {
+  const { trip, rest } = phone(() => null);
+  const old = { id: 7, at: T, undated: false, earlier: false, hidden: false, fix: null, near: null, told: false, around: [], known: TOWN[4], shots: [], picked: null, typed: { regular: '316', midgrade: '', premium: '', diesel: '', regularCash: '' }, checked: true, meant: null, apart: false, not: null };
+  trip.bringBack([old as unknown as Snap]);
+  await rest();
+  assert.equal(trip.needs(trip.signs[0]), 'nothing');
+  assert.deepEqual(trip.finish([7]).map((o) => o.given), [{ prices: { regular: 3169 }, cash: {}, nitro: {} }]);
 });

@@ -4,7 +4,7 @@ import { schnorr } from '@noble/curves/secp256k1.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import { geohash } from '../src/engine/geo.ts';
-import { KEEP_SECONDS, KIND, makeChange, makeReport, makeWithdrawal, newKey, readChange, readReport, zeroBits } from '../src/engine/post.ts';
+import { KEEP_SECONDS, KIND, aboutStation, makeChange, makeReport, makeWithdrawal, newKey, nitroAt, readChange, readReport, zeroBits } from '../src/engine/post.ts';
 import type { RelayEvent } from '../src/engine/post.ts';
 import { NOW } from './helpers.ts';
 
@@ -44,6 +44,22 @@ test('a cash price goes along as a tag, which copies of the page from before it 
     assert.deepEqual(odd(tag)?.prices, { regular: 3099, diesel: 3599 }, `${tag} leaves the rest alone`);
     assert.deepEqual(odd(tag)?.cash, {}, `${tag} is no cash price`);
   }
+});
+
+test('the prices with Nitro go in a report of their own, which older copies of the page skip', () => {
+  const nitro = makeReport(secret, nitroAt('n123'), '9q8y', { regular: 2849, diesel: 3449 }, NOW, BITS);
+  const { cash, ...rest } = readReport(made, NOW, BITS) ?? {};
+  assert.deepEqual(cash, {});
+  assert.deepEqual(readReport(nitro, NOW, BITS), { ...rest, prices: { regular: 2849, diesel: 3449 }, nitro: true, id: nitro.id });
+  // Before there was such a thing, a report was for what stood in its "d" tag, and that had to be a station.
+  const slots = [made, nitro].map((e) => e.tags.find((t) => t[0] === 'd')?.[1] ?? '');
+  assert.deepEqual(slots.map((slot) => /^[nwr]\d{1,14}$/.test(slot)), [true, false]);
+  // A relay keeps the newest one for each key, kind and "d" tag, so neither ever replaces the other.
+  assert.notEqual(slots[0], slots[1]);
+  assert.equal(readReport(makeReport(secret, nitroAt('x1'), '9q8y', { regular: 2849 }, NOW, BITS), NOW, BITS), null);
+  const [empty, gone] = makeWithdrawal(secret, nitroAt('n123'), '9q8y', nitro.id, NOW + 5);
+  assert.deepEqual([readReport(empty, NOW + 5, BITS)?.prices, readReport(empty, NOW + 5, BITS)?.nitro], [{}, true]);
+  assert.deepEqual(gone.tags[1], ['a', `${KIND}:${key}:nitro:n123`]);
 });
 
 test('changing anything after signing makes it worthless', () => {
@@ -125,7 +141,7 @@ test('a note about a station with anything odd in it is ignored', () => {
 });
 
 test('taking a note about a station back leaves its prices alone', () => {
-  const [empty, gone] = makeWithdrawal(secret, NEW, CELL, 'a'.repeat(64), NOW, true);
+  const [empty, gone] = makeWithdrawal(secret, aboutStation(NEW), CELL, 'a'.repeat(64), NOW);
   assert.equal(readChange(empty, NOW, BITS)?.name, null);
   assert.equal(readReport(empty, NOW, BITS), null);
   assert.ok(gone.tags.some((t) => t[0] === 'a' && t[1] === `${KIND}:${key}:about:${NEW}`));

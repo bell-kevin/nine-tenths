@@ -1,14 +1,17 @@
 /** What the number pad does to the three digits of each price. A ? is a digit the sign reader left for the person. */
-import { FUELS, cashBeside, fromDigits } from './prices.ts';
-import type { Fuel, Prices } from './prices.ts';
+import { DEALS, FUELS, fromDigits, isUnder } from './prices.ts';
+import type { Deal, Fuel, SignPrices } from './prices.ts';
 
-/** A place for a price: a fuel's card price, or the only one on the sign, and its cash price when it has one too. */
-export type Slot = Fuel | `${Fuel}Cash`;
-export const cashSlot = (fuel: Fuel) => `${fuel}Cash` as const;
-export const CASH_SLOTS: readonly Slot[] = FUELS.map(cashSlot);
-/** Every place, in the order a sign with two prices shows them. */
-export const SLOTS: readonly Slot[] = FUELS.flatMap((f) => [f, cashSlot(f)]);
-export const fuelOf = (slot: Slot) => slot.replace('Cash', '') as Fuel;
+/** A place for a price: a fuel's normal price, which is the only one on most signs, and what it costs with cash or with Nitro. */
+export type Slot = Fuel | `${Fuel}Cash` | `${Fuel}Nitro`;
+const ENDS = { cash: 'Cash', nitro: 'Nitro' } as const;
+export const slotFor = (fuel: Fuel, deal: Deal | null): Slot => (deal ? `${fuel}${ENDS[deal]}` : fuel);
+export const dealOf = (slot: Slot): Deal | null => DEALS.find((d) => slot.endsWith(ENDS[d])) ?? null;
+export const fuelOf = (slot: Slot) => slot.replace(/Cash|Nitro/, '') as Fuel;
+/** The places for the normal prices and these lower ones, in the order a sign with two prices shows them. */
+export const slotsWith = (deals: readonly Deal[]): readonly Slot[] => FUELS.flatMap((f) => [f, ...deals.map((d) => slotFor(f, d))]);
+/** Every place there is. */
+export const SLOTS = slotsWith(DEALS);
 
 export type Typed = Record<Slot, string>;
 export const BLANK = Object.fromEntries(SLOTS.map((s) => [s, ''])) as Typed;
@@ -26,7 +29,9 @@ export function pressDigit(typed: Typed, slot: Slot, key: string, fromPhoto: boo
   const next = { ...typed, [slot]: digits };
   if (digits.length < 3 || digits.includes('?')) return { typed: next, slot };
   if (fromPhoto) return { typed: next, slot: slots.find((s) => next[s].includes('?')) ?? null };
-  const empty = slots.slice(slots.indexOf(slot) + 1).find((s) => next[s] === '');
+  // Somebody typing only the lower prices stays with those.
+  const only = dealOf(slot) !== null && next[fuelOf(slot)] === '';
+  const empty = slots.slice(slots.indexOf(slot) + 1).find((s) => next[s] === '' && (!only || dealOf(s) === dealOf(slot)));
   return { typed: next, slot: empty ?? slot };
 }
 
@@ -39,27 +44,33 @@ export function eraseDigit(typed: Typed, slot: Slot, slots: readonly Slot[] = FU
   return { typed: { ...typed, [back]: typed[back].slice(0, -1) }, slot: back };
 }
 
-export interface Filled {
-  /** The card price of each fuel, or the only one. */
-  prices: Prices;
-  /** The cash prices, for fuels that have both. */
-  cash: Prices;
-  /** What keeps it from being shared: a price that isn't all there, or a cash price that can't go with its card price. */
-  wrong: { slot: Slot; why: 'gap' | 'cash' } | null;
+export interface Filled extends SignPrices {
+  /** What keeps it from being shared: a price that isn't all there, or a lower one that can't go with the normal one. */
+  wrong: { slot: Slot; why: 'gap' | 'alone' | 'over' } | null;
+}
+
+/** The prices were put in the wrong places: what stands for the normal ones are the lower ones, or the other way round. */
+export function swapped(typed: Typed, deal: Deal): Typed {
+  const next = { ...typed };
+  for (const fuel of FUELS) [next[fuel], next[slotFor(fuel, deal)]] = [typed[slotFor(fuel, deal)], typed[fuel]];
+  return next;
 }
 
 /** The prices in what was typed or read. */
 export function filled(typed: Partial<Typed>): Filled {
-  const read = (slot: Slot) => fromDigits(typed[slot] ?? '') ?? undefined;
-  const prices: Prices = {};
-  const all: Prices = {};
+  const out: Filled = { prices: {}, cash: {}, nitro: {}, wrong: null };
+  const gap = SLOTS.find((s) => (typed[s] ?? '') !== '' && fromDigits(typed[s] ?? '') === null);
+  if (gap) out.wrong = { slot: gap, why: 'gap' };
   for (const fuel of FUELS) {
-    const [card, cash] = [read(fuel), read(cashSlot(fuel))];
-    if (card !== undefined) prices[fuel] = card;
-    if (cash !== undefined) all[fuel] = cash;
+    const price = fromDigits(typed[fuel] ?? '');
+    if (price !== null) out.prices[fuel] = price;
+    for (const deal of DEALS) {
+      const slot = slotFor(fuel, deal);
+      const less = fromDigits(typed[slot] ?? '');
+      if (less === null) continue;
+      if (price === null ? deal === 'nitro' : isUnder(less, price)) out[deal][fuel] = less;
+      else out.wrong ??= { slot, why: price === null ? 'alone' : 'over' };
+    }
   }
-  const cash = cashBeside(all, prices);
-  const gap = SLOTS.find((s) => (typed[s] ?? '') !== '' && read(s) === undefined);
-  const alone = FUELS.find((f) => all[f] !== undefined && cash[f] === undefined);
-  return { prices, cash, wrong: gap ? { slot: gap, why: 'gap' } : alone ? { slot: cashSlot(alone), why: 'cash' } : null };
+  return out;
 }

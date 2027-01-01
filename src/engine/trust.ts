@@ -12,7 +12,7 @@
  * determined person. docs/sharing.md says so too.
  */
 import { FUELS } from './prices.ts';
-import type { Fuel, Prices } from './prices.ts';
+import type { Fuel, SignPrices } from './prices.ts';
 import type { Report } from './post.ts';
 import type { OpenSource } from './open.ts';
 
@@ -135,14 +135,15 @@ export function byPrice(a: Ranked, b: Ranked): number {
 }
 
 /** The prices on show, for posting them again with one tap when the sign still says the same. */
-export const pricesShown = (shown: Partial<Record<Fuel, Shown | null>>): { prices: Prices; cash: Prices } => {
-  const prices: Prices = {};
-  const cash: Prices = {};
+export const pricesShown = (shown: Partial<Record<Fuel, Shown | null>>, nitro: Partial<Record<Fuel, { tenths: number }>> = {}): SignPrices => {
+  const out: SignPrices = { prices: {}, cash: {}, nitro: {} };
   for (const fuel of FUELS) {
+    const less = nitro[fuel];
+    if (less) out.nitro[fuel] = less.tenths;
     const s = shown[fuel];
     if (!s || s.odd) continue;
-    prices[fuel] = s.tenths;
-    if (s.cash !== undefined) cash[fuel] = s.cash;
+    out.prices[fuel] = s.tenths;
+    if (s.cash !== undefined) out.cash[fuel] = s.cash;
   }
-  return { prices, cash };
+  return out;
 };

@@ -3,6 +3,8 @@ import { averageFor } from '../engine/averages.ts';
 import type { Averages } from '../engine/averages.ts';
 import { miles } from '../engine/geo.ts';
 import type { Spot } from '../engine/geo.ts';
+import { isMaverik, nitroFor } from '../engine/nitro.ts';
+import type { NitroPrice, NitroPrices } from '../engine/nitro.ts';
 import { withOpen } from '../engine/open.ts';
 import type { OpenPrices } from '../engine/open.ts';
 import { FUELS } from '../engine/prices.ts';
@@ -23,6 +25,8 @@ export interface Row {
   standing: Standing;
   /** Without a price for the chosen fuel: one that this station has for another fuel. */
   other?: { fuel: Fuel; shown: Shown };
+  /** What the chosen fuel is with Nitro. It has no say in the order, or in which price is the lowest. */
+  nitro?: NitroPrice;
 }
 
 export type AllPrices = Record<Fuel, Map<string, Shown>>;
@@ -59,6 +63,23 @@ export function judgeAll(reported: { station: Station; reports: Report[] }[], op
   return result;
 }
 
+/** The prices with Nitro, at the stations that have them. */
+export function judgeNitro(reported: { station: Station; nitro: Report[] }[], open: OpenPrices, prices: AllPrices, averages: Averages | null, now: number): NitroPrices {
+  const result: NitroPrices = new Map();
+  for (const { station, nitro } of reported) {
+    const posted = open.get(station.id) ?? {};
+    // The map can still have a Maverik under the name it had before, and a camera's list knows better.
+    if (!isMaverik(station) && !FUELS.some((f) => posted[f]?.nitro)) continue;
+    const here: Partial<Record<Fuel, NitroPrice>> = {};
+    for (const fuel of FUELS) {
+      const price = nitroFor(nitro, posted[fuel], prices[fuel].get(station.id) ?? null, fuel, averageFor(averages, fuel, station, station.state)?.tenths ?? null, now);
+      if (price) here[fuel] = price;
+    }
+    if (Object.keys(here).length > 0) result.set(station.id, here);
+  }
+  return result;
+}
+
 /** This many stations with the same price from the same owner are worth putting together. */
 const ENOUGH = 3;
 
@@ -91,7 +112,7 @@ export const isBest = (row: Row, rows: Row[]) => row.standing === 'today' && row
 export function useRows(stations: Station[], from: Spot, fuel: Fuel, averages: Averages | null, board: Board, version: number, open: OpenPrices, now: number) {
   const reported = useMemo(() => {
     void version;
-    return stations.map((station) => ({ station, reports: board.about(station) })).filter((r) => r.reports.length > 0 || open.has(r.station.id));
+    return stations.map((station) => ({ station, reports: board.about(station), nitro: board.about(station, true) })).filter((r) => r.reports.length + r.nitro.length > 0 || open.has(r.station.id));
   }, [stations, board, version, open]);
 
   const prices = useMemo(() => {
@@ -100,12 +121,14 @@ export function useRows(stations: Station[], from: Spot, fuel: Fuel, averages: A
     return all;
   }, [reported, open, averages, now]);
 
+  const nitro = useMemo(() => judgeNitro(reported, open, prices, averages, now), [reported, open, prices, averages, now]);
+
   const rows = useMemo(
     () =>
       stations
         .map((station): Row => {
           const shown = prices[fuel].get(station.id) ?? null;
-          return { station, distance: miles(from, station), shown, standing: standing(shown, now), other: shown ? undefined : otherAt(prices, fuel, station.id) };
+          return { station, distance: miles(from, station), shown, standing: standing(shown, now), other: shown ? undefined : otherAt(prices, fuel, station.id), nitro: nitro.get(station.id)?.[fuel] };
         })
         .sort((a, b) =>
           byPrice(
@@ -113,8 +136,8 @@ export function useRows(stations: Station[], from: Spot, fuel: Fuel, averages: A
             { standing: b.standing, tenths: b.shown?.tenths ?? 0, distance: b.distance },
           ),
         ),
-    [stations, prices, fuel, from, now],
+    [stations, prices, nitro, fuel, from, now],
   );
-  return { rows, prices };
+  return { rows, prices, nitro };
 }
 

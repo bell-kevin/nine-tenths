@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { FUELS, FUEL_NAMES, FUEL_PAIRS, againstAverage, plainPrice } from '../engine/prices.ts';
-import type { Fuel, Prices } from '../engine/prices.ts';
+import { DEALS, FUELS, FUEL_NAMES, FUEL_PAIRS, againstAverage, plainPrice } from '../engine/prices.ts';
+import type { Deal, Fuel, SignPrices } from '../engine/prices.ts';
 import type { LocalAverage } from '../engine/averages.ts';
-import { BLANK, CASH_SLOTS, SLOTS, cashSlot, eraseDigit, filled, fuelOf, pressDigit } from '../engine/typing.ts';
+import { BLANK, SLOTS, dealOf, eraseDigit, filled, fuelOf, pressDigit, slotFor, slotsWith, swapped } from '../engine/typing.ts';
 import type { Slot, Typed } from '../engine/typing.ts';
 import { isOdd } from '../engine/trust.ts';
 import { EraseIcon } from './Icons.tsx';
@@ -15,6 +15,10 @@ interface Props {
   /** Signs here end in nine tenths of a cent. */
   nine: boolean;
   farAway: boolean;
+  /** The lower price a station like this one can have besides the normal one. */
+  deal: Deal;
+  /** The picture shows one of a Maverik sign's two prices, and not which. */
+  whichOne?: boolean;
   /** What to say when there's nothing to warn about. */
   help?: string;
   /** True when "help" is something to check before sharing. */
@@ -23,20 +27,28 @@ interface Props {
   blocked?: string;
   /** One of several signs: these prices are only checked now, and shared with the others later. */
   later?: boolean;
-  /** "cash" has the cash price of each fuel that has both; "prices" are then the card ones. */
-  onPost: (prices: Prices, cash: Prices, typed: Typed) => void;
+  onPost: (given: SignPrices, typed: Typed) => void;
 }
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+/** What to call them: on the key, in a sentence, and the price that goes beside them. */
+const WORDS: Record<Deal, { name: string; word: string; normal: string }> = {
+  cash: { name: 'Cash', word: 'cash', normal: 'card price' },
+  nitro: { name: 'Nitro', word: 'Nitro', normal: 'normal price' },
+};
 
 /** Three taps per price: the point and the nine tenths fill themselves in, and the next fuel comes up. */
-export function PriceEntry({ given, start, averages, nine, farAway, help, caution = false, blocked, later = false, onPost }: Props) {
+export function PriceEntry({ given, start, averages, nine, farAway, deal, whichOne = false, help, caution = false, blocked, later = false, onPost }: Props) {
   const [typed, setTyped] = useState<Typed>({ ...BLANK, ...given });
   const unsure = SLOTS.find((s) => typed[s].includes('?'));
   const [slot, setSlot] = useState<Slot | null>(() => (given ? (SLOTS.find((s) => given[s]?.includes('?')) ?? null) : start));
-  /** Most stations have one price for everyone, so the cash prices only show up when they're wanted. */
-  const [cashToo, setCashToo] = useState(() => CASH_SLOTS.some((s) => given?.[s]));
-  const slots = cashToo ? SLOTS : FUELS;
+  /** Most stations have one price for everyone, so the lower ones only show up when they're wanted. */
+  const [deals, setDeals] = useState(() => DEALS.filter((d) => FUELS.some((f) => given?.[slotFor(f, d)])));
+  const both = deals.includes(deal);
+  const slots = slotsWith(deals);
+  /** Which of a Maverik sign's two prices this is, once they've said. */
+  const [answer, setAnswer] = useState<'normal' | 'nitro' | null>(null);
+  const asking = whichOne && answer === null && !unsure;
 
   const press = (key: string) => {
     if (!slot) return;
@@ -50,35 +62,45 @@ export function PriceEntry({ given, start, averages, nine, farAway, help, cautio
     setTyped(next.typed);
     setSlot(next.slot);
   };
-  const toggleCash = () => {
-    if (cashToo) {
-      setTyped({ ...typed, ...Object.fromEntries(CASH_SLOTS.map((s) => [s, ''])) });
+  const toggleDeal = () => {
+    if (both) {
+      setTyped({ ...typed, ...Object.fromEntries(FUELS.map((f) => [slotFor(f, deal), ''])) });
       if (slot) setSlot(fuelOf(slot));
-    } else {
-      // Pressed right after a price is done, it's about that price, though the next fuel has already come up.
-      const last = [...FUELS].reverse().find((f) => typed[f].length === 3);
-      const about = slot && typed[slot] !== '' ? fuelOf(slot) : (last ?? null);
-      setSlot(about ? cashSlot(about) : slot);
+      setDeals(deals.filter((d) => d !== deal));
+      return;
     }
-    setCashToo(!cashToo);
+    // Pressed right after a price is done, it's about that price, though the next fuel has already come up.
+    const last = [...FUELS].reverse().find((f) => typed[f].length === 3);
+    const about = slot && typed[slot] !== '' ? fuelOf(slot) : (last ?? null);
+    // Somebody who saw only the Nitro price presses it first.
+    setSlot(about || (slot && deal === 'nitro') ? slotFor(about ?? fuelOf(slot as Slot), deal) : slot);
+    setDeals([...deals, deal]);
+  };
+  const say = (which: 'normal' | 'nitro') => {
+    setAnswer(which);
+    if (which === 'normal') return;
+    setTyped(swapped(typed, which));
+    setDeals([...new Set([...deals, which])]);
   };
 
-  const { prices, cash, wrong } = filled(typed);
+  const { wrong, ...sign } = filled(typed);
+  const { prices } = sign;
   const warnings: string[] = [];
   for (const f of FUELS) {
-    const [tenths, average] = [prices[f], averages[f]];
+    const [tenths, average] = [prices[f] ?? sign.nitro[f], averages[f]];
     if (tenths !== undefined && average && isOdd(tenths, average.tenths)) warnings.push(`${FUEL_NAMES[f]} ${plainPrice(tenths)} is ${againstAverage(tenths, average.tenths)}.`);
   }
-  const count = Object.keys(prices).length + Object.keys(cash).length;
+  const count = Object.values(sign).reduce((sum, some) => sum + Object.keys(some).length, 0);
   const complete = count > 0 && !wrong;
-  const ready = complete && !blocked;
+  const why = blocked ?? (asking ? 'Say which price it is first' : undefined);
+  const ready = complete && !why;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
       if (/^\d$/.test(e.key)) press(e.key);
       else if (e.key === 'Backspace') erase();
-      else if (e.key === 'Enter' && ready && !(e.target instanceof HTMLButtonElement)) onPost(prices, cash, typed);
+      else if (e.key === 'Enter' && ready && !(e.target instanceof HTMLButtonElement)) onPost(sign, typed);
       else return;
       e.preventDefault();
     };
@@ -97,32 +119,53 @@ export function PriceEntry({ given, start, averages, nine, farAway, help, cautio
           {pair.map((f) => (
             <div key={f} className="entry-fuel">
               <Entry name={FUEL_NAMES[f]} nine={nine} digits={typed[f]} on={f === slot} onPick={() => setSlot(f)} />
-              {cashToo && <Entry name="Cash" label={`${FUEL_NAMES[f]} with cash`} nine={nine} digits={typed[cashSlot(f)]} on={cashSlot(f) === slot} onPick={() => setSlot(cashSlot(f))} />}
+              {deals.map((d) => (
+                <Entry key={d} name={WORDS[d].name} label={`${FUEL_NAMES[f]} with ${WORDS[d].word}`} nine={nine} digits={typed[slotFor(f, d)]} on={slotFor(f, d) === slot} onPick={() => setSlot(slotFor(f, d))} />
+              ))}
             </div>
           ))}
           </div>
         ))}
       </div>
 
+      {asking && (
+        <section className="when" aria-labelledby="which-one">
+          <strong id="which-one">Does the sign say CREDIT or NITRO?</strong>
+          <span className="small">Maverik’s signs take turns. CREDIT is the price everyone pays, and NITRO is a lower one for Maverik’s own card.</span>
+          <div className="when-choices">
+            <button type="button" className="when-choice" onClick={() => say('normal')}>
+              Credit, or no word
+            </button>
+            <button type="button" className="when-choice" onClick={() => say('nitro')}>
+              Nitro
+            </button>
+          </div>
+        </section>
+      )}
+
       <p className="entry-help" aria-live="polite">
         {unsure ? (
           <span>
             Fill in the <strong>?</strong> for {nameOf(unsure)} from the picture, or erase that price.
           </span>
-        ) : wrong?.why === 'cash' ? (
+        ) : wrong && wrong.why !== 'gap' ? (
           <span className="over">
-            {prices[fuelOf(wrong.slot)] === undefined ? `Type the card price of ${FUEL_NAMES[fuelOf(wrong.slot)].toLowerCase()} too.` : `The cash price of ${FUEL_NAMES[fuelOf(wrong.slot)].toLowerCase()} has to be a little under the card price.`}
+            {wrong.why === 'alone'
+              ? `Type the ${wordsOn(wrong.slot).normal} of ${FUEL_NAMES[fuelOf(wrong.slot)].toLowerCase()} too.`
+              : `The ${wordsOn(wrong.slot).word} price of ${FUEL_NAMES[fuelOf(wrong.slot)].toLowerCase()} has to be a little under the ${wordsOn(wrong.slot).normal}.`}
           </span>
-        ) : slot && CASH_SLOTS.includes(slot) && typed[slot] === '' ? (
+        ) : slot && dealOf(slot) && typed[slot] === '' ? (
           <span>
-            Now the <strong>cash</strong> price of {FUEL_NAMES[fuelOf(slot)].toLowerCase()}.
+            Now the <strong>{wordsOn(slot).word}</strong> price of {FUEL_NAMES[fuelOf(slot)].toLowerCase()}.
           </span>
         ) : warnings.length > 0 ? (
           <span className="over">{warnings[0]} Is that what the sign says?</span>
         ) : caution ? (
           <span className="over">{help}</span>
         ) : (
-          help || compare || 'Type the three big digits on the sign. Skip any you can’t see.'
+          help ||
+          compare ||
+          (deal === 'nitro' ? 'Type the three big digits under CREDIT. For the ones under NITRO, tap Nitro first.' : 'Type the three big digits on the sign. Skip any you can’t see.')
         )}
       </p>
 
@@ -133,8 +176,8 @@ export function PriceEntry({ given, start, averages, nine, farAway, help, cautio
               {k}
             </button>
           ))}
-          <button type="button" className="key key-cash" aria-pressed={cashToo} aria-label="Cash prices too" onClick={toggleCash}>
-            Cash
+          <button type="button" className="key key-cash" aria-pressed={both} aria-label={`${WORDS[deal].name} prices too`} onClick={toggleDeal}>
+            {WORDS[deal].name}
           </button>
           <button type="button" className="key" onClick={() => press('0')}>
             0
@@ -145,8 +188,8 @@ export function PriceEntry({ given, start, averages, nine, farAway, help, cautio
         </div>
       )}
 
-      <button type="button" className="big wide" disabled={!ready} onClick={() => onPost(prices, cash, typed)}>
-        {blocked && complete ? blocked : later ? 'Looks right' : warnings.length > 0 || caution ? (count > 1 ? `Yes, share ${count} prices` : 'Yes, share it') : count > 1 ? `Share ${count} prices` : 'Share price'}
+      <button type="button" className="big wide" disabled={!ready} onClick={() => onPost(sign, typed)}>
+        {why && complete ? why : later ? 'Looks right' : warnings.length > 0 || caution ? (count > 1 ? `Yes, share ${count} prices` : 'Yes, share it') : count > 1 ? `Share ${count} prices` : 'Share price'}
       </button>
       {!later && (
         <p className="small center">
@@ -158,7 +201,8 @@ export function PriceEntry({ given, start, averages, nine, farAway, help, cautio
   );
 }
 
-const nameOf = (slot: Slot) => `${FUEL_NAMES[fuelOf(slot)].toLowerCase()}${CASH_SLOTS.includes(slot) ? ' with cash' : ''}`;
+const wordsOn = (slot: Slot) => WORDS[dealOf(slot) ?? 'cash'];
+const nameOf = (slot: Slot) => `${FUEL_NAMES[fuelOf(slot)].toLowerCase()}${dealOf(slot) ? ` with ${wordsOn(slot).word}` : ''}`;
 
 /** One price: the three digits so far, with the point and the nine already there. */
 function Entry({ name, label, nine, digits, on, onPick }: { name: string; label?: string; nine: boolean; digits: string; on: boolean; onPick: () => void }) {

@@ -1,19 +1,19 @@
 import { useEffect, useRef } from 'react';
 import { signArea } from '../reader/area.ts';
 import type { PictureText } from '../reader/client.ts';
-import type { Point } from '../reader/image.ts';
-import type { SignReading } from '../reader/signs.ts';
+import type { Box, Point } from '../reader/image.ts';
 
 interface Props {
   file: Blob | null;
   text: PictureText | null;
-  reading: SignReading | null;
+  /** Where the prices and the fuel names are in it. Null until it has been read. */
+  boxes: Box[] | null;
   /** For a picture that showed no prices: the person taps the sign in it, and that part is read closer. */
   onPoint?: (at: Point) => void;
 }
 
 /** The part of the picture with the prices in it, so the person can compare at a glance. */
-export function SignPicture({ file, text, reading, onPoint }: Props) {
+export function SignPicture({ file, text, boxes, onPoint }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     if (!file) return;
@@ -25,8 +25,8 @@ export function SignPicture({ file, text, reading, onPoint }: Props) {
         if (stale || !target || !pen) return image.close();
         const scale = text ? image.width / text.width : 1;
         const area =
-          text && reading && reading.prices.length > 0
-            ? signArea(reading.boxes, text.width, text.height)
+          text && boxes && boxes.length > 0
+            ? signArea(boxes, text.width, text.height)
             : { x: 0, y: 0, width: image.width / scale, height: image.height / scale };
         const wide = Math.min(1000, area.width * scale);
         target.width = Math.round(wide);
@@ -40,10 +40,10 @@ export function SignPicture({ file, text, reading, onPoint }: Props) {
     return () => {
       stale = true;
     };
-  }, [file, text, reading]);
+  }, [file, text, boxes]);
   // With nothing read, the number pad needs the room more.
-  const small = reading !== null && reading.prices.length === 0;
-  const picture = <canvas ref={canvas} className={small ? 'picture picture-small' : 'picture'} role="img" aria-label={reading ? 'The prices in your picture' : 'Your picture'} width="4" height="2" />;
+  const small = boxes?.length === 0;
+  const picture = <canvas ref={canvas} className={small ? 'picture picture-small' : 'picture'} role="img" aria-label={boxes ? 'The prices in your picture' : 'Your picture'} width="4" height="2" />;
   if (!onPoint) return picture;
   return (
     <button

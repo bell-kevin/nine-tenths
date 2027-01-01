@@ -156,3 +156,33 @@ test('three readings of one number: agreement counts, disagreement asks', () => 
   assert.equal(ask(reading('2.899', 0.95), reading('2.899', 0.95), reading('2.399', 0.9)), '2?9');
   assert.equal(ask(reading('2.899', 0.6), reading('x', 0.9), reading('x', 0.9)), '???');
 });
+
+/** A made-up sign that takes turns, with its two prices side by side under the fuels' names. */
+const maverik = (word: string, regular: string, diesel: string) => [line('MAVERIK', 100, 40, 60), line(word, 500, 40, 40), line('UNLEADED', 100, 120, 30), line('DIESEL', 500, 120, 30), line(regular, 100, 190, 80), line(diesel, 500, 190, 80)];
+
+test('the word a Maverik sign has lit, with a slip in it or not', () => {
+  const lit = (word: string) => readSign(maverik(word, '3.019', '4.019')).lit;
+  for (const word of ['NITRO', 'N1TR0', 'NITR0', 'WITRO', 'nitro']) assert.equal(lit(word), 'nitro', word);
+  for (const word of ['CREDIT', 'CREDlT', 'CREOIT', 'CREDI']) assert.equal(lit(word), 'credit', word);
+  for (const word of ['METRO', 'EDIT', 'GROCERY', 'CREDIT NITRO']) assert.equal(lit(word), null, word);
+  assert.deepEqual(digits(maverik('NITRO', '3.019', '4.019')), { regular: '301', diesel: '401' });
+});
+
+test('CREDIT between the names of a Maverik’s two fuels has nothing to do with cash', () => {
+  const signs = [
+    [line('UNLEADED', 100, 120, 30), line('CREDIT', 330, 120, 30), line('DIESEL', 520, 120, 30)],
+    // All of it can come out as one line, too.
+    [line('UNLEADED  CREDIT  DIESEL', 100, 120, 42)],
+  ];
+  for (const names of signs) {
+    const reading = readSign([...names, line('3.169', 100, 190, 70), line('4.169', 480, 190, 70)], {}, true);
+    assert.deepEqual(Object.fromEntries(reading.prices.map((p) => [p.fuel, p.digits])), { regular: '316', diesel: '416' });
+    assert.deepEqual([reading.cash, reading.twoPrices, reading.lit], [[], false, 'credit']);
+  }
+});
+
+test('two prices in one line, and the point of only one of them came out', () => {
+  const names = [line('UNLEADED', 100, 120, 30), line('DIESEL', 330, 120, 30)];
+  for (const text of ['302 4.029', '3029 4.029', '3.029 402', '3.029 4029']) assert.deepEqual(digits([...names, line(text, 100, 190, 80)]), { regular: '302', diesel: '402' }, text);
+  assert.deepEqual(digits([line('Regular', 0, 100, 40), line('87 2.899', 300, 100, 80)]), { regular: '289' });
+});

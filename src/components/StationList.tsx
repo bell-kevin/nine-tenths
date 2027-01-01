@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { milesText } from '../engine/geo.ts';
 import type { From } from '../engine/geo.ts';
 import { sourceText } from '../engine/open.ts';
-import { FUEL_NAMES, ageText, plainPrice } from '../engine/prices.ts';
+import { nitroText } from '../engine/nitro.ts';
+import { DEAL_TEXT, FUEL_NAMES, ageText, plainPrice } from '../engine/prices.ts';
 import { addressText, streetText, townText } from '../engine/stations.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import type { Shown, Standing } from '../engine/trust.ts';
@@ -25,7 +26,7 @@ const dayText = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(
 /** What else there is to know about a price, in a few words each. */
 const notesOn = (price: Shown): string[] =>
   [
-    price.cash !== undefined && `${plainPrice(price.cash)} with cash`,
+    price.cash !== undefined && `${plainPrice(price.cash)} ${DEAL_TEXT.cash}`,
     price.open && sourceText(price.open),
     price.reports > 1 && `${price.reports} reports agree`,
     price.odd && 'needs a second report',
@@ -80,7 +81,7 @@ export function StationList({ rows, now, average, far, from, locating, onMeasure
               {first && (
                 <li className="list-top">
                   {/* Seen from far off, every station here has a price for something. */}
-                  <h2 className="list-heading">{far && row.standing === 'none' ? 'Other fuels' : HEADINGS[row.standing]}</h2>
+                  <h2 className="list-heading">{far && row.standing === 'none' ? 'Other prices' : HEADINGS[row.standing]}</h2>
                   {i === 0 && far && priced > 0 && <p>{priced === 1 ? '1 price' : `${priced} prices`} on this map</p>}
                   {i === 0 && average && (
                     <p className="average">
@@ -140,9 +141,12 @@ function RowPrice({ price, standing, best, now }: { price: Shown; standing: Stan
 }
 
 function StationRow({ row, far, here, best, now, onPick, onAdd }: { row: Row; far: boolean; here: boolean; best: boolean; now: number; onPick: (row: Row) => void; onAdd: (row: Row) => void }) {
-  const { station, shown: price, standing, other } = row;
+  const { station, shown: price, standing, other, nitro } = row;
   const place = far ? townText(station) : streetText(station);
-  const notes = price ? notesOn(price) : other ? [`${FUEL_NAMES[other.fuel]} ${plainPrice(other.shown.tenths)}`, ageText(now - other.shown.at)] : [];
+  const notes = [
+    ...(nitro ? [nitroText(nitro, price, now)] : []),
+    ...(price ? notesOn(price) : other ? [`${FUEL_NAMES[other.fuel]} ${plainPrice(other.shown.tenths)}`, ageText(now - other.shown.at)] : []),
+  ];
   return (
     <li className="row">
       <div className="row-price">

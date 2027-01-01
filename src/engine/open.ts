@@ -21,6 +21,8 @@ export interface OpenPrice {
   /** Don't show it after this. */
   until: number;
   source: OpenSource;
+  /** What it is with Nitro, at a Maverik. */
+  nitro?: number;
 }
 
 export type OpenPrices = Map<string, Partial<Record<Fuel, OpenPrice>>>;
@@ -49,8 +51,8 @@ export function readOpenPrices(file: unknown): OpenPrices {
     if (!from) continue;
     const good: Partial<Record<Fuel, OpenPrice>> = {};
     for (const fuel of FUELS) {
-      const { tenths, at, until } = record(record(prices)[fuel]);
-      if (isPrice(tenths) && typeof at === 'number' && typeof until === 'number' && until > at) good[fuel] = { tenths, at, until, source: from };
+      const { tenths, at, until, nitro } = record(record(prices)[fuel]);
+      if (isPrice(tenths) && typeof at === 'number' && typeof until === 'number' && until > at) good[fuel] = { tenths, at, until, source: from, ...(isPrice(nitro) && { nitro }) };
     }
     if (Object.keys(good).length > 0) out.set(id, good);
   }

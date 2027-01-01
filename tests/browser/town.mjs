@@ -3,7 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const SPOT = { latitude: 39.7817, longitude: -89.6501 };
-const NAMES = ['Corner Fuel', 'Prairie Gas & Go', 'Fuel Stop', 'Main Street Service', 'Big Oak Truck Stop', 'QuickWay', 'Sunny’s', '', 'Lakeside Gas', 'Fuel Stop', 'Old Road Filling Station', 'Farmers Co-op'];
+const NAMES = ['Corner Fuel', 'Prairie Gas & Go', 'Fuel Stop', 'Main Street Service', 'Big Oak Truck Stop', 'QuickWay', 'Sunny’s', '', 'Lakeside Gas', 'Fuel Stop', 'Old Road Filling Station', 'Farmers Co-op', 'Maverik'];
 const STREETS = ['Main St', 'S 6th St', 'E Cook St'];
 
 export const rows = NAMES.map((name, i) => {
@@ -29,6 +29,9 @@ export const busyRows = Array.from({ length: 44 }, (_, i) => {
   const ring = 0.004 + (i % 11) * 0.0045;
   return [`n${2000 + i}`, Number((SPOT.latitude + Math.sin(i * 2.4) * ring).toFixed(5)), Number((SPOT.longitude + Math.cos(i * 2.4) * ring * 1.3).toFixed(5)), names[i % 8], i % 7 === 6 ? '' : `${i % 5 === 4 ? '' : `${1200 + i * 37} `}${streets[i % 5]}`, i % 7 === 6 ? '~Springfield' : 'Springfield', 'IL', 1, ''];
 });
+
+/** And a Maverik, whose sign takes turns between two prices. There's none in the real town. */
+export const maverikRow = ['n2100', Number((SPOT.latitude - 0.0101).toFixed(5)), Number((SPOT.longitude + 0.0152).toFixed(5)), 'Maverik Adventure’s First Stop', '4410 N Martin Luther King Jr Dr', 'Springfield', 'IL', 1, ''];
 
 /** Stations far from it: in the next city over, across the country, and a toll road whose owner sets one price for all of its stops. */
 export const farRows = [
@@ -64,8 +67,8 @@ export function outside(name, stations = rows) {
   return { latitude: latitude + 0.0004, longitude, accuracy: 12 };
 }
 
-/** A made-up price sign, leaning the way signs do in a picture taken from a car. */
-export async function drawSign(browser, name, prices) {
+/** A made-up price sign, leaning the way signs do in a picture taken from a car. "word" is for a Maverik's, which has its fuels side by side: what's lit between their names, or nothing. */
+export async function drawSign(browser, name, prices, word = null) {
   const cashToo = prices.some(([, , cash]) => cash);
   const digits = (price) => `<b>${price}<sup>9</sup></b>`;
   const page = await browser.newPage({ viewport: { width: 1200, height: 1600 } });
@@ -76,7 +79,8 @@ export async function drawSign(browser, name, prices) {
     p { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; font-size: 46px; font-weight: bold; }
     b { background: black; color: #ff4a2e; padding: 6px 16px; font-size: 92px; display: flex; align-items: flex-start; } sup { font-size: 40px; line-height: 1.2; }
     .two { width: 800px; } .two p { display: grid; grid-template-columns: 1fr 260px 260px; justify-items: center; } .two p :first-child { justify-self: start; }
-  </style><div class="sign${cashToo ? ' two' : ''}"><h1>${name}</h1>${cashToo ? '<p><i></i><span>CASH</span><span>CREDIT</span></p>' : ''}${prices.map(([fuel, price, cash]) => `<p><span>${fuel}</span>${cash ? digits(cash) : ''}${digits(price)}</p>`).join('')}</div>`);
+    div.turns { width: 660px; } .turns p { font-size: 40px; gap: 16px; } .turns em { padding: 2px 14px; background: black; color: #ffd23e; font-style: normal; }
+  </style>${word !== null ? `<div class="sign turns"><h1>${name}</h1><p><span>${prices[0][0]}</span>${word && `<em>${word}</em>`}<span>${prices[1][0]}</span></p><p>${prices.map(([, price]) => digits(price)).join('')}</p></div>` : `<div class="sign${cashToo ? ' two' : ''}"><h1>${name}</h1>${cashToo ? '<p><i></i><span>CASH</span><span>CREDIT</span></p>' : ''}${prices.map(([fuel, price, cash]) => `<p><span>${fuel}</span>${cash ? digits(cash) : ''}${digits(price)}</p>`).join('')}</div>`}`);
   // A busy computer can fail to take a picture, and that says nothing about the app.
   const take = () => page.screenshot({ type: 'jpeg', quality: 80 });
   const picture = await take().catch(() => page.waitForTimeout(1000).then(take));

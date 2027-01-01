@@ -9,11 +9,11 @@
  */
 import { chromium } from 'playwright';
 import { geohash } from '../../src/engine/geo.ts';
-import { makeChange, makeReport, newKey } from '../../src/engine/post.ts';
+import { makeChange, makeReport, newKey, nitroAt } from '../../src/engine/post.ts';
 import { SITE, openStage, spotProblems } from './stage.mjs';
-import { SPOT, busyRows, cameraPrices, drawSign, fakeCamera, farRows, outside } from './town.mjs';
+import { SPOT, busyRows, cameraPrices, drawSign, fakeCamera, farRows, maverikRow, outside } from './town.mjs';
 
-const everyRow = [...busyRows, ...farRows];
+const everyRow = [...busyRows, maverikRow, ...farRows];
 const stage = await openStage(everyRow);
 const { problems, watch, checkAccess, fits } = spotProblems();
 
@@ -26,6 +26,12 @@ const MINUTES = [4, 25, 70, 190, 340, 610, 1300, 1500, 2300, 2900, 5000, 7300];
   const event = makeReport(secret, id, geohash({ lat, lng }), { regular, ...(i % 2 ? { diesel: regular + 730 } : { midgrade: regular + 200, premium: regular + 400 }) }, now - MINUTES[i % 12] * 60, undefined, i % 3 ? {} : { regular: regular - 100, diesel: regular + 630 });
   for (const relay of stage.relays) relay.events.set(id, event);
 });
+// A Maverik with both of its prices, the one with Nitro seen later.
+const [maverik, maverikLat, maverikLng] = maverikRow;
+for (const [slot, regular, ago] of [[maverik, 2859, 9000], [nitroAt(maverik), 2709, 2000]]) {
+  const event = makeReport(secret, slot, geohash({ lat: maverikLat, lng: maverikLng }), { regular, diesel: regular + 1240 }, now - ago);
+  for (const relay of stage.relays) relay.events.set(slot, event);
+}
 // Two stations that one other person added, so there's something to ask.
 for (const [i, name] of ['Farmers Co-op', 'Nobody Knows This One'].entries()) {
   const spot = { lat: SPOT.latitude + 0.011 * (i + 1), lng: SPOT.longitude };
@@ -114,7 +120,7 @@ const grow = (css, scale) =>
   `${css.replace(/font-size:\s*([^;}]+)/g, (all, size) => (/^(inherit|100%|[\d.]+em)$/.test(size.trim()) ? all : `font-size:calc(${scale}*(${size}))`))}\nbody{font-size:calc(${scale}*1rem)}`;
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const signs = await Promise.all([['Corner Fuel', [['Regular', '2.76'], ['Plus', '3.06'], ['Premium', '3.46'], ['Diesel', '3.38']]], ['QuickWay', [['Regular', '2.71', '2.61'], ['Diesel', '3.32', '3.22']]]].map(([name, prices]) => drawSign(browser, name, prices)));
+const signs = await Promise.all([['Corner Fuel', [['Regular', '2.76'], ['Plus', '3.06'], ['Premium', '3.46'], ['Diesel', '3.38']]], ['QuickWay', [['Regular', '2.71', '2.61'], ['Diesel', '3.32', '3.22']]], ...[['CREDIT', '2.86', '4.10'], ['NITRO', '2.71', '3.95'], ['', '2.71', '3.95']].map(([word, regular, diesel]) => ['MAVERIK', [['Unleaded', regular], ['Diesel', diesel]], word])].map((sign) => drawSign(browser, ...sign)));
 
 async function look({ width, height, scale, scheme, all }) {
   const who = `${width}-${scale}-${scheme}`;
@@ -181,7 +187,7 @@ async function look({ width, height, scale, scheme, all }) {
       if (open < 0.38) problems.push(`${who}: only ${Math.round(open * 100)}% of the width is open map`);
     }
     const counted = await page.locator('.pill:visible').evaluateAll((all) => all.reduce((sum, p) => sum + 1 + Number(p.dataset.more ?? 0), 0));
-    const known = 26 + 3 + farRows.length;
+    const known = 26 + 3 + 1 + farRows.length;
     if (counted !== known) problems.push(`${who}: ${counted} of ${known} prices are on the map of the whole country`);
     // One step closer the coast has its own price, and its stations count there and nowhere else. With huge letters it takes two.
     const steps = scale > 1.6 && !sideways ? 2 : 1;
@@ -245,6 +251,29 @@ async function look({ width, height, scale, scheme, all }) {
     for (const key of '279') await page.locator('.key', { hasText: key }).click();
     await see('6-typing-cash');
     await page.getByRole('button', { name: 'Close' }).click();
+    // A Maverik: the page with both prices, typing them, a picture of each, and one that doesn't say which it is.
+    const atMaverik = page.locator('.row-main', { hasText: 'Maverik' });
+    await atMaverik.scrollIntoViewIfNeeded();
+    await see('6-maverik-in-the-list');
+    await atMaverik.click();
+    await see('6-maverik');
+    await page.locator('.fuel').first().click();
+    for (const key of '286') await page.locator('.key', { hasText: key }).click();
+    await page.getByRole('button', { name: 'Nitro prices too' }).click();
+    for (const key of '271') await page.locator('.key', { hasText: key }).click();
+    await see('6-maverik-typing');
+    await page.getByRole('button', { name: 'Close' }).click();
+    for (const [what, pictures] of [['both', [signs[2], signs[3]]], ['which', [signs[4]]]]) {
+      await atMaverik.click();
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Upload the sign' }).click()]);
+      await chooser.setFiles(pictures);
+      await page.getByRole('button', { name: 'In the last hour' }).click({ timeout: 90000 });
+      await see(`6-maverik-${what}`);
+      if (what === 'both' && (await page.locator('.turns .picture').count()) !== 2) problems.push(`${who}: two pictures of a Maverik's sign didn't come out as its two prices`);
+      await page.getByRole('button', { name: 'Remove', exact: true }).click();
+      await page.locator('dialog').waitFor({ state: 'detached' });
+    }
+    await page.evaluate(() => scrollTo(0, 0));
     const holdUp = (sign) => page.evaluate((jpeg) => window.holdUp(jpeg), sign.buffer.toString('base64'));
     await context.setGeolocation(outside('Corner Fuel', busyRows));
     await holdUp(signs[0]);

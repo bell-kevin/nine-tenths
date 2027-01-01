@@ -40,6 +40,12 @@ To read an area, ask a relay for `{"kinds":[34871],"#g":["9q8y"],"since":<a week
 
 To take a report back, post an empty one (`{}`) with the same key and station, then a [NIP-09](https://github.com/nostr-protocol/nips/blob/master/09.md) delete note.
 
+### Prices with Nitro
+
+Maverik's signs take turns between two prices. Under CREDIT is the one everyone pays. Under NITRO is a lower one, for people who pay with Maverik's own card. Often somebody sees only one of them, so the prices with Nitro go in a report of their own, and neither replaces the other.
+
+Such a report is like any other, with `nitro:` in front of the station in `d`, as in `["d", "nitro:n123456789"]`, and a key of its own. Its `content` has the prices with Nitro. They only ever show beside the normal prices, and have no say in the order of the list or in what's cheapest. Apps that don't know about them skip them, and still get the normal prices right.
+
 ## A note about a station
 
 A station that's missing from the map, or whose sign says something else now, gets a note of its own. It has the same `kind` and proof of work as a report, and differs in three tags and what's inside:
