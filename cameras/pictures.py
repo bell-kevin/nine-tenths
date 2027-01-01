@@ -65,23 +65,23 @@ def several(camera):
     return [] if found is None else [found]
 
 
-def lines(url):
-    text = get(url, most=200_000)[0].decode("utf-8", "replace")
+def lines(url, timeout=20):
+    text = get(url, timeout=timeout, most=200_000)[0].decode("utf-8", "replace")
     if not text.lstrip().startswith("#EXTM3U"):
         raise ValueError("not a playlist")
     return [line.strip() for line in text.splitlines() if line.strip()]
 
 
-def frame(url):
+def frame(url, timeout=20):
     """One frame of a live video, or None."""
-    found = frames(url, 12)
+    found = frames(url, 12, timeout)
     return found[0] if found else None
 
 
-def frames(url, most=400):
+def frames(url, most=400, timeout=20):
     """The twelfth and the last frame of a live video: its playlist, the sharpest version of it, and that one's newest piece."""
     for _ in range(3):
-        playlist = lines(url)
+        playlist = lines(url, timeout)
         kinds = [(int(part.split("=")[1]) if "=" in part else 0, playlist[i + 1])
                  for i, line in enumerate(playlist[:-1]) if line.startswith("#EXT-X-STREAM-INF")
                  for part in [next((p for p in line.replace(":", ",").split(",") if p.strip().startswith("BANDWIDTH")), "")]]
@@ -91,10 +91,10 @@ def frames(url, most=400):
     pieces = [line for line in playlist if not line.startswith("#")]
     if not pieces:
         return []
-    data = get(urllib.parse.urljoin(url, pieces[-1]))[0]
+    data = get(urllib.parse.urljoin(url, pieces[-1]), timeout=timeout)[0]
     head = next((line.split('"')[1] for line in playlist if line.startswith("#EXT-X-MAP")), None)
     if head:
-        data = get(urllib.parse.urljoin(url, head))[0] + data
+        data = get(urllib.parse.urljoin(url, head), timeout=timeout)[0] + data
     memory = os.memfd_create("film")  # a file that only ever exists in memory
     try:
         with open(memory, "wb", closefd=False) as file:

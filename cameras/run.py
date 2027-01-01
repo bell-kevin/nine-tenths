@@ -66,16 +66,16 @@ def swinging(cameras, memory):
     films = {}
     for camera in cameras:
         films.setdefault(camera["video"], ([], []))[0].append(camera)
-    end = time.monotonic() + LONG
-    for _ in range(TRIES):
+    end, problem = time.monotonic() + LONG, None
+    for i in range(TRIES):
         start = time.time()
         for video, (left, kept) in films.items():
-            if not left:
+            if not left or time.monotonic() > end:
                 continue
             try:
-                picture = pictures.frame(video)
-            except Exception:  # the next try may work
-                picture = None
+                picture = pictures.frame(video, 6)
+            except Exception as trouble:  # the next try may work
+                picture, problem = None, trouble
             if picture is not None:
                 add(kept, picture)
                 for camera in [c for c in left if faces(memory[c["id"]], picture, int(time.time()))]:
@@ -84,6 +84,9 @@ def swinging(cameras, memory):
             time.sleep(1)
         if not any(left for left, _ in films.values()) or time.monotonic() > end:
             break
+        if i >= 2 and not any(kept for _, kept in films.values()):
+            print(f"{len(films)} cameras that swing around don't answer: {type(problem).__name__}: {problem}")
+            break
         time.sleep(max(0, SWING - (time.time() - start)))
     for left, kept in films.values():
         for camera in left:
@@ -91,15 +94,19 @@ def swinging(cameras, memory):
 
 
 def facing(camera, some, reader, averages):
-    """Of several pictures, the one in which all of the camera's signs read best, or None."""
+    """Of several pictures, one in which all of the camera's signs read well, or None."""
+    likely = lambda sign, digits: sensible(digits, averages[sign["fuel"]])
+    if len(some) > 3:  # a quick look at all of them first
+        some = sorted(some, key=lambda picture: -max(reader.clearest(picture, camera["signs"], likely).values()))[:3]
     best, most = None, 0
     for picture in some if len(some) > 1 else []:
-        likely = lambda sign, digits: sensible(digits, averages[sign["fuel"]])
         step = reader.find(picture, camera["signs"], likely, (0, 0), False)
         looks = [possible(reader.read(picture, moved(s["corners"], step)), averages[s["fuel"]]) for s in camera["signs"]]
         sure = min(k["share"] if good(k) and likely(s, k["digits"]) else 0 for s, k in zip(camera["signs"], looks))
         if sure > most:
             best, most = picture, sure
+        if most > 0.5:
+            break
     return some[0] if len(some) == 1 else best
 
 

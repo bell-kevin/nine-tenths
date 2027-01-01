@@ -153,7 +153,7 @@ class Signs(unittest.TestCase):
         view = lambda of: [{"at": 1_798_530_000_000, "turn": np.eye(2, 3).tolist(), "view": views.packed(of)}]
         memory = {"knows": {"views": view(seen)}, "new": {}, "lost": {"views": view(views.view(views.gray(scene(8))))}}
         try:
-            run.pictures.frame, run.SWING, run.TRIES, run.time.sleep = lambda url: ways[next(turn) % 3], 0, 5, lambda seconds: None
+            run.pictures.frame, run.SWING, run.TRIES, run.time.sleep = lambda url, timeout: ways[next(turn) % 3], 0, 5, lambda seconds: None
             out = {camera["id"]: some for camera, some in run.swinging(cameras, memory)}
         finally:
             run.pictures.frame, run.SWING, run.TRIES, run.time.sleep = kept
@@ -163,6 +163,9 @@ class Signs(unittest.TestCase):
         class Reader(self.Reader):
             def read(self, picture, corners):
                 return {"digits": "299", "share": 0.7 if picture is ways[2] else 0.1, "others": {}, "clear": 0.99}
+
+            def clearest(self, picture, signs, likely):
+                return {(0, 0): 0.9 if picture is ways[2] else 0, (2, 0): 0.1}
         self.assertIs(run.facing(self.camera, out["new"], Reader(""), {"regular": 2975}), ways[2])
         self.assertIsNone(run.facing(self.camera, out["new"][:2], Reader(""), {"regular": 2975}))
         self.assertIs(run.facing(self.camera, out["knows"], Reader(""), {"regular": 2975}), ways[1])
