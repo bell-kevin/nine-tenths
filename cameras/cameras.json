@@ -668,15 +668,30 @@
       ]
     },
     {
-      "id": "alabama-25004",
-      "source": "alabama",
-      "picture": "https://api.algotraffic.com/v4/Cameras/25004/snapshot.jpg",
-      "size": [1920, 1080],
+      "id": "delaware-ncam035-b",
+      "source": "delaware",
+      "video": "https://video.deldot.gov:443/live/NCAM035.stream/playlist.m3u8",
+      "swings": true,
+      "size": [800, 450],
       "place": "t",
-      "station": "n13054750519",
-      "brand": "Exxon",
+      "station": "w1011610043",
+      "brand": "BP",
       "signs": [
-        { "fuel": "regular", "corners": [[1690.5, 460.0], [1723.8, 460.7], [1723.8, 477.7], [1690.5, 477.0]] }
+        { "fuel": "regular", "corners": [[497.3, 313.4], [521.5, 314.4], [521.5, 328.4], [497.3, 327.5]] }
+      ]
+    },
+    {
+      "id": "delaware-kcam091-valero",
+      "source": "delaware",
+      "video": "https://video.deldot.gov:443/live/KCAM091.stream/playlist.m3u8",
+      "swings": true,
+      "size": [800, 450],
+      "place": "US 13 at Glenwood Ave, Smyrna",
+      "station": "r19744767",
+      "brand": "Valero",
+      "signs": [
+        { "fuel": "regular", "corners": [[699.6, 174.4], [713.7, 174.9], [713.7, 181.8], [699.6, 181.3]] },
+        { "fuel": "diesel", "corners": [[698.6, 185.3], [712.6, 185.6], [712.6, 192.4], [698.6, 192.0]] }
       ]
     }
   ],
