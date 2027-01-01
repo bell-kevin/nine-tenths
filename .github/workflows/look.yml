@@ -5,18 +5,18 @@ concurrency: { group: 'look-${{ github.sha }}', cancel-in-progress: true }
 jobs:
   site:
     if: "!startsWith(github.event.head_commit.message, '[results]')"
-    strategy: { fail-fast: false, matrix: { which: [c], name: [s3, phones], include: [{ name: s3, run: 'test:layout -- 412 426' }, { name: phones, run: 'test:browser' }, { name: update, which: c, run: 'test:update' }] } }
+    strategy: { fail-fast: false, matrix: { which: [c], name: [phones, quick], include: [{ name: phones, run: 'test:browser' }, { name: quick, run: 'test:quick' }] } }
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env: { RES: '4${{ matrix.which }}-${{ matrix.name }}' }
+    env: { RES: '5${{ matrix.which }}-${{ matrix.name }}' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: |
           o=$PWD/out/$RES; mkdir -p $o; cd ${{ matrix.which }}; npm ci --silent; ln -s ../${{ matrix.which }}/node_modules ../old/node_modules
-          for i in 1 2 3; do timeout 200 npx playwright install chromium ${{ matrix.name == 'phones' && 'webkit' || '' }} > $o/install.txt 2>&1 && break; done
-          for i in 1 2 3; do timeout 120 npx playwright install-deps chromium ${{ matrix.name == 'phones' && 'webkit' || '' }} >> $o/install.txt 2>&1 && break; done
+          for i in 1 2 3; do timeout 200 npx playwright install chromium ${{ true && 'webkit' || '' }} > $o/install.txt 2>&1 && break; done
+          for i in 1 2 3; do timeout 120 npx playwright install-deps chromium ${{ true && 'webkit' || '' }} >> $o/install.txt 2>&1 && break; done
           tail -c 600 $o/install.txt > $o/i; mv $o/i $o/install.txt
           timeout 900 npm run ${{ matrix.run }} > $o/log.txt 2>&1 || echo "exit $?" >> $o/log.txt
           cp -r test-results/. $o/ || true

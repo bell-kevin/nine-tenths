@@ -83,8 +83,8 @@ export async function drawSign(browser, name, prices, word = null) {
     p { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; font-size: 46px; font-weight: bold; }
     b { background: black; color: #ff4a2e; padding: 6px 16px; font-size: 92px; display: flex; align-items: flex-start; } sup { font-size: 40px; line-height: 1.2; }
     .two { width: 800px; } .two p { display: grid; grid-template-columns: 1fr 260px 260px; justify-items: center; } .two p :first-child { justify-self: start; }
-    div.turns { width: 660px; } .turns p { font-size: 40px; gap: 16px; } .turns em { padding: 2px 14px; background: black; color: #ffd23e; font-style: normal; }
-  </style>${word !== null ? `<div class="sign turns"><h1>${name}</h1><p><span>${prices[0][0]}</span>${word && `<em>${word}</em>`}<span>${prices[1][0]}</span></p><p>${prices.map(([, price]) => digits(price)).join('')}</p></div>` : `<div class="sign${cashToo ? ' two' : ''}"><h1>${name}</h1>${cashToo ? '<p><i></i><span>CASH</span><span>CREDIT</span></p>' : ''}${prices.map(([fuel, price, cash]) => `<p><span>${fuel}</span>${cash ? digits(cash) : ''}${digits(price)}</p>`).join('')}</div>`}`);
+    div.turns { width: 660px; } .turns p { font-size: 40px; gap: 16px; } em { padding: 2px 14px; background: black; color: #ffd23e; font-style: normal; }
+  </style>${word !== null && prices.length === 2 ? `<div class="sign turns"><h1>${name}</h1><p><span>${prices[0][0]}</span>${word && `<em>${word}</em>`}<span>${prices[1][0]}</span></p><p>${prices.map(([, price]) => digits(price)).join('')}</p></div>` : `<div class="sign${cashToo ? ' two' : ''}"><h1>${name}</h1>${word ? `<p><i></i><em>${word}</em><i></i></p>` : ''}${cashToo ? '<p><i></i><span>CASH</span><span>CREDIT</span></p>' : ''}${prices.map(([fuel, price, cash]) => `<p><span>${fuel}</span>${cash ? digits(cash) : ''}${digits(price)}</p>`).join('')}</div>`}`);
   // A busy computer can fail to take a picture, and that says nothing about the app.
   const take = () => page.screenshot({ type: 'jpeg', quality: 80 });
   const picture = await take().catch(() => page.waitForTimeout(1000).then(take));
