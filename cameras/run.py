@@ -24,7 +24,7 @@ import pictures
 import published
 import views
 from reader import Reader, lit, moved
-from rules import FAINT, average_for, clock_time, dated_today, face, good, in_order, in_turns, possible, sensible, settle, with_nitro
+from rules import FAINT, average_for, clock_time, face, good, in_order, in_turns, outdated, possible, sensible, settle, with_nitro
 
 HERE = pathlib.Path(__file__).parent
 OLD = 45 * 60
@@ -194,8 +194,9 @@ def look_at(camera, source, reader, memory, now, averages, picture, mark, change
     memory["mark"] = mark
     printed = clock_time(reader.text(picture, source["clock"]), ZoneInfo(source["zone"]), now) if "clock" in source else None
     taken = printed or changed or now
-    if "dates" in source and not any(dated_today(reader.text(picture, spot), ZoneInfo(source["zone"]), now) for spot in source["dates"]):
-        return "today's date isn't in the picture"
+    dates = [reader.text(picture, spot) for spot in source.get("dates", [])]
+    if dates and outdated(dates, ZoneInfo(source["zone"]), now):
+        return f"the date in the picture isn't today's: {dates}"
     if not now - OLD <= taken <= now + 600:
         return f"picture is {round((now - taken) / 60)} minutes old"
     how, over, seen = place(memory, picture, now)

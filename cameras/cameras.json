@@ -519,6 +519,68 @@
         { "fuel": "regular", "corners": [[240.7, 424.3], [261.1, 421.4], [264.2, 433.7], [242.6, 433.9]] },
         { "fuel": "diesel", "corners": [[244.8, 434.4], [264.6, 433.6], [265.8, 444.1], [245.6, 445.4]] }
       ]
+    },
+    {
+      "id": "lake-county-il-60-il-83-il-176-wireless-cctv-west-leg",
+      "source": "lake-county",
+      "picture": "https://www.lakecountypassage.com/snapshots/IL_60-IL_83_@_IL_176_(Wireless)_cctv_West_Leg.jpg",
+      "size": [800, 450],
+      "place": "IL 83 at IL 176, Mundelein",
+      "station": "w334840158",
+      "brand": "BP",
+      "signs": [
+        { "fuel": "regular", "corners": [[71.7, 349.1], [99.3, 349.5], [99.3, 361.0], [71.7, 360.6]], "hold": "Its 7 can pass for a 1." },
+        { "fuel": "diesel", "corners": [[66.6, 368.6], [103.7, 368.9], [103.7, 386.4], [66.6, 386.0]] }
+      ]
+    },
+    {
+      "id": "missouri-267-bayless-stream",
+      "source": "missouri",
+      "video": "https://6af22169071b1.streamlock.net/live/267_@_Bayless.stream/playlist.m3u8",
+      "place": "Lemay Ferry Rd at Bayless Ave, St. Louis County",
+      "station": "w1087397785",
+      "brand": "QuikTrip",
+      "signs": [
+        { "fuel": "regular", "corners": [[639.8, 337.3], [661.2, 339.8], [660.2, 352.1], [638.8, 349.6]] },
+        { "fuel": "diesel", "corners": [[639.5, 351.3], [667.5, 352.5], [667.5, 364.4], [639.5, 363.3]] }
+      ]
+    },
+    {
+      "id": "missouri-67-6th-8th-stream",
+      "source": "missouri",
+      "video": "https://6b0f035796885.streamlock.net/live/67_@_6th-8th.stream/playlist.m3u8",
+      "place": "Truman Blvd at 6th St, Crystal City",
+      "station": "w1061274974",
+      "brand": "Marathon",
+      "signs": [
+        { "fuel": "regular", "corners": [[15.3, 184.6], [51.0, 184.4], [51.0, 201.3], [15.3, 201.5]] }
+      ]
+    },
+    {
+      "id": "austin-1283",
+      "source": "austin",
+      "picture": "https://cctv.austinmobility.io/image/1283.jpg",
+      "size": [1280, 720],
+      "place": "Grand Avenue Pkwy at Central Commerce Dr, Austin",
+      "station": "w383180956",
+      "brand": "QuikTrip",
+      "mapped": "",
+      "signs": [
+        { "fuel": "regular", "corners": [[120.8, 144.4], [163.4, 145.3], [163.4, 164.6], [120.7, 163.7]] }
+      ]
+    },
+    {
+      "id": "delaware-kcam091-valero",
+      "source": "delaware",
+      "video": "https://video.deldot.gov:443/live/KCAM091.stream/playlist.m3u8",
+      "swings": true,
+      "size": [800, 450],
+      "place": "US 13 at Glenwood Ave, Smyrna",
+      "station": "r19744767",
+      "brand": "Valero",
+      "signs": [
+        { "fuel": "regular", "corners": [[699.6, 174.4], [713.7, 174.9], [713.7, 181.8], [699.6, 181.3]] }
+      ]
     }
   ],
   "published": [

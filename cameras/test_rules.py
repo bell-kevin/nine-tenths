@@ -2,7 +2,7 @@
 import unittest
 from zoneinfo import ZoneInfo
 
-from rules import KEEP, agreed, average_for, clock_time, dated_today, face, in_order, in_turns, possible, settle, slipped, with_nitro
+from rules import KEEP, agreed, average_for, clock_time, face, in_order, in_turns, outdated, possible, settle, slipped, with_nitro
 
 NOW = 1_798_530_000
 
@@ -189,9 +189,18 @@ class Rules(unittest.TestCase):
     def test_a_frozen_camera_is_left_out(self):
         zone = ZoneInfo("America/Chicago")
         now = 1_798_566_000  # Dec 29, 2026, 11:40 AM in Chicago
-        self.assertTrue(dated_today("IL 176 @ Darrell I Looking east [ 12/29/26 ar 11:34 AMl", zone, now))
-        self.assertFalse(dated_today("Lewis @Glen Flora /Looking south/06/14/23at11:51AM", zone, now))
-        self.assertFalse(dated_today("Snapshots Unavailable", zone, now))
+        self.assertFalse(outdated(["IL 176 @ Darrell I Looking east [ 12/29/26 ar 11:34 AMl"], zone, now))
+        self.assertTrue(outdated(["Lewis @Glen Flora /Looking south/06/14/23at11:51AM", "south/"], zone, now))
+        self.assertFalse(outdated(["south/12/28/26at11:51AM", "12/29/26 at11:51AM"], zone, now))
+        self.assertFalse(outdated(["Snapshots Unavailable"], zone, now))
+
+    def test_a_date_that_reads_badly_says_nothing(self):
+        zone = ZoneInfo("America/Chicago")
+        now = 1_798_831_620  # January 1, 2027, 1:27 PM in Illinois, as Lake County's pictures read that day
+        for text in ("Looking west | 1/1/27 at 1:27 PM", "king east / 1/1/2/ at 1:47", "12/9/27 a5 1:44 PM ", "north11/9/27et1:50PM", "0/0/27"):
+            self.assertFalse(outdated([text], zone, now), text)
+        self.assertTrue(outdated(["Looking west | 12/30/26 at 1:27 PM"], zone, now))
+        self.assertTrue(outdated(["Looking west | 11/1/26 at 1:27 PM"], zone, now))
 
 
 if __name__ == "__main__":
