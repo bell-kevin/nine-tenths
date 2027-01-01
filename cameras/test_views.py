@@ -153,7 +153,7 @@ class Signs(unittest.TestCase):
         view = lambda of: [{"at": 1_798_530_000_000, "turn": np.eye(2, 3).tolist(), "view": views.packed(of)}]
         memory = {"knows": {"views": view(seen)}, "new": {}, "lost": {"views": view(views.view(views.gray(scene(8))))}}
         try:
-            run.pictures.frame, run.SWING, run.TRIES, run.time.sleep = lambda url: ways[next(turn) % 3], 0, 5, lambda seconds: None
+            run.pictures.frame, run.SWING, run.TRIES, run.time.sleep = lambda url, timeout: ways[next(turn) % 3], 0, 5, lambda seconds: None
             out = {camera["id"]: some for camera, some in run.swinging(cameras, memory)}
         finally:
             run.pictures.frame, run.SWING, run.TRIES, run.time.sleep = kept

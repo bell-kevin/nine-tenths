@@ -66,16 +66,16 @@ def swinging(cameras, memory):
     films = {}
     for camera in cameras:
         films.setdefault(camera["video"], ([], []))[0].append(camera)
-    end = time.monotonic() + LONG
-    for _ in range(TRIES):
+    end, problem = time.monotonic() + LONG, None
+    for i in range(TRIES):
         start = time.time()
         for video, (left, kept) in films.items():
-            if not left:
+            if not left or time.monotonic() > end:
                 continue
             try:
-                picture = pictures.frame(video)
-            except Exception:  # the next try may work
-                picture = None
+                picture = pictures.frame(video, 6)
+            except Exception as trouble:  # the next try may work
+                picture, problem = None, trouble
             if picture is not None:
                 add(kept, picture)
                 for camera in [c for c in left if faces(memory[c["id"]], picture, int(time.time()))]:
@@ -83,6 +83,9 @@ def swinging(cameras, memory):
                     yield camera, [picture]
             time.sleep(1)
         if not any(left for left, _ in films.values()) or time.monotonic() > end:
+            break
+        if i >= 2 and not any(kept for _, kept in films.values()):
+            print(f"{len(films)} cameras that swing around don't answer: {type(problem).__name__}: {problem}")
             break
         time.sleep(max(0, SWING - (time.time() - start)))
     for left, kept in films.values():
