@@ -1,0 +1,5 @@
+# The reading model comes inside rapidocr-onnxruntime. That package is installed
+# without its own list of needs (see the workflow), because only its model is used.
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+numpy==2.6.0

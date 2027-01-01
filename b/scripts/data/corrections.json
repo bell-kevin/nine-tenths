@@ -1,0 +1,4 @@
+[
+  { "id": "n601566873", "was": "Phillips 66", "name": "Sinclair", "diesel": true },
+  { "id": "n90000000000001", "name": "Chevron", "lat": 41.08878, "lng": -112.02649, "street": "1716 S Main St", "town": "Clearfield", "state": "UT", "diesel": true }
+]

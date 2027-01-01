@@ -1,0 +1,48 @@
+{
+  "name": "nine-tenths",
+  "private": true,
+  "homepage": "https://bell-kevin.github.io/nine-tenths/",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "version": "1.0.0",
+  "description": "Nine Tenths, a free and open way to find and share gas prices with no sign-in.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.ts tests/*.test.mjs",
+    "test:browser": "node tests/browser/phones.mjs",
+    "test:layout": "node tests/browser/layout.mjs",
+    "test:update": "node tests/browser/update.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/overpass": "^6.0.1",
+    "@noble/curves": "^2.5.2",
+    "@noble/hashes": "^2.5.1",
+    "maplibre-gl": "^6.23.1",
+    "onnxruntime-web": "^1.31.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "axe-core": "^4.14.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "playwright": "^1.66.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "ws": "^8.23.4"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "attributes": {},
+  "linear_tags": true,
+  "area_tags": false,
+  "include_tags": ["name", "ref", "highway"]
+}

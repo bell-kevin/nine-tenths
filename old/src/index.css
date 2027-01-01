@@ -1,0 +1,628 @@
+/* Nine Tenths looks like a gas station's price sign: a black board, white
+   digits and a small amber nine. Everything around it stays quiet. */
+:root {
+  color-scheme: light dark;
+  --paper: #f6f4ef;
+  --card: #ffffff;
+  --ink: #15181d;
+  --soft: #595f6b;
+  --line: #e2ddd2;
+  --board: #15181d;
+  --board-text: #ffffff;
+  --amber: #ffc53d;
+  --go: #0a7a48;
+  --go-text: #ffffff;
+  --stop: #ad3a17;
+  --press: #ebe7de;
+  --shade: rgb(21 24 29 / 0.14);
+  --edge: rgb(21 24 29 / 0.08);
+  --round: 1rem;
+  /* What the phone covers at the bottom of the screen. A browser that slides the page down under its address bar cuts
+     off about as much there as the status bar takes at the top. */
+  --low: max(env(safe-area-inset-bottom), env(safe-area-inset-top));
+  font-family: 'Overpass Variable', system-ui, sans-serif;
+  font-size: 100%;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121418;
+    --card: #1c1f25;
+    --ink: #f3f1ea;
+    --soft: #a9adb6;
+    --line: #2f333b;
+    --board: #000000;
+    --go: #17a566;
+    --go-text: #04150d;
+    --stop: #ff9a73;
+    --press: #292d35;
+    --shade: rgb(0 0 0 / 0.5);
+    --edge: #454b57;
+  }
+}
+html.web-view { --low: max(4.5rem, env(safe-area-inset-top)); }
+/* It's known where the page ends, and how far above the end of the screen (--spare). */
+html.page-fits { --low: max(0px, env(safe-area-inset-bottom) - var(--spare, 0px)); }
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+h1, h2, h3, p, ul {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+button, input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+a, .link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+svg {
+  flex: none;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* The font's own dot has no room after it, so this one comes from the phone's. */
+.dot { font-family: system-ui, sans-serif; }
+.text-probe { position: absolute; visibility: hidden; font-size: 1rem; line-height: 1; }
+.under { color: var(--go); }
+.over { color: var(--stop); }
+.small { font-size: 0.875rem; color: var(--soft); }
+.center { text-align: center; }
+
+/* A row of four that breaks into two and two when its words need more room. Phones can enlarge the text alone, so
+   nothing with words in it has a fixed width or height. */
+.two { flex: 1 1 auto; display: grid; grid-template-columns: auto auto; gap: inherit; }
+.entries .two { grid-template-columns: 1fr 1fr; }
+
+/* The sign */
+.sign {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 5.1rem;
+  padding: 0.5rem 0.5rem 0.3rem 0.6rem;
+  border-radius: 0.6rem;
+  background: var(--board);
+  color: var(--board-text);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  border: 2px solid transparent;
+}
+.sign-digits { font-size: 1.6rem; letter-spacing: -0.02em; }
+.sign-nine { font-size: 0.55em; font-weight: 800; color: var(--amber); margin-left: 0.12em; }
+.sign .sign-nine { font-size: 0.85rem; }
+.sign-best { background: var(--go); color: var(--go-text); }
+.sign-best .sign-nine { color: inherit; }
+.sign-faded { background: var(--press); color: var(--ink); }
+.sign-faded .sign-nine, .sign-unsure .sign-nine { color: inherit; }
+.sign-unsure { background: transparent; color: var(--soft); border: 2px dashed var(--soft); }
+@media (prefers-color-scheme: dark) {
+  .sign-plain { border-color: var(--line); }
+}
+
+.mark { width: 4rem; height: 4rem; border-radius: 1.1rem; }
+
+/* Buttons */
+.big {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0.7rem 1.2rem 0.6rem;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  text-align: center;
+  text-decoration: none;
+}
+.big:active { opacity: 0.8; }
+.big:disabled { background: var(--press); border-color: var(--press); color: var(--soft); cursor: default; }
+.second { background: transparent; color: var(--ink); }
+.wide { width: 100%; }
+.quiet { min-height: 3rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.link { font-weight: 600; min-height: 1.75rem; }
+.round {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  align-self: center;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+}
+.round:active { background: var(--press); }
+
+/* First visit */
+.welcome {
+  min-height: 100svh;
+  max-width: 27rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.welcome h1 { font-size: clamp(1.75rem, 8vw, 2.4rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+.welcome > p:not(.small, .or) { font-size: 1.0625rem; color: var(--soft); }
+.welcome .big { margin-top: 0.5rem; }
+.welcome .search { width: 100%; }
+.or { align-self: center; color: var(--soft); }
+
+.welcome .search { flex: none; }
+
+/* Search */
+.search { position: relative; flex: 1 1 auto; min-width: 0; }
+/* As wide as its own words need, however big the phone draws them, before the camera button gets to show a word. */
+.search::before { content: 'Town or ZIP'; display: block; height: 0; padding-inline: 3.9rem 1.1rem; visibility: hidden; white-space: nowrap; font-size: 1.0625rem; }
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0 1rem;
+  border-radius: 1.75rem;
+  background: var(--card);
+  color: var(--soft);
+}
+.welcome .search-box { border: 2px solid var(--line); min-height: 3.25rem; }
+.search-box:focus-within { outline: 3px solid var(--amber); outline-offset: 1px; }
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0 0.4rem;
+  text-overflow: ellipsis;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  width: 0;
+}
+.search-box input::placeholder { color: var(--soft); opacity: 1; }
+.results {
+  position: absolute;
+  z-index: 5;
+  inset: calc(100% + 0.4rem) 0 auto;
+  padding: 0.4rem;
+  border-radius: var(--round);
+  background: var(--card);
+  box-shadow: 0 0.5rem 2rem var(--shade);
+}
+.results li { padding: 0.8rem 0.9rem 0.65rem; border-radius: 0.7rem; cursor: pointer; font-weight: 600; }
+.results li[aria-selected='true'], .results li:hover { background: var(--press); }
+.results p { padding: 0.8rem 0.9rem; color: var(--soft); }
+
+/* The map and the panel that slides over it */
+.bar {
+  position: fixed;
+  z-index: 4;
+  inset: 0 0 auto;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  pointer-events: none;
+}
+.bar > * { pointer-events: auto; }
+/* The word drops to a second line, which isn't shown, when there's no room for it. */
+.bar-snap { flex: 0 100000 auto; align-self: center; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.4rem; min-width: 3rem; height: 3rem; padding: 0 0.7rem; overflow: hidden; border-radius: 1.5rem; background: var(--amber); color: #15181d; font-weight: 700; }
+.bar-snap > * { height: 3rem; display: inline-flex; align-items: center; }
+.bar-snap > span { padding-top: 0.15rem; }
+.bar-snap:active { opacity: 0.8; }
+.bar-solid { background: var(--paper); box-shadow: 0 1px 0 var(--line); }
+.bar-solid .search-box, .bar-solid .round, .bar-solid .bar-snap { box-shadow: none !important; }
+.bar .search-box, .bar .round, .bar-snap { box-shadow: 0 0 0 1px var(--edge), 0 0.15rem 0.7rem var(--shade); }
+/* Its own layer, so the prices on it can never come out on top of the search box. */
+.map, .map.maplibregl-map { position: sticky; isolation: isolate; top: 0; height: 34svh; min-height: 12rem; background: var(--press); }
+.panel {
+  position: relative;
+  z-index: 1;
+  min-height: 60svh;
+  margin-top: -1.25rem;
+  padding: 0 0.9rem calc(1.5rem + env(safe-area-inset-bottom));
+  border-radius: 1.4rem 1.4rem 0 0;
+  background: var(--paper);
+  box-shadow: 0 -0.3rem 1.5rem var(--shade);
+}
+.panel-alone { margin-top: 0; padding-top: 5.5rem; box-shadow: none; }
+/* The list's top edge: a line to pull, the button for the whole map, and how it all works */
+.handle { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 3rem; margin: 0 -0.5rem 0.1rem; padding-top: 0.4rem; }
+.handle-pull { touch-action: none; }
+.handle-pull::before { content: ''; position: absolute; top: 0.45rem; left: 50%; width: 2.6rem; height: 0.28rem; translate: -50% 0; border-radius: 1rem; background: var(--soft); opacity: 0.5; }
+.handle-name { display: none; font-weight: 800; }
+.handle-main { grid-column: 2; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.6rem; padding: 0.2rem 0.9rem 0; border-radius: 1.4rem; font-weight: 700; }
+.handle-about { grid-column: 3; justify-self: end; display: grid; place-items: center; width: 2.75rem; height: 2.6rem; border-radius: 1.4rem; color: var(--soft); }
+.handle-main:active, .handle-about:active { background: var(--press); }
+.waiting { width: 100%; margin-bottom: 0.6rem; }
+
+/* The whole screen for the map, with what's left of the list on a card that floats over it. Wherever the browser
+   puts the bottom of the page, there is map under the card and never a gap. */
+.app-map { position: relative; height: 100vh; height: 100dvh; overflow: hidden; }
+.app-map .map, .app-map .map.maplibregl-map { position: absolute; inset: 0; height: auto; min-height: 0; }
+.app-map .panel { position: absolute; inset: auto 0.6rem calc(0.6rem + var(--low)); max-width: 30rem; min-height: 0; margin: 0 auto; padding-bottom: 0.7rem; border-radius: 1.6rem; box-shadow: 0 0 0 1px var(--edge), 0 0.3rem 1.5rem var(--shade); }
+.app-map .maplibregl-ctrl-bottom-right { top: 4.2rem; bottom: auto; }
+@media (prefers-reduced-motion: no-preference) { .app-map .panel { transition: bottom 0.2s; } }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border-radius: 1.6rem; background: var(--press); }
+.tab { min-height: 2.5rem; padding: 0.25rem 0.2rem 0.1rem; border-radius: 1.4rem; font-weight: 600; font-size: 0.875rem; color: var(--soft); }
+.tab[aria-checked='true'] { background: var(--card); color: var(--ink); font-weight: 700; box-shadow: 0 1px 4px var(--shade); }
+.hint { margin-top: 0.8rem; padding: 0.8rem 1rem 0.7rem; border-radius: var(--round); background: var(--card); border: 1px solid var(--line); font-size: 0.9375rem; }
+.forgotten { display: grid; gap: 0.6rem; }
+.forgotten h2 { font-size: 1.0625rem; font-weight: 800; }
+.forgotten-one { display: grid; gap: 0.3rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+.forgotten-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.3rem; }
+/* Prices take a moment to check, so don't say there are none too soon. */
+.hint-late { animation: appear 0.3s 0.8s both; }
+@keyframes appear { from { opacity: 0; } }
+
+/* The list: price and its age on the left, the station on the right */
+.tabs-note { padding: 0.6rem 0.4rem 0.2rem; font-size: 0.9375rem; }
+.list-from { padding: 0.6rem 0.2rem 0; font-size: 0.875rem; color: var(--soft); }
+.list-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; padding: 0.7rem 0.2rem 0.2rem; font-size: 0.875rem; color: var(--soft); }
+.list-heading { font-size: inherit; font-weight: 700; }
+.average strong { color: var(--ink); }
+.row { position: relative; display: flex; align-items: center; gap: 0.8rem; padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
+.row-price { flex: none; display: grid; justify-items: center; gap: 0.25rem; min-width: 5.6rem; }
+.row-price > .sign, .add { width: 100%; }
+.row-age { font-size: 0.8125rem; line-height: 1.2; white-space: nowrap; }
+.row-main { flex: 1; min-width: 0; min-height: 3.2rem; padding: 0.2rem 0 0; display: flex; flex-direction: column; justify-content: center; gap: 0.1rem; text-align: left; }
+/* A tap anywhere in the row opens the station. */
+.row-main::after { content: ''; position: absolute; inset: 0; }
+.row-main:focus-visible { outline: none; }
+.row-main:focus-visible::after { outline: 3px solid var(--amber); outline-offset: -2px; border-radius: 0.6rem; }
+.row-name { font-weight: 700; font-size: 1.125rem; line-height: 1.2; overflow-wrap: anywhere; }
+.row-line, .row-note { font-size: 0.875rem; line-height: 1.35; color: var(--soft); overflow-wrap: anywhere; }
+.row-note { color: var(--ink); }
+/* One line for several stations, with the arrow that opens it */
+.row-group .row-main { position: static; padding-right: 2rem; }
+.row-group svg { position: absolute; right: 0; top: calc(50% - 0.75rem); }
+.row-group [aria-expanded='true'] svg { rotate: 180deg; }
+/* One column for every price and button in the list, as wide as the widest needs. */
+@supports (grid-template-columns: subgrid) {
+  .list { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.9rem; }
+  .list > li, .row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+  .list > .list-top { display: flex; }
+}
+.add {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border-radius: 0.6rem;
+  border: 2px solid var(--line);
+  background: var(--card);
+  font-weight: 700;
+}
+.add:active { background: var(--press); }
+
+.list-end { padding: 1.2rem 0.35rem 0; }
+
+/* Sheets */
+.sheet {
+  width: 100%;
+  max-width: 30rem;
+  max-height: 94svh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 1.6rem 1.6rem 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sheet:focus-visible { outline: none; }
+.sheet::backdrop { background: rgb(10 12 15 / 0.5); }
+.sheet-body { position: relative; padding: 1.3rem 1.1rem calc(1.3rem + var(--low)); display: flex; flex-direction: column; gap: 1rem; }
+.sheet-close { position: absolute; z-index: 1; top: 0.8rem; right: 0.8rem; background: var(--press); }
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] { animation: rise 0.22s ease-out; }
+  @keyframes rise { from { transform: translateY(2.5rem); opacity: 0; } }
+}
+.station-head { padding-right: 3.2rem; }
+.station-head h2 { font-size: 1.5rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.station-head p { color: var(--soft); margin-top: 0.15rem; }
+.station-head .facts { font-size: 0.875rem; }
+.fuels { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.2rem, 1fr)); gap: 0.6rem; }
+.fuels li { display: grid; }
+.fuel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-height: 6.4rem;
+  padding: 0.8rem 0.8rem 0.6rem;
+  border-radius: var(--round);
+  background: var(--card);
+  border: 1px solid var(--line);
+  text-align: left;
+}
+.fuel-none { min-height: 0; }
+.fuel:active { background: var(--press); }
+.fuel-name { font-weight: 600; font-size: 0.9375rem; }
+.fuel-cash { font-weight: 600; font-size: 0.875rem; }
+.fuel-note { font-size: 0.875rem; line-height: 1.25; color: var(--soft); }
+.fuel-note.under { color: var(--go); }
+.fuel-note.over { color: var(--stop); }
+.fuel-empty { margin: auto 0; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.pair { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.pair > * { flex: 1 1 9rem; padding-inline: 0.7rem; }
+
+/* Typing a price, or a picture instead */
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6rem), 1fr)); gap: 0.6rem; }
+.ways > * { padding-inline: 0.6rem; }
+.ways-or { display: flex; align-items: center; gap: 0.8rem; margin: -0.1rem 0; color: var(--soft); font-size: 0.875rem; }
+.ways-or::before, .ways-or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.post { display: flex; flex-direction: column; gap: 0.8rem; }
+.entries { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.6rem 0.3rem 0.45rem;
+  border-radius: 0.8rem;
+  background: var(--card);
+  border: 2px solid var(--line);
+}
+.entry .fuel-name { font-size: 0.8125rem; }
+.entry-fuel { display: grid; gap: 0.25rem; }
+.entry-cash { flex-flow: row wrap; justify-content: center; align-items: baseline; gap: 0 0.35rem; padding-block: 0.45rem 0.3rem; }
+.entry-cash .entry-digits { font-size: 1.0625rem; }
+.entry-digits { display: flex; align-items: flex-start; font-size: 1.4rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.entry .sign-nine { color: inherit; opacity: 0.75; }
+.entry-blank { color: var(--soft); }
+.entry[aria-checked='true'] { background: var(--board); border-color: var(--amber); color: var(--board-text); }
+.entry[aria-checked='true'] .entry-blank { color: #9ea3ad; }
+.entry[aria-checked='true'] .sign-nine { color: var(--amber); opacity: 1; }
+.entry-help { min-height: 2.6rem; display: grid; place-items: center; text-align: center; font-size: 0.9375rem; line-height: 1.3; }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.key { display: grid; place-items: center; min-height: 3.4rem; padding-top: 0.2rem; border-radius: 0.9rem; background: var(--card); border: 1px solid var(--line); font-size: 1.6rem; font-weight: 700; user-select: none; }
+.key-cash { font-size: 1.0625rem; }
+.key-cash[aria-pressed='true'] { background: var(--board); border-color: var(--amber); color: var(--board-text); }
+.key:active { background: var(--amber); color: #15181d; }
+@media (max-height: 700px) {
+  .key { min-height: 2.9rem; }
+  .entry-help { min-height: 0; }
+}
+
+/* Prices from a picture */
+.amber { background: var(--amber); border-color: var(--amber); color: #15181d; }
+.photo-title { padding-right: 3.2rem; font-size: 1.5rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; }
+.picture { display: block; width: auto; max-width: 100%; height: auto; max-height: 34svh; margin-inline: auto; border-radius: var(--round); background: var(--press); }
+.picture-small { max-height: 18svh; }
+/* A Maverik sign's two prices, each in its own picture. */
+.turns { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 0.5rem; }
+.picture-point { display: block; justify-self: center; align-self: center; max-width: 100%; border-radius: var(--round); }
+.picture-point .picture-small { max-height: 44svh; }
+.facts-list { display: grid; gap: 0.7rem; }
+.choices { display: grid; gap: 0.5rem; }
+.choice { display: flex; flex-direction: column; width: 100%; min-height: 3.4rem; justify-content: center; padding: 0.6rem 1rem 0.45rem; border-radius: var(--round); border: 2px solid var(--line); background: var(--card); text-align: left; }
+.choice:active { background: var(--press); }
+.which { display: grid; gap: 0.7rem; }
+.entry-unsure { border-color: var(--stop); border-style: dashed; }
+.quiet { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+
+.which-map .map, .which-map .map.maplibregl-map { position: relative; height: min(44svh, 80vw, 22rem); border-radius: var(--round); overflow: hidden; }
+.pin-map { position: relative; }
+/* The tip of the pin is the middle of the map. */
+.pin { position: absolute; left: 50%; bottom: 50%; width: 2.25rem; height: 3rem; margin-left: -1.125rem; pointer-events: none; filter: drop-shadow(0 0.1rem 0.2rem rgb(0 0 0 / 0.5)); }
+.pin path { fill: var(--amber); stroke: #15181d; stroke-width: 1.5; }
+.pin circle { fill: #15181d; }
+.name { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.name label { display: grid; gap: 0.3rem; }
+.name input { width: 100%; min-width: 0; }
+.when { display: grid; gap: 0.6rem; }
+.when label { display: grid; gap: 0.3rem; }
+.when-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.when-choice { flex: 1 1 auto; min-height: 3rem; padding: 0.4rem 1rem 0.25rem; border: 2px solid var(--line); border-radius: 1.5rem; background: var(--card); font-weight: 600; }
+.when-choice:active { background: var(--press); }
+.when input, .name input { min-height: 3rem; padding: 0.4rem 0.9rem 0.25rem; border: 2px solid var(--line); border-radius: var(--round); background: var(--card); color-scheme: light dark; }
+.station-head .facts { color: var(--ink); }
+
+/* The camera on the page */
+.finder { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000000; color: #ffffff; overflow: hidden; }
+.finder:focus-visible { outline: none; }
+.finder[open] { display: flex; flex-direction: column; justify-content: space-between; }
+.finder-view { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.finder-view[hidden] { display: none; }
+.finder-flash { position: absolute; inset: 0; background: #ffffff; pointer-events: none; animation: flash 0.35s ease-out both; }
+@keyframes flash { from { opacity: 0.75; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .finder-flash { display: none; } }
+.finder-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 0.8rem 2rem 1.1rem; background: linear-gradient(rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.55) 60%, transparent); font-size: 1.125rem; font-weight: 700; }
+.finder .round { background: rgb(0 0 0 / 0.55); color: #ffffff; }
+.finder-low { position: relative; display: grid; gap: 0.8rem; padding: 2rem 0.8rem calc(1.4rem + var(--low)); background: linear-gradient(transparent, rgb(0 0 0 / 0.6) 30%, rgb(0 0 0 / 0.8)); }
+.finder-latest { min-height: 1.4em; text-align: center; font-weight: 600; }
+.finder-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.6rem; }
+.finder-row > :first-child { justify-self: start; }
+.finder-row > :last-child { justify-self: end; }
+.shutter { width: 5.4rem; height: 5.4rem; border-radius: 50%; background: var(--amber); border: 5px solid #000000; box-shadow: 0 0 0 4px #ffffff; }
+.shutter:active { transform: scale(0.94); }
+.shutter:disabled { opacity: 0.55; }
+.finder-side { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 3rem; padding: 0.55rem 0.9rem 0.4rem; border-radius: 1.5rem; background: rgb(40 43 50 / 0.92); color: #ffffff; font-size: min(1rem, 4.4vw); font-weight: 700; line-height: 1.15; }
+.finder-side:disabled { color: #b9bcc4; }
+.finder-done { background: #ffffff; color: #15181d; }
+.finder-pinch { touch-action: none; }
+/* Big enough to hit without looking for it. */
+.finder-steps { justify-self: center; display: flex; gap: 0.2rem; padding: 0.25rem; border-radius: 1.8rem; background: rgb(0 0 0 / 0.55); }
+.finder-step { min-width: 3.6rem; min-height: 3rem; padding: 0.2rem 0.6rem 0.05rem; border-radius: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.finder-step[aria-pressed='true'] { background: #ffffff; color: #15181d; }
+@media (max-width: 24rem) {
+  .finder-side svg { display: none; }
+  .shutter { width: 4.8rem; height: 4.8rem; }
+}
+.finder-sorry { position: relative; display: grid; gap: 1rem; justify-items: center; padding: 1.5rem; text-align: center; font-size: 1.0625rem; }
+
+/* Several signs to check */
+.cards { display: grid; gap: 0.7rem; }
+.card { position: relative; display: flex; flex-wrap: wrap; border-radius: var(--round); border: 2px solid var(--line); background: var(--card); overflow: hidden; }
+.card-wants { border-color: var(--stop); border-style: dashed; }
+.card-open { display: contents; text-align: left; }
+.card .picture { flex: 1 0 8.5rem; width: 0; height: auto; min-height: 7.5rem; max-height: none; object-fit: contain; border-radius: 0; background: var(--board); }
+.card-words { flex: 100 1 0; display: flex; flex-direction: column; justify-content: center; gap: 0.3rem; min-width: min-content; padding: 0.7rem 2.9rem 0.55rem 0.8rem; }
+.card-name { font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.card-prices { display: grid; grid-template-columns: auto 1fr; gap: 0.05rem 0.7rem; font-variant-numeric: tabular-nums; }
+.card-prices > span { display: contents; }
+.card-words .row-line { width: 0; min-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-prices strong { font-weight: 800; }
+.card-note { font-size: 0.875rem; font-weight: 700; color: var(--stop); }
+.card-remove { position: absolute; top: 0.3rem; right: 0.3rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 50%; color: var(--soft); }
+.card-remove:active { background: var(--press); }
+.again { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 0 1.2rem; }
+
+/* About */
+.about { display: flex; flex-direction: column; gap: 0.8rem; }
+.about h2 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.01em; }
+.about h3 { margin-top: 0.6rem; font-size: 1.0625rem; font-weight: 800; }
+
+.toast {
+  position: fixed;
+  z-index: 10;
+  left: 50%;
+  bottom: calc(1rem + var(--low));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(27rem, calc(100vw - 2rem));
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1.2rem 0.75rem;
+  border-radius: 1.2rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  box-shadow: 0 0.5rem 2rem var(--shade);
+}
+.toast button { flex: none; min-height: 1.75rem; font-weight: 800; text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* On the map */
+.pill {
+  display: flex;
+  align-items: flex-start;
+  padding: 0.42rem 0.55rem 0.24rem;
+  border-radius: 0.6rem;
+  border: 2px solid #ffffff;
+  background: #15181d;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+}
+/* The tip that points at the station, also when the bubble has moved to one side to stay on the screen */
+.pill::after { content: ''; position: absolute; top: 100%; left: calc(50% + var(--tip, 0px)); width: 0.6rem; height: 0.4rem; translate: -50% 0; background: #ffffff; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+/* How many more prices are in the same pile. It stands on the bubble's top edge, so it never covers a digit, however big
+   the phone draws it, and hardly reaches past the side. */
+.pill[data-more]::before { content: attr(data-more); position: absolute; bottom: calc(100% - 0.15rem); right: -0.3rem; padding: 0.2rem 0.35rem 0.05rem; border-radius: 1rem; background: var(--amber); color: #15181d; font-size: 0.75rem; }
+.pill-best { background: #0a7a48; font-size: 1.2rem; }
+.pill-best .sign-nine { color: inherit; }
+.pill-older { background: #6b717d; }
+.pill-older .sign-nine, .pill-unsure .sign-nine { color: inherit; }
+.pill-unsure { background: #ffffff; color: #595f6b; border: 2px dashed #595f6b; }
+.pill-picked { outline: 3px solid var(--amber); }
+.me { z-index: 110; pointer-events: none; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #1f6feb; border: 3px solid #ffffff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2), 0 2px 6px rgb(0 0 0 / 0.3); }
+.map.maplibregl-map { font: inherit; line-height: 1.4; }
+.map .maplibregl-ctrl-bottom-right { bottom: 1.3rem; z-index: 101; }
+.map .maplibregl-ctrl-attrib, .map .maplibregl-ctrl-attrib.maplibregl-compact { font-size: 0.6875rem; background-color: var(--card); color: var(--ink); }
+.map .maplibregl-ctrl-attrib a { color: inherit; }
+/* The map's credits say so, and don't look like the button that explains the app. */
+.map .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button { background: none; color: var(--soft); font: 1rem / 1.5rem system-ui, sans-serif; text-align: center; }
+.map .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button::after { content: '©'; }
+
+/* A phone held sideways has no height to spare: the search box and the card go in a column on the left, the two buttons to
+   the right edge, and everything between them is map. */
+@media (orientation: landscape) and (min-width: 35rem) and (max-height: 32rem) {
+  /* The search box is as tall as its letters need, and everything in the column begins under it. */
+  .app { --column: min(16rem + 7rem * var(--letters, 1), 52vw); --under: calc(1rem + max(3rem, 1rem + 1.5rem * var(--letters, 1))); }
+  .app-map { --column: calc(11rem + 4rem * var(--letters, 1)); }
+  .bar { display: grid; grid-template-columns: var(--column) 1fr auto; row-gap: 0.6rem; }
+  .bar .search { grid-area: 1 / 1; }
+  .bar-snap { grid-area: 1 / 3; }
+  .bar .round { grid-area: 2 / 3; justify-self: end; }
+  .bar-solid { background: none; box-shadow: none; }
+  .bar-solid .round, .bar-solid .bar-snap { box-shadow: 0 0 0 1px var(--edge), 0 0.15rem 0.7rem var(--shade) !important; }
+  .app:not(.app-map) .bar::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: calc(var(--column) + 1.2rem); height: var(--under); background: var(--paper); }
+  .app:not(.app-map) > .map, .app:not(.app-map) > .map.maplibregl-map { position: fixed; inset: 0 0 0 calc(var(--column) + 1.2rem); height: auto; min-height: 0; }
+  .app:not(.app-map) > .panel { width: calc(var(--column) + 1.2rem); min-height: 100vh; margin: 0; padding: var(--under) 0.6rem calc(1.5rem + var(--low)); border-radius: 0; }
+  .app:not(.app-map) > .panel-alone { width: auto; }
+  .app-map > .panel { inset: calc(var(--under) + 0.2rem) auto auto 0.6rem; width: var(--column); max-width: none; max-height: calc(100% - var(--under) - 0.8rem); margin: 0; padding: 0 0.6rem 0.6rem; overflow-y: auto; }
+  .app-map .tabs { display: grid; }
+  .app:not(.app-map) .tab { font-size: 0.78rem; }
+  .handle { min-height: 2.6rem; margin-inline: -0.3rem; padding-top: 0; }
+  .handle-pull::before { display: none; }
+  .map .maplibregl-ctrl-bottom-right, .app-map .maplibregl-ctrl-bottom-right { top: auto; bottom: var(--low); }
+  /* Typing: the prices on the left, the keys beside them. */
+  .sheet:has(.keys) { max-width: 46rem; }
+  .sheet :has(> .keys) { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; column-gap: 1.2rem; align-content: start; }
+  .sheet :has(> .keys) > * { grid-column: 1; }
+  .sheet .keys { position: sticky; top: 3.4rem; grid-area: 1 / 2 / span 20; align-self: start; margin-top: 2.4rem; }
+  .key { min-height: 2.7rem; }
+  /* The camera: everything to press at the side where the thumb is, and the sign in the clear. */
+  .finder-low { position: absolute; inset: 0; grid-template: 1fr auto / auto 1fr auto auto; padding: 0.6rem 0.9rem calc(0.8rem + var(--low)); pointer-events: none; background: linear-gradient(to left, rgb(0 0 0 / 0.7), transparent 16rem); }
+  .finder-low button { pointer-events: auto; }
+  .finder-row { display: contents; }
+  .finder-row > :first-child { grid-area: 2 / 1; }
+  .finder-row > :last-child { grid-area: 2 / 3 / auto / span 2; }
+  .finder-latest { grid-area: 2 / 2; align-self: center; text-shadow: 0 0 0.4rem #000000; }
+  .finder-steps { grid-area: 1 / 3; align-self: center; flex-direction: column; pointer-events: auto; }
+  .finder-step { min-height: 2.75rem; }
+  .shutter { grid-area: 1 / 4; align-self: center; margin-top: 2.6rem; }
+}
+
+/* Tablets and computers: the list on the left, the map filling the rest */
+@media (min-width: 56rem) and (min-height: 32.01rem) {
+  .app, .app-map { display: grid; grid-template-columns: 26rem 1fr; height: 100vh; overflow: hidden; }
+  .bar { position: absolute; width: 26rem; background: var(--paper); right: auto; }
+  .bar .search-box, .bar .round, .bar-snap { box-shadow: none; }
+  .panel, .app-map .panel { grid-area: 1 / 1; position: relative; inset: auto; max-width: none; min-height: 0; overflow-y: auto; margin: 0; padding-top: 4.6rem; border-radius: 0; box-shadow: none; }
+  .map, .map.maplibregl-map, .app-map .map, .app-map .map.maplibregl-map { grid-area: 1 / 2; position: relative; height: 100vh; }
+  .map .maplibregl-ctrl-bottom-right, .app-map .maplibregl-ctrl-bottom-right { top: auto; bottom: 0; }
+  /* There's room for both here. */
+  .handle::before, .handle-main { display: none; }
+  .handle { margin-inline: 0; padding-top: 0; }
+  .handle-name { display: block; }
+  .panel-rest[hidden] { display: block; }
+  .sheet { margin: auto; border-radius: 1.6rem; }
+}
