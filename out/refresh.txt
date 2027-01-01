@@ -1,0 +1,93 @@
++ sudo apt-get update -qq
++ sudo apt-get install -y -qq osmium-tool
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
++ mkdir -p /home/runner/work/_temp/gazetteer
++ for part in place cousubs zcta
++ curl -sSfL --retry 4 -A open-data-build/1.0 -o /home/runner/work/_temp/place.zip https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_place_national.zip
++ unzip -q -o /home/runner/work/_temp/place.zip -d /home/runner/work/_temp/gazetteer
++ for part in place cousubs zcta
++ curl -sSfL --retry 4 -A open-data-build/1.0 -o /home/runner/work/_temp/cousubs.zip https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_cousubs_national.zip
++ unzip -q -o /home/runner/work/_temp/cousubs.zip -d /home/runner/work/_temp/gazetteer
++ for part in place cousubs zcta
++ curl -sSfL --retry 4 -A open-data-build/1.0 -o /home/runner/work/_temp/zcta.zip https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip
++ unzip -q -o /home/runner/work/_temp/zcta.zip -d /home/runner/work/_temp/gazetteer
++ bash scripts/data/fetch-stations.sh /home/runner/work/_temp/downloads /home/runner/work/_temp/stations
+DE 315
+   corners for 219 of 225 without an address
+DC 110
+   corners for 35 of 35 without an address
+RI 222
+   corners for 138 of 139 without an address
+islands-1 51
+   corners for 41 of 42 without an address
+islands-2 28
+   corners for 21 of 21 without an address
+islands-3 53
+   corners for 51 of 51 without an address
+islands-4 12
+   corners for 7 of 11 without an address
+islands-5 12
+   corners for 8 of 12 without an address
+islands-6 7
+   corners for 6 of 7 without an address
++ node scripts/data/places.mjs /home/runner/work/_temp/gazetteer /home/runner/work/_temp/stations /home/runner/work/_temp/towns.json public/data
+37064 towns, 33791 ZIP codes, 313 islands and their towns
++ node scripts/data/stations.mjs /home/runner/work/_temp/stations /home/runner/work/_temp/towns.json public/data
+file:///home/runner/work/nine-tenths/nine-tenths/data/scripts/data/stations.mjs:138
+  if (stations.length < 60000) throw new Error(`Only ${stations.length} stations came in; keeping the old files.`);
+                                     ^
+
+Error: Only 758 stations came in; keeping the old files.
+    at main (file:///home/runner/work/nine-tenths/nine-tenths/data/scripts/data/stations.mjs:138:38)
+    at file:///home/runner/work/nine-tenths/nine-tenths/data/scripts/data/stations.mjs:161:48
+
+Node.js v22.24.0
++ ls -la /home/runner/work/_temp/stations
+total 1396
+drwxr-xr-x 2 runner runner   4096 Jan  1 19:04 .
+drwxr-xr-x 7 runner runner   4096 Jan  1 19:04 ..
+-rw-r--r-- 1 runner runner  36304 Jan  1 18:53 DC.bases.ndjson
+-rw-r--r-- 1 runner runner  53956 Jan  1 18:52 DC.jsonl
+-rw-r--r-- 1 runner runner   1696 Jan  1 18:53 DC.streets.json
+-rw-r--r-- 1 runner runner  15579 Jan  1 18:52 DE.bases.ndjson
+-rw-r--r-- 1 runner runner 132112 Jan  1 18:52 DE.jsonl
+-rw-r--r-- 1 runner runner   9188 Jan  1 18:52 DE.streets.json
+-rw-r--r-- 1 runner runner  83775 Jan  1 18:53 RI.bases.ndjson
+-rw-r--r-- 1 runner runner  75828 Jan  1 18:53 RI.jsonl
+-rw-r--r-- 1 runner runner   5541 Jan  1 18:53 RI.streets.json
+-rw-r--r-- 1 runner runner   1622 Jan  1 19:04 islands-1.bases.ndjson
+-rw-r--r-- 1 runner runner  12008 Jan  1 19:04 islands-1.jsonl
+-rw-r--r-- 1 runner runner  11835 Jan  1 19:04 islands-1.places.ndjson
+-rw-r--r-- 1 runner runner   2155 Jan  1 19:04 islands-1.streets.json
+-rw-r--r-- 1 runner runner      1 Jan  1 19:04 islands-2.bases.ndjson
+-rw-r--r-- 1 runner runner   9267 Jan  1 19:04 islands-2.jsonl
+-rw-r--r-- 1 runner runner   3825 Jan  1 19:04 islands-2.places.ndjson
+-rw-r--r-- 1 runner runner    823 Jan  1 19:04 islands-2.streets.json
+-rw-r--r-- 1 runner runner 770240 Jan  1 19:04 islands-3.bases.ndjson
+-rw-r--r-- 1 runner runner  13550 Jan  1 19:04 islands-3.jsonl
+-rw-r--r-- 1 runner runner  27285 Jan  1 19:04 islands-3.places.ndjson
+-rw-r--r-- 1 runner runner   2193 Jan  1 19:04 islands-3.streets.json
+-rw-r--r-- 1 runner runner      1 Jan  1 19:04 islands-4.bases.ndjson
+-rw-r--r-- 1 runner runner   2615 Jan  1 19:04 islands-4.jsonl
+-rw-r--r-- 1 runner runner   7859 Jan  1 19:04 islands-4.places.ndjson
+-rw-r--r-- 1 runner runner    178 Jan  1 19:04 islands-4.streets.json
+-rw-r--r-- 1 runner runner      1 Jan  1 19:04 islands-5.bases.ndjson
+-rw-r--r-- 1 runner runner   2773 Jan  1 19:04 islands-5.jsonl
+-rw-r--r-- 1 runner runner   9809 Jan  1 19:04 islands-5.places.ndjson
+-rw-r--r-- 1 runner runner    304 Jan  1 19:04 islands-5.streets.json
+-rw-r--r-- 1 runner runner  40207 Jan  1 19:04 islands-6.bases.ndjson
+-rw-r--r-- 1 runner runner   1440 Jan  1 19:04 islands-6.jsonl
+-rw-r--r-- 1 runner runner  10193 Jan  1 19:04 islands-6.places.ndjson
+-rw-r--r-- 1 runner runner    203 Jan  1 19:04 islands-6.streets.json
