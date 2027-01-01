@@ -125,7 +125,7 @@ def tune(camera, some, reader, averages):
 def facing(camera, some, reader, averages):
     """Of several pictures, one in which all of the camera's signs read well, or None."""
     likely = lambda sign, digits: sensible(digits, averages[sign["fuel"]])
-    some = some and [tune(camera, some, reader, averages)] + some
+    some = some and isinstance(reader, Reader) and [tune(camera, some, reader, averages)] + some or some
     if len(some) > 3:  # a quick look at all of them first
         some = sorted(some, key=lambda picture: -max(reader.clearest(picture, camera["signs"], likely).values()))[:3]
     best, most = None, 0
@@ -229,7 +229,7 @@ def look_at(camera, source, reader, memory, now, averages, picture, mark, change
         return f"the date in the picture isn't today's: {dates}"
     if not now - OLD <= taken <= now + 600:
         return f"picture is {round((now - taken) / 60)} minutes old"
-    if "swings" not in camera and camera["source"] in ("missouri", "austin") and camera["id"][:9] in ("missouri-", "austin-12"):
+    if isinstance(reader, Reader) and "swings" not in camera and camera["source"] in ("missouri", "austin") and camera["id"][:9] in ("missouri-", "austin-12"):
         tune(camera, [picture], reader, averages)
     how, over, seen = place(memory, picture, now)
     lies = np.eye(2, 3) if over is None else over
