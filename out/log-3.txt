@@ -1,0 +1,120 @@
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1069 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1046 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1050 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1099 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1078 ms: Could not connect to server
+VA FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1128 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1076 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1054 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1055 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1050 ms: Could not connect to server
+WA FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1075 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1121 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1052 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1094 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1088 ms: Could not connect to server
+NC FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1053 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1073 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1049 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1124 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1054 ms: Could not connect to server
+NJ FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1054 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1054 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1054 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1071 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1051 ms: Could not connect to server
+NM FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1056 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1079 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1052 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1076 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1058 ms: Could not connect to server
+NY FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1064 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1077 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1052 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1105 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1076 ms: Could not connect to server
+ND FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1072 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1052 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1049 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1086 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1055 ms: Could not connect to server
+OH FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1082 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1072 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1064 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1045 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1093 ms: Could not connect to server
+OK FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1050 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1054 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1094 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1077 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1058 ms: Could not connect to server
+OR FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1081 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1084 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1049 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1100 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1050 ms: Could not connect to server
+PA FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1100 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1076 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1060 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1104 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1084 ms: Could not connect to server
+RI FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1079 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1102 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1050 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1063 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1100 ms: Could not connect to server
+SC FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1099 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1097 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1071 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1095 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1050 ms: Could not connect to server
+SD FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1050 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1050 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1056 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1081 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1247 ms: Could not connect to server
+TN FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1108 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1079 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1069 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1080 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1075 ms: Could not connect to server
+UT FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1082 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1070 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1048 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1050 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1127 ms: Could not connect to server
+VT FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1050 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1076 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1049 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1051 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1059 ms: Could not connect to server
+WV FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1046 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1076 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1080 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1075 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1059 ms: Could not connect to server
+WI FAILED
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1080 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1051 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1053 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1076 ms: Could not connect to server
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 1248 ms: Could not connect to server
+WY FAILED
