@@ -1,6 +1,6 @@
 # Public aerial pictures (USGS, public domain) of places named in air.json, a kilometer across.
 import json, math, os, sys, urllib.parse, urllib.request
-os.makedirs('out/air', exist_ok=True); half=float(os.environ.get('HALF','550'))
+os.makedirs('out/air2', exist_ok=True); half=float(os.environ.get('HALF','260'))
 for p in json.load(open('air.json')):
     dy=half/111320; dx=dy/math.cos(math.radians(p['lat'])); box=f"{p['lng']-dx},{p['lat']-dy},{p['lng']+dx},{p['lat']+dy}"
     q=urllib.parse.urlencode(dict(bbox=box,bboxSR=4326,imageSR=3857,size='1100,1100',format='jpg',f='image'))
@@ -8,5 +8,5 @@ for p in json.load(open('air.json')):
         try:
             b=urllib.request.urlopen(urllib.request.Request(u+q,headers={'User-Agent':'nine-tenths'}),timeout=60).read()
             if len(b)<15000: print(p['id'],name,'small',len(b),b[:80]); continue
-            open(f"out/air/{p['id']}.jpg",'wb').write(b); print(p['id'],name,len(b)); break
+            open(f"out/air2/{p['id']}.jpg",'wb').write(b); print(p['id'],name,len(b)); break
         except Exception as e: print(p['id'],name,e)
