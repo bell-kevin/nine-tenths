@@ -1,0 +1,9 @@
+version 2736d174b1fb
+cedar-large rows: ["3.39 9 2 hours ago Sinclair 0.9 mi · 1155 W 200 N Traffic camera","Add Phillips 66 0.1 mi · 93 S Main St","Add Maverik 0.2 mi · 200 N & Main St"]
+cedar rows: ["3.39 9 2 hours ago Sinclair 0.9 mi · 1155 W 200 N Traffic camera","Add Phillips 66 0.1 mi · 93 S Main St","Add Maverik 0.2 mi · 200 N & Main St"]
+cedar-large average: Average on Dec 21 $2.97 | A station missing? Add it. The average is for the Rocky Mountain area on Dec 21, from the U.S. Energy Information Administration. It’s the newest we have.
+cedar-large ethanol-free buttons: 0
+cedar average: Average on Dec 21 $2.97 | A station missing? Add it. The average is for the Rocky Mountain area on Dec 21, from the U.S. Energy Information Administration. It’s the newest we have.
+cedar ethanol-free buttons: 0
+cedar-large /./: "Sinclair 0.9 mi from the middle of the map · 1155 W 200 N, Cedar City Diesel Regular 3.39 9 2 hours ago · Traffic camera 42¢ over the Dec 21 average Midgrade Add price Premium Add price Diesel Add price Add an ethanol-free price Still right Snap the sign Upload the sign Type prices Directions A computer read this off a picture f"
+cedar /./: "Sinclair 0.9 mi from the middle of the map · 1155 W 200 N, Cedar City Diesel Regular 3.39 9 2 hours ago · Traffic camera 42¢ over the Dec 21 average Midgrade Add price Premium Add price Diesel Add price Add an ethanol-free price Still right Snap the sign Upload the sign Type prices Directions A computer read this off a picture f"
