@@ -1,0 +1,38 @@
+
+> nine-tenths@1.0.0 test:layout
+> node tests/browser/layout.mjs 427
+
+427-1.3-light: the first price starts 424 of 860 down
+427-1.5-dark: the first price starts 444 of 860 down
+427-1.3-light: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('41 prices on this map') to be visible
+
+    at look (/home/runner/work/nine-tenths/nine-tenths/b/tests/browser/layout.mjs:221:57)
+    at async file:///home/runner/work/nine-tenths/nine-tenths/b/tests/browser/layout.mjs:408:68
+    at async file:///home/runner/work/nine-tenths/nine-tenths/b/tests/browser/layout.mjs:407:3
+427-1.5-dark: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('41 prices on this map') to be visible
+
+    at look (/home/runner/work/nine-tenths/nine-tenths/b/tests/browser/layout.mjs:221:57)
+    at async file:///home/runner/work/nine-tenths/nine-tenths/b/tests/browser/layout.mjs:408:68
+    at async file:///home/runner/work/nine-tenths/nine-tenths/b/tests/browser/layout.mjs:407:3
+427-2-dark: the first price starts 603 of 860 down
+427-2-dark: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('41 prices on this map') to be visible
+
+    at look (/home/runner/work/nine-tenths/nine-tenths/b/tests/browser/layout.mjs:221:57)
+    at async file:///home/runner/work/nine-tenths/nine-tenths/b/tests/browser/layout.mjs:408:68
+    at async file:///home/runner/work/nine-tenths/nine-tenths/b/tests/browser/layout.mjs:407:3
+
+Problems:
+427-1.3-light: 43 of 41 prices are on the map of the whole country
+427-1.5-dark: 43 of 41 prices are on the map of the whole country
+427-1.3-light: locator.waitFor: Timeout 30000ms exceeded.
+427-1.5-dark: locator.waitFor: Timeout 30000ms exceeded.
+427-2-dark: the first station starts 70% down the screen
+427-2-dark: 43 of 41 prices are on the map of the whole country
+427-2-dark: locator.waitFor: Timeout 30000ms exceeded.
+exit 1
