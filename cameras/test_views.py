@@ -146,6 +146,27 @@ class Signs(unittest.TestCase):
         said, asked = self.look(memory, turned(scene(1), 600, 0)[0], "299", now + 6000)
         self.assertNotIn("same", said)
 
+    def test_waits_until_a_camera_that_swings_around_faces_its_sign(self):
+        ways, turn, kept = [scene(i) for i in (1, 2, 3)], iter(range(99)), (run.pictures.frame, run.SWING, run.TRIES, run.time.sleep)
+        cameras = [{"id": i, "video": "v", **self.camera} for i in ("knows", "new", "lost")]
+        seen = views.view(views.gray(scene(2)))
+        view = lambda of: [{"at": 1_798_530_000_000, "turn": np.eye(2, 3).tolist(), "view": views.packed(of)}]
+        memory = {"knows": {"views": view(seen)}, "new": {}, "lost": {"views": view(views.view(views.gray(scene(8))))}}
+        try:
+            run.pictures.frame, run.SWING, run.TRIES, run.time.sleep = lambda url: ways[next(turn) % 3], 0, 5, lambda seconds: None
+            out = {camera["id"]: some for camera, some in run.swinging(cameras, memory)}
+        finally:
+            run.pictures.frame, run.SWING, run.TRIES, run.time.sleep = kept
+        self.assertTrue(len(out["knows"]) == 1 and out["knows"][0] is ways[1])
+        self.assertEqual((len(out["new"]), len(out["lost"])), (5, 5))
+
+        class Reader(self.Reader):
+            def read(self, picture, corners):
+                return {"digits": "299", "share": 0.7 if picture is ways[2] else 0.1, "others": {}, "clear": 0.99}
+        self.assertIs(run.facing(self.camera, out["new"], Reader(""), {"regular": 2975}), ways[2])
+        self.assertIsNone(run.facing(self.camera, out["new"][:2], Reader(""), {"regular": 2975}))
+        self.assertIs(run.facing(self.camera, out["knows"], Reader(""), {"regular": 2975}), ways[1])
+
 
 if __name__ == "__main__":
     unittest.main()

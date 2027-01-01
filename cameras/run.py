@@ -30,6 +30,7 @@ HERE = pathlib.Path(__file__).parent
 OLD = 45 * 60
 REMEMBER = 3 * 24 * 3600  # single readings; a price itself is kept for a week
 PAUSE = 4  # seconds between two pictures from the same owner
+TRIES, SWING = 14, 5  # for a camera that swings around all day: how often to look whether it faces its sign, and how many seconds apart
 NOTHING = {"digits": "", "share": 0, "clear": 0}
 KNOWN = 6  # views to remember of each camera, by day, by night and in between
 STALE = 10 * 24 * 3600  # when a camera hasn't shown a known view for so long, start over
@@ -45,20 +46,69 @@ def newest(camera):
     return pictures.decode(data), hashlib.sha256(data).hexdigest()[:16], int(parsedate_to_datetime(changed).timestamp()) if changed else None
 
 
-def collect(cameras):
+def faces(memory, picture, now):
+    """Whether a camera that swings around is turned to its sign, going by the views in which the sign was read before."""
+    return bool(memory.get("views")) and place({"views": memory["views"]}, picture, now)[1] is not None
+
+
+def swinging(cameras, memory):
+    """Pictures from cameras that never stand still, in turn: (camera, [the one in which it faces its sign]),
+    or all of them, when it's new or wasn't seen to face it."""
+    films = {}
+    for camera in cameras:
+        films.setdefault(camera["video"], ([], []))[0].append(camera)
+    for _ in range(TRIES):
+        start = time.time()
+        for video, (left, kept) in films.items():
+            if not left:
+                continue
+            try:
+                picture = pictures.frame(video)
+            except Exception:  # the next try may work
+                picture = None
+            if picture is not None:
+                kept.append(picture)
+                for camera in [c for c in left if faces(memory[c["id"]], picture, int(time.time()))]:
+                    left.remove(camera)
+                    yield camera, [picture]
+            time.sleep(1)
+        if not any(left for left, _ in films.values()):
+            break
+        time.sleep(max(0, SWING - (time.time() - start)))
+    for left, kept in films.values():
+        for camera in left:
+            yield camera, kept
+
+
+def facing(camera, some, reader, averages):
+    """Of several pictures, the one in which all of the camera's signs read best, or None."""
+    best, most = None, 0
+    for picture in some if len(some) > 1 else []:
+        likely = lambda sign, digits: sensible(digits, averages[sign["fuel"]])
+        step = reader.find(picture, camera["signs"], likely, (0, 0), False)
+        looks = [possible(reader.read(picture, moved(s["corners"], step)), averages[s["fuel"]]) for s in camera["signs"]]
+        sure = min(k["share"] if good(k) and likely(s, k["digits"]) else 0 for s, k in zip(camera["signs"], looks))
+        if sure > most:
+            best, most = picture, sure
+    return some[0] if len(some) == 1 else best
+
+
+def collect(cameras, memory):
     """Every camera's newest picture, as they come in: one at a time from each owner, with a pause in between."""
     owners, done = {}, queue.Queue(maxsize=8)
     for camera in cameras:
         owners.setdefault(camera["source"], []).append(camera)
 
     def ask(mine):
-        for camera in mine:
+        for camera in [c for c in mine if "swings" not in c]:
             start = time.time()
             try:
                 done.put((camera, *newest(camera), None))
             except Exception as problem:  # one broken camera must not stop the others
                 done.put((camera, None, None, None, f"{type(problem).__name__}: {problem}"))
             time.sleep(max(0, PAUSE - (time.time() - start)))
+        for camera, some in swinging([c for c in mine if "swings" in c], memory):
+            done.put((camera, some, None, None, None if some else "no picture"))
 
     for mine in owners.values():
         threading.Thread(target=ask, args=(mine,), daemon=True).start()
@@ -160,11 +210,15 @@ def main(folder):
     memory = {k: memory.get(k, {}) for k in [c["id"] for c in setup["cameras"]] + [p["source"] for p in setup["published"]]}
     reader, stations, seen = Reader(), {}, {}
 
-    for camera, picture, mark, changed, problem in collect(setup["cameras"]):
+    for camera, picture, mark, changed, problem in collect(setup["cameras"], memory):
         source, mine = setup["sources"][camera["source"]], memory[camera["id"]]
         known = {s["fuel"]: average_for(averages, source["area"], s["fuel"]) for s in camera["signs"]}
         now = int(time.time())
         try:
+            if "swings" in camera and picture:
+                picture = facing(camera, picture, reader, known)
+                problem = None if picture is not None else "didn't turn to the sign"
+                mark = now
             print(f"{camera['id']}: {problem or look_at(camera, source, reader, mine, now, known, picture, mark, changed)}")
         except Exception as problem:  # nor must one odd picture
             print(f"{camera['id']}: {type(problem).__name__}: {problem}")
