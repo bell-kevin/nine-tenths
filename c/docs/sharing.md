@@ -48,7 +48,7 @@ Such a report is like any other, with `nitro:` in front of the station in `d`, a
 
 ### Gas without ethanol
 
-Few stations have it, and it often has a sign of its own, so its price goes in a report of its own too: `["d", "ethanolfree:n123456789"]`, with `content` such as `{"ethanolfree":3.699}`. Nothing else may be in it. An app that doesn't know about it skips it, and still gets the other prices right.
+Few stations have it, and it often has a sign of its own, so its price goes in a report of its own too: `["d", "ethanolfree:n123456789"]`, with `content` such as `{"ethanolfree":3.699}`. Nothing else may be in it. An app that doesn't know about it skips it, and still gets the other prices right. What it costs with Nitro goes in `["d", "nitro:ethanolfree:n123456789"]`.
 
 ## A note about a station
 

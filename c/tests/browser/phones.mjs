@@ -555,7 +555,7 @@ try {
   step('a Maverik, whose sign takes turns: both prices typed, and the normal one is the one that counts');
   const atMaverik = one.locator('.row-main', { hasText: 'Maverik' });
   /** What the relays have for it, by what each report is for. */
-  const maverikHas = (relay = relays[0]) => Object.fromEntries([...relay.events.values()].map((e) => [e.tags.find((t) => t[0] === 'd')?.[1], e]).filter(([slot]) => /^(nitro:)?n1012$/.test(slot)).map(([slot, e]) => [slot, JSON.parse(e.content)]));
+  const maverikHas = (relay = relays[0]) => Object.fromEntries([...relay.events.values()].map((e) => [e.tags.find((t) => t[0] === 'd')?.[1], e]).filter(([slot]) => /^(nitro:)?(ethanolfree:)?n1012$/.test(slot)).map(([slot, e]) => [slot, JSON.parse(e.content)]));
   await oneContext.setGeolocation(SPOT);
   await atMaverik.click();
   await one.locator('.fuel', { hasText: 'Regular' }).click();
@@ -667,6 +667,25 @@ try {
   await two.locator('.row', { hasText: 'ethanol-free' }).waitFor({ state: 'detached', timeout: 30000 });
   await one.getByRole('button', { name: 'Close' }).click();
   await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
+
+  step('a Maverik sign under NITRO that names it too: that price goes out apart from the grades, and never as what everybody pays');
+  await atMaverik.click();
+  await snap(one, one.getByRole('button', { name: 'Upload the sign' }), [await earlier('MAVERIK', [['Unleaded', '2.74'], ['Ethanol Free', '3.14'], ['Diesel', '3.34']], { taken: stamp(hours(0)) }, 'NITRO')]);
+  await one.getByRole('button', { name: 'Share 3 prices' }).waitFor({ timeout: 60000 });
+  await one.waitForTimeout(400);
+  await picture(one, '65-ethanol-free-nitro');
+  await checkAccess(one, 'ethanol-free with Nitro');
+  await fits(one, 'ethanol-free with Nitro');
+  await one.getByRole('button', { name: 'Share 3 prices' }).click();
+  await one.getByText('Shared. Thank you!').waitFor({ timeout: 30000 });
+  assert.deepEqual(Object.fromEntries(Object.entries(maverikHas()).filter(([, prices]) => Object.keys(prices).length > 0)), { 'nitro:n1012': { regular: 2.749, diesel: 3.349 }, 'nitro:ethanolfree:n1012': { ethanolfree: 3.149 } });
+  await one.locator('.fuel', { hasText: '$3.14 with Nitro card' }).waitFor();
+  await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
+  await picture(one, '66-station-ethanol-free-nitro');
+  await one.getByRole('button', { name: 'Take them back' }).click();
+  await one.getByRole('button', { name: 'Take them back' }).waitFor({ state: 'detached' });
+  assert.deepEqual(Object.values(maverikHas()).filter((prices) => Object.keys(prices).length > 0), []);
+  await one.getByRole('button', { name: 'Close' }).click();
 
   step('a station the map does not have: phone one adds it, prices and all, and only sees it itself');
   await oneContext.setGeolocation(SPOT);

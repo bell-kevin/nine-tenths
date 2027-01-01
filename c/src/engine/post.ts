@@ -112,18 +112,18 @@ function readCash(tags: string[][], prices: Prices): Prices {
 }
 
 /**
- * What a note is for: a station's normal prices, its prices with Nitro, its gas without ethanol, or the station itself.
- * Each has a place of its own at the relays. Copies of this app from before there were the last three skip them.
+ * What a note is for: a station's normal prices, its gas without ethanol, either of those with Nitro, or the station
+ * itself. Each has a place of its own at the relays. Copies of this app from before a kind was added skip it.
  */
-export const nitroAt = (station: string) => `nitro:${station}`;
 export const freeAt = (station: string) => `${FREE}:${station}`;
+export const nitroAt = (slot: string) => `nitro:${slot}`;
 export const aboutStation = (station: string) => `about:${station}`;
 const isAbout = (slot: string) => slot.startsWith(aboutStation(''));
 const altOf = (slot: string) => (isAbout(slot) ? 'About a gas station' : slot.startsWith(nitroAt('')) ? 'Gas prices with Nitro at a Maverik station' : slot.startsWith(freeAt('')) ? 'The price of ethanol-free gas at a station' : 'Gas prices at a station');
 /** The station a note is about, whatever it says about it. */
-export const stationOf = (slot: string) => slot.replace(/^(about|nitro|ethanolfree):/, '');
+export const stationOf = (slot: string) => slot.replace(/^(about:|(nitro:)?(ethanolfree:)?)/, '');
 
-/** Makes a report and does its proof of work: about a second on a phone. "slot" is the station, or nitroAt() or freeAt() of it. */
+/** Makes a report and does its proof of work: about a second on a phone. "slot" is the station, freeAt() of it, or nitroAt() of either. */
 export function makeReport(secret: string, slot: string, cell: string, prices: Prices, at: number, bits = WORK_BITS, cash: Prices = {}): RelayEvent {
   const tags = [
     ['d', slot],
@@ -185,8 +185,8 @@ export function readReport(raw: unknown, now: number, bits = WORK_BITS): Report 
   if (!read || isAbout(read.slot)) return null;
   const station = stationOf(read.slot);
   if (!STATION.test(station)) return null;
-  const nitro = read.slot === nitroAt(station);
-  const free = read.slot === freeAt(station);
+  const nitro = read.slot.startsWith(nitroAt(''));
+  const free = read.slot.endsWith(freeAt(station));
   const known: readonly string[] = free ? [FREE] : COMMON;
   const { event, cell, content } = read;
   const prices: Prices = {};

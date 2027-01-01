@@ -52,6 +52,11 @@ export type SendResult = (typeof RESULTS)[number];
 
 const any = (prices: Prices) => Object.keys(prices).length > 0;
 const only = (prices: Prices, fuels: readonly Fuel[]): Prices => Object.fromEntries(fuels.flatMap((f) => (prices[f] === undefined ? [] : [[f, prices[f]]])));
+/** The places for a station's prices: the grades and diesel in one, and gas without ethanol in its own. */
+const slotsAt = (station: string): { slot: string; fuels: readonly Fuel[]; free: boolean }[] => [
+  { slot: station, fuels: COMMON, free: false },
+  { slot: freeAt(station), fuels: [FREE], free: true },
+];
 
 const now = () => Math.floor(Date.now() / 1000);
 const BATCH_MS = 60;
@@ -113,11 +118,10 @@ export class Board {
   about(station: Station, nitro = false): Report[] {
     const cell = geohash(station);
     const list = [...(this.reports.get(station.id)?.values() ?? [])].filter((r) => (r.nitro ?? false) === nitro && r.cell === cell && r.at > now() - KEEP_SECONDS);
-    const free = freeAt(station.id);
-    for (const slot of nitro ? [nitroAt(station.id)] : [station.id, free]) {
-      const mine = this.mine[slot];
+    for (const { slot, free } of slotsAt(station.id)) {
+      const mine = this.mine[nitro ? nitroAt(slot) : slot];
       if (!mine || (mine.event && list.some((r) => r.id === mine.event?.id))) continue;
-      list.push({ station: station.id, prices: mine.prices, cash: mine.cash, nitro, ...(slot === free && { free: true }), at: mine.at, key: mine.key, id: 'mine', cell });
+      list.push({ station: station.id, prices: mine.prices, cash: mine.cash, nitro, ...(free && { free }), at: mine.at, key: mine.key, id: 'mine', cell });
     }
     // A report about ethanol-free gas never replaces one about the grades, not even with the same key.
     return [false, true].flatMap((kind) => latestByKey(list.filter((r) => (r.free ?? false) === kind)));
@@ -160,7 +164,7 @@ export class Board {
   unsay = (station: string) => this.takeBackFrom(aboutStation(station));
 
   /** This phone's prices at a station: the normal ones, the ones with Nitro and gas without ethanol, whichever there are. */
-  myReports = (station: string): Mine[] => [station, nitroAt(station), freeAt(station)].flatMap((slot) => this.mine[slot] ?? []);
+  myReports = (station: string): Mine[] => slotsAt(station).flatMap(({ slot }) => [this.mine[slot] ?? [], this.mine[nitroAt(slot)] ?? []].flat());
 
   /** Whether this phone's report has left the phone, going by what the relays show, or else by what they showed last time. */
   isOut = (mine: Mine): boolean => mine.event !== null && (this.relays.has(mine.event.id) ?? mine.sent);
@@ -216,11 +220,13 @@ export class Board {
    * says how sending went.
    */
   async post(station: Station, { prices, cash, nitro }: SignPrices, seen = now()): Promise<SendResult> {
-    const results = await Promise.all([
-      ...[[station.id, COMMON] as const, [freeAt(station.id), [FREE]] as const].flatMap(([slot, fuels]) => (any(only(prices, fuels)) ? [this.postTo(slot, station, only(prices, fuels), only(cash, fuels), seen)] : [])),
-      // Somebody who saw only one of a Maverik sign's two prices leaves the other as it was.
-      ...(any(nitro) ? [this.postTo(nitroAt(station.id), station, nitro, {}, seen)] : []),
-    ]);
+    const results = await Promise.all(
+      slotsAt(station.id).flatMap(({ slot, fuels }) => [
+        ...(any(only(prices, fuels)) ? [this.postTo(slot, station, only(prices, fuels), only(cash, fuels), seen)] : []),
+        // Somebody who saw only one of a Maverik sign's two prices leaves the other as it was.
+        ...(any(only(nitro, fuels)) ? [this.postTo(nitroAt(slot), station, only(nitro, fuels), {}, seen)] : []),
+      ]),
+    );
     return RESULTS.find((r) => results.includes(r)) ?? 'older';
   }
 
@@ -244,9 +250,10 @@ export class Board {
 
   /** Takes this phone's prices at a station back everywhere it can, or only the kinds that are in "what". */
   takeBack(station: Station, what?: SignPrices) {
-    if (!what || any(only(what.prices, COMMON))) void this.takeBackFrom(station.id);
-    if (!what || any(only(what.prices, [FREE]))) void this.takeBackFrom(freeAt(station.id));
-    if (!what || any(what.nitro)) void this.takeBackFrom(nitroAt(station.id));
+    for (const { slot, fuels } of slotsAt(station.id)) {
+      if (!what || any(only(what.prices, fuels))) void this.takeBackFrom(slot);
+      if (!what || any(only(what.nitro, fuels))) void this.takeBackFrom(nitroAt(slot));
+    }
   }
 
   private async takeBackFrom(slot: string) {

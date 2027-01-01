@@ -46,7 +46,7 @@ interface Props {
 export function StationSheet({ station, distance, from, shown, nitro, averages, mine, now, onAdd, onCamera, onSaved, ask, word, onRename, onAgree, onUnsay, onStillRight, onTakeBack }: Props) {
   const facts = [hoursText(station), station.diesel && 'Diesel', station.e85 && 'E85', station.ethanolfree && 'Ethanol-free gas'].filter((fact) => typeof fact === 'string' && fact !== '') as string[];
   const entry = entryFor(station);
-  const hasFree = station.ethanolfree || Boolean(shown[FREE]);
+  const hasFree = station.ethanolfree || Boolean(shown[FREE] ?? nitro[FREE]);
   const prices = FUELS.flatMap((fuel) => (shown[fuel] ? [shown[fuel]] : []));
   const source = prices.find((p) => p.open)?.open;
   const newest = Math.max(0, ...[...prices, ...Object.values(nitro)].map((p) => p.at));
