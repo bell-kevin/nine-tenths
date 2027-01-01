@@ -10,3 +10,6 @@ AR done 2.4M 18:16 14846 MB free, 87440 MB disk
 CO 392763634 bytes in 276 s
 CO 247 military areas 18 stations near 9 on one 31 clubs 18 cuts
 CO done 3.4M 18:21 14702 MB free, 87143 MB disk
+CT 218110277 bytes in 114 s
+CT 65 military areas 4 stations near 1 on one 17 clubs 4 cuts
+CT done 3.5M 18:24 14642 MB free, 87339 MB disk
