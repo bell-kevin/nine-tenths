@@ -133,6 +133,15 @@ class Rules(unittest.TestCase):
         days = [look(m, "319", 0.55) for m in (1500, 1470, 1440)] + [look(m, "309", 0.22, 0.92) for m in range(1100, 0, -60)]
         self.assertEqual(settle(days, 2975, NOW)["tenths"], 3099)  # but not when it stays so by day
 
+    def test_a_wire_across_a_digit_does_not_make_a_new_price(self):
+        # Austin on Dec 31: the sign said 2.92, and from dusk on a wire hid the top of its 9.
+        old = [look(m, "292", 0.95) for m in (300, 270, 240)]
+        wire = [look(35, "242", 0.79, _292=0.127), look(20, "242", 0.79, _292=0.135), look(5, "242", 0.85, _292=0.092)]
+        self.assertEqual(settle([*old, *wire], 2975, NOW)["tenths"], 2929)
+        self.assertEqual(settle([*old, *(look(m, "242", 0.9) for m in (65, 35, 5))], 2975, NOW)["tenths"], 2929)
+        days = [look(m, "292", 0.95) for m in (1500, 1470, 1440)] + [look(m, "242", 0.9) for m in range(1100, 0, -60)]
+        self.assertEqual(settle(days, 2975, NOW)["tenths"], 2429)  # but it can be true when it stays so by day
+
     def test_blurry_pictures_alone_do_not_take_a_price_away(self):
         old = [look(275, "269"), look(245, "269"), look(215, "269")]
         self.assertEqual(settle([*old, look(95, "128", 0.001), look(65, "138", 0.001), look(5, "138", 0.001)], 2975, NOW)["tenths"], 2699)

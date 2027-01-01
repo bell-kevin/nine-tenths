@@ -15,7 +15,8 @@ TOGETHER = 24 * HOUR  # rounds can be hours apart, and a price rarely changes tw
 SURE = 0.2
 CLEAR = 0.85
 LEAD = 4.0
-CHANGE = 6.0  # a new price must be this much likelier than the old one in its own looks
+CHANGE = 25.0  # a new price must be this much likelier than the old one in its own looks
+BIG = 45  # cents: a price rarely moves this far at once, but a 9 that loses its top is a 4
 FAINT = 0.05
 STEADY = 4
 NIGHT = 16 * HOUR
@@ -110,18 +111,20 @@ def changed(three, new, old):
             and sum(k["share"] for k in three) >= CHANGE * sum(k.get("others", {}).get(old, 0) for k in three))
 
 
-def blurred(looks, new, old):
-    """Whether a new price is only read half as surely as the old one was, and not for longer than a night.
-    In the dark a sign's lights bleed into each other, and then 3.19 can pass for 3.09 until the morning."""
-    before = sorted(k["share"] for k in [k for k in looks if good(k) and k["digits"] == old][-6:])
+def doubtful(looks, new, old):
+    """Whether a new price was there for less than a night, and is either read only half as surely as the
+    old one was or a big step away from it. In the dark a sign's lights bleed into each other, and then
+    3.19 can pass for 3.09 until the morning. And with a wire across its 9, 2.92 can pass for 2.42."""
     run = []
     for k in reversed([k for k in looks if k["share"] >= FAINT]):
         if k["digits"] != new:
             break
         run.append(k)
-    if not before or not run or run[0]["at"] - run[-1]["at"] > NIGHT:
+    if not run or run[0]["at"] - run[-1]["at"] > NIGHT:
         return False
-    return sum(k["share"] for k in run[:WINDOW]) / len(run[:WINDOW]) < before[len(before) // 2] / 2
+    before = sorted(k["share"] for k in [k for k in looks if good(k) and k["digits"] == old][-6:])
+    now = sum(k["share"] for k in run[:WINDOW]) / len(run[:WINDOW])
+    return abs(int(new) - int(old)) >= BIG or bool(before) and now < before[len(before) // 2] / 2
 
 
 def settle(looks, average, now, kept=None):
@@ -153,7 +156,7 @@ def settle(looks, average, now, kept=None):
             # price takes three pictures in a row, and in those the reader must
             # hardly see the old one any more.
             old = str(found["tenths"])[:3]
-            if not any(changed(three, digits, old) for three in (clear, last[-WINDOW:])) or blurred(looks[:end], digits, old):
+            if not any(changed(three, digits, old) for three in (clear, last[-WINDOW:])) or doubtful(looks[:end], digits, old):
                 continue
         if found and price == found["tenths"]:
             count = found["looks"] + 1
