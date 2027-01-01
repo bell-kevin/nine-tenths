@@ -1,3 +1,6 @@
 TX 733628121 bytes in 286 s
 TX 1687 military areas 54 stations near 15 on one 109 clubs 54 cuts
 TX done 1.6M 18:14 14783 MB free, 86646 MB disk
+AZ 308885328 bytes in 72 s
+AZ 349 military areas 18 stations near 4 on one 39 clubs 18 cuts
+AZ done 2.2M 18:15 14937 MB free, 87231 MB disk
