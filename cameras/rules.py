@@ -6,7 +6,7 @@ is sure, it's like one that a person snapped and shared: it stays, with the time
 it was read, until a newer one takes its place or it's a week old.
 """
 import re
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 HOUR = 3600
 KEEP = 7 * 24 * HOUR  # as long as a price that a person shares: KEEP_SECONDS in src/engine/post.ts
@@ -232,10 +232,16 @@ def clock_time(text, zone, now):
     return None
 
 
-def dated_today(text, zone, now):
-    """Whether the date printed in the picture ("| 1/2/27 at 11:34 AM") is today's.
-    Some cameras froze months ago, and their owner still sends the old picture. The line before
-    the date can read as a 1, so 11/2/27 passes for January 2: that November is yet to come."""
+def outdated(texts, zone, now):
+    """Whether the date printed in the picture ("12/29/26 at 11:34 AM") is from before today, going by
+    several readings of it. Some cameras froze months ago, and their owner still sends the old picture.
+    A 7 often reads as a slash there, so a date that can't be made out, or is yet to come, says nothing:
+    the picture counts then, because one that's the same as last time never does."""
     here = datetime.fromtimestamp(now, zone)
-    days = {(month, d.day, d.year % 100) for d in (here, here - timedelta(hours=1)) for month in (d.month, d.month + 10)}
-    return any((int(m[1]), int(m[2]), int(m[3])) in days for m in DATE.finditer(text))
+    first, dates = (here - timedelta(hours=1)).date(), set()
+    for m in (m for text in texts for m in DATE.finditer(text)):
+        try:
+            dates.add(date(2000 + int(m[3]), int(m[1]), int(m[2])))
+        except ValueError:  # no such day
+            pass
+    return any(d < first for d in dates) and not any(first <= d <= here.date() for d in dates)

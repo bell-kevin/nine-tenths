@@ -24,7 +24,7 @@ import pictures
 import published
 import views
 from reader import Reader, lit, moved
-from rules import FAINT, average_for, clock_time, dated_today, face, good, in_order, in_turns, possible, sensible, settle, with_nitro
+from rules import FAINT, average_for, clock_time, face, good, in_order, in_turns, outdated, possible, sensible, settle, with_nitro
 
 HERE = pathlib.Path(__file__).parent
 OLD = 45 * 60
@@ -195,18 +195,8 @@ def look_at(camera, source, reader, memory, now, averages, picture, mark, change
     printed = clock_time(reader.text(picture, source["clock"]), ZoneInfo(source["zone"]), now) if "clock" in source else None
     taken = printed or changed or now
     dates = [reader.text(picture, spot) for spot in source.get("dates", [])]
-    if dates:
-        import cv2
-        for wide in (110, 150, 200):
-            for stretch in (1, 1.5):
-                for left in range(200, 560, 30):
-                    cut = picture[0:28, left:left + wide]
-                    cut = cv2.resize(cut, None, fx=2 * stretch, fy=2, interpolation=cv2.INTER_CUBIC)
-                    said = reader.text(cut, [[0, 0], [cut.shape[1], 0], [cut.shape[1], cut.shape[0]], [0, cut.shape[0]]])
-                    if "2" in said and "/" in said:
-                        print("DATE", camera["id"], wide, stretch, left, repr(said), dated_today(said, ZoneInfo(source["zone"]), now))
-    if dates and not any(dated_today(text, ZoneInfo(source["zone"]), now) for text in dates):
-        return f"today's date isn't in the picture: {dates}"
+    if dates and outdated(dates, ZoneInfo(source["zone"]), now):
+        return f"the date in the picture isn't today's: {dates}"
     if not now - OLD <= taken <= now + 600:
         return f"picture is {round((now - taken) / 60)} minutes old"
     how, over, seen = place(memory, picture, now)
