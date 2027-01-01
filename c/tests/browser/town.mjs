@@ -27,7 +27,7 @@ export const busyRows = Array.from({ length: 44 }, (_, i) => {
   const names = ['Corner Fuel', 'Prairie Gas & Go', "Smitherson's Fuel Center", 'QuickWay', 'Big Oak Truck Stop', 'Lakeside', 'Old Road Filling Station', 'Farmers Co-op'];
   const streets = ['W Meadowlark Way', 'N Martin Luther King Jr Dr', 'S 6th St', 'County Road 12', 'E Cook St & S Main St'];
   const ring = 0.004 + (i % 11) * 0.0045;
-  return [`n${2000 + i}`, Number((SPOT.latitude + Math.sin(i * 2.4) * ring).toFixed(5)), Number((SPOT.longitude + Math.cos(i * 2.4) * ring * 1.3).toFixed(5)), names[i % 8], i % 7 === 6 ? '' : `${i % 5 === 4 ? '' : `${1200 + i * 37} `}${streets[i % 5]}`, i % 7 === 6 ? '~Springfield' : 'Springfield', 'IL', 1, ''];
+  return [`n${2000 + i}`, Number((SPOT.latitude + Math.sin(i * 2.4) * ring).toFixed(5)), Number((SPOT.longitude + Math.cos(i * 2.4) * ring * 1.3).toFixed(5)), names[i % 8], i % 7 === 6 ? '' : `${i % 5 === 4 ? '' : `${1200 + i * 37} `}${streets[i % 5]}`, i % 7 === 6 ? '~Springfield' : 'Springfield', 'IL', i === 31 ? 33 : 1, ''];
 });
 
 /** And a Maverik, whose sign takes turns between two prices. There's none in the real town. */

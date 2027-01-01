@@ -142,11 +142,12 @@ function RowPrice({ price, standing, best, now }: { price: Shown; standing: Stan
 }
 
 function StationRow({ row, far, here, best, now, onPick, onAdd }: { row: Row; far: boolean; here: boolean; best: boolean; now: number; onPick: (row: Row) => void; onAdd: (row: Row) => void }) {
-  const { station, shown: price, standing, other, nitro, free } = row;
+  const { station, shown: price, standing, other, nitro, free, sells } = row;
   const place = far ? townText(station) : streetText(station);
   const entry = entryFor(station);
   const notes = [
     ...(nitro ? [nitroText(nitro, price, now)] : []),
+    ...(sells ? ['Sells ethanol-free gas'] : []),
     ...(free && other?.fuel !== FREE ? [`${plainPrice(free.tenths)} ethanol-free`] : []),
     ...(price ? notesOn(price) : other ? [`${FUEL_NAMES[other.fuel]} ${plainPrice(other.shown.tenths)}`, ageText(now - other.shown.at)] : []),
   ];

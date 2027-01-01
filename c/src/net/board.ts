@@ -113,12 +113,14 @@ export class Board {
   about(station: Station, nitro = false): Report[] {
     const cell = geohash(station);
     const list = [...(this.reports.get(station.id)?.values() ?? [])].filter((r) => (r.nitro ?? false) === nitro && r.cell === cell && r.at > now() - KEEP_SECONDS);
-    for (const slot of nitro ? [nitroAt(station.id)] : [station.id, freeAt(station.id)]) {
+    const free = freeAt(station.id);
+    for (const slot of nitro ? [nitroAt(station.id)] : [station.id, free]) {
       const mine = this.mine[slot];
       if (!mine || (mine.event && list.some((r) => r.id === mine.event?.id))) continue;
-      list.push({ station: station.id, prices: mine.prices, cash: mine.cash, nitro, at: mine.at, key: mine.key, id: 'mine', cell });
+      list.push({ station: station.id, prices: mine.prices, cash: mine.cash, nitro, ...(slot === free && { free: true }), at: mine.at, key: mine.key, id: 'mine', cell });
     }
-    return latestByKey(list);
+    // A report about ethanol-free gas never replaces one about the grades, not even with the same key.
+    return [false, true].flatMap((kind) => latestByKey(list.filter((r) => (r.free ?? false) === kind)));
   }
 
   /** Every station with a report this phone knows of, and the square of the map it's in. */

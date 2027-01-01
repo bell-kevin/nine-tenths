@@ -795,8 +795,8 @@ try {
   await wide.locator('.row-main').first().click();
   await picture(wide, '13-computer');
   await wide.getByRole('button', { name: 'Close' }).click();
-  // One more than the map has: the station that phone one added and phone two agreed to.
-  assert.equal(await wide.locator('.pill').count(), 12);
+  // One more than the map has: the station that phone one added and phone two agreed to. Big Oak's price was taken back.
+  assert.equal(await wide.locator('.pill').count(), 11);
 
   step('miles are from the middle of the map, and it says so, until the person says where they are');
   const note = wide.getByText('Miles are from the middle of the map');

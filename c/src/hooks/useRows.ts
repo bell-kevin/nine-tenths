@@ -29,6 +29,8 @@ export interface Row {
   nitro?: NitroPrice;
   /** What gas without ethanol is there, when another fuel is picked. */
   free?: Shown;
+  /** Nobody has shared a price for the fuel that's picked, gas without ethanol, but the map says it's sold here. */
+  sells?: boolean;
 }
 
 export type AllPrices = Record<Fuel, Map<string, Shown>>;
@@ -130,13 +132,16 @@ export function useRows(stations: Station[], from: Spot, fuel: Fuel, averages: A
       stations
         .map((station): Row => {
           const shown = prices[fuel].get(station.id) ?? null;
-          return { station, distance: miles(from, station), shown, standing: standing(shown, now), other: shown ? undefined : otherAt(prices, fuel, station.id), free: fuel === FREE ? undefined : prices[FREE].get(station.id), nitro: nitro.get(station.id)?.[fuel] };
+          return { station, distance: miles(from, station), shown, standing: standing(shown, now), other: shown ? undefined : otherAt(prices, fuel, station.id), free: fuel === FREE ? undefined : prices[FREE].get(station.id), sells: fuel === FREE && !shown && station.ethanolfree, nitro: nitro.get(station.id)?.[fuel] };
         })
-        .sort((a, b) =>
-          byPrice(
-            { standing: a.standing, tenths: a.shown?.tenths ?? 0, distance: a.distance },
-            { standing: b.standing, tenths: b.shown?.tenths ?? 0, distance: b.distance },
-          ),
+        .sort(
+          (a, b) =>
+            // Without a price, the few that are known to have gas without ethanol come first.
+            (a.standing === b.standing ? Number(b.sells ?? false) - Number(a.sells ?? false) : 0) ||
+            byPrice(
+              { standing: a.standing, tenths: a.shown?.tenths ?? 0, distance: a.distance },
+              { standing: b.standing, tenths: b.shown?.tenths ?? 0, distance: b.distance },
+            ),
         ),
     [stations, prices, nitro, fuel, from, now],
   );

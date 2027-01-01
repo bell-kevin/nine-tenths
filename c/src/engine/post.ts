@@ -53,6 +53,8 @@ export interface Report {
   cash?: Prices;
   /** These are the prices with Nitro, and say nothing about the normal ones. */
   nitro?: boolean;
+  /** It's about gas without ethanol, and says nothing about the grades. */
+  free?: boolean;
   at: number;
   key: string;
   id: string;
@@ -184,7 +186,8 @@ export function readReport(raw: unknown, now: number, bits = WORK_BITS): Report 
   const station = stationOf(read.slot);
   if (!STATION.test(station)) return null;
   const nitro = read.slot === nitroAt(station);
-  const known: readonly string[] = read.slot === freeAt(station) ? [FREE] : COMMON;
+  const free = read.slot === freeAt(station);
+  const known: readonly string[] = free ? [FREE] : COMMON;
   const { event, cell, content } = read;
   const prices: Prices = {};
   for (const [name, dollars] of Object.entries(content)) {
@@ -197,7 +200,7 @@ export function readReport(raw: unknown, now: number, bits = WORK_BITS): Report 
 
   // Taking a report back needs no work: it can only affect the same key's own report.
   if (!isSigned(event, Object.keys(prices).length > 0 ? bits : 0)) return null;
-  return { station, prices, ...(nitro ? { nitro } : { cash: readCash(event.tags, prices) }), at: event.created_at, key: event.pubkey, id: event.id, cell };
+  return { station, prices, ...(nitro ? { nitro } : { cash: readCash(event.tags, prices) }), ...(free && { free }), at: event.created_at, key: event.pubkey, id: event.id, cell };
 }
 
 /** The same for a note about a station. Null for "name" means the person took it back. */

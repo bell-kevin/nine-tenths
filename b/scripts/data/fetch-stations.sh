@@ -7,8 +7,8 @@
 # Uses the daily files from download.geofabrik.de, one download after the
 # other, because the live Overpass servers ask apps not to lean on them.
 # Needs curl, node and osmium-tool. Writes one line per station to
-# <results>/UT.jsonl and the corners of those without an address to
-# <results>/UT.streets.json, and the outlines of military bases to
+# <results>/UT.jsonl, the corners of those without an address to
+# <results>/UT.streets.json and the outlines of military bases to
 # <results>/UT.bases.ndjson, and so on. Each download overwrites the one
 # before it. STATES="utah:UT" does only that one, and STATES="none" only the islands.
 #
@@ -42,7 +42,8 @@ australia-oceania/marshall-islands/marshall-islands"
 fetched=
 fetch() {
   if [ "$1" != "$fetched" ]; then
-    curl -sSfL --retry 4 --retry-delay 15 --retry-connrefused -A "open-data-build/1.0" \
+    # On busy days it turns a download away for a few minutes, or lets it run dry.
+    curl -sSfL --retry 12 --retry-delay 60 --retry-all-errors --speed-limit 20000 --speed-time 90 -A "open-data-build/1.0" \
       -o "$work/area.osm.pbf" "https://download.geofabrik.de/$1-latest.osm.pbf"
     fetched=$1
   fi

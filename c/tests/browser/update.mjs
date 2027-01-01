@@ -40,7 +40,7 @@ try {
   await a.locator('.row', { hasText: OAK }).locator('.sign[aria-label="$2.98"]').waitFor()
   await a.getByRole('button', { name: /^Check/ }).click({ timeout: 30000 })
   await a.getByRole('button', { name: 'Share 3 prices' }).waitFor({ timeout: 90000 })
-  assert.match(await a.getByRole('radio', { name: /^Ethanol-free/ }).getAttribute('aria-label'), /3\.55/)
+  assert.match(await a.locator('.entry', { hasText: 'Ethanol-free' }).textContent(), /3\D*5\D*5/)
   await picture(a, 'u5-the-waiting-sign')
   await a.getByRole('button', { name: 'Share 3 prices' }).click(); await a.getByText('Shared. Thank you!').waitFor({ timeout: 30000 })
   await picture(a, 'u6-all-three')

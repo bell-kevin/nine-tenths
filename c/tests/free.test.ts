@@ -12,7 +12,7 @@ test('gas without ethanol goes out in a report of its own, so copies that do not
   const report = makeReport(secret, freeAt('n123'), '9q8y', { ethanolfree: 3899 }, NOW, BITS, { ethanolfree: 3799 });
   assert.equal(report.content, '{"ethanolfree":3.899}');
   const read = readReport(report, NOW, BITS);
-  assert.deepEqual([read?.station, read?.prices, read?.cash, read?.nitro], ['n123', { ethanolfree: 3899 }, { ethanolfree: 3799 }, undefined]);
+  assert.deepEqual([read?.station, read?.prices, read?.cash, read?.nitro, read?.free], ['n123', { ethanolfree: 3899 }, { ethanolfree: 3799 }, undefined, true]);
   assert.equal(stationOf(freeAt('w5')), 'w5');
 });
 

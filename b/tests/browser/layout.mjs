@@ -150,8 +150,8 @@ async function look({ width, height, scale, scheme, all }) {
     await page.locator('.list .sign').nth(20).waitFor({ timeout: 30000 });
     await page.waitForTimeout(3500);
     await see('1-list');
-    const first = await page.locator('.list .sign').first().boundingBox();
-    console.log(`${who}: the first price starts ${Math.round(first.y)} of ${height} down`);
+    const first = await page.locator('.list .row').first().boundingBox();
+    console.log(`${who}: the first station starts ${Math.round(first.y)} of ${height} down`);
     // Sideways, with letters twice as big, there's room for the name of the first one.
     if (first.y > height * (sideways ? (scale > 1.6 ? 1 : 0.85) : scale > 1.6 || height < 760 ? 0.7 : 0.52)) problems.push(`${who}: the first station starts ${Math.round((first.y / height) * 100)}% down the screen`);
     await page.evaluate(() => scrollTo(0, 420));
@@ -192,7 +192,7 @@ async function look({ width, height, scale, scheme, all }) {
       if (open < 0.38) problems.push(`${who}: only ${Math.round(open * 100)}% of the width is open map`);
     }
     const counted = await page.locator('.pill:visible').evaluateAll((all) => all.reduce((sum, p) => sum + 1 + Number(p.dataset.more ?? 0), 0));
-    const known = 26 + 3 + 1 + farRows.length;
+    const known = 26 + 3 + 3 + farRows.length;
     if (counted !== known) problems.push(`${who}: ${counted} of ${known} prices are on the map of the whole country`);
     // One step closer the coast has its own price, and its stations count there and nowhere else. With huge letters it takes two.
     const steps = scale > 1.6 && !sideways ? 2 : 1;
