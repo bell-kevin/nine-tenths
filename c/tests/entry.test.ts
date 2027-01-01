@@ -20,6 +20,10 @@ test('a station on a military base says you need to get in, club or not', () => 
   assert.deepEqual(note('Costco', 16 + 8), base);
 });
 
+test('an exchange outside the gate is not about getting onto the base', () => {
+  assert.deepEqual(note('Express', 1 + 64), { short: 'Military customers only', whole: 'This gas station belongs to a military exchange. You need to be allowed to shop there to buy gas.' });
+});
+
 test('everywhere else there is no note, whatever the name sounds like', () => {
   for (const name of ['Fuel Stop', 'Army Trail Gas', 'Costco', '']) assert.equal(note(name, 1 + 2 + 4), null, name);
 });

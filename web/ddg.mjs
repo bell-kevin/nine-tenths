@@ -27,7 +27,7 @@ try {
   say('list'); await drag(1700, 700); say('list-below'); await drag(500, 2000)
   await tap(/Costco/); say('club'); await turn(1); say('club-sideways'); await turn(0); await tap(/^Close$/); await tap(/^Express/); say('base'); await turn(1); say('base-sideways'); await turn(0); await tap(/^Close$/)
   await tap(/^Ethanol-free$/); say('by-ethanol-free'); await tap(/Smitherson/); say('station'); await tap(/^Ethanol-free .*change the price/); for (const d of '364') { await tap(new RegExp('^' + d + '$')) } say('typed'); await drag(1500, 900); say('typed-below')
-  await turn(1); say('typed-sideways'); await turn(0); await tap(/^Share price$/); await wait(6000); say('shared')
+  await turn(1); say('typed-sideways'); await turn(0); await drag(1100, 1500); await drag(1500, 900); await tap(/^Share price$/); await wait(6000); say('shared')
   console.log('finished')
 } catch (e) { console.log('failed', e.message); try { shot('failed') } catch { /* nothing to see */ } }
 await stage.close(); process.exit(0)

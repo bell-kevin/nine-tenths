@@ -11,7 +11,10 @@ Everything here happens in the browser on the phone. The pictures never leave it
    A sign with a cash and a card price for the same fuel gives both, when it says which is which. Two prices and no word about cash could also be a car wash or a members' price, so the app takes the higher one and asks for a check. One price alone is just the price.
 
    A Maverik's sign shows two prices in turn, under the words CREDIT and NITRO. The word says which one is in the picture, and prices under NITRO go in their own place. Pictures of both are read as one sign. Glowing words are often too blurry to read, so without one the other pictures settle it: what's a little lower for every fuel is the price with Nitro. If that doesn't settle it, the app asks.
+
    Gas without ethanol has a place of its own. Signs call it "ethanol free", "non-ethanol", "no ethanol", "E0", "rec 90" or "clear", sometimes with a grade in front of it. None of those ever counts as regular or premium. "Ethanol" alone is half a name, and it can mean the opposite, so that price is left out. A board that says "ethanol-free available" has no price on it.
+
+   Some stations have a tall sign by the road and a small one at the curb. Glowing digits are redrawn many times a second, so a picture can catch a 9 that looks like a 1. When a picture shows both signs, a price that is whole on one of them beats a broken one on the other, and where both are whole and differ, the app asks. That happens only when two of their prices go together, nothing else on them disagrees, and the picture doesn't show two brands. That keeps the sign across the street out of it, unless two of its prices happen to be the same.
 5. **Check it.** Regular can't cost more than premium, and a price far from the area's average isn't trusted. Those digits are left for the person.
 6. **Put the pictures together.** One tap takes three quick pictures of the sign. Each is read by itself, and [`together.ts`](../src/reader/together.ts) keeps what they agree on. The next section says how.
 
@@ -55,7 +58,7 @@ node scripts/reader/score.mjs
 | --- | --- | --- | --- | --- | --- |
 | Used while building, day | 63 | 54 | 8 | 1 | 0 |
 | Used while building, night | 9 | 7 | 1 | 1 | 0 |
-| New at the end, day | 24 | 16 | 6 | 2 | 0 |
+| New at the end, day | 24 | 17 | 5 | 2 | 0 |
 
 The last row was the honest test: photos it had never seen, mostly of whole stations from across the road. On the first try 15 were right, 4 were partly read, 3 not at all, and 2 had a wrong price. The table shows them after the fixes that followed, so a new sign will do a little worse than the table says.
 

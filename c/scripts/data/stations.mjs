@@ -6,8 +6,9 @@
 //   [id, lat, lng, name, street, town, state, flags, hours]
 // street is the address, or the corner it's on when the map has no address.
 // flags adds up 1 (sells diesel), 2 (open 24 hours), 4 (sells E85), 8 (members
-// only), 16 (on a military base) and 32 (sells gas without ethanol). A town that starts with ~ is the nearest one,
-// not the address.
+// only), 16 (on a military base), 32 (sells gas without ethanol) and 64 (a
+// military exchange outside the gate). A town that starts with ~ is the nearest
+// one, not the address.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BASE, MEMBERS, isForMembers, readLand, withEntry } from './entry.mjs';

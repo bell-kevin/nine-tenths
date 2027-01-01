@@ -3,6 +3,7 @@
  * or its sign says something else now. Whoever says so sees it right away.
  * Everybody else does once a second person says the same.
  */
+import { clubIn } from './entry.ts';
 import { miles } from './geo.ts';
 import type { Spot } from './geo.ts';
 import type { Station } from './stations.ts';
@@ -97,7 +98,7 @@ export function addedStation(id: string, { name, spot }: { name: string; spot: S
   let next: Station | null = null;
   for (const s of map) if (!isAdded(s.id) && (!next || miles(s, spot) < miles(next, spot))) next = s;
   const town = next && next.town && miles(next, spot) < 5 ? `~${next.town.replace(/^~/, '')}` : '';
-  return { id, name, lat: spot.lat, lng: spot.lng, street: '', town, state: next?.state ?? '', diesel: false, allDay: false, e85: false, members: false, hours: '' };
+  return { id, name, lat: spot.lat, lng: spot.lng, street: '', town, state: next?.state ?? '', diesel: false, allDay: false, e85: false, members: clubIn(name) !== null, base: false, exchange: false, hours: '' };
 }
 
 /** Around the stations of a list, with some room. Stations people added anywhere else aren't this list's business. */
@@ -109,7 +110,7 @@ export function withChanges(list: Station[], words: Word[]): Station[] {
   const verdicts = new Map(words.map((w) => [w.station, settle(w)]));
   const renamed = list.map((s) => {
     const { said, by } = verdicts.get(s.id) ?? { said: null, by: null };
-    return said && !said.spot && nameKey(said.name) !== nameKey(s.name) ? { ...s, name: said.name, was: s.name, by: by ?? undefined } : s;
+    return said && !said.spot && nameKey(said.name) !== nameKey(s.name) ? { ...s, name: said.name, was: s.name, by: by ?? undefined, members: clubIn(said.name) === clubIn(s.name) ? s.members : clubIn(said.name) !== null } : s;
   });
   const [south, north, west, east] = list.reduce((b, s) => [Math.min(b[0], s.lat), Math.max(b[1], s.lat), Math.min(b[2], s.lng), Math.max(b[3], s.lng)], [90, -90, 180, -180]);
   const added = [...verdicts].flatMap(([id, { said, by }]) => {

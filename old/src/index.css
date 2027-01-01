@@ -309,6 +309,7 @@ svg {
 .row-name { font-weight: 700; font-size: 1.125rem; line-height: 1.2; overflow-wrap: anywhere; }
 .row-line, .row-note { font-size: 0.875rem; line-height: 1.35; color: var(--soft); overflow-wrap: anywhere; }
 .row-note { color: var(--ink); }
+.row-need { font-size: 0.875rem; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
 /* One line for several stations, with the arrow that opens it */
 .row-group .row-main { position: static; padding-right: 2rem; }
 .row-group svg { position: absolute; right: 0; top: calc(50% - 0.75rem); }
@@ -363,6 +364,7 @@ svg {
 .station-head h2 { font-size: 1.5rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .station-head p { color: var(--soft); margin-top: 0.15rem; }
 .station-head .facts { font-size: 0.875rem; }
+.station-head .need { margin: 0.7rem -3.2rem 0 0; padding: 0.55rem 0.8rem 0.45rem; border-left: 4px solid var(--amber); border-radius: 0.3rem; background: var(--card); color: var(--ink); font-weight: 600; font-size: 0.9375rem; line-height: 1.35; }
 .fuels { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.2rem, 1fr)); gap: 0.6rem; }
 .fuels li { display: grid; }
 .fuel {

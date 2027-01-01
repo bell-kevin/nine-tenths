@@ -1,6 +1,7 @@
 /**
  * Gas stations that don't sell to everyone who drives up: the warehouse clubs,
- * and those behind the gate of a military base. Which ones they are comes with
+ * those behind the gate of a military base, and the few that belong to a base
+ * and stand outside its gate. Which ones they are comes with
  * the station data, and what to say about them is here.
  */
 import type { Station } from './stations.ts';
@@ -22,8 +23,9 @@ export interface Entry {
 }
 
 /** What someone needs to fill up at a station, or null where anybody can. */
-export function entryFor({ name, members, base }: Pick<Station, 'name' | 'members' | 'base'>): Entry | null {
+export function entryFor({ name, members, base, exchange }: Pick<Station, 'name' | 'members' | 'base' | 'exchange'>): Entry | null {
   if (base) return { short: 'Only if you can access the base', whole: 'This gas station is on a military base. You cannot use it unless you can access the base.' };
+  if (exchange) return { short: 'Military customers only', whole: 'This gas station belongs to a military exchange. You need to be allowed to shop there to buy gas.' };
   if (!members) return null;
   const short = 'Membership needed';
   const club = clubIn(name);

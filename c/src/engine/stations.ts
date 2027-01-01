@@ -17,6 +17,8 @@ export interface Station extends Spot {
   members: boolean;
   /** Stands on a military base. */
   base: boolean;
+  /** A military exchange outside the gate of its base. */
+  exchange: boolean;
   hours: string;
   /** Who says so, when people here added this station or gave it its name. */
   by?: 'me' | 'people';
@@ -42,6 +44,7 @@ export function toStation(row: StationRow): Station {
     ethanolfree: (flags & 32) > 0,
     members: (flags & 8) > 0,
     base: (flags & 16) > 0,
+    exchange: (flags & 64) > 0,
     hours,
   };
 }

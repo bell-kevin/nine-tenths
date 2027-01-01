@@ -11,7 +11,12 @@ export interface Station extends Spot {
   diesel: boolean;
   allDay: boolean;
   e85: boolean;
+  /** Sells gas only to members, as warehouse clubs do. */
   members: boolean;
+  /** Stands on a military base. */
+  base: boolean;
+  /** A military exchange outside the gate of its base. */
+  exchange: boolean;
   hours: string;
   /** Who says so, when people here added this station or gave it its name. */
   by?: 'me' | 'people';
@@ -35,6 +40,8 @@ export function toStation(row: StationRow): Station {
     allDay: (flags & 2) > 0,
     e85: (flags & 4) > 0,
     members: (flags & 8) > 0,
+    base: (flags & 16) > 0,
+    exchange: (flags & 64) > 0,
     hours,
   };
 }

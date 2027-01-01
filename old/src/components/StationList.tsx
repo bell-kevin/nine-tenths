@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { milesText } from '../engine/geo.ts';
 import type { From } from '../engine/geo.ts';
 import { sourceText } from '../engine/open.ts';
+import { entryFor } from '../engine/entry.ts';
 import { nitroText } from '../engine/nitro.ts';
 import { DEAL_TEXT, FUEL_NAMES, ageText, plainPrice } from '../engine/prices.ts';
 import { addressText, streetText, townText } from '../engine/stations.ts';
@@ -143,6 +144,7 @@ function RowPrice({ price, standing, best, now }: { price: Shown; standing: Stan
 function StationRow({ row, far, here, best, now, onPick, onAdd }: { row: Row; far: boolean; here: boolean; best: boolean; now: number; onPick: (row: Row) => void; onAdd: (row: Row) => void }) {
   const { station, shown: price, standing, other, nitro } = row;
   const place = far ? townText(station) : streetText(station);
+  const entry = entryFor(station);
   const notes = [
     ...(nitro ? [nitroText(nitro, price, now)] : []),
     ...(price ? notesOn(price) : other ? [`${FUEL_NAMES[other.fuel]} ${plainPrice(other.shown.tenths)}`, ageText(now - other.shown.at)] : []),
@@ -169,6 +171,7 @@ function StationRow({ row, far, here, best, now, onPick, onAdd }: { row: Row; fa
             </>
           )}
         </span>
+        {entry && <span className="row-need">{entry.short}</span>}
         {notes.length > 0 && (
           <span className="row-note">
             {notes.map((note, n) => (

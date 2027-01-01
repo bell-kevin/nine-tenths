@@ -7,6 +7,7 @@ import type { Fuel, SignPrices } from '../engine/prices.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import { sourceText } from '../engine/open.ts';
 import { isAdded, nameKey } from '../engine/changes.ts';
+import { entryFor } from '../engine/entry.ts';
 import { addressText, hoursText } from '../engine/stations.ts';
 import type { Station } from '../engine/stations.ts';
 import { OLDER, pricesShown } from '../engine/trust.ts';
@@ -43,7 +44,8 @@ interface Props {
 }
 
 export function StationSheet({ station, distance, from, shown, nitro, averages, mine, now, onAdd, onCamera, onSaved, ask, word, onRename, onAgree, onUnsay, onStillRight, onTakeBack }: Props) {
-  const facts = [hoursText(station), station.diesel && 'Diesel', station.e85 && 'E85', station.members && 'Members only'].filter((fact) => typeof fact === 'string' && fact !== '') as string[];
+  const facts = [hoursText(station), station.diesel && 'Diesel', station.e85 && 'E85'].filter((fact) => typeof fact === 'string' && fact !== '') as string[];
+  const entry = entryFor(station);
   const prices = FUELS.flatMap((fuel) => (shown[fuel] ? [shown[fuel]] : []));
   const source = prices.find((p) => p.open)?.open;
   const newest = Math.max(0, ...[...prices, ...Object.values(nitro)].map((p) => p.at));
@@ -70,6 +72,7 @@ export function StationSheet({ station, distance, from, shown, nitro, averages, 
             ))}
           </p>
         )}
+        {entry && <p className="need">{entry.whole}</p>}
       </header>
       {ask && (
         <section className="hint forgotten" aria-label="What does the sign say?">

@@ -3,7 +3,7 @@ import { signArea } from './area.ts';
 import type { Box, Pixels } from './image.ts';
 import { findText, readLine } from './ocr.ts';
 import type { Line, Models } from './ocr.ts';
-import { anyPrices, expected, looksLikePrice, signsIn } from './signs.ts';
+import { anyPrices, expected, looksLikePrice, nameOf, signsIn } from './signs.ts';
 
 /** Pixels along the longer side when looking for text: at the whole picture, then at the sign. More finds smaller text and takes longer. */
 const FIRST_LOOK = 960;
@@ -70,6 +70,29 @@ export function settle(readings: Line[]): Line {
   return { ...best.line, characters };
 }
 
+/**
+ * Small letters right behind a price, in two lines, end up in one box with it and can't be read that way. Reads what's
+ * behind the price by itself, then its upper and lower half, and keeps what belongs to a fuel's name.
+ */
+async function behindPrices(models: Models, picture: Pixels, lines: Line[]): Promise<Line[]> {
+  const found: Line[] = [];
+  for (const line of lines) {
+    const { box } = line;
+    if (anyPrices(line).length !== 1 || /[A-Z]{2}/i.test(line.text)) continue;
+    const [cos, sin] = [Math.cos(box.angle), Math.sin(box.angle)];
+    /** How far along the box the last digit ends, from its middle. */
+    const from = (Math.max(...line.characters.map((c) => c.at)) - 0.46) * box.width;
+    const width = box.width / 2 - from;
+    if (width < box.height * 1.1) continue;
+    const part = (up: number, height: number): Box => ({ ...box, x: box.x + (from + width / 2) * cos - up * sin, y: box.y + (from + width / 2) * sin + up * cos, width, height });
+    for (const piece of [part(-box.height / 4, box.height * 0.55), part(box.height / 4, box.height * 0.55)]) {
+      const read = await readLine(models, picture, piece);
+      if (/^\W*(FREE|NON?|ETHANOL)\W*$/i.test(read.text) || nameOf(read.text)) found.push(read);
+    }
+  }
+  return found;
+}
+
 /** Digits this tall don't get any easier to read in a sharper picture. */
 const PLENTY = 44;
 
@@ -127,6 +150,7 @@ export async function readPicture(models: Models, picture: Pixels): Promise<Line
     lines = merge(lines, await look(models, picture, boxOf(near.x, near.y, near.width, near.height), SECOND_LOOK, lines));
   }
 
+  lines.push(...(await behindPrices(models, picture, lines)));
   for (const box of expected(lines)) {
     const line = await readLine(models, picture, box);
     if (looksLikePrice(line) && !lines.some((l) => looksLikePrice(l) && inside(l.box, box))) lines.push(line);

@@ -3,29 +3,40 @@ on: { push: { branches: [look] } }
 permissions: { contents: write }
 concurrency: { group: 'look-${{ github.sha }}', cancel-in-progress: true }
 jobs:
-  refresh:
+  site:
     if: "!startsWith(github.event.head_commit.message, '[results]')"
+    strategy: { fail-fast: false, matrix: { which: [c], name: [s1, s2, s3, s4, s5, phones], include: [{ name: s1, run: 'test:layout -- 340' }, { name: s2, run: 'test:layout -- 640 667' }, { name: s3, run: 'test:layout -- 412 426' }, { name: s4, run: 'test:layout -- 427' }, { name: s5, run: 'test:layout -- 883 952' }, { name: phones, run: 'test:browser' }, { name: update, which: c, run: 'test:update' }] } }
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    env: { AGENT: open-data-build/1.0, STATES: 'delaware:DE district-of-columbia:DC rhode-island:RI' }
+    timeout-minutes: 20
+    env: { RES: '3${{ matrix.which }}-${{ matrix.name }}' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: |
-          mkdir -p out; cd data; sed -i "s/< 60000/< 100/" scripts/data/stations.mjs; ( set -ex
-          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool >/dev/null
-          mkdir -p "$RUNNER_TEMP/gazetteer"
-          for part in place cousubs zcta; do
-            curl -sSfL --retry 4 -A "$AGENT" -o "$RUNNER_TEMP/$part.zip" "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_${part}_national.zip"
-            unzip -q -o "$RUNNER_TEMP/$part.zip" -d "$RUNNER_TEMP/gazetteer"
-          done
-          bash scripts/data/fetch-stations.sh "$RUNNER_TEMP/downloads" "$RUNNER_TEMP/stations"
-          node scripts/data/places.mjs "$RUNNER_TEMP/gazetteer" "$RUNNER_TEMP/stations" "$RUNNER_TEMP/towns.json" public/data
-          node scripts/data/stations.mjs "$RUNNER_TEMP/stations" "$RUNNER_TEMP/towns.json" public/data
-          ls -la "$RUNNER_TEMP/stations" ) > ../out/refresh3.txt 2>&1 || echo "exit $?" >> ../out/refresh3.txt
-          cat public/data/stations/*.json | grep -E ',[1-9][0-9]*(,"[^"]*")?\],?$' > ../out/refresh3-flagged.txt || true
+          o=$PWD/out/$RES; mkdir -p $o; cd ${{ matrix.which }}; npm ci --silent; ln -s ../${{ matrix.which }}/node_modules ../old/node_modules
+          for i in 1 2 3; do timeout 200 npx playwright install chromium ${{ matrix.name == 'phones' && 'webkit' || '' }} > $o/install.txt 2>&1 && break; done
+          for i in 1 2 3; do timeout 120 npx playwright install-deps chromium ${{ matrix.name == 'phones' && 'webkit' || '' }} >> $o/install.txt 2>&1 && break; done
+          tail -c 600 $o/install.txt > $o/i; mv $o/i $o/install.txt
+          timeout 900 npm run ${{ matrix.run }} > $o/log.txt 2>&1 || echo "exit $?" >> $o/log.txt
+          cp -r test-results/. $o/ || true
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q -- data; git add -f out; git commit -qm "[results] refresh" || exit 0
+          git checkout -q -- c old 2>/dev/null || true; git add -f out; git commit -qm "[results] $RES" || exit 0
+          for i in 1 2 3 4 5 6 7 8 9 10; do git pull -q --rebase --autostash -X theirs origin look && git push -q origin HEAD:look && break; sleep $((RANDOM % 6 + 2)); done
+  web:
+    if: "!startsWith(github.event.head_commit.message, '[results]')"
+    strategy: { fail-fast: false, matrix: { scale: ['1.0', '1.5'], which: [c] } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - env: { SCALE: '${{ matrix.scale }}', WHICH: '${{ matrix.which }}', IMAGE: "system-images;android-36;google_apis_playstore;x86_64" }
+        run: cd web; bash run.sh > /tmp/log.txt 2>&1 || echo "exit $?" >> /tmp/log.txt; mkdir -p out; cp /tmp/log.txt out/log.txt
+      - run: |
+          mkdir -p out; cp -r web/out out/3web-${{ matrix.scale }}
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -- c old 2>/dev/null || true; git add -f out; git commit -qm "[results] web ${{ matrix.scale }}" || exit 0
           for i in 1 2 3 4 5 6 7 8 9 10; do git pull -q --rebase --autostash -X theirs origin look && git push -q origin HEAD:look && break; sleep $((RANDOM % 6 + 2)); done

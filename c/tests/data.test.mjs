@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { BASE, MEMBERS, isForMembers, landFinder, withEntry } from '../scripts/data/entry.mjs';
+import { BASE, EXCHANGE, MEMBERS, isForMembers, landFinder, withEntry } from '../scripts/data/entry.mjs';
 import { ZIPS, islandAt, islandTowns } from '../scripts/data/islands.mjs';
 import { tileOf } from '../scripts/data/lib.mjs';
 import { readTable, townName } from '../scripts/data/places.mjs';
@@ -47,11 +47,11 @@ test('a base is the land inside its outline, without the holes in it', () => {
   assert.deepEqual([[1.5, 0.5], [13, 13], [25, 25]].map(([lat, lng]) => onBase(lat, lng)), [false, false, false]);
 });
 
-test('a place that is known better loses the note, and nothing else does', () => {
+test('a place that is known better loses the note or gets another one, and nothing else does', () => {
   const at = (lat, flags) => ({ id: `n${lat}`, lat, lng: -90, flags });
-  const known = { everyone: [{ lat: 40, lng: -90 }], outside: [{ lat: 41, lng: -90 }] };
-  const flags = withEntry([at(40.0005, 1 + MEMBERS), at(40.01, MEMBERS), at(41, 2 + BASE), at(42, BASE), at(41.0001, MEMBERS)], known).map((s) => s.flags);
-  assert.deepEqual(flags, [1, MEMBERS, 2, BASE, MEMBERS]);
+  const known = { everyone: [{ lat: 40, lng: -90 }], outside: [{ lat: 41, lng: -90 }, { lat: 43, lng: -90, exchange: true }] };
+  const flags = withEntry([at(40.0005, 1 + MEMBERS), at(40.01, MEMBERS), at(41, 2 + BASE), at(42, BASE), at(41.0001, MEMBERS), at(43, 1 + BASE), at(43.0001, 1)], known).map((s) => s.flags);
+  assert.deepEqual(flags, [1, MEMBERS, 2, BASE, MEMBERS, 1 + EXCHANGE, 1 + EXCHANGE]);
 });
 
 test('gas without ethanol, however the map says it', () => {
