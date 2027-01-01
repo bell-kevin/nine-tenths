@@ -1,0 +1,19 @@
+ubuntu1.3) ...
+Setting up libnice10:amd64 (0.1.23-2) ...
+Setting up libgstreamer-plugins-bad1.0-0:amd64 (1.28.2-1ubuntu1.3) ...
+Setting up gstreamer1.0-plugins-bad:amd64 (1.28.2-1ubuntu1.3) ...
+Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ systemctl restart packagekit.service
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.

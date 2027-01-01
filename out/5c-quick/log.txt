@@ -1,0 +1,8 @@
+
+> nine-tenths@1.0.0 test:quick
+> node tests/browser/quick.mjs
+
+- phone one already allows location, so it opens on the stations around it (3 s)
+- phone two types a town instead (7 s)
+- a Maverik sign under NITRO that names it too: that price goes out apart from the grades, and never as what everybody pays (9 s)
+All good.
