@@ -1,0 +1,16 @@
+args: [-p, com.duckduckgo.mobile.android, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.duckduckgo.mobile.android"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.duckduckgo.mobile.android"
+data="android.intent.category.LAUNCHER"
+0 undefined ["Welcome to DuckDuckGo!"]
+no /^Ethanol-free$/
+no /^Ethanol-free .*change the price/
+no /^3$/
+no /^6$/
+no /^4$/
+no /^Share price$/
+finished
