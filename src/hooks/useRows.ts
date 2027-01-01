@@ -54,7 +54,7 @@ export function otherFuel(rows: Row[], prices: AllPrices, fuel: Fuel): { fuel: F
 
 /** Judges every station with a price, for one fuel, against its neighbors and the area's average. */
 export function judgeAll(reported: { station: Station; reports: Report[] }[], open: OpenPrices, fuel: Fuel, averages: Averages | null, now: number): Map<string, Shown> {
-  const average = (s: Station) => aboutUsual(averages, fuel, s, s.state);
+  const average = (s: Station) => aboutUsual(averages, fuel, s, s.state, now);
   const first = reported.map(({ station, reports }) => ({ station, reports, shown: judge(reports, fuel, average(station)) }));
   const steady = first.filter((f) => f.shown && !f.shown.odd);
   const result = new Map<string, Shown>();
@@ -76,7 +76,7 @@ export function judgeNitro(reported: { station: Station; nitro: Report[] }[], op
     if (!isMaverik(station) && !FUELS.some((f) => posted[f]?.nitro)) continue;
     const here: Partial<Record<Fuel, NitroPrice>> = {};
     for (const fuel of FUELS) {
-      const price = nitroFor(nitro, posted[fuel], prices[fuel].get(station.id) ?? null, fuel, aboutUsual(averages, fuel, station, station.state), now);
+      const price = nitroFor(nitro, posted[fuel], prices[fuel].get(station.id) ?? null, fuel, aboutUsual(averages, fuel, station, station.state, now), now);
       if (price) here[fuel] = price;
     }
     if (Object.keys(here).length > 0) result.set(station.id, here);

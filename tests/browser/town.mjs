@@ -46,6 +46,9 @@ export const farRows = [
   ...Array.from({ length: 7 }, (_, i) => [`w${4001 + i}`, 40.1 + i * 0.11, -74.9 + i * 0.13, 'Pike Fuel', '', '~Trenton', 'NJ', 1, '']),
 ];
 
+/** The Monday that began this week, or an earlier one. */
+const monday = (weeks) => new Date(Date.now() - (((new Date().getUTCDay() + 6) % 7) + weeks * 7) * 86400_000).toISOString().slice(0, 10);
+
 /** Swaps the real open data in a built site for the made-up town. */
 export function moveIn(dist, stations = rows) {
   const data = join(dist, 'data');
@@ -60,7 +63,7 @@ export function moveIn(dist, stations = rows) {
   save('stations.json', { made: '2026-12-29', count: stations.length, tiles: [...files.keys()] });
   save('places/s.json', [['Springfield', 'MO', 37.195, -93.286], ['Springfield', 'IL', 39.782, -89.65]]);
   save('averages.json', {
-    weeks: ['2026-12-14', '2026-12-21'],
+    weeks: [monday(1), monday(0)],
     areas: { NUS: { regular: [2.9, 2.87] }, R20: { regular: [2.95, 2.91], midgrade: [3.2, 3.19], premium: [3.6, 3.6], diesel: [3.5, 3.49] } },
   });
 }

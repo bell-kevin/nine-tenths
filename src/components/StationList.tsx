@@ -7,6 +7,7 @@ import { entryFor } from '../engine/entry.ts';
 import { nitroText } from '../engine/nitro.ts';
 import { DEAL_TEXT, FREE, FUEL_NAMES, ageText, plainPrice } from '../engine/prices.ts';
 import { addressText, streetText, townText } from '../engine/stations.ts';
+import { dayText } from '../engine/averages.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import type { Shown, Standing } from '../engine/trust.ts';
 import { isBest, together } from '../hooks/useRows.ts';
@@ -22,7 +23,6 @@ const HEADINGS: Record<Standing, string> = {
 };
 const PAGE = 30;
 
-const dayText = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
 /** What else there is to know about a price, in a few words each. */
 const notesOn = (price: Shown): string[] =>
@@ -86,8 +86,9 @@ export function StationList({ rows, now, average, far, from, locating, onMeasure
                   {i === 0 && far && priced > 0 && <p>{priced === 1 ? '1 price' : `${priced} prices`} on this map</p>}
                   {i === 0 && average && (
                     <p className="average">
-                      Average <strong>{plainPrice(average.tenths)}</strong>
-                      {average.change !== null && average.change !== 0 && (
+                      Average {average.day && `on ${average.day} `}
+                      <strong>{plainPrice(average.tenths)}</strong>
+                      {!average.day && average.change !== null && average.change !== 0 && (
                         <span className={average.change < 0 ? 'under' : 'over'}>
                           {' '}
                           {average.change < 0 ? 'down' : 'up'} {Math.abs(average.change)}¢
@@ -126,7 +127,7 @@ export function StationList({ rows, now, average, far, from, locating, onMeasure
             .{' '}
           </>
         )}
-        {average && `The average is for the ${average.area} area on ${dayText(average.week)}, from the U.S. Energy Information Administration. "Up" and "down" are since the week before.`}
+        {average && `The average is for the ${average.area} area on ${dayText(average.week)}, from the U.S. Energy Information Administration. ${average.day ? 'It’s the newest we have.' : '"Up" and "down" are since the week before.'}`}
       </p>
     </>
   );

@@ -93,7 +93,7 @@ export function PriceEntry({ given, start, averages, nine, farAway, deal, free =
   const warnings: string[] = [];
   for (const f of FUELS) {
     const [tenths, average] = [prices[f] ?? sign.nitro[f], averages[f]];
-    if (tenths !== undefined && average && isOdd(tenths, average.tenths)) warnings.push(`${FUEL_NAMES[f]} ${plainPrice(tenths)} is ${againstAverage(tenths, average.tenths)}.`);
+    if (tenths !== undefined && average && isOdd(tenths, average.tenths)) warnings.push(`${FUEL_NAMES[f]} ${plainPrice(tenths)} is ${againstAverage(tenths, average.tenths, average.day)}.`);
   }
   const count = Object.values(sign).reduce((sum, some) => sum + Object.keys(some).length, 0);
   const complete = count > 0 && !wrong;
@@ -114,7 +114,7 @@ export function PriceEntry({ given, start, averages, nine, farAway, deal, free =
   });
 
   const last = [...FUELS].reverse().find((f) => prices[f] != null);
-  const compare = last && averages[last] ? `${FUEL_NAMES[last]} is ${againstAverage(prices[last] as number, averages[last].tenths)}.` : '';
+  const compare = last && averages[last] ? `${FUEL_NAMES[last]} is ${againstAverage(prices[last] as number, averages[last].tenths, averages[last].day)}.` : '';
 
   return (
     <>
