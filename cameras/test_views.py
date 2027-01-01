@@ -167,6 +167,22 @@ class Signs(unittest.TestCase):
         self.assertIsNone(run.facing(self.camera, out["new"][:2], Reader(""), {"regular": 2975}))
         self.assertIs(run.facing(self.camera, out["knows"], Reader(""), {"regular": 2975}), ways[1])
 
+    def test_a_slow_or_broken_owner_does_not_hold_up_the_others(self):
+        cameras = [{"id": "fine", "source": "a"}, {"id": "slow", "source": "b"}, {"id": "odd", "source": "c", "swings": True}]
+        kept = (run.newest, run.ROUND, run.PAUSE, run.swinging)
+
+        def swinging(cameras, memory):
+            if cameras:
+                raise KeyError("video")
+            return []
+        try:
+            run.newest = lambda camera: run.time.sleep(5 if camera["id"] == "slow" else 0) or ("picture", "mark", None)
+            run.ROUND, run.PAUSE, run.swinging = 0.5, 0, swinging
+            out = {camera["id"]: (picture, problem) for camera, picture, _, _, problem in run.collect(cameras, {})}
+        finally:
+            run.newest, run.ROUND, run.PAUSE, run.swinging = kept
+        self.assertEqual(out, {"fine": ("picture", None), "slow": (None, "no picture in time"), "odd": (None, "KeyError: 'video'")})
+
 
 if __name__ == "__main__":
     unittest.main()
