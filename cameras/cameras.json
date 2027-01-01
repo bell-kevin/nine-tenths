@@ -505,6 +505,20 @@
       "signs": [
         { "fuel": "regular", "corners": [[932.8, 659.3], [948.7, 656.0], [947.6, 665.9], [932.0, 667.4]] }
       ]
+    },
+    {
+      "id": "delaware-scam084-carroll",
+      "source": "delaware",
+      "video": "https://video.deldot.gov:443/live/SCAM084.stream/playlist.m3u8",
+      "swings": true,
+      "size": [1280, 720],
+      "place": "US 113 at DE 24, Millsboro",
+      "station": "w460229466",
+      "brand": "Carroll",
+      "signs": [
+        { "fuel": "regular", "corners": [[240.7, 424.3], [261.1, 421.4], [264.2, 433.7], [242.6, 433.9]] },
+        { "fuel": "diesel", "corners": [[244.8, 434.4], [264.6, 433.6], [265.8, 444.1], [245.6, 445.4]] }
+      ]
     }
   ],
   "published": [
