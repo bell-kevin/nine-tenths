@@ -1,0 +1,15 @@
+[    9.502938] audit: type=1400 audit(1798829550.246:187): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1072 comm="systemd-detect-" capability=38  capname="perfmon"
+[    9.502941] audit: type=1400 audit(1798829550.246:188): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1072 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    9.689076] audit: type=1400 audit(1798829550.433:189): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=1041 comm="apparmor_parser"
+[    9.717256] block nvme0n1: No UUID available providing old NGUID
+[    9.793879] loop0: detected capacity change from 0 to 8
+[    9.873776] NET: Registered PF_QIPCRTR protocol family
+[   10.010292] audit: type=1400 audit(1798829550.754:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1267 comm="apparmor_parser"
+[   10.373999] audit: type=1400 audit(1798829551.118:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1414 comm="apparmor_parser"
+[   10.635254] Initializing XFRM netlink socket
+[   10.654468] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   10.880489] systemd-fstab-generator[1717]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   14.666359] systemd-fstab-generator[1869]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   14.950176] Adding 3145724k swap on /swapfile.  Priority:-1 extents:23 across:153100288k SS
+[   49.670773] hv_balloon: Max. dynamic memory size: 16384 MB
+[   82.100031] kvm: kvm [2475]: vcpu0, guest rIP: 0xffffffffa2209cbd Unhandled WRMSR(0xc2) = 0xffff

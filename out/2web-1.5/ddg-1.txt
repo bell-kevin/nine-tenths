@@ -1,0 +1,11 @@
+args: [-p, com.duckduckgo.mobile.android, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.duckduckgo.mobile.android"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.duckduckgo.mobile.android"
+data="android.intent.category.LAUNCHER"
+0 undefined ["Welcome to DuckDuckGo!"]
+failed spawnSync adb ETIMEDOUT
+error: closed

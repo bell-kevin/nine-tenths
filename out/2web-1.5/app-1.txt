@@ -1,0 +1,58 @@
+++ sort -V
+++ tail -1
+++ ls /usr/local/lib/android/sdk/build-tools
+++ grep -v rc
++ BT=/usr/local/lib/android/sdk/build-tools/37.0.0
++ mkdir -p app
++ curl -sSfL https://api.github.com/repos/duckduckgo/Android/releases/latest -o app/rel.json
++ jq -r '.tag_name, (.assets[]|.name+" "+(.size|tostring))' app/rel.json
+5.308.0
+duckduckgo-5.308.0-play-release.apk 81247929
+++ jq -r '[.assets[]|select(.name|endswith(".apk"))|.browser_download_url][0]' app/rel.json
++ URL=https://github.com/duckduckgo/Android/releases/download/5.308.0/duckduckgo-5.308.0-play-release.apk
++ echo https://github.com/duckduckgo/Android/releases/download/5.308.0/duckduckgo-5.308.0-play-release.apk
+https://github.com/duckduckgo/Android/releases/download/5.308.0/duckduckgo-5.308.0-play-release.apk
++ '[' -n https://github.com/duckduckgo/Android/releases/download/5.308.0/duckduckgo-5.308.0-play-release.apk ']'
++ case "$URL" in
++ curl -sSfL https://github.com/duckduckgo/Android/releases/download/5.308.0/duckduckgo-5.308.0-play-release.apk -o app/ddg.apk
++ ls -la app
+total 79356
+drwxr-xr-x 2 runner runner     4096 Jan  1 18:54 .
+drwxr-xr-x 4 runner runner     4096 Jan  1 18:54 ..
+-rw-r--r-- 1 runner runner 81247929 Jan  1 18:54 ddg.apk
+-rw-r--r-- 1 runner runner     3862 Jan  1 18:54 rel.json
++ curl -sSfL https://duckduckgo.com/.well-known/assetlinks.json -o app/links.json
++ jq -r '.[]|.target|select(.package_name=="com.duckduckgo.mobile.android")|.sha256_cert_fingerprints[]' app/links.json
++ tr -d :
++ tr A-F a-f
++ sort -u
++ cat app/named.txt
+8fa8ed5efc6b6760fd7779b6cb24e8f04ba8e992173a4ccaf4c51e784ad23f30
+bb7bb31c573c46a1da7fc5c528a6acf432108456feec50810c7f33694eb3d2d4
++ /usr/local/lib/android/sdk/build-tools/37.0.0/apksigner verify --print-certs app/ddg.apk
++ tee app/certs.txt
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+V3.0 Signer: certificate DN: CN=caine tighe, OU=autobots, O=DuckDuckGo, L=Valley Forge, ST=PA, C=01
+V3.0 Signer: certificate SHA-256 digest: bb7bb31c573c46a1da7fc5c528a6acf432108456feec50810c7f33694eb3d2d4
+V3.0 Signer: certificate SHA-1 digest: fb119bac72880025c2573a36f8ff5387eada2923
+V3.0 Signer: certificate MD5 digest: f4c33727353f364ecb750611c041ce84
+Source Stamp Signer: certificate DN: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US
+Source Stamp Signer: certificate SHA-256 digest: 3257d599a49d2c961a471ca9843f59d341a405884583fc087df4237b733bbd6d
+Source Stamp Signer: certificate SHA-1 digest: b1af3a0bf998aeede1a8716a539e5a59da1d86d6
+Source Stamp Signer: certificate MD5 digest: 577b8a9fbc7e308321aec6411169d2fb
+++ awk '{print $3}'
+++ grep -m1 -oE 'SHA-256 digest: [0-9a-f]{64}' app/certs.txt
++ HAS=bb7bb31c573c46a1da7fc5c528a6acf432108456feec50810c7f33694eb3d2d4
++ /usr/local/lib/android/sdk/build-tools/37.0.0/aapt2 dump badging app/ddg.apk
++ grep -m3 -E '^package|native-code|^sdkVersion'
+package: name='com.duckduckgo.mobile.android' versionCode='53080000' versionName='5.308.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
++ '[' -n bb7bb31c573c46a1da7fc5c528a6acf432108456feec50810c7f33694eb3d2d4 ']'
++ grep -qx bb7bb31c573c46a1da7fc5c528a6acf432108456feec50810c7f33694eb3d2d4 app/named.txt
++ adb install -r -g app/ddg.apk
+Performing Streamed Install
+Success
