@@ -6,7 +6,7 @@
 ["n13332942650",32.71149,-93.68108,"Private owner","Highway 162 & Butler Hill Rd","~Benton","LA",1],
 ["n2092412689",32.54606,-93.63579,"Chevron","7301 E Texas St","Bossier City","LA"],
 ["n6107581017",32.67837,-93.74562,"Brookshire's Gas","L A Highway 3","Benton","LA"],
-["n6437403278",32.56225,-93.70752,"Sam's Club","Beene Blvd & Meadow Creek Dr","~Bossier City","LA"],
+["n6437403278",32.56225,-93.70752,"Sam's Club","Beene Blvd & Meadow Creek Dr","~Bossier City","LA",8],
 ["w1010338410",32.58348,-93.84617,"Super S","Roy Rd & Pine Hill Rd","~Blanchard","LA",1],
 ["w1017454989",32.6015,-93.84354,"Brake Time","5875 N Market St","Shreveport","LA"],
 ["w1017455003",32.59885,-93.83842,"Walmart","4701 Northport Blvd","Shreveport","LA"],
@@ -64,6 +64,6 @@
 ["w978604550",32.55092,-93.70834,"Kroger","1030 George Dement Blvd","Bossier City","LA"],
 ["w978862901",32.51308,-93.72628,"Chevron","Live Casino Blvd & Hamilton Rd","~Bossier City","LA"],
 ["w978869317",32.50537,-93.69856,"Circle K","Barksdale Blvd & McDade St","~Bossier City","LA"],
-["w979446940",32.51258,-93.5975,"","Range Rd & Peremiter Rd","~Bossier City","LA"],
+["w979446940",32.51258,-93.5975,"","Range Rd & Peremiter Rd","~Bossier City","LA",16],
 ["w979455186",32.51754,-93.71168,"Circle K","Old Minden Rd & Gould Dr","~Bossier City","LA"]
 ]

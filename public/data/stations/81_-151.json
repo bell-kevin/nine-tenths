@@ -168,7 +168,7 @@
 ["w278451878",40.67327,-75.49506,"Giant","Chestnut St & Cherry St","~Coplay","PA"],
 ["w278761362",40.56146,-75.48595,"Turkey Hill","2855 Lehigh St","Allentown","PA"],
 ["w278761365",40.57089,-75.4811,"Sunoco","2329 Lehigh St","Allentown","PA"],
-["w296374278",40.63923,-75.44223,"Sam's Club","901 Airport Center Rd","Allentown","PA"],
+["w296374278",40.63923,-75.44223,"Sam's Club","901 Airport Center Rd","Allentown","PA",8],
 ["w346984009",40.67272,-75.21465,"Turkey Hill","Morgan Hill Rd & Belmont St","~Morgan Hill","PA"],
 ["w346984014",40.66895,-75.21986,"Marathon","480 Industrial Dr","Easton","PA"],
 ["w347302116",40.5982,-75.34089,"Turkey Hill","1140 Hellertown Rd","Bethlehem","PA"],
@@ -190,7 +190,7 @@
 ["w350989159",40.64142,-75.32557,"RaceWay","3608 Freemansburg Ave","Bethlehem","PA"],
 ["w351727023",40.50649,-75.38699,"Exxon","318 S 3rd St","Coopersburg","PA"],
 ["w374316631",40.51901,-75.29145,"Sonoco","Old Bethlehem Rd & Quakertown Rd","~Richlandtown","PA"],
-["w414303472",40.99782,-75.2426,"BJ's Wholesale Club","Mountaineer Dr","~Stroud","PA"],
+["w414303472",40.99782,-75.2426,"BJ's Wholesale Club","Mountaineer Dr","~Stroud","PA",8],
 ["w440593335",40.61751,-75.49768,"Sunoco","1501 Mauch Chunk Rd","Allentown","PA",2],
 ["w498154798",40.67266,-75.15719,"QuickChek","600 New Brunswick Ave","Phillipsburg","NJ"],
 ["w498344919",40.67582,-75.14202,"Wawa","1300 US 22","Phillipsburg","NJ"],
@@ -242,7 +242,7 @@
 ["w856536533",40.55843,-75.48021,"Turkey Hill","Emaus Ave & 29th St SW","~Emmaus","PA"],
 ["w909462046",40.77482,-75.42168,"Blue Star","Mountain View Dr","~Moore","PA"],
 ["w930348798",40.71775,-75.19184,"Magic's Gas & Grill","1670 N Delaware Dr","Easton","PA"],
-["w965455984",40.63528,-75.43541,"BJ's Wholesale Club","1785 Airport Rd","Allentown","PA"],
+["w965455984",40.63528,-75.43541,"BJ's Wholesale Club","1785 Airport Rd","Allentown","PA",8],
 ["w996515920",40.67233,-75.13851,"Penn Jersey Truck Stop","US 22 & NJ 173","~Upper Pohatcong","NJ",1],
 ["w997268760",40.6359,-75.39536,"Wawa","1584 8th Ave","Bethlehem","PA"]
 ]

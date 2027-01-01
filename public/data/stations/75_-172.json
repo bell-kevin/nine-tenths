@@ -13,7 +13,7 @@
 ["n12641794249",37.66997,-85.84477,"","Lincoln Pkwy","~Elizabethtown","KY"],
 ["n12641794729",37.97729,-85.69179,"","","~Shepherdsville","KY"],
 ["n13294598510",37.66845,-85.84559,"Quick Trip","Lincoln Pkwy & S Dixie Hwy","~Elizabethtown","KY"],
-["n2582025828",37.89916,-85.93533,"AAFES Fuel Center","Wilson Rd & Spearhead Division Ave","~Fort Knox","KY",2],
+["n2582025828",37.89916,-85.93533,"AAFES Fuel Center","Wilson Rd & Spearhead Division Ave","~Fort Knox","KY",18],
 ["n260198095",37.59871,-85.8717,"Petro Truck Stop","","~Sonora","KY"],
 ["n260198096",37.52274,-85.88645,"Shell","E Western Ave","~Sonora","KY"],
 ["n2702741109",37.55027,-85.73501,"","Lincoln Farm Rd & Lincoln Dr","~Hodgenville","KY"],
@@ -88,6 +88,6 @@
 ["w894683999",37.80795,-85.91985,"Marathon","2300 Dixie Hwy S","Radcliff","KY"],
 ["w894875670",37.74627,-85.89341,"Circle K","4101 N Dixie Hwy","Elizabethtown","KY",3],
 ["w963210834",37.85734,-85.95339,"Sunoco","N Dixie Blvd & Redmar Blvd","~Fort Knox","KY"],
-["w968633912",37.72738,-85.88892,"Sam's Club","Ring Rd","~Elizabethtown","KY"],
+["w968633912",37.72738,-85.88892,"Sam's Club","Ring Rd","~Elizabethtown","KY",8],
 ["w989769233",37.86077,-85.95599,"BP","1871 N Dixie Blvd","Radcliff","KY"]
 ]

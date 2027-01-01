@@ -48,7 +48,8 @@ jobs:
           python3 scripts/data/averages.py "$RUNNER_TEMP/gasoline.xls" "$RUNNER_TEMP/diesel.xls" public/data/averages.json
 
       - name: Stations and towns
-        if: env.WITH_STATIONS == 'true'
+        # Also when the averages didn't come: the two have nothing to do with each other.
+        if: ${{ !cancelled() && env.WITH_STATIONS == 'true' }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool >/dev/null
           mkdir -p "$RUNNER_TEMP/gazetteer"

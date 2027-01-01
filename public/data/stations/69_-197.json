@@ -12,7 +12,7 @@
 ["n4100908389",34.63818,-98.38333,"Hop and Sack","118 NE Rogers Ln","~Lawton","OK",0,"Mo-Su 05:00-00:00"],
 ["w1010064084",34.62383,-98.44745,"","NW Cache Rd","~Lawton","OK"],
 ["w1072115814",34.60828,-98.35935,"Fort Still Apache Market","E Gore Blvd & Lucky Ln","~Lawton","OK"],
-["w1153130653",34.66491,-98.39898,"","Sheridan Rd","~Lawton","OK"],
+["w1153130653",34.66491,-98.39898,"","Sheridan Rd","~Lawton","OK",16],
 ["w1241461393",34.6083,-98.33455,"Alon","SE 45th St & E Gore Blvd","~Lawton","OK"],
 ["w1291127354",34.60928,-98.47496,"Valero","8 NW 67th St","Lawton","OK",1],
 ["w1291127356",34.60921,-98.47426,"Phillips 66","1 NW 67th St","Lawton","OK",3],
@@ -21,5 +21,5 @@
 ["w226292117",34.71355,-98.40184,"Love's","OK 49","~Medicine Park","OK"],
 ["w524768046",34.63226,-98.47414,"Murphy USA","NW 67th St & Surreywood Cir","~Lawton","OK"],
 ["w545954676",34.72489,-98.43363,"Hop In Sack","OK 49 & Blue Beaver Rd","~Medicine Park","OK"],
-["w659151453",34.64937,-98.42312,"","NW Sheridan Rd & Mow-Way Rd","~Lawton","OK"]
+["w659151453",34.64937,-98.42312,"","NW Sheridan Rd & Mow-Way Rd","~Lawton","OK",16]
 ]

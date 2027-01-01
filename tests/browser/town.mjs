@@ -17,7 +17,7 @@ export const rows = NAMES.map((name, i) => {
     known ? `${100 + i * 37} ${STREETS[i % 3]}` : '',
     known ? 'Springfield' : '~Springfield',
     'IL',
-    i % 4 ? 1 : 3,
+    (i % 4 ? 1 : 3) + (name === 'Farmers Co-op' ? 8 : name === 'Old Road Filling Station' ? 16 : 0),
     i % 4 === 1 ? 'Mo-Su 05:00-23:00' : '',
   ];
 });
@@ -32,6 +32,10 @@ export const busyRows = Array.from({ length: 44 }, (_, i) => {
 
 /** And a Maverik, whose sign takes turns between two prices. There's none in the real town. */
 export const maverikRow = ['n2100', Number((SPOT.latitude - 0.0101).toFixed(5)), Number((SPOT.longitude + 0.0152).toFixed(5)), 'Maverik Adventure’s First Stop', '4410 N Martin Luther King Jr Dr', 'Springfield', 'IL', 1, ''];
+
+/** A warehouse club, and a station behind the gate of a base. */
+export const clubRow = ['n2101', Number((SPOT.latitude + 0.0093).toFixed(5)), Number((SPOT.longitude + 0.0121).toFixed(5)), 'Costco Gasoline', '2300 County Road 12', 'Springfield', 'IL', 8, 'Mo-Fr 06:00-21:30; Sa-Su 06:00-20:00'];
+export const baseRow = ['n2102', Number((SPOT.latitude - 0.0067).toFixed(5)), Number((SPOT.longitude - 0.0144).toFixed(5)), 'Express', '', '~Springfield', 'IL', 19, ''];
 
 /** Stations far from it: in the next city over, across the country, and a toll road whose owner sets one price for all of its stops. */
 export const farRows = [

@@ -539,6 +539,19 @@ try {
   await one.getByRole('button', { name: 'Close' }).click();
   await one.locator('.toast').waitFor({ state: 'detached', timeout: 15000 });
 
+  step('a club and a station on a base: the list and their pages say who can fill up there');
+  for (const [name, short, whole] of [['Farmers Co-op', 'Membership needed', 'You need a membership to buy gas here.'], ['Old Road Filling Station', 'Only if you can access the base', 'This gas station is on a military base. You cannot use it unless you can access the base.']]) {
+    const row = one.locator('.row', { hasText: name });
+    assert.equal(await row.locator('.row-need').textContent(), short);
+    await row.locator('.row-main').click();
+    assert.equal(await one.locator('dialog .need').textContent(), whole);
+    await one.waitForTimeout(400);
+    await picture(one, name === 'Farmers Co-op' ? '55-members-only' : '56-on-a-base');
+    await checkAccess(one, name);
+    await one.getByRole('button', { name: 'Close' }).click();
+  }
+  assert.equal(await one.locator('.row-need').count(), 2, 'nobody else has such a note');
+
   step('a Maverik, whose sign takes turns: both prices typed, and the normal one is the one that counts');
   const atMaverik = one.locator('.row-main', { hasText: 'Maverik' });
   /** What the relays have for it, by what each report is for. */

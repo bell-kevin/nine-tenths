@@ -37,9 +37,9 @@
 ["w1357728414",40.15486,-80.13082,"BP","Route 519 & Booth Rd","~Eighty Four","PA"],
 ["w1386878821",40.42807,-80.05322,"BP","Poplar St & Noblestown Rd","~Green Tree","PA"],
 ["w1425065713",40.36595,-80.39007,"Amoco","Smith Township State Rd","~Slovan","PA"],
-["w1484690308",40.44902,-80.17728,"Sam's Club","Summit Park Dr","~Enlow","PA"],
+["w1484690308",40.44902,-80.17728,"Sam's Club","Summit Park Dr","~Enlow","PA",8],
 ["w1489983272",40.2762,-80.46098,"Sunoco","Avella Rd & Campbell St","~Avella","PA"],
-["w164445508",40.45867,-80.16717,"Costco Gasoline","Costco Dr & Urbano Way","Pittsburgh","PA"],
+["w164445508",40.45867,-80.16717,"Costco Gasoline","Costco Dr & Urbano Way","Pittsburgh","PA",8],
 ["w220633024",40.13156,-80.00054,"","Wilson Rd","~Bentleyville","PA"],
 ["w220633026",40.13134,-80.00121,"","Wilson Rd","~Bentleyville","PA"],
 ["w255589212",40.45114,-80.00069,"Sunoco","310 Cedar Ave","Pittsburgh","PA",3],
@@ -130,6 +130,6 @@
 ["w951341223",40.19004,-80.21367,"Amoco","481 Washington Rd","Washington","PA"],
 ["w964309427",40.39556,-80.03314,"BP","2873 W Liberty Ave","Pittsburgh","PA"],
 ["w974497790",40.39667,-80.08543,"Gulf","1200 Washington Ave","Carnegie","PA"],
-["w976995725",40.35992,-80.12454,"BJ's Wholesale Club","4000 Victoria St","Bridgeville","PA",0,"Mo-Sa 06:30-22:00; Su 06:30-21:00"],
+["w976995725",40.35992,-80.12454,"BJ's Wholesale Club","4000 Victoria St","Bridgeville","PA",8,"Mo-Sa 06:30-22:00; Su 06:30-21:00"],
 ["w999297300",40.2115,-80.1948,"Sunoco","1 Park Place Dr","Washington","PA",2]
 ]

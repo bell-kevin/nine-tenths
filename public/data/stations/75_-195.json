@@ -115,7 +115,7 @@
 ["n9035487865",37.72379,-97.42566,"QuikTrip","7120 W 21st St N","Wichita","KS"],
 ["n9098253489",37.7368,-97.46194,"QuikTrip","2954 N Maize Rd","Witchita","KS"],
 ["n9098265180",37.7511,-97.46228,"Kwik Shop","3750 N Maize Rd","Wichita","KS"],
-["n9241897534",37.68058,-97.22557,"Costco","3700 E Kellogg Dr","Wichita","KS"],
+["n9241897534",37.68058,-97.22557,"Costco","3700 E Kellogg Dr","Wichita","KS",8],
 ["n9684211449",37.62273,-97.40798,"Cenex","5600 W MacArthur Rd","Wichita","KS"],
 ["w1160465769",37.57661,-97.27042,"Casey's General Store","103 W Patriot Ave","Derby","KS"],
 ["w1231651916",37.57745,-97.1349,"Casey's General Store","1314 N Rose Hill Rd","Rose Hill","KS"],
@@ -150,8 +150,8 @@
 ["w669660591",37.56203,-97.24492,"Kwik Shop","1431 N Rock Rd","Derby","KS"],
 ["w692390693",37.6935,-97.24694,"","E Central Ave","~Eastborough","KS"],
 ["w852727008",37.68313,-97.29866,"","S Hillside St & E Waterman St","~Eastborough","KS"],
-["w852733140",37.6735,-97.41543,"Sam's Club","6200 W Kellogg Dr","Wichita","KS"],
+["w852733140",37.6735,-97.41543,"Sam's Club","6200 W Kellogg Dr","Wichita","KS",8],
 ["w868829410",37.67865,-97.28007,"Kwik Shop","514 S Oliver St","Wichita","KS"],
 ["w868913914",37.6943,-97.19013,"Valero","E Central Ave & N 127th St E","~Andover","KS"],
-["w923989419",37.63125,-97.24561,"","Leavenworth & Wichita St","~McConnell AFB","KS"]
+["w923989419",37.63125,-97.24561,"","Leavenworth & Wichita St","~McConnell AFB","KS",16]
 ]

@@ -2,7 +2,7 @@
 ["n10597422721",42.86542,-85.66462,"Kum & Go","Division Ave S & 54th St SW","~Cutlerville","MI"],
 ["n10689200752",42.91316,-85.65731,"BP","2763 Madison Ave SE","Grand Rapids","MI",3],
 ["n10689200753",42.91339,-85.67132,"Marathon","205 28th St SW","Grand Rapids","MI"],
-["n10689200754",42.87454,-85.7647,"Costco Gasoline","4901 Wilson Ave SW","Wyoming","MI"],
+["n10689200754",42.87454,-85.7647,"Costco Gasoline","4901 Wilson Ave SW","Wyoming","MI",8],
 ["n10689200757",42.96883,-85.77692,"Meijer","213 Wilson Ave NW","Walker","MI"],
 ["n10689200758",42.87106,-85.85998,"Marathon","3150 Chicago Dr","Hudsonville","MI"],
 ["n10689200760",42.81159,-85.94073,"Exxon","6420 Byron Rd","Zeeland","MI"],
@@ -151,7 +151,7 @@
 ["n8221287722",42.91212,-85.62686,"Meijer","2900 Kalamazoo Ave SE","Grand Rapids","MI"],
 ["n8221287725",42.90415,-85.64632,"Sunoco","3260 Eastern Ave SE","Grand Rapids","MI"],
 ["n8221291339",42.84096,-85.64511,"Marathon","781 68th St SE","Grand Rapids","MI"],
-["n8221291452",42.91139,-85.54369,"Costco Gasoline","5100 28th St SE","Grand Rapids","MI"],
+["n8221291452",42.91139,-85.54369,"Costco Gasoline","5100 28th St SE","Grand Rapids","MI",8],
 ["n8221291476",42.91295,-85.60759,"BP","2411 28th St SE","Grand Rapids","MI"],
 ["n8221291491",42.91304,-85.6085,"Shell","2363 28th St SE","Grand Rapids","MI"],
 ["n8221333048",42.88057,-85.5444,"","4575 Pederson Ct SE","Grand Rapids","MI"],
@@ -192,7 +192,7 @@
 ["w565661300",42.9718,-85.76854,"GoLo","4088 Lake Michigan Dr NW","Walker","MI"],
 ["w565711943",42.98573,-85.71921,"Westside Service","2050 Leonard St NW","Grand Rapids","MI"],
 ["w866006290",42.88785,-85.85242,"Citgo","2805 Port Sheldon St","Hudsonville","MI"],
-["w881670244",42.91207,-85.56196,"Sam's Club","4326 28th St SE","Kentwood","MI"],
+["w881670244",42.91207,-85.56196,"Sam's Club","4326 28th St SE","Kentwood","MI",8],
 ["w884116044",42.97182,-85.94357,"Family Fare Quick Stop","Lake Michigan Dr & 64th Ave","~Allendale","MI"],
 ["w914888211",42.62979,-85.65834,"Mobil","129th Ave & Plummer Park Pl","~Wayland","MI"]
 ]

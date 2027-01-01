@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { BASE, EXCHANGE, MEMBERS, isForMembers, landFinder, withEntry } from '../scripts/data/entry.mjs';
 import { ZIPS, islandAt, islandTowns } from '../scripts/data/islands.mjs';
 import { tileOf } from '../scripts/data/lib.mjs';
 import { readTable, townName } from '../scripts/data/places.mjs';
@@ -28,6 +29,28 @@ test('places a driver cannot use are left out', () => {
   }
   assert.ok(toStation(feature({ access: 'customers' }), 'IL'));
   assert.ok(toStation(feature({ 'fuel:lpg': 'yes', 'fuel:octane_91': 'yes' }), 'IL'));
+});
+
+test('warehouse clubs are for members, and stations that only sound like one are not', () => {
+  const clubs = [{ brand: 'Costco Gasoline' }, { name: 'Sam’s Club Fuel Center' }, { name: "BJ's Gas" }, { brand: "BJ's Wholesale Club" }, { name: 'BJ', 'brand:wikidata': 'Q4835754' }, { name: 'Yacht Club', membership: 'yes' }];
+  for (const tags of clubs) assert.ok(isForMembers(tags), JSON.stringify(tags));
+  for (const tags of [{ name: "BJ's Food Mart" }, { name: "BJ's" }, { name: 'Country Club 26' }, { name: 'Costco', membership: 'no' }, {}]) assert.ok(!isForMembers(tags), JSON.stringify(tags));
+  assert.equal(toStation(feature({ brand: 'Costco', 'fuel:diesel': 'yes' }), 'IL').flags, 1 + MEMBERS);
+});
+
+test('a base is the land inside its outline, without the holes in it', () => {
+  const square = (from, to) => [[from, from], [to, from], [to, to], [from, to], [from, from]];
+  const line = (type, coordinates) => JSON.stringify({ type: 'Feature', properties: { landuse: 'military' }, geometry: { type, coordinates } });
+  const onBase = landFinder([line('Polygon', [square(0, 1)]), line('MultiPolygon', [[square(10, 20), square(12, 14)], [square(30, 31)]]), '']);
+  assert.deepEqual([[0.5, 0.5], [11, 11], [30.5, 30.5]].map(([lat, lng]) => onBase(lat, lng)), [true, true, true]);
+  assert.deepEqual([[1.5, 0.5], [13, 13], [25, 25]].map(([lat, lng]) => onBase(lat, lng)), [false, false, false]);
+});
+
+test('a place that is known better loses the note or gets another one, and nothing else does', () => {
+  const at = (lat, flags) => ({ id: `n${lat}`, lat, lng: -90, flags });
+  const known = { everyone: [{ lat: 40, lng: -90 }], outside: [{ lat: 41, lng: -90 }, { lat: 43, lng: -90, exchange: true }] };
+  const flags = withEntry([at(40.0005, 1 + MEMBERS), at(40.01, MEMBERS), at(41, 2 + BASE), at(42, BASE), at(41.0001, MEMBERS), at(43, 1 + BASE), at(43.0001, 1)], known).map((s) => s.flags);
+  assert.deepEqual(flags, [1, MEMBERS, 2, BASE, MEMBERS, 1 + EXCHANGE, 1 + EXCHANGE]);
 });
 
 test('a station drawn twice is kept once; two real neighbors both stay', () => {

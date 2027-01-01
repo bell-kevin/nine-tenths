@@ -8,7 +8,7 @@
 ["n4349252192",39.425,-75.2097,"","Commerce St E & S Burlington Rd","~Bridgeton","NJ"],
 ["n4349264891",39.42539,-75.20997,"","Commerce St E & N Burlington Rd","~Bridgeton","NJ"],
 ["n4351801101",39.38199,-75.21978,"","Bridgeton Fairton Rd & Main St","~Fairton","NJ"],
-["n4351916093",39.43016,-75.03459,"BJ's Wholesale Club","Hennis Rd","~Millville","NJ"],
+["n4351916093",39.43016,-75.03459,"BJ's Wholesale Club","Hennis Rd","~Millville","NJ",8],
 ["n4351925192",39.48241,-75.13275,"Gulf","Morton Ave & Landis Ave","~Rosenhayn","NJ"],
 ["n4351926289",39.42675,-75.21915,"","Commerce St E & Buckshutem Rd","~Bridgeton","NJ"],
 ["n4353907215",39.48291,-75.12812,"Major","797 Landis Ave","Rosenhayn","NJ",1],
@@ -25,7 +25,7 @@
 ["w1563965292",39.33237,-75.20045,"Sunoco","Main St & Maple Ave","~Lawrence","NJ"],
 ["w480962294",39.40519,-75.03805,"Shell","812 N 2nd St","Millville","NJ",2],
 ["w664195570",39.04569,-75.45807,"Valero","Old Beach Rd & Bay Rd","~Magnolia","DE"],
-["w802084718",39.12552,-75.4779,"","Atlantic St & Tuskegee St","~Dover Base Housing","DE"],
+["w802084718",39.12552,-75.4779,"","Atlantic St & Tuskegee St","~Dover Base Housing","DE",16],
 ["w914482281",39.45352,-75.21392,"US Gas","N Pearl St & Logan Ln","~Laurel Heights","NJ"],
 ["w914483951",39.43345,-75.2304,"Sunoco","N Pearl St & Irving Ave","~Bridgeton","NJ"],
 ["w914483954",39.43403,-75.22958,"Sinclair","N Pearl St & Irving Ave","~Bridgeton","NJ"]

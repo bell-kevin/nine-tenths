@@ -27,7 +27,7 @@
 ["w527451155",47.91098,-97.0872,"Valley Dairy","1125 S 42nd St","Grand Forks","ND",1],
 ["w546683927",47.8742,-97.04414,"Marathon","4701 S Washington St","Grand Forks","ND",0,"05:30-22:00"],
 ["w579113124",47.89004,-97.08336,"Cenex","S 38th St & 32nd Ave S","~Grand Forks","ND"],
-["w579771495",47.88893,-97.06449,"Sam's Club gas station","32nd Ave S","~Grand Forks","ND"],
+["w579771495",47.88893,-97.06449,"Sam's Club gas station","32nd Ave S","~Grand Forks","ND",8],
 ["w666387528",47.93236,-97.06978,"Casey's General Store","1300 Ralph Engelstad Arena Dr","Grand Forks","ND",0,"05:00-22:00"],
 ["w666393900",47.92672,-97.03856,"","N 5th St & 5th Ave N","~East Grand Forks","ND"],
 ["w666527757",47.9226,-97.04474,"Marathon","1220 University Ave","Grand Forks","ND",2],
@@ -36,7 +36,7 @@
 ["w687236622",47.92813,-97.01732,"Eastside Express","122 4th St NE","East Grand Forks","MN"],
 ["w688940526",47.94204,-97.02339,"Valley Dairy","17th St NW & 3rd Ave NW","~East Grand Forks","MN"],
 ["w689009749",47.93768,-97.01159,"Arco","Gateway Dr NE & Service Rd","~East Grand Forks","MN",2],
-["w745509064",47.95628,-97.37762,"","I St & 7th Ave","~Grand Forks AFB","ND"],
+["w745509064",47.95628,-97.37762,"","I St & 7th Ave","~Grand Forks AFB","ND",16],
 ["w951248754",47.93046,-97.36558,"Arco","200 5th St","Emerado","ND"],
 ["w951248795",47.93233,-97.36379,"Cenex","100 A Ave","Emerado","ND",1]
 ]

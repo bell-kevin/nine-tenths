@@ -11,9 +11,9 @@ import { chromium } from 'playwright';
 import { geohash } from '../../src/engine/geo.ts';
 import { makeChange, makeReport, newKey, nitroAt } from '../../src/engine/post.ts';
 import { SITE, openStage, spotProblems } from './stage.mjs';
-import { SPOT, busyRows, cameraPrices, drawSign, fakeCamera, farRows, maverikRow, outside } from './town.mjs';
+import { SPOT, baseRow, busyRows, cameraPrices, clubRow, drawSign, fakeCamera, farRows, maverikRow, outside } from './town.mjs';
 
-const everyRow = [...busyRows, maverikRow, ...farRows];
+const everyRow = [...busyRows, maverikRow, clubRow, baseRow, ...farRows];
 const stage = await openStage(everyRow);
 const { problems, watch, checkAccess, fits } = spotProblems();
 
@@ -31,6 +31,11 @@ const [maverik, maverikLat, maverikLng] = maverikRow;
 for (const [slot, regular, ago] of [[maverik, 2859, 9000], [nitroAt(maverik), 2709, 2000]]) {
   const event = makeReport(secret, slot, geohash({ lat: maverikLat, lng: maverikLng }), { regular, diesel: regular + 1240 }, now - ago);
   for (const relay of stage.relays) relay.events.set(slot, event);
+}
+// A club and a station on a base, each with a price.
+for (const [i, [id, lat, lng]] of [clubRow, baseRow].entries()) {
+  const event = makeReport(secret, id, geohash({ lat, lng }), { regular: 2779 + i * 20 }, now - 1500 * (i + 1));
+  for (const relay of stage.relays) relay.events.set(id, event);
 }
 // Two stations that one other person added, so there's something to ask.
 for (const [i, name] of ['Farmers Co-op', 'Nobody Knows This One'].entries()) {
@@ -145,8 +150,8 @@ async function look({ width, height, scale, scheme, all }) {
     await page.locator('.list .sign').nth(20).waitFor({ timeout: 30000 });
     await page.waitForTimeout(3500);
     await see('1-list');
-    const first = await page.locator('.list .sign').first().boundingBox();
-    console.log(`${who}: the first price starts ${Math.round(first.y)} of ${height} down`);
+    const first = await page.locator('.list .row').first().boundingBox();
+    console.log(`${who}: the first station starts ${Math.round(first.y)} of ${height} down`);
     // Sideways, with letters twice as big, there's room for the name of the first one.
     if (first.y > height * (sideways ? (scale > 1.6 ? 1 : 0.85) : scale > 1.6 || height < 760 ? 0.7 : 0.52)) problems.push(`${who}: the first station starts ${Math.round((first.y / height) * 100)}% down the screen`);
     await page.evaluate(() => scrollTo(0, 420));
@@ -187,7 +192,7 @@ async function look({ width, height, scale, scheme, all }) {
       if (open < 0.38) problems.push(`${who}: only ${Math.round(open * 100)}% of the width is open map`);
     }
     const counted = await page.locator('.pill:visible').evaluateAll((all) => all.reduce((sum, p) => sum + 1 + Number(p.dataset.more ?? 0), 0));
-    const known = 26 + 3 + 1 + farRows.length;
+    const known = 26 + 3 + 3 + farRows.length;
     if (counted !== known) problems.push(`${who}: ${counted} of ${known} prices are on the map of the whole country`);
     // One step closer the coast has its own price, and its stations count there and nowhere else. With huge letters it takes two.
     const steps = scale > 1.6 && !sideways ? 2 : 1;
@@ -251,6 +256,16 @@ async function look({ width, height, scale, scheme, all }) {
     for (const key of '279') await page.locator('.key', { hasText: key }).click();
     await see('6-typing-cash');
     await page.getByRole('button', { name: 'Close' }).click();
+    // Two where not everybody can fill up: it says so in the list and on their pages.
+    for (const [what, text, note] of [['club', 'Costco', 'You need a Costco membership'], ['base', 'Express', 'unless you can access the base']]) {
+      const row = page.locator('.row', { hasText: text }).filter({ has: page.locator('.row-need') });
+      await row.scrollIntoViewIfNeeded();
+      if (what === 'club') await see('6-notes-in-the-list');
+      await row.locator('.row-main').click();
+      await page.locator('.need', { hasText: note }).waitFor();
+      await see(`6-${what}`);
+      await page.getByRole('button', { name: 'Close' }).click();
+    }
     // A Maverik: the page with both prices, typing them, a picture of each, and one that doesn't say which it is.
     const atMaverik = page.locator('.row-main', { hasText: 'Maverik' });
     await atMaverik.scrollIntoViewIfNeeded();

@@ -47,7 +47,7 @@
 ["w1313408423",34.0501,-84.58052,"Shell","4000 Frey Rd NW","Kennesaw","GA",2],
 ["w1361253079",34.01352,-84.55212,"QuikTrip","105 Barrett Pkwy","~Kennesaw State University","GA",2],
 ["w1376053215",34.05716,-84.55796,"RaceTrac","4331 Bells Ferry Rd NW","Kennesaw","GA",3],
-["w1416651029",34.00588,-84.57004,"Costco","645 Barrett Pkwy","Kennesaw","GA"],
+["w1416651029",34.00588,-84.57004,"Costco","645 Barrett Pkwy","Kennesaw","GA",8],
 ["w1540392759",34.01601,-84.61513,"Chevron","2520 Cobb Pkwy","Kennesaw","GA"],
 ["w1569857499",34.02807,-84.74266,"Shell","Dallas Acworth Hwy & Maplewood Dr","~Acworth","GA"],
 ["w1575858607",34.14147,-84.74377,"RaceTrac","Red Top Mountain Rd SE","~Emerson","GA",1],
@@ -205,7 +205,7 @@
 ["w992884048",34.04679,-84.58156,"Chevron","3930 George Busbee Pkwy NW","Kennesaw","GA"],
 ["w999633431",34.20418,-84.5237,"Chevron","Bells Ferry Rd & Butterworth Rd","~Holly Springs","GA"],
 ["w999635573",34.21213,-84.50384,"Exxon","Marietta Hwy & Moose Loop Rd","~Canton","GA"],
-["w999781854",34.08783,-84.52146,"Sam's Club","9464 Main St","Woodstock","GA"],
+["w999781854",34.08783,-84.52146,"Sam's Club","9464 Main St","Woodstock","GA",8],
 ["w999785311",34.11707,-84.68071,"Sunoco","Glade Rd SE & Kings Camp Rd SE","~Emerson","GA"],
 ["w999786018",34.11689,-84.68024,"","Glade Rd SE & New Hope Church Rd SE","~Acworth","GA"]
 ]

@@ -74,7 +74,7 @@
 ["w1064840695",42.15583,-71.96451,"Gulf","","~Charlton","MA",1],
 ["w1067264050",42.32575,-71.72163,"Nouria","328 Shrewsbury St","Boylston","MA"],
 ["w1083262762",42.2764,-71.71651,"Sunoco","Boston Tpke","~Shrewsbury","MA"],
-["w1085480937",42.18296,-71.85518,"BJ's Wholesale Club","Washington St & Hillcrest Ave","~Auburn","MA"],
+["w1085480937",42.18296,-71.85518,"BJ's Wholesale Club","Washington St & Hillcrest Ave","~Auburn","MA",8],
 ["w1090330556",42.28489,-71.62025,"","Turnpike Rd & Oak St","~Westborough","MA"],
 ["w1099731818",42.03619,-71.91985,"","W Main St","~Dudley","MA"],
 ["w1100843897",42.21697,-71.54254,"Mobil","92 W Main St","~Hopkinton","MA"],
@@ -117,7 +117,7 @@
 ["w213648134",42.39139,-71.56388,"Shell","Main St & Broad St","~Hudson","MA"],
 ["w213648670",42.38057,-71.56731,"Cumberland Farms","Washington St","~Hudson","MA"],
 ["w213651177",42.39425,-71.57862,"Cumberland Farms","Central St & Elm Dr","~Hudson","MA"],
-["w213652685",42.39628,-71.59983,"BJ's Wholesale Club","","~Hudson","MA",0,"Mo-Sa 06:30-22:00; Su 06:30-20:00"],
+["w213652685",42.39628,-71.59983,"BJ's Wholesale Club","","~Hudson","MA",8,"Mo-Sa 06:30-22:00; Su 06:30-20:00"],
 ["w213723709",42.2451,-71.90721,"Cumberland Farms","S Main St & Pleasant St","~Leicester","MA"],
 ["w213736114",42.49355,-71.72714,"Mobil","New Lancaster Rd & Jungle Rd","~Lancaster","MA"],
 ["w213974812",42.43644,-71.5053,"Sunoco","Great Rd & Gleasondale Rd","~Stow","MA",1],
@@ -167,7 +167,7 @@
 ["w217050239",42.04891,-71.88562,"","Main St & Pleasant St","~Webster","MA"],
 ["w398356730",42.29432,-71.71756,"Shell","29 Maple Ave","Shrewsbury","MA",2],
 ["w441356229",42.49366,-71.72552,"Global","","~Lancaster","MA"],
-["w447152868",42.28685,-71.6682,"BJ's Wholesale Club","Southwest Cutoff & Shops Way","~Northborough","MA"],
+["w447152868",42.28685,-71.6682,"BJ's Wholesale Club","Southwest Cutoff & Shops Way","~Northborough","MA",8],
 ["w582612243",42.24718,-71.8028,"","Quinsigamond Ave & Arwick Ave","~Worcester","MA"],
 ["w987472471",42.01473,-71.50098,"","1030 Social St","Woonsocket","RI"]
 ]

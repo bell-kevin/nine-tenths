@@ -7,7 +7,7 @@ import { isBest, judgeAll, otherAt, otherFuel, together } from '../src/hooks/use
 import type { AllPrices, Row } from '../src/hooks/useRows.ts';
 
 const NOW = 1_800_000_000;
-const station = (id: string, lat: number, lng: number, name = 'Fuel Stop'): Station => ({ id, lat, lng, name, street: '', town: 'Springfield', state: 'IL', diesel: false, allDay: false, e85: false, members: false, hours: '' });
+const station = (id: string, lat: number, lng: number, name = 'Fuel Stop'): Station => ({ id, lat, lng, name, street: '', town: 'Springfield', state: 'IL', diesel: false, allDay: false, e85: false, members: false, base: false, hours: '' });
 const row = (id: string, tenths: number | null, more: { name?: string; owner?: string; camera?: boolean } = {}): Row => ({
   station: station(id, 40, -90, more.name),
   distance: 1,

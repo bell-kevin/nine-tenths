@@ -5,10 +5,12 @@
 // Each file covers a half-degree square. A station is one short list:
 //   [id, lat, lng, name, street, town, state, flags, hours]
 // street is the address, or the corner it's on when the map has no address.
-// flags adds up 1 (sells diesel), 2 (open 24 hours), 4 (sells E85) and
-// 8 (members only). A town that starts with ~ is the nearest one, not the address.
+// flags adds up 1 (sells diesel), 2 (open 24 hours), 4 (sells E85), 8 (members
+// only), 16 (on a military base) and 64 (a military exchange outside the gate).
+// A town that starts with ~ is the nearest one, not the address.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { BASE, MEMBERS, isForMembers, readLand, withEntry } from './entry.mjs';
 import { islandAt } from './islands.mjs';
 import { shorten } from './streets.mjs';
 import { km, nearestFinder, plain, round, tileOf, writeRows } from './lib.mjs';
@@ -51,7 +53,7 @@ export function toStation(feature, state) {
     (sells.some((f) => /diesel/i.test(f)) ? 1 : 0) +
     (allDay ? 2 : 0) +
     (sells.includes('e85') ? 4 : 0) +
-    (t.membership === 'yes' || t.membership === 'required' ? 8 : 0);
+    (isForMembers(t) ? MEMBERS : 0);
   return {
     id: osmId(String(feature.id)),
     lat: round(lat, 5),
@@ -120,11 +122,12 @@ function main(inDir, townsFile, outDir) {
   for (const file of readdirSync(inDir).filter((f) => f.endsWith('.jsonl')).sort()) {
     const corners = join(inDir, file.replace('.jsonl', '.streets.json'));
     const streets = existsSync(corners) ? JSON.parse(readFileSync(corners, 'utf8')) : {};
+    const onBase = readLand(join(inDir, file.replace('.jsonl', '.bases.ndjson')));
     for (const line of readFileSync(join(inDir, file), 'utf8').split('\n')) {
       const s = line && toStation(JSON.parse(line), file.slice(0, 2));
       // An island's file can hold several of them, and stretches of a neighbor.
       if (s && file.startsWith('islands-')) s.state = islandAt(s.lat, s.lng);
-      if (s?.state) stations.push({ ...s, street: s.street ? shorten(s.street) : (streets[s.id] ?? '') });
+      if (s?.state) stations.push({ ...s, street: s.street ? shorten(s.street) : (streets[s.id] ?? ''), flags: s.flags | (onBase(s.lat, s.lng) ? BASE : 0) });
     }
   }
   // A state's file reaches a little past its border, so a border station can come twice.
@@ -133,7 +136,8 @@ function main(inDir, townsFile, outDir) {
   stations = withoutDuplicates(stations);
   const drawnTwice = before - stations.length;
   if (stations.length < 60000) throw new Error(`Only ${stations.length} stations came in; keeping the old files.`);
-  stations = corrected(stations, JSON.parse(readFileSync(new URL('corrections.json', import.meta.url), 'utf8')));
+  const listed = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
+  stations = withEntry(corrected(stations, listed('corrections.json')), listed('entry.json'));
 
   const tiles = new Map();
   for (const s of stations) {
@@ -150,7 +154,8 @@ function main(inDir, townsFile, outDir) {
   writeFileSync(join(outDir, 'stations.json'), `${JSON.stringify(summary)}\n`);
   const named = stations.filter((s) => s.name).length;
   const addressed = stations.filter((s) => s.street).length;
-  console.log(`${stations.length} stations (${drawnTwice} drawn twice), ${named} named, ${addressed} with a street, ${tiles.size} files`);
+  const flagged = (flag) => stations.filter((s) => s.flags & flag).length;
+  console.log(`${stations.length} stations (${drawnTwice} drawn twice), ${named} named, ${addressed} with a street, ${flagged(MEMBERS)} for members, ${flagged(BASE)} on a base, ${tiles.size} files`);
 }
 
 if (process.argv[1]?.endsWith('stations.mjs')) main(...process.argv.slice(2, 5));

@@ -43,7 +43,7 @@
 ["r19226908",39.60977,-75.70889,"Liberty","1923 Pulaski Hwy","Bear","DE"],
 ["w1011604200",39.64378,-75.72292,"Valero","796 Old Baltimore Pike","Newark","DE"],
 ["w1011610043",39.66828,-75.66981,"BP","Christiana Rd & Chapman Rd","~Brookside","DE"],
-["w1054266923",39.67602,-75.64715,"Costco Gasoline","","~Brookside","DE"],
+["w1054266923",39.67602,-75.64715,"Costco Gasoline","","~Brookside","DE",8],
 ["w108284755",39.84957,-75.53702,"Wawa","Naamans Creek Rd & Wilmington West Chester Pike","~Arden","PA",3],
 ["w1119805719",39.60407,-75.76736,"Royal Farms","Pulaski Hwy","~Glasgow","DE"],
 ["w1120241291",39.6358,-75.80599,"Carroll","259 Belle Hill Rd","~Elkton","MD"],
@@ -157,9 +157,9 @@
 ["w689330694",39.8404,-75.71029,"76","536 S Union St","Kennett Square","PA"],
 ["w690568404",39.60425,-75.75266,"Valero","Pulaski Hwy","~Glasgow","DE"],
 ["w691062323",39.67654,-75.70101,"Liberty","E Chestnut Hill Rd & Malvern Rd","~Brookside","DE"],
-["w691533926",39.89062,-75.53117,"Costco Gasoline","700 Evergreen Dr","Glen Mills","PA"],
+["w691533926",39.89062,-75.53117,"Costco Gasoline","700 Evergreen Dr","Glen Mills","PA",8],
 ["w692103147",39.80829,-75.51565,"Sunoco","Silverside Rd & Foulk Rd","~Arden","DE"],
-["w692346010",39.73943,-75.61044,"BJ’s Gas","","~Elsmere","DE"],
+["w692346010",39.73943,-75.61044,"BJ’s Gas","","~Elsmere","DE",8],
 ["w692346026",39.73859,-75.60821,"Eagle Fuel","Kirkwood Hwy & Brookside Ave","~Elsmere","DE"],
 ["w693627341",39.79704,-75.54711,"BP","2701 Concord Pike","Wilmington","DE",0,"07:00-21:00"],
 ["w693988384",39.75252,-75.70234,"Liberty","Limestone Rd & Vincent Ln","~Pike Creek","DE"],
@@ -213,5 +213,5 @@
 ["w969317235",39.65123,-75.74964,"Sunoco","1106 S College Ave","Newark","DE",2],
 ["w991512443",39.66349,-75.72547,"Shell","380 E Chestnut Hill Rd","Newark","DE",2],
 ["w992081547",39.66115,-75.73653,"Exxon","263 E Chestnut Hill Rd","Newark","DE",2],
-["w998272273",39.66833,-75.59952,"BJ's Wholesale Club","124 Sunset Blvd","New Castle","DE",0,"Mo-Sa 06:30-22:00; Su 06:30-21:00"]
+["w998272273",39.66833,-75.59952,"BJ's Wholesale Club","124 Sunset Blvd","New Castle","DE",8,"Mo-Sa 06:30-22:00; Su 06:30-21:00"]
 ]

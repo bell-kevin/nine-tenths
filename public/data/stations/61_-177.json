@@ -65,7 +65,7 @@
 ["r4829089",30.66088,-88.18094,"","Knollwood Dr & Grelot Rd","~Mobile","AL"],
 ["r4829090",30.66073,-88.20798,"","Grelot Rd & Cody Rd","~Tillmans Corner","AL"],
 ["r4854459",30.67565,-88.17079,"Marathon","Airport Blvd & University Blvd S","~Mobile","AL"],
-["r4870503",30.67885,-88.12651,"Sam's Club","E I-65 Service Rd S","~Mobile","AL"],
+["r4870503",30.67885,-88.12651,"Sam's Club","E I-65 Service Rd S","~Mobile","AL",8],
 ["r5208532",30.67637,-88.1733,"","Airport Blvd & General Bullard Ave","~Mobile","AL"],
 ["r5294862",30.6997,-88.04476,"Exxon","N Water St & Beauregard St","~Mobile","AL"],
 ["r5297829",30.69052,-88.0554,"","N Broad St & Saint Anthony St","~Mobile","AL"],
@@ -128,7 +128,7 @@
 ["w364381630",30.63901,-88.13962,"","Azalea Rd & Government Blvd","~Mobile","AL"],
 ["w364420294",30.65015,-88.12728,"","Government Boulevard Service Rd & Government Blvd","~Mobile","AL"],
 ["w407737665",30.64041,-88.24741,"Exxon","Dawes Rd & Cottage Hill Rd","~Tillmans Corner","AL"],
-["w435224267",30.64883,-88.11678,"Costco","Satchel Paige Dr","~Mobile","AL"],
+["w435224267",30.64883,-88.11678,"Costco","Satchel Paige Dr","~Mobile","AL",8],
 ["w572776702",30.56609,-88.34361,"Kountry Korner","6000 Grand Bay Wilmer Rd S","Grand Bay","AL"],
 ["w572776706",30.64306,-88.32629,"","Airport Blvd & Newman Rd","~Tillmans Corner","AL"],
 ["w572776717",30.67159,-88.27503,"Shell","Snow Rd & Airport Blvd","~Tillmans Corner","AL"],
@@ -149,8 +149,8 @@
 ["w75495095",30.58561,-88.16936,"","Government Blvd & Coca Cola Rd","~Tillmans Corner","AL"],
 ["w75498902",30.80276,-88.10895,"Exxon","Industrial Pkwy","~Prichard","AL"],
 ["w75498909",30.87113,-88.04681,"Chevron","US 43","~Satsuma","AL"],
-["w830849494",30.6498,-88.06087,"CGX Gas","1500 15th Stree","Mobile","AL"],
-["w830930275",30.70163,-88.24585,"CGX Gas","8551 Tanner Williams Rd","Mobile","AL"],
+["w830849494",30.6498,-88.06087,"CGX Gas","1500 15th Stree","Mobile","AL",16],
+["w830930275",30.70163,-88.24585,"CGX Gas","8551 Tanner Williams Rd","Mobile","AL",64],
 ["w858332944",30.73728,-88.10536,"","E I-65 Service Rd N & Saint Stephens Rd","~Chickasaw","AL"],
 ["w933123454",30.69205,-88.06484,"Chevron","Springhill Ave","Mobile","AL"]
 ]

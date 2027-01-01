@@ -83,7 +83,7 @@
 ["w212117150",42.19549,-72.93306,"Gulf","","~Blandford","MA"],
 ["w212520791",42.16636,-72.54464,"","Burnett Rd & Johnny Cake Hollow Rd","~Chicopee","MA"],
 ["w212531885",42.1868,-72.57697,"","Memorial Dr & Pendleton Ave","~Chicopee","MA"],
-["w212532922",42.17566,-72.57906,"BJ's Wholesale Club","","~Chicopee","MA"],
+["w212532922",42.17566,-72.57906,"BJ's Wholesale Club","","~Chicopee","MA",8],
 ["w212535142",42.16107,-72.58241,"","27 Montgomery St","~Chicopee","MA"],
 ["w212535941",42.15351,-72.58415,"","Grove St & Front St","~Chicopee","MA"],
 ["w212537013",42.1743,-72.58647,"","Montgomery St & Granby Rd","~Chicopee","MA"],
@@ -122,7 +122,7 @@
 ["w731157949",42.14609,-72.73102,"Mobil","162 Southampton Rd","~Westfield","MA"],
 ["w751121480",42.02503,-72.78614,"Pride","College Hwy & Congamond Rd","~Southwick","MA"],
 ["w910575718",42.47699,-72.61307,"","Greenfield Rd & Elm St","~South Deerfield","MA"],
-["w918700046",42.19287,-72.55079,"","Airlift Dr & Service Rd","~Chicopee","MA"],
+["w918700046",42.19287,-72.55079,"","Airlift Dr & Service Rd","~Chicopee","MA",16],
 ["w966213724",42.33525,-72.66903,"Cumberland Farms","53 Main St","Florence","MA"],
 ["w967690806",42.33152,-72.65262,"ExxonMobil","15 Locust St","Northampton","MA",3]
 ]

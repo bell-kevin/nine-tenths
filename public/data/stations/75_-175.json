@@ -51,14 +51,14 @@
 ["w1375134240",37.89122,-87.05446,"","Sycamore St & Holmes Dr","~Rockport","IN"],
 ["w1474011539",37.80118,-87.02623,"","KY 144","~Thruston","KY"],
 ["w353229220",37.97724,-87.47462,"","N Burkhardt Rd & E Lloyd Expy","~Evansville","IN"],
-["w356584902",37.71571,-87.12662,"Sam's Club","Frederica St","~Owensboro","KY"],
+["w356584902",37.71571,-87.12662,"Sam's Club","Frederica St","~Owensboro","KY",8],
 ["w546663408",37.73134,-87.12091,"Fast Fuel","Frederica St & Time Dr","~Owensboro","KY"],
 ["w546665041",37.72293,-87.12704,"","Southtown Blvd & Towne Square Ct","~Owensboro","KY"],
 ["w546746195",37.72207,-87.13011,"Casey's General Store","Southtown Blvd & Back Square Dr","~Owensboro","KY"],
 ["w546746226",37.7253,-87.1229,"Shell","4625 Frederica St","Owensboro","KY"],
-["w658874693",37.98177,-87.4724,"Sam's Club","E Virginia St","~Evansville","IN"],
+["w658874693",37.98177,-87.4724,"Sam's Club","E Virginia St","~Evansville","IN",8],
 ["w733929340",37.97629,-87.39881,"Sunoco","8177 State Route 66","Newburgh","IN"],
 ["w736389373",37.95344,-87.37809,"Marathon","7187 SR 66","Newburgh","IN",3],
-["w872738969",37.98842,-87.46391,"Costco","1201 Cross Pointe Pl","Evansville","IN"],
+["w872738969",37.98842,-87.46391,"Costco","1201 Cross Pointe Pl","Evansville","IN",8],
 ["w891732851",37.74969,-87.11281,"Kroger","2630 Frederica St","Owensboro","KY"]
 ]

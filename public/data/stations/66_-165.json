@@ -79,7 +79,7 @@
 ["w663357345",33.48623,-82.10381,"Shell","Wheeler Rd","~Martinez","GA"],
 ["w663357348",33.48514,-82.10145,"BP","Wheeler Rd & Interstate Pkwy","~Martinez","GA"],
 ["w676096557",33.43649,-82.17705,"Circle K","3011 Gordon Hwy","Grovetown","GA"],
-["w676096640",33.43062,-82.11733,"Gate 1 Express","7th Ave","~Augusta","GA"],
+["w676096640",33.43062,-82.11733,"Gate 1 Express","7th Ave","~Augusta","GA",16],
 ["w676105574",33.45816,-82.19433,"Circle K","5101 Wrightsboro Rd","Grovetown","GA",1],
 ["w676802770",33.48585,-82.0775,"Circle K","Wheeler Rd","~Martinez","GA"],
 ["w676824135",33.46652,-82.08538,"RaceWay","Wrightsboro Rd & Augusta West Pkwy","~Martinez","GA"],
@@ -92,7 +92,7 @@
 ["w77995977",33.48597,-82.13413,"Circle K","S Belair Rd & S Old Belair Rd","~Martinez","GA"],
 ["w926677002",33.45181,-82.03943,"Texaco","Gordon Hwy & Milo St","~Martinez","GA"],
 ["w954107629",33.45259,-82.04668,"","Highland Ave & Gordon Hwy","~Martinez","GA"],
-["w954726013",33.39841,-82.12312,"Gate 5 Gas Station","Avenue of the States","~Augusta","GA"],
+["w954726013",33.39841,-82.12312,"Gate 5 Gas Station","Avenue of the States","~Augusta","GA",16],
 ["w955902816",33.4875,-82.04009,"Bryants Express","3011 Wheeler Rd","Augusta","GA"],
 ["w965017993",33.39123,-82.11121,"Citgo","Tobacco Rd & New Karleen Rd","~Augusta","GA"],
 ["w965020933",33.40907,-82.02676,"Sprint","Peach Orchard Rd & Windsor Spring Rd","~Augusta","GA"]

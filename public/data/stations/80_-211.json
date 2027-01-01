@@ -1,5 +1,5 @@
 [
-["n10877047848",40.15192,-105.08646,"Costco","E Ken Pratt Blvd","~Longmont","CO"],
+["n10877047848",40.15192,-105.08646,"Costco","E Ken Pratt Blvd","~Longmont","CO",8],
 ["n1109731075",40.05651,-105.28248,"Shell","4501 Broadway","Boulder","CO",2],
 ["n11247325918",40.16416,-105.09358,"","3rd Ave & Martin St","~Longmont","CO"],
 ["n11250437557",40.37897,-105.07262,"Circle K","S Lincoln Ave & 14th St SE","~Loveland","CO"],
@@ -74,9 +74,9 @@
 ["w484828849",40.00088,-105.03622,"Maverik","2999 Bonanza Dr","Erie","CO",7],
 ["w514863940",40.19179,-105.10187,"Circle K","Main St & 19th Ave","~Longmont","CO"],
 ["w544822168",40.3789,-105.09837,"","Eagle Dr & 14th St SW","~Loveland","CO"],
-["w567626255",40.14957,-105.12948,"Sam's Club","1210 S Hover St","Longmont","CO"],
+["w567626255",40.14957,-105.12948,"Sam's Club","1210 S Hover St","Longmont","CO",8],
 ["w576499116",40.14995,-105.13142,"Sinclair","S Hover St & Bent Way","~Longmont","CO"],
-["w57846677",40.40664,-105.06252,"Sam's Club","Redwood Dr & E Eisenhower Blvd","~Loveland","CO"],
+["w57846677",40.40664,-105.06252,"Sam's Club","Redwood Dr & E Eisenhower Blvd","~Loveland","CO",8],
 ["w659167879",40.03424,-105.05453,"Shell","681 Mitchell Way","Erie","CO",2],
 ["w660553854",40.43604,-105.09695,"Conoco","N Taft Ave & W 43rd St","~Loveland","CO"],
 ["w679021722",40.15187,-105.10081,"Circle K","605 S Emery St","Longmont","CO"],

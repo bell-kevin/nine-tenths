@@ -107,7 +107,7 @@
 ["w571035534",35.6716,-80.85532,"","Charlotte Hwy & Appliance Ave","~Troutman","NC"],
 ["w571035600",35.67142,-80.8538,"Sheetz","1023 Charlotte Hwy","Troutman","NC",2],
 ["w582011795",35.80903,-80.87554,"","Turnersburg Hwy & Sullivan Rd","~Statesville","NC"],
-["w611907061",35.59745,-80.87712,"Sam's Club","Erwin Rd","~Mooresville","NC"],
+["w611907061",35.59745,-80.87712,"Sam's Club","Erwin Rd","~Mooresville","NC",8],
 ["w613954506",35.61432,-80.83281,"All Star Quality Fuels","Charlotte Hwy & Short Ridge Ln","~Mooresville","NC"],
 ["w617275545",35.59818,-80.86094,"","Midnight Ln","~Mooresville","NC"],
 ["w733669601",35.57337,-80.57465,"Circle K","W Church St & N Main St","~China Grove","NC"],
@@ -116,6 +116,6 @@
 ["w816028313",35.80572,-80.87547,"Ingles","Sullivan Rd & US 21","~Statesville","NC"],
 ["w942417998",35.58907,-80.83553,"Citgo","133 E Plaza Dr","Mooresville","NC"],
 ["w942417999",35.58842,-80.83462,"Amoco","W Plaza Dr","~Mooresville","NC"],
-["w993287888",35.58358,-80.85349,"Costco","329 Talbert Rd","~Mooresville","NC"],
+["w993287888",35.58358,-80.85349,"Costco","329 Talbert Rd","~Mooresville","NC",8],
 ["w993301762",35.58946,-80.84267,"QuikTrip","W Plaza Dr & Macleod Dr","~Mooresville","NC"]
 ]

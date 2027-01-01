@@ -1,5 +1,5 @@
 [
-["n10872526853",40.93487,-98.38461,"Sam's Club","N Diers Ave & Highway 281","~Grand Island","NE"],
+["n10872526853",40.93487,-98.38461,"Sam's Club","N Diers Ave & Highway 281","~Grand Island","NE",8],
 ["n12099571882",40.83067,-98.38139,"","","~Doniphan","NE",1],
 ["n12099571883",40.83041,-98.38005,"","","~Doniphan","NE"],
 ["n1316621191",40.91913,-98.35416,"Casey's General Store","W 2nd St & N Jefferson St","~Grand Island","NE"],
@@ -45,7 +45,7 @@
 ["n3824090322",40.58036,-98.37423,"","S Elm Ave & E B St","~Hastings","NE"],
 ["n9825053563",40.93189,-98.3198,"Pump & Pantry","Highway 30 & E Seedling Mile Rd","~Grand Island","NE"],
 ["w1207361612",40.5852,-98.40583,"","W 2nd St & W 3rd St","~Hastings","NE"],
-["w1574102769",40.56143,-98.27436,"Fuel Point","","~Inland","NE"],
+["w1574102769",40.56143,-98.27436,"Fuel Point","","~Inland","NE",16],
 ["w1597343446",40.61842,-98.38164,"","W 33rd St & Osborne Dr E","~Hastings","NE"],
 ["w1597344617",40.59273,-98.42147,"","N Marian Rd & Park Lane Dr","~Hastings","NE"],
 ["w290261426",40.82318,-98.37765,"Phillips 66","S Nine Bridge Rd & US Highway 281","~Doniphan","NE"],

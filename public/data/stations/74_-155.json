@@ -47,7 +47,7 @@
 ["w1231401014",37.15028,-77.3571,"Sunoco","S Crater Rd","~Petersburg","VA"],
 ["w1392898267",37.13876,-77.35569,"BP","S Crater Rd","~Templeton","VA"],
 ["w1454301644",37.2584,-77.40549,"Royal Farms","401 Temple Ave","Colonial Heights","VA",1],
-["w148089494",37.25079,-77.32919,"","1634 A Ave","~Fort Gregg-Adams","VA"],
+["w148089494",37.25079,-77.32919,"","1634 A Ave","~Fort Gregg-Adams","VA",16],
 ["w202997091",37.20375,-77.46116,"BP","Boydton Plank Rd & Simmons Ave","~Matoaca","VA"],
 ["w220909444",37.31068,-77.39184,"Pilot","Ruffin Mill Rd & Walthall Center Dr","~Colonial Heights","VA"],
 ["w253247564",37.42449,-77.47062,"BP","4224 Beulah Rd","~Meadowbrook","VA"],
@@ -148,7 +148,7 @@
 ["w905516878",37.2542,-77.38368,"Wawa","1270 Temple Ave","Colonial Heights","VA",2],
 ["w905535307",37.2425,-77.39105,"Exxon","501 Southpark Blvd","Colonial Heights","VA"],
 ["w905594274",37.24217,-77.39251,"Shell","425 Southpark Blvd","Colonial Heights","VA"],
-["w905634252",37.25063,-77.39076,"Sam's Club","735 Southpark Blvd","Colonial Heights","VA",0,"Mo-Su 06:00-22:00"],
+["w905634252",37.25063,-77.39076,"Sam's Club","735 Southpark Blvd","Colonial Heights","VA",8,"Mo-Su 06:00-22:00"],
 ["w906218242",37.2687,-77.41258,"Mobil","2960 Boulevard","Colonial Heights","VA",2],
 ["w906281986",37.26227,-77.32464,"Sunoco","930 Cousins Ave","Hopewell","VA"],
 ["w906281991",37.26044,-77.32757,"BP","5201 Oaklawn Blvd","Hopewell","VA"]

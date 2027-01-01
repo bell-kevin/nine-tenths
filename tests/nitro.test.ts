@@ -52,7 +52,7 @@ test('a camera that knows both prices of a sign says so, and its lower one goes 
   assert.equal(show([nitro(0, 2839)], normal(1, 2999), both), 2839, 'somebody saw it later');
 });
 
-const station = (id: string, name: string, miles: number): Station => ({ id, name, lat: 40 + miles / 69, lng: -90, street: '', town: 'Springfield', state: 'IL', diesel: true, allDay: false, e85: false, members: false, hours: '' });
+const station = (id: string, name: string, miles: number): Station => ({ id, name, lat: 40 + miles / 69, lng: -90, street: '', town: 'Springfield', state: 'IL', diesel: true, allDay: false, e85: false, members: false, base: false, hours: '' });
 
 test('prices with Nitro have no say in what the normal ones are, or in which is the lowest', () => {
   const reports: [Station, Report[], Report[]][] = [

@@ -46,7 +46,7 @@
 ["w389279924",40.86871,-72.79375,"7-Eleven","Captain Daniel Roe Hwy & Chapman Blvd","~Manorville","NY"],
 ["w403759429",40.90389,-72.74222,"Exxon","Edwards Ave & Mill Rd","~Calverton","NY"],
 ["w463001976",40.92834,-72.68437,"Citgo","1321 Old Country Rd","Riverhead","NY"],
-["w463004595",40.93417,-72.66869,"BJ's Wholesale Club","841 Old Country Rd","Riverhead","NY"],
+["w463004595",40.93417,-72.66869,"BJ's Wholesale Club","841 Old Country Rd","Riverhead","NY",8],
 ["w463327721",40.92816,-72.68585,"BP","Old Country Rd & Osborn Ave","Riverhead","NY"],
 ["w463537312",40.94801,-72.91183,"Shell","Main St & Van Buren St","Rocky Point","NY"],
 ["w466587747",40.84605,-72.57862,"","470 Montauk Hwy","East Quogue","NY"],
@@ -60,6 +60,6 @@
 ["w471908973",40.87654,-72.53394,"Shell","172 W Montauk Hwy","Hampton Bays","NY"],
 ["w481302258",40.8475,-72.99679,"Sunoco","Route 112 & Granny Rd","~Medford","NY"],
 ["w481302260",40.84677,-72.99677,"","Route 112 & Granny Rd","~Medford","NY"],
-["w571177164",40.92587,-72.70535,"Costco Gasoline","","~Riverhead","NY"],
+["w571177164",40.92587,-72.70535,"Costco Gasoline","","~Riverhead","NY",8],
 ["w918495062",40.82206,-72.8073,"7-Eleven","231 Wading River Rd","Center Moriches","NY"]
 ]

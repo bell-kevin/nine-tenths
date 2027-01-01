@@ -51,8 +51,8 @@
 ["w743541929",43.07939,-75.31738,"","Seneca Tpke & Dixon Rd","~New Hartford","NY"],
 ["w743542416",43.24045,-75.43776,"","N James St & N Madison St","~Rome","NY"],
 ["w750940825",43.11704,-75.29057,"Kinney Drugs","40 Oriskany Blvd","Whitesboro","NY"],
-["w768305490",43.12905,-75.22345,"BJ's Wholesale Club","","~Marcy","NY"],
-["w768305491",43.12893,-75.22356,"BJ's Gas","","~Marcy","NY"],
+["w768305490",43.12905,-75.22345,"BJ's Wholesale Club","","~Marcy","NY",8],
+["w768305491",43.12893,-75.22356,"BJ's Gas","","~Marcy","NY",8],
 ["w769531346",43.09539,-75.31847,"Stewart's","Clinton Rd","~New York Mills","NY"],
 ["w797712394",43.06846,-75.3476,"","Clinton Rd & Utica St","~Clark Mills","NY"],
 ["w816043887",43.01598,-75.03487,"Citgo","Central Ave & E Clark St","~Ilion","NY"]

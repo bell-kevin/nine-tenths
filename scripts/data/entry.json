@@ -1,0 +1,20 @@
+{
+  "everyone": [
+    { "lat": 39.97266, "lng": -74.90739, "why": "The township let this Costco build its gas station because it said that everyone could buy there.", "source": "https://nj1015.com/theres-one-nj-costco-gas-station-not-asking-for-proof-of-membership/" },
+    { "lat": 41.10753, "lng": -74.02402, "why": "Rockland County, New York, doesn't let anyone ask for a membership to sell fuel.", "source": "https://ecode360.com/9666307" }
+  ],
+  "outside": [
+    { "lat": 19.43385, "lng": -155.27518, "why": "Kilauea Military Camp is in a national park, and its gas station sells to visitors.", "source": "https://inspiredimperfection.com/?p=8582" },
+    { "lat": 47.00999, "lng": -122.68812, "why": "A Shell on the Nisqually Reservation, at a public roundabout. The outline of the base on the map reaches too far here.", "source": "USGS aerial pictures" },
+    { "lat": 51.71577, "lng": -177.19978, "why": "An outpost left from World War II.", "source": "OpenStreetMap" },
+    { "lat": 36.94222, "lng": -76.31168, "exchange": true, "why": "The Navy Exchange mall in Norfolk has its parking lot on a public road, across the highway from the base.", "source": "USGS aerial pictures" },
+    { "lat": 21.34972, "lng": -157.92919, "exchange": true, "why": "Across the street from the Navy Exchange mall, outside the gates of Pearl Harbor.", "source": "USGS aerial pictures" },
+    { "lat": 48.1242, "lng": -122.16982, "exchange": true, "why": "The shopping center at Smokey Point opens onto a public road and is miles from its base.", "source": "USGS aerial pictures" },
+    { "lat": 31.11946, "lng": -97.79686, "exchange": true, "why": "Kouma Village is at a highway exit, before the gates.", "source": "USGS aerial pictures" },
+    { "lat": 42.30281, "lng": -87.86362, "exchange": true, "why": "In the housing area across Green Bay Road, with no gate between them.", "source": "USGS aerial pictures" },
+    { "lat": 36.56813, "lng": -76.24482, "exchange": true, "why": "Beside the entrance road, before the gate.", "source": "USGS aerial pictures" },
+    { "lat": 32.96791, "lng": -79.99649, "exchange": true, "why": "Right off Red Bank Road, which anyone can use.", "source": "USGS aerial pictures" },
+    { "lat": 30.70163, "lng": -88.24585, "exchange": true, "why": "On Tanner Williams Road, across from the Coast Guard's training center.", "source": "USGS aerial pictures" },
+    { "lat": 36.64508, "lng": -121.80642, "exchange": true, "why": "What is left of Fort Ord has no gate.", "source": "USGS aerial pictures" }
+  ]
+}

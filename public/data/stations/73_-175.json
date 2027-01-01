@@ -50,8 +50,8 @@
 ["w1246870663",36.84621,-87.46374,"Huck's Food & Fuel","E 9th St & E 9th St Frontage Rd","~Hopkinsville","KY"],
 ["w1246870682",36.8488,-87.48712,"Casey's General Store","Fort Campbell Blvd & Nelson Dr","~Hopkinsville","KY"],
 ["w1323003707",36.58141,-87.33564,"Walmart","101st Airborne Division Pkwy & Whitfield Rd","~Clarksville","TN"],
-["w1341669158",36.62535,-87.44887,"","Airborne St & 12th St","~Fort Campbell North","TN"],
-["w1342266985",36.63634,-87.46071,"","Desert Storm Ave & Screaming Eagle Blvd","~Fort Campbell North","TN"],
+["w1341669158",36.62535,-87.44887,"","Airborne St & 12th St","~Fort Campbell North","TN",16],
+["w1342266985",36.63634,-87.46071,"","Desert Storm Ave & Screaming Eagle Blvd","~Fort Campbell North","TN",16],
 ["w1360812003",36.50738,-87.27007,"Marathon","Madison St","~Clarksville","TN"],
 ["w1526258268",36.56239,-87.31263,"","Wilma Rudolph Blvd & E Old Trenton Rd","~Clarksville","TN"],
 ["w1556850600",36.58191,-87.29803,"Shell","Wilma Rudolph Blvd & Needmore Rd","~Clarksville","TN"],
@@ -80,8 +80,8 @@
 ["w658042453",36.63344,-87.42287,"Walmart","Tiny Town Rd & Outlaw Field Rd","~Oak Grove","TN"],
 ["w658098895",36.6691,-87.44352,"Circle K","Fort Campbell Blvd & Segler Dr","~Oak Grove","KY"],
 ["w829399787",36.53468,-87.36079,"","N 2nd St & Forbes Ave","~Clarksville","TN"],
-["w851941634",36.60268,-87.45271,"","Thunder Blvd","~Fort Campbell North","TN"],
-["w858232749",36.66436,-87.48107,"AAFES","71001 Market Garden Rd","Fort Campbell","KY",1,"Mo-Fr 06:00-18:30"],
-["w886388465",36.67173,-87.48518,"Campbell Army Airfield","1st St","~Fort Campbell North","KY"],
+["w851941634",36.60268,-87.45271,"","Thunder Blvd","~Fort Campbell North","TN",16],
+["w858232749",36.66436,-87.48107,"AAFES","71001 Market Garden Rd","Fort Campbell","KY",17,"Mo-Fr 06:00-18:30"],
+["w886388465",36.67173,-87.48518,"Campbell Army Airfield","1st St","~Fort Campbell North","KY",16],
 ["w997226366",36.67913,-87.40669,"Shell","2905 Walter Garrett Ln","~Oak Grove","KY",2]
 ]

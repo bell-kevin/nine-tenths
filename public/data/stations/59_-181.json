@@ -108,7 +108,7 @@
 ["w1064937702",29.87525,-90.09145,"Chevron","Lapalco Blvd","~Marrero","LA"],
 ["w1145341005",29.89144,-90.41072,"RaceTrac","LA 631 & US 90","~Boutte","LA"],
 ["w1433669170",29.91234,-90.34656,"Pit Stop Petroleum","12205 Highway 90","Luling","LA",1],
-["w1441535006",29.96651,-90.10995,"Costco","Palmetto St & S Carrollton Ave","~Jefferson","LA"],
+["w1441535006",29.96651,-90.10995,"Costco","Palmetto St & S Carrollton Ave","~Jefferson","LA",8],
 ["w1441545456",29.91314,-90.34488,"Shell","12139 Highway 90","Luling","LA"],
 ["w1442740030",29.98065,-90.40795,"Valero","LA 18 & Elm St","~Norco","LA"],
 ["w327767746",29.91623,-90.11867,"Shell","Tchoupitoulas St & Joseph St","~Westwego","LA",1],
@@ -132,5 +132,5 @@
 ["w712585981",29.89657,-90.13926,"","Westbank Expy & Central Ave","~Westwego","LA"],
 ["w733791733",29.98316,-90.17965,"Discount Zone","4457 W Metairie Ave","Metairie","LA"],
 ["w781803629",29.85342,-90.10895,"","Barataria Blvd & Ames Blvd","~Estelle","LA"],
-["w891395373",29.97479,-90.17115,"Sam's Club","3900 Airline Dr","Metairie","LA"]
+["w891395373",29.97479,-90.17115,"Sam's Club","3900 Airline Dr","Metairie","LA",8]
 ]

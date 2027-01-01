@@ -1,6 +1,6 @@
 [
 ["n10303074530",42.99476,-70.97194,"Nouria","Epping Rd & Continental Dr","~Exeter","NH",1],
-["n10587580462",42.89355,-70.8765,"BJ's Wholesale Club","30 Perkins Ave","Seabrook","NH",0,"Mo-Sa 06:30-21:00; Su 06:30-19:00"],
+["n10587580462",42.89355,-70.8765,"BJ's Wholesale Club","30 Perkins Ave","Seabrook","NH",8,"Mo-Sa 06:30-21:00; Su 06:30-19:00"],
 ["n10712441358",42.52984,-70.88982,"Exxon","94 Bridge St","Salem","MA",0,"Sa-Su 07:00-23:00; Mo-Fr 06:00-23:00"],
 ["n10963824307",42.65088,-70.9356,"Gas n' Go","Boston St & Ipswich Rd","~Topsfield","MA"],
 ["n10983006801",42.99114,-70.92912,"Gibbs","Portsmouth Ave & Holland Way","~Exeter","NH",1],
@@ -51,7 +51,7 @@
 ["n9304496333",42.51975,-70.89204,"Speedway","295 Derby St","Salem","MA"],
 ["w1355309780",42.61102,-70.87363,"Cumberland Farms","Bay Rd & Walnut Rd","~Wenham","MA"],
 ["w1510422736",42.99542,-70.81654,"Irving","180 Lafayette Rd","~North Hampton","NH"],
-["w1583733312",42.55261,-70.93073,"BJ's Wholesale Club","6 Hutchinson Dr","Danvers","MA",0,"Mo-Sa 06:30-22:00; Su 06:30-21:00"],
+["w1583733312",42.55261,-70.93073,"BJ's Wholesale Club","6 Hutchinson Dr","Danvers","MA",8,"Mo-Sa 06:30-22:00; Su 06:30-21:00"],
 ["w211811589",42.85807,-70.92355,"Cumberland Farms","Elm St & Congress St","~Amesbury","MA"],
 ["w211814265",42.85644,-70.93392,"","Friend St & Allens Ct","~Amesbury","MA"],
 ["w211814446",42.84618,-70.93478,"BP","9 Haverhill Rd","~Amesbury","MA"],
