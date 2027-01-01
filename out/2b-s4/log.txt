@@ -1,0 +1,8 @@
+
+> nine-tenths@1.0.0 test:layout
+> node tests/browser/layout.mjs 427
+
+427-1.3-light: the first station starts 410 of 860 down
+427-1.5-dark: the first station starts 414 of 860 down
+427-2-dark: the first station starts 523 of 860 down
+All good.
