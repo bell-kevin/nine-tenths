@@ -1,0 +1,11 @@
+
+> nine-tenths@1.0.0 test:update
+> node tests/browser/update.mjs
+
+- the last version: a price shared, and a picture of a sign with ethanol-free gas left for later
+- the new version comes in, with everything still there
+AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type object (null)
+    at file:///home/runner/work/nine-tenths/nine-tenths/c/tests/browser/update.mjs:43:10
+PROBLEMS
+The "string" argument must be of type string. Received type object (null)
+exit 1
