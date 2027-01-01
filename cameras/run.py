@@ -30,8 +30,8 @@ HERE = pathlib.Path(__file__).parent
 OLD = 45 * 60
 REMEMBER = 3 * 24 * 3600  # single readings; a price itself is kept for a week
 PAUSE = 4  # seconds between two pictures from the same owner
-TRIES, SWING = 14, 5  # for a camera that swings around all day: how often to look whether it faces its sign, and how many seconds apart
-LONG, ROUND = 100, 7 * 60  # the most seconds to spend on that, and to wait for all pictures: a slow owner must not hold up the others
+TRIES, SWING = 30, 5  # for a camera that swings around all day: how often to look whether it faces its sign, and how many seconds apart
+LONG, ROUND = 150, 7 * 60  # the most seconds to spend on that, and to wait for all pictures: a slow owner must not hold up the others
 NOTHING = {"digits": "", "share": 0, "clear": 0}
 KNOWN = 6  # views to remember of each camera, by day, by night and in between
 STALE = 10 * 24 * 3600  # when a camera hasn't shown a known view for so long, start over
@@ -52,9 +52,17 @@ def faces(memory, picture, now):
     return bool(memory.get("views")) and place({"views": memory["views"]}, picture, now)[1] is not None
 
 
+def add(kept, picture):
+    """Keep a picture, but no more than two from each direction."""
+    small = views.gray(picture)
+    seen = views.view(small)
+    if sum(views.compare(before, small, seen)[0] == "same" for _, before in kept) < 2:
+        kept.append((picture, seen))
+
+
 def swinging(cameras, memory):
     """Pictures from cameras that never stand still, in turn: (camera, [the one in which it faces its sign]),
-    or all of them, when it's new or wasn't seen to face it."""
+    or two from each direction, when it's new or wasn't seen to face it."""
     films = {}
     for camera in cameras:
         films.setdefault(camera["video"], ([], []))[0].append(camera)
@@ -69,7 +77,7 @@ def swinging(cameras, memory):
             except Exception:  # the next try may work
                 picture = None
             if picture is not None:
-                kept.append(picture)
+                add(kept, picture)
                 for camera in [c for c in left if faces(memory[c["id"]], picture, int(time.time()))]:
                     left.remove(camera)
                     yield camera, [picture]
@@ -79,7 +87,7 @@ def swinging(cameras, memory):
         time.sleep(max(0, SWING - (time.time() - start)))
     for left, kept in films.values():
         for camera in left:
-            yield camera, kept
+            yield camera, [picture for picture, _ in kept]
 
 
 def facing(camera, some, reader, averages):
