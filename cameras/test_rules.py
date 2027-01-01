@@ -192,6 +192,11 @@ class Rules(unittest.TestCase):
         self.assertTrue(dated_today("IL 176 @ Darrell I Looking east [ 12/29/26 ar 11:34 AMl", zone, now))
         self.assertFalse(dated_today("Lewis @Glen Flora /Looking south/06/14/23at11:51AM", zone, now))
         self.assertFalse(dated_today("Snapshots Unavailable", zone, now))
+        new_year = 1_798_831_620  # January 1, 2027, 1:27 PM in Illinois
+        self.assertTrue(dated_today("Looking west | 1/1/27 at 1:27 PM", zone, new_year))
+        self.assertTrue(dated_today("Looking west 11/1/27 at 1:27 PM", zone, new_year))
+        self.assertFalse(dated_today("Looking west | 11/1/26 at 1:27 PM", zone, new_year))
+        self.assertFalse(dated_today("Looking west | 1/11/27 at 1:27 PM", zone, new_year))
 
 
 if __name__ == "__main__":

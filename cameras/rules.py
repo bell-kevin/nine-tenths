@@ -209,7 +209,7 @@ def average_for(averages, area, fuel):
     return None
 
 
-DATE = re.compile(r"(\d\d)/(\d\d)/(\d\d)")
+DATE = re.compile(r"(\d\d?)/(\d\d?)/(\d\d)")
 CLOCK = re.compile(r"(\d{1,2})\D?(\d\d)\s*([AP])M?\s*(\d{1,2})\D(\d{1,2})")
 
 
@@ -233,8 +233,9 @@ def clock_time(text, zone, now):
 
 
 def dated_today(text, zone, now):
-    """Whether the date printed in the picture ("12/29/26 at 11:34 AM") is today's.
-    Some cameras froze months ago, and their owner still sends the old picture."""
+    """Whether the date printed in the picture ("| 1/2/27 at 11:34 AM") is today's.
+    Some cameras froze months ago, and their owner still sends the old picture. The line before
+    the date can read as a 1, so 11/2/27 passes for January 2: that November is yet to come."""
     here = datetime.fromtimestamp(now, zone)
-    days = {(d.month, d.day, d.year % 100) for d in (here, here - timedelta(hours=1))}
+    days = {(month, d.day, d.year % 100) for d in (here, here - timedelta(hours=1)) for month in (d.month, d.month + 10)}
     return any((int(m[1]), int(m[2]), int(m[3])) in days for m in DATE.finditer(text))
