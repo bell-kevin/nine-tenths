@@ -41,6 +41,9 @@ jobs:
           node-version: 22
 
       - name: Averages
+        env:
+          # EIA may refuse downloads that don't say whose they are.
+          AGENT: https://bell-kevin.github.io/nine-tenths/
         run: |
           pip install --quiet xlrd==2.0.2
           curl -sSfL --retry 4 -A "$AGENT" -o "$RUNNER_TEMP/gasoline.xls" https://www.eia.gov/petroleum/gasdiesel/xls/pswrgvwall.xls
