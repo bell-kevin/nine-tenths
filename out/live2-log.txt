@@ -1,0 +1,16 @@
+version f286a641a82c
+side rows: ["Add BP 0.3 mi · 407 N Bridge St","Add Exxon 0.8 mi · 817 Burks Hill Rd","Add GoMart 0.9 mi · 1110 E Main St","Add Spirit 0.9 mi · 1125 Longwood Ave","Add Shell 1.0 mi · Burks Hill Rd & Dinwiddie Dr"]
+up-large rows: ["Add BP 0.3 mi · 407 N Bridge St","Add Exxon 0.8 mi · 817 Burks Hill Rd","Add GoMart 0.9 mi · 1110 E Main St","Add Spirit 0.9 mi · 1125 Longwood Ave","Add Shell 1.0 mi · Burks Hill Rd & Dinwiddie Dr"]
+up rows: ["Add BP 0.3 mi · 407 N Bridge St","Add Exxon 0.8 mi · 817 Burks Hill Rd","Add GoMart 0.9 mi · 1110 E Main St","Add Spirit 0.9 mi · 1125 Longwood Ave","Add Shell 1.0 mi · Burks Hill Rd & Dinwiddie Dr"]
+side ethanol-free buttons: 1
+up-large ethanol-free buttons: 1
+up ethanol-free buttons: 1
+side by ethanol-free: ["Add Spirit 1.5 mi · 1087 Moneta Rd Sells ethanol-free gas","Add Mountain Fruit & Produce 3.4 mi · 3883 Peaks Rd Sells ethanol-free gas","Add North Side Gas 4.7 mi · 5316 Peaks Rd Sells ethanol-free gas","Add BP 0.3 mi · 407 N Bridge St","Add Exxon 0.8 mi · 817 Burks Hill Rd"]
+up-large by ethanol-free: ["Add Spirit 1.5 mi · 1087 Moneta Rd Sells ethanol-free gas","Add Mountain Fruit & Produce 3.4 mi · 3883 Peaks Rd Sells ethanol-free gas","Add North Side Gas 4.7 mi · 5316 Peaks Rd Sells ethanol-free gas","Add BP 0.3 mi · 407 N Bridge St","Add Exxon 0.8 mi · 817 Burks Hill Rd"]
+up by ethanol-free: ["Add Spirit 1.5 mi · 1087 Moneta Rd Sells ethanol-free gas","Add Mountain Fruit & Produce 3.4 mi · 3883 Peaks Rd Sells ethanol-free gas","Add North Side Gas 4.7 mi · 5316 Peaks Rd Sells ethanol-free gas","Add BP 0.3 mi · 407 N Bridge St","Add Exxon 0.8 mi · 817 Burks Hill Rd"]
+side /Spirit/: "Spirit 1.5 mi from the middle of the map · 1087 Moneta Rd, Bedford Diesel · Ethanol-free gas Regular Add price Midgrade Add price Premium Add price Diesel Add price Ethanol-free Add price Snap the sign Upload the sign Type prices Directions Wrong name? · Closed, or in the wrong place? Fix it on OpenStreetMap"
+up-large /Spirit/: "Spirit 1.5 mi from the middle of the map · 1087 Moneta Rd, Bedford Diesel · Ethanol-free gas Regular Add price Midgrade Add price Premium Add price Diesel Add price Ethanol-free Add price Snap the sign Upload the sign Type prices Directions Wrong name? · Closed, or in the wrong place? Fix it on OpenStreetMap"
+up /Spirit/: "Spirit 1.5 mi from the middle of the map · 1087 Moneta Rd, Bedford Diesel · Ethanol-free gas Regular Add price Midgrade Add price Premium Add price Diesel Add price Ethanol-free Add price Snap the sign Upload the sign Type prices Directions Wrong name? · Closed, or in the wrong place? Fix it on OpenStreetMap"
+elsewhere rows: ["Add Sam's Club 0.2 mi · Little Rd Membership needed","Add Fort Jackson Gas Station 0.2 mi · Sumter Ave & Century Division Ave Only if you can access the base","Add Circle K 0.4 mi · Percival Rd & Forest Dr","Add Shell 0.5 mi · Forest Dr & Lakeshore Dr","Add Shell 1.2 mi · Trenholm Rd & Forest Dr"]
+elsewhere ethanol-free buttons: 0
+elsewhere /Sam's Club/: "Sam's Club 0.2 mi from the middle of the map · Little Rd You need a Sam’s Club or Walmart+ membership to buy gas here. Only a few Sam’s Clubs sell gas to everyone. Regular Add price Midgrade Add price Premium Add price Diesel Add price Add an ethanol-free price Snap the sign Upload the sign Type prices Directions Wrong name? · C"
