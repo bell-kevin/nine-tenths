@@ -183,15 +183,28 @@ async function look({ width, height, scale, scheme, all }) {
     const counted = await page.locator('.pill:visible').evaluateAll((all) => all.reduce((sum, p) => sum + 1 + Number(p.dataset.more ?? 0), 0));
     const known = 26 + 3 + farRows.length;
     if (counted !== known) problems.push(`${who}: ${counted} of ${known} prices are on the map of the whole country`);
-    // One step closer the coast has its own price, and its stations count there and nowhere else.
-    await page.keyboard.press('+');
-    // A small phone has the coast at the very edge by then, or past it.
-    if (width < (sideways ? 700 : 400)) await page.keyboard.press('ArrowRight');
+    // One step closer the coast has its own price, and its stations count there and nowhere else. With huge letters it takes two.
+    const steps = scale > 1.6 && !sideways ? 2 : 1;
+    for (let i = 0; i < steps; i++) {
+      await page.keyboard.press('+');
+      await page.waitForTimeout(1500);
+    }
+    // That close the coast is at the very edge, or past it. On a small phone it is after one step.
+    for (let i = 0; i < (steps > 1 ? 2 : width < (sideways ? 700 : 400) ? 1 : 0); i++) await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(2000);
     const coast = await page.locator('.pill[aria-label^="Pike Fuel"]:visible').evaluateAll((all) => all.map((p) => p.dataset.more ?? ''));
     if (coast.join() !== '+6') problems.push(`${who}: the seven stations on the coast show as ${JSON.stringify(coast)}`);
     await see('4-the-coast');
-    await page.keyboard.press('-');
+    // Zoomed out from closer in to about the whole country, both coasts are there.
+    if (width >= 400 && !sideways && steps === 1) {
+      await page.keyboard.press('+');
+      await page.waitForTimeout(1500);
+      await page.keyboard.press('-');
+      await page.waitForTimeout(2000);
+      for (const name of ['Harbor Gas', 'Pike Fuel']) if ((await page.locator(`.pill[aria-label^="${name}"]:visible`).count()) === 0) problems.push(`${who}: zoomed out to both coasts, ${name} has no price on the map`);
+      await see('4-both-coasts');
+    }
+    for (let i = 0; i < steps + 1; i++) await page.keyboard.press('-');
     await page.waitForTimeout(1500);
     await page.getByRole('button', { name: 'Show list' }).click();
     await page.getByText(`${known} prices on this map`).waitFor();

@@ -137,3 +137,29 @@ export function paddingFor(blocks: Box[], wide: number, high: number, edge: numb
   const upTo = (side: number, most: number) => Math.max(0, Math.min(side, most));
   return { top: upTo(padding.top, high / 3), bottom: upTo(padding.bottom, high / 3), left: upTo(padding.left, wide / 2), right: 0 };
 }
+
+/** Where the map looks. */
+export interface View {
+  lat: number;
+  lng: number;
+  zoom: number;
+}
+
+/** This much closer than the whole country still looks like all of it, with a coast cut off. */
+const NEARLY = 0.4;
+/** A smaller step than this is a finger that wasn't quite still. */
+const STEP = 0.05;
+
+/**
+ * Where the map goes when somebody stops zooming at about the whole country: to all of it, so that both coasts and their
+ * prices are on the screen. "from" is the zoom they came from. Null when it stays where they left it: closer in, far away
+ * from there, or on the way in to one part of the country.
+ */
+export function wholeView(at: View, whole: View, from: number): View | null {
+  const near = at.lat > 5 && at.lat < 62 && at.lng > -150 && at.lng < -50;
+  if (!near || at.zoom > whole.zoom + NEARLY) return null;
+  const all = { lat: whole.lat, lng: whole.lng, zoom: Math.min(at.zoom, whole.zoom) };
+  if (at.zoom < from - STEP) return all;
+  const middle = Math.abs(at.lat - whole.lat) < 8 && Math.abs(at.lng - whole.lng) < 6;
+  return middle && from < whole.zoom - STEP && at.zoom > whole.zoom ? all : null;
+}

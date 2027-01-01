@@ -5,7 +5,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { miles } from '../engine/geo.ts';
 import type { Box, Me, Spot } from '../engine/geo.ts';
-import { paddingFor, pileUp } from '../engine/piles.ts';
+import { paddingFor, pileUp, wholeView } from '../engine/piles.ts';
 import type { Box as Part } from '../engine/piles.ts';
 import { isBest } from '../hooks/useRows.ts';
 import { plainPrice, signText } from '../engine/prices.ts';
@@ -56,7 +56,6 @@ const SHARP = 0.1;
 const DOT = 9;
 /** The 48 states, and the room their bubbles want above them. */
 const STATES: [west: number, south: number, east: number, north: number] = [-124.8, 24.5, -66.9, 49.4];
-const STATES_MIDDLE = { west: -150, east: -50, south: 5, north: 62 };
 const BUBBLE_ROOM = { top: 56, bottom: 8, left: 8, right: 8 };
 
 /** A circle on the ground, as a shape the map can draw. */
@@ -315,26 +314,29 @@ export default function MapView({ full = false, target, me, rows, far, selected,
     };
     m.on('moveend', report);
     // Zooming out to the whole country around one corner of it leaves half the screen to its neighbors. So the map glides
-    // over to the middle of the country, and from there it goes wherever a finger takes it.
+    // over to the middle of the country, with both coasts on the screen, and from there it goes wherever a finger takes it.
     let byHand = false;
     let zoomWas = m.getZoom();
-    let zoomedOut = false;
+    /** The zoom before the fingers changed it. Null when they didn't. */
+    let from: number | null = null;
     m.on('zoomstart', (e) => (byHand = e.originalEvent !== undefined));
     m.on('zoomend', () => {
       // Without animations the zoom has changed before it says that it starts.
-      const zoom = m.getZoom();
-      zoomedOut ||= byHand && zoom < zoomWas - 0.05;
-      zoomWas = zoom;
+      if (byHand) from ??= zoomWas;
+      zoomWas = m.getZoom();
     });
     const settle = () => {
-      if (!zoomedOut || fingers > 0 || map.current !== m || m.isMoving()) return;
-      zoomedOut = false;
+      if (from === null || fingers > 0 || map.current !== m || m.isMoving()) return;
+      const cameFrom = from;
+      from = null;
       const whole = m.cameraForBounds(STATES, { padding: BUBBLE_ROOM });
+      if (!whole?.center || whole.zoom === undefined) return;
+      const middle = maplibre.LngLat.convert(whole.center);
       const { lat, lng } = m.getCenter();
-      const near = lat > STATES_MIDDLE.south && lat < STATES_MIDDLE.north && lng > STATES_MIDDLE.west && lng < STATES_MIDDLE.east;
-      if (!whole?.center || !near || m.getZoom() > (whole.zoom ?? 0) + 0.3) return;
+      const view = wholeView({ lat, lng, zoom: m.getZoom() }, { lat: middle.lat, lng: middle.lng, zoom: whole.zoom }, cameFrom);
+      if (!view) return;
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      m.easeTo({ center: whole.center, duration: still ? 0 : 500 });
+      m.easeTo({ center: [view.lng, view.lat], zoom: view.zoom, duration: still ? 0 : 500 });
     };
     m.on('moveend', () => setTimeout(settle));
     m.once('load', report);

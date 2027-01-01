@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { paddingFor, pileUp } from '../src/engine/piles.ts';
+import { paddingFor, pileUp, wholeView } from '../src/engine/piles.ts';
 import type { Bubble, Free } from '../src/engine/piles.ts';
 
 const at = (id: string, x: number, y: number): Bubble => ({ id, x, y, half: 44, high: 41 });
@@ -104,4 +104,22 @@ test('a pile with no room for its count under a button is counted on the next pr
   assert.equal(hidden.size + piles.size, 8);
   // And when nothing else shows, nothing counts them either.
   assert.doesNotThrow(() => pileUp(coast, { ...open, blocks: [button] }, 12));
+});
+
+test('zoomed out to about the whole country, the map shows both coasts', () => {
+  const whole = { lat: 38, lng: -95.9, zoom: 2.3 };
+  const west = { lat: 47, lng: -120 };
+  assert.deepEqual(wholeView({ ...west, zoom: 2.5 }, whole, 6), whole, 'a little too close: one coast would be cut off');
+  assert.deepEqual(wholeView({ lat: 30, lng: -80, zoom: 1.6 }, whole, 2.3), { ...whole, zoom: 1.6 }, 'further out it stays that far out');
+  assert.equal(wholeView({ ...west, zoom: 2.8 }, whole, 6), null, 'somebody who looks at the West stays there');
+  assert.equal(wholeView({ lat: 13.4, lng: 144.8, zoom: 1.6 }, whole, 6), null, 'Guam stays in view');
+});
+
+test('on the way in, the map stops at the whole country only around its middle', () => {
+  const whole = { lat: 38, lng: -95.9, zoom: 2.3 };
+  const middle = { lat: 39, lng: -96 };
+  assert.deepEqual(wholeView({ ...middle, zoom: 2.5 }, whole, 1.5), whole);
+  assert.equal(wholeView({ lat: 41, lng: -80, zoom: 2.5 }, whole, 1.5), null, 'somebody goes to the East');
+  assert.equal(wholeView({ ...middle, zoom: 2.6 }, whole, 2.3), null, 'it never pulls back from the whole country');
+  assert.equal(wholeView({ ...middle, zoom: 2 }, whole, 1.5), null, 'all of it is on the screen already');
 });
