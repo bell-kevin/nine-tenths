@@ -291,8 +291,8 @@
       "brand": "On the Fly",
       "mapped": "",
       "signs": [
-        { "fuel": "regular", "corners": [[255.5, 139.5], [282.0, 138.5], [282.5, 158.5], [256.5, 160.0]], "hold": "The sign may show a cash and a credit price in turn." },
-        { "fuel": "diesel", "corners": [[255.5, 171.5], [282.0, 170.5], [282.5, 181.0], [256.5, 182.5]], "hold": "Its digits break up in daylight." }
+        { "fuel": "regular", "corners": [[255.5, 139.5], [282.0, 138.5], [282.5, 158.5], [256.5, 160.0]], "turns": 15 },
+        { "fuel": "diesel", "corners": [[255.5, 171.5], [282.0, 170.5], [282.5, 181.0], [256.5, 182.5]], "turns": 15 }
       ]
     },
     {
