@@ -1,0 +1,12 @@
+
+> nine-tenths@1.0.0 test:quick
+> node tests/browser/quick.mjs
+
+- phone one already allows location, so it opens on the stations around it (1 s)
+- phone two types a town instead (5 s)
+- a Maverik sign under NITRO that names it too: that price goes out apart from the grades, and never as what everybody pays (7 s)
+- a station the map does not have: phone one adds it, prices and all, and only sees it itself (24 s)
+- phone two is asked whether it is there, says yes, and then it is there for everyone (35 s)
+- a wrong name: fixed for phone one, then for everyone, and undone again (37 s)
+- a stranger’s made-up name is never shown to anyone else (40 s)
+All good.
