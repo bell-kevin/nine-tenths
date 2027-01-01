@@ -22,7 +22,7 @@ The prices in these pictures are made up for testing.
 
 The camera is for a passenger, or for once you're parked. Please don't use it while driving.
 
-A few prices come from elsewhere and say so: read by a computer from [public road cameras](cameras/README.md) that have a gas sign in view, or posted online by whoever runs the stations. Everywhere else the app starts with no prices, and it never fills the gap with guesses. Until people near you share some, it still shows the stations around you, directions to them, and the government's weekly average for your area, so you can tell a good price when you drive past one. (There's no such average for the islands.) The quickest way to get it going is to invite a few neighbors: there's a button for that behind the **i**.
+A few prices come from elsewhere and say so: read by a computer from [public road cameras](cameras/README.md) that have a gas sign in view, or posted online by whoever runs the stations. Everywhere else the app starts with no prices, and it never fills the gap with guesses. Until people near you share some, it still shows the stations around you, directions to them, and the government's weekly average for your area, so you can tell a good price when you drive past one. (There's no such average for the islands.) When a new average is late, the old one says what day it's from, and it goes away after three weeks. The quickest way to get it going is to invite a few neighbors: there's a button for that behind the **i**.
 
 ## How it works without a server
 

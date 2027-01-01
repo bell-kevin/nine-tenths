@@ -17,8 +17,20 @@ export interface LocalAverage {
   /** Cents up or down from the week before, or null when that isn't known. */
   change: number | null;
   week: string;
+  /** The day it's from, such as "Dec 21", when a newer one should have been here by now. */
+  day: string;
   area: string;
 }
+
+/** A new week comes out every Tuesday, so when all is well the newest Monday is ten days ago at most. */
+const CURRENT_DAYS = 10;
+/** An older one is only worth a comparison that says what day it's from, and after three weeks not even that: late in 2026 regular fell by 50 cents in that time. */
+const COMPARE_DAYS = 21;
+/** It can tell a slip from a price for twice as long: regular fell by 19 percent in six weeks, and a fifth under the average still counts as possible. */
+const CHECK_DAYS = 42;
+
+export const dayText = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const ageInDays = (week: string, now: number) => (now - Date.parse(`${week}T12:00:00Z`) / 1000) / 86400;
 
 const CITIES: [code: string, name: string, lat: number, lng: number][] = [
   ['YBOS', 'Boston', 42.36, -71.06],
@@ -75,12 +87,21 @@ export function areasFor(spot: Spot, state: string): [code: string, name: string
 /** Gas without ethanol has no average of its own. It runs about a fifth over regular, which is enough to tell a slip. */
 const FREE_OVER_REGULAR = 1.2;
 /** About what a fuel costs here, for telling whether a price can be right. */
-export function aboutUsual(averages: Averages | null, fuel: Fuel, spot: Spot, state: string): number | null {
-  const average = averageFor(averages, fuel === FREE ? 'regular' : fuel, spot, state)?.tenths;
-  return average === undefined ? null : Math.round(average * (fuel === FREE ? FREE_OVER_REGULAR : 1));
+export function aboutUsual(averages: Averages | null, fuel: Fuel, spot: Spot, state: string, now = Date.now() / 1000): number | null {
+  const average = newest(averages, fuel === FREE ? 'regular' : fuel, spot, state);
+  if (!average || ageInDays(average.week, now) > CHECK_DAYS) return null;
+  return Math.round(average.tenths * (fuel === FREE ? FREE_OVER_REGULAR : 1));
 }
 
-export function averageFor(averages: Averages | null, fuel: Fuel, spot: Spot, state: string): LocalAverage | null {
+/** The average to show beside a price, for as long as it says something about today. */
+export function averageFor(averages: Averages | null, fuel: Fuel, spot: Spot, state: string, now = Date.now() / 1000): LocalAverage | null {
+  const average = newest(averages, fuel, spot, state);
+  if (!average) return null;
+  const age = ageInDays(average.week, now);
+  return age > COMPARE_DAYS ? null : { ...average, day: age > CURRENT_DAYS ? dayText(average.week) : '' };
+}
+
+function newest(averages: Averages | null, fuel: Fuel, spot: Spot, state: string): Omit<LocalAverage, 'day'> | null {
   if (!averages) return null;
   for (const [code, name] of areasFor(spot, state)) {
     const series = averages.areas[code]?.[fuel];

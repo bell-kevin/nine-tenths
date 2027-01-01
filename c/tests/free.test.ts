@@ -35,8 +35,9 @@ test('with Nitro it has a place of its own too, apart from what Nitro makes of t
 test('it has no average to show, and still a price that cannot be right is told', () => {
   const averages: Averages = { weeks: ['2026-12-21'], areas: { NUS: { regular: [3], premium: [3.9] } } };
   const spot = { lat: 40, lng: -90 };
-  assert.equal(averageFor(averages, 'ethanolfree', spot, 'IL'), null);
-  assert.equal(aboutUsual(averages, 'ethanolfree', spot, 'IL'), 3600);
-  assert.equal(aboutUsual(averages, 'premium', spot, 'IL'), 3900);
-  assert.equal(aboutUsual(null, 'ethanolfree', spot, 'IL'), null);
+  const now = Date.parse('2026-12-23T12:00:00Z') / 1000;
+  assert.equal(averageFor(averages, 'ethanolfree', spot, 'IL', now), null);
+  assert.equal(aboutUsual(averages, 'ethanolfree', spot, 'IL', now), 3600);
+  assert.equal(aboutUsual(averages, 'premium', spot, 'IL', now), 3900);
+  assert.equal(aboutUsual(null, 'ethanolfree', spot, 'IL', now), null);
 });

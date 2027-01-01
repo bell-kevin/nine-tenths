@@ -26,6 +26,8 @@ test('comparisons with the average are in plain words', () => {
   assert.equal(againstAverage(2999, 2981), '2¢ over the average');
   assert.equal(againstAverage(2989, 2981), 'right at the average');
   assert.equal(againstAverage(4299, 2981), '$1.32 over the average');
+  assert.equal(againstAverage(2899, 2981, 'Dec 21'), '8¢ under the Dec 21 average');
+  assert.equal(againstAverage(2989, 2981, 'Dec 21'), 'right at the Dec 21 average');
 });
 
 test('ages are in plain words', () => {

@@ -84,12 +84,13 @@ export const toDigits = (tenths: number) => String(Math.floor(tenths / 10)).padS
 /** How a price sits against an average, in whole cents: -8 is eight cents under. */
 export const centsFrom = (tenths: number, average: number) => Math.round((tenths - average) / 10);
 
-/** "8¢ under the average", "right at the average". */
-export function againstAverage(tenths: number, average: number): string {
+/** "8¢ under the average", "right at the average". "day" is for an average that isn't this week's: "8¢ under the Dec 21 average". */
+export function againstAverage(tenths: number, average: number, day = ''): string {
   const cents = centsFrom(tenths, average);
-  if (Math.abs(cents) < 2) return 'right at the average';
+  const which = day ? `the ${day} average` : 'the average';
+  if (Math.abs(cents) < 2) return `right at ${which}`;
   const size = Math.abs(cents) >= 100 ? `$${(Math.abs(cents) / 100).toFixed(2)}` : `${Math.abs(cents)}¢`;
-  return `${size} ${cents < 0 ? 'under' : 'over'} the average`;
+  return `${size} ${cents < 0 ? 'under' : 'over'} ${which}`;
 }
 
 /** "just now", "12 min ago", "3 hours ago", "2 days ago". */

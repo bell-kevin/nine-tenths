@@ -3,18 +3,24 @@ on: { push: { branches: [look] } }
 permissions: { contents: write }
 concurrency: { group: 'look-${{ github.sha }}', cancel-in-progress: true }
 jobs:
-  live:
+  site:
     if: "!startsWith(github.event.head_commit.message, '[results]')"
+    strategy: { fail-fast: false, matrix: { which: [c], name: [s1, s2, s3, s4, s5, phones], include: [{ name: s1, run: 'test:layout -- 340' }, { name: s2, run: 'test:layout -- 640 667' }, { name: s3, run: 'test:layout -- 412 426' }, { name: s4, run: 'test:layout -- 427' }, { name: s5, run: 'test:layout -- 883 952' }, { name: phones, run: 'test:browser' }] } }
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
+    env: { RES: '7${{ matrix.which }}-${{ matrix.name }}' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: |
-          mkdir -p t/out out; cp look.mjs t/; cd t; npm init -y > /dev/null; npm i --silent playwright@1 && npx playwright install --with-deps chromium > /dev/null 2>&1
-          timeout 400 node look.mjs > ../out/live2-log.txt 2>&1 || echo "exit $?" >> ../out/live2-log.txt; mkdir -p ../out/live2; cp out/* ../out/live2/ || true; cd ..; mv t /tmp/t
+          o=$PWD/out/$RES; mkdir -p $o; cd ${{ matrix.which }}; npm ci --silent; true
+          for i in 1 2 3; do timeout 200 npx playwright install chromium ${{ matrix.name == 'phones' && 'webkit' || '' }} > $o/install.txt 2>&1 && break; done
+          for i in 1 2 3; do timeout 120 npx playwright install-deps chromium ${{ matrix.name == 'phones' && 'webkit' || '' }} >> $o/install.txt 2>&1 && break; done
+          tail -c 600 $o/install.txt > $o/i; mv $o/i $o/install.txt
+          timeout 900 npm run ${{ matrix.run }} > $o/log.txt 2>&1 || echo "exit $?" >> $o/log.txt
+          cp -r test-results/. $o/ || true
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f out; git commit -qm "[results] the live page" || exit 0
+          git checkout -q -- c old 2>/dev/null || true; git add -f out; git commit -qm "[results] $RES" || exit 0
           for i in 1 2 3 4 5 6 7 8 9 10; do git pull -q --rebase --autostash -X theirs origin look && git push -q origin HEAD:look && break; sleep $((RANDOM % 6 + 2)); done

@@ -125,8 +125,8 @@ export function StationSheet({ station, distance, from, shown, nitro, averages, 
                       <span className="fuel-note over">{price.rival.open ? 'A traffic camera' : 'A newer report'} says {plainPrice(price.rival.tenths)}</span>
                     ) : (
                       average && (
-                        <span className={`fuel-note ${centsFrom(price.tenths, average.tenths) <= -2 ? 'under' : ''}`}>
-                          {againstAverage(price.tenths, average.tenths)}
+                        <span className={`fuel-note ${centsFrom(price.tenths, average.tenths) <= -2 && !average.day ? 'under' : ''}`}>
+                          {againstAverage(price.tenths, average.tenths, average.day)}
                         </span>
                       )
                     )}

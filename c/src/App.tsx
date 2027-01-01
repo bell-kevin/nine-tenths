@@ -230,7 +230,7 @@ export function App() {
 
   const { rows, prices, nitro } = useRows(far ? distant.list : nearby, from.spot, fuel, averages, board, version, openPrices, now);
   const state = far ? '' : (nearby[0]?.state ?? '');
-  const average = middle && state ? averageFor(averages, fuel, middle, state) : null;
+  const average = middle && state ? averageFor(averages, fuel, middle, state, now) : null;
 
   const goTo = useCallback((spot: Spot, zoom: number) => {
     const next = { lat: Number(spot.lat.toFixed(3)), lng: Number(spot.lng.toFixed(3)), zoom };
@@ -428,7 +428,7 @@ export function App() {
   };
 
   const shownAt = (id: string) => Object.fromEntries(FUELS.map((f) => [f, prices[f].get(id) ?? null])) as Record<Fuel, Shown | null>;
-  const averagesAt = (s: Station) => Object.fromEntries(FUELS.map((f) => [f, averageFor(averages, f, s, s.state)])) as Record<Fuel, LocalAverage | null>;
+  const averagesAt = (s: Station) => Object.fromEntries(FUELS.map((f) => [f, averageFor(averages, f, s, s.state, now)])) as Record<Fuel, LocalAverage | null>;
 
   const sent = (results: SendResult[], places: { station: Station; given?: SignPrices }[]) => {
     setNow(seconds());
