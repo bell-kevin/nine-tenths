@@ -85,6 +85,14 @@
       "zone": "America/New_York",
       "size": [320, 240]
     },
+    "delaware": {
+      "kind": "camera",
+      "name": "Delaware Department of Transportation",
+      "link": "https://deldot.gov/map/",
+      "area": "R1Y",
+      "zone": "America/New_York",
+      "size": [1920, 1080]
+    },
     "nj-turnpike": {
       "kind": "published",
       "name": "New Jersey Turnpike Authority",
@@ -470,6 +478,19 @@
       "signs": [
         { "fuel": "regular", "corners": [[1520.5, 346.3], [1556.4, 347.5], [1556.4, 364.2], [1520.5, 363.0]] },
         { "fuel": "diesel", "corners": [[1518.9, 372.2], [1552.3, 373.2], [1552.3, 388.9], [1518.9, 388.0]] }
+      ]
+    },
+    {
+      "id": "delaware-ncam051-shell",
+      "source": "delaware",
+      "video": "https://video.deldot.gov:443/live/NCAM051.stream/playlist.m3u8",
+      "swings": true,
+      "place": "Foulk Rd at Silverside Rd, Wilmington",
+      "station": "w1303925560",
+      "brand": "Shell",
+      "signs": [
+        { "fuel": "regular", "corners": [[808.1, 824.7], [905.6, 809.7], [905.6, 859.5], [808.1, 876.4]] },
+        { "fuel": "diesel", "corners": [[868.3, 875.0], [923.8, 866.9], [923.8, 894.1], [868.3, 902.3]] }
       ]
     }
   ],
