@@ -1,0 +1,13 @@
+
+> nine-tenths@1.0.0 test:layout
+> node tests/browser/layout.mjs 883 952
+
+883-1-dark: the first station starts 189 of 322 down
+883-1.5-dark: the first station starts 203 of 314 down
+883-1-dark: 61% of the width is map from top to bottom
+883-1.5-dark: 54% of the width is map from top to bottom
+883-2-light: the first station starts 271 of 314 down
+883-2-light: 47% of the width is map from top to bottom
+952-1-light: the first station starts 189 of 378 down
+952-1-light: 64% of the width is map from top to bottom
+All good.
