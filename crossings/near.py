@@ -21,7 +21,7 @@ COLUMNS = """crossingid latitude longitude latlongsource street highwayname city
 reasondescription revisiondate crossingposition typeoftrainservice1 typeoftrainservice2 typeoftrainservice3
 totaldaylightthrutrains totalnighttimethrutrains totalswitchingtrains totaltransittrains trainsperweek movementsperday
 maximumtimetablespeed numberofmaintracks numberofsidingtracks numberofyardtracks annualaveragedailytrafficcount
-countroadwaygatearms""".split()
+numberpassengertrainperday countroadwaygatearms""".split()
 
 
 def ask(**query):
