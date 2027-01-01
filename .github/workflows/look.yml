@@ -10,9 +10,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: 1, states: "US/texas:TX US/arizona:AZ US/arkansas:AR US/colorado:CO US/connecticut:CT US/delaware:DE US/district-of-columbia:DC US/florida:FL US/georgia:GA US/hawaii:HI US/idaho:ID US/illinois:IL US/indiana:IN US/iowa:IA US/kansas:KS" }
-          - { part: 2, states: "US/california:CA US/kentucky:KY US/louisiana:LA US/maine:ME US/maryland:MD US/massachusetts:MA US/michigan:MI US/minnesota:MN US/mississippi:MS US/missouri:MO US/montana:MT US/nebraska:NE US/nevada:NV US/new-hampshire:NH australia-oceania/american-oceania/american-oceania:islands-3 australia-oceania/marshall-islands/marshall-islands:islands-6 US/alabama:AL US/alaska:AK" }
-          - { part: 3, states: "US/virginia:VA US/washington:WA US/north-carolina:NC US/new-jersey:NJ US/new-mexico:NM US/new-york:NY US/north-dakota:ND US/ohio:OH US/oklahoma:OK US/oregon:OR US/pennsylvania:PA US/rhode-island:RI US/south-carolina:SC US/south-dakota:SD US/tennessee:TN US/utah:UT US/vermont:VT US/west-virginia:WV US/wisconsin:WI US/wyoming:WY" }
+          - { part: 4, states: "US/virginia:VA US/washington:WA US/north-carolina:NC US/new-jersey:NJ US/new-mexico:NM US/new-york:NY US/north-dakota:ND US/south-carolina:SC US/utah:UT US/georgia:GA" }
+          - { part: 5, states: "US/ohio:OH US/oklahoma:OK US/oregon:OR US/pennsylvania:PA US/rhode-island:RI US/south-dakota:SD US/tennessee:TN US/vermont:VT US/west-virginia:WV US/wisconsin:WI US/wyoming:WY" }
     steps:
       - uses: actions/checkout@v7
       - run: |

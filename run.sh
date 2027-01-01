@@ -2,7 +2,7 @@ set -uo pipefail
 mkdir -p out/near d; exec > >(tee out/log-$1.txt) 2>&1
 for pair in $STATES; do
   s=${pair%%:*}; n=${pair##*:}; rm -f cut.geojson; T=$(date +%s)
-  curl -sSfL --retry 4 --retry-delay 15 --retry-connrefused -A "open-data-build/1.0" -o d/a.osm.pbf "https://download.geofabrik.de/$s-latest.osm.pbf" || { echo "$n FAILED"; continue; }; echo "$n $(stat -c %s d/a.osm.pbf) bytes in $(($(date +%s)-T)) s"
+  curl -sSfL --retry 12 --retry-delay 30 --retry-connrefused -A "open-data-build/1.0" -o d/a.osm.pbf "https://download.geofabrik.de/$s-latest.osm.pbf" || { echo "$n FAILED"; continue; }; echo "$n $(stat -c %s d/a.osm.pbf) bytes in $(($(date +%s)-T)) s"
   osmium tags-filter --no-progress -O -o d/fuel.osm.pbf d/a.osm.pbf nwr/amenity=fuel
   osmium export --no-progress -O -f geojsonseq -x print_record_separator=false --geometry-types=point,polygon --add-unique-id=type_id -o d/fuel.jsonl d/fuel.osm.pbf
   osmium tags-filter --no-progress -O -o d/mil.osm.pbf d/a.osm.pbf wr/landuse=military wr/military
