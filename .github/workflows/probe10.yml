@@ -1,0 +1,21 @@
+# Trial only, on this side branch: what some cameras that swing around show in each direction. Numbers only.
+name: Try turns
+on:
+  push:
+    branches: [nationwide]
+    paths: ['probe10/**']
+permissions:
+  contents: read
+jobs:
+  ways:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: |
+          pip install --quiet -r cameras/requirements.txt
+          pip install --quiet --no-deps rapidocr-onnxruntime==1.2.3
+          python probe10/turns.py
