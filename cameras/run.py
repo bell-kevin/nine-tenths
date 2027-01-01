@@ -92,9 +92,11 @@ def swinging(cameras, memory):
 
 def facing(camera, some, reader, averages):
     """Of several pictures, the one in which all of the camera's signs read best, or None."""
+    likely = lambda sign, digits: sensible(digits, averages[sign["fuel"]])
+    if len(some) > 3:  # a quick look at all of them first
+        some = sorted(some, key=lambda picture: -max(reader.clearest(picture, camera["signs"], likely).values()))[:3]
     best, most = None, 0
     for picture in some if len(some) > 1 else []:
-        likely = lambda sign, digits: sensible(digits, averages[sign["fuel"]])
         step = reader.find(picture, camera["signs"], likely, (0, 0), False)
         looks = [possible(reader.read(picture, moved(s["corners"], step)), averages[s["fuel"]]) for s in camera["signs"]]
         sure = min(k["share"] if good(k) and likely(s, k["digits"]) else 0 for s, k in zip(camera["signs"], looks))

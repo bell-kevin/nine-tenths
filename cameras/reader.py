@@ -78,6 +78,17 @@ class Reader:
         are a sensible price for a sign; that keeps a strip cut through the middle of
         two digits from winning. A tie goes to the spot nearest the last one. When it's
         `known` where the camera points, the signs can't be a whole digit off."""
+        score = self.clearest(picture, signs, likely, last)
+        near = sorted(score, key=score.get, reverse=True)[:3]
+        full = {}
+        for step in near:
+            looks = [(s, self.read(picture, moved(s["corners"], step))) for s in signs]
+            full[step] = sum(k["share"] for s, k in looks if likely(s, k["digits"]))
+        best = max(near, key=lambda step: full[step] - 0.01 * math.dist(step, last))
+        return best if known else self.unslipped(picture, signs, likely, best)
+
+    def clearest(self, picture, signs, likely, last=(0, 0)):
+        """How clear a sensible price is at each small step: quicker than reading it."""
         steps = [(dx, dy) for dx in range(-REACH, REACH + 1, 2) for dy in range(-REACH, REACH + 1, 2)]
         score = {step: -0.01 * math.dist(step, last) for step in steps}
         for sign in signs:
@@ -90,13 +101,7 @@ class Reader:
                         continue
                     found = three_digits(row / (mass[:, None] + 1e-6), keep=20)
                     score[steps[(start + i) // 2]] += max((v for d, v in found.items() if likely(sign, d)), default=0) / 2
-        near = sorted(steps, key=score.get, reverse=True)[:3]
-        full = {}
-        for step in near:
-            looks = [(s, self.read(picture, moved(s["corners"], step))) for s in signs]
-            full[step] = sum(k["share"] for s, k in looks if likely(s, k["digits"]))
-        best = max(near, key=lambda step: full[step] - 0.01 * math.dist(step, last))
-        return best if known else self.unslipped(picture, signs, likely, best)
+        return score
 
     def unslipped(self, picture, signs, likely, step):
         """The same step, or one digit to the left of it when the signs say that it slipped."""

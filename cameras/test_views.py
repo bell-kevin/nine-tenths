@@ -163,6 +163,9 @@ class Signs(unittest.TestCase):
         class Reader(self.Reader):
             def read(self, picture, corners):
                 return {"digits": "299", "share": 0.7 if picture is ways[2] else 0.1, "others": {}, "clear": 0.99}
+
+            def clearest(self, picture, signs, likely):
+                return {(0, 0): 0.9 if picture is ways[2] else 0, (2, 0): 0.1}
         self.assertIs(run.facing(self.camera, out["new"], Reader(""), {"regular": 2975}), ways[2])
         self.assertIsNone(run.facing(self.camera, out["new"][:2], Reader(""), {"regular": 2975}))
         self.assertIs(run.facing(self.camera, out["knows"], Reader(""), {"regular": 2975}), ways[1])
