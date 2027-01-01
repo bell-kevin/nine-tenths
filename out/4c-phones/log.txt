@@ -1,0 +1,54 @@
+
+> nine-tenths@1.0.0 test:browser
+> node tests/browser/phones.mjs
+
+- phone one already allows location, so it opens on the stations around it (2 s)
+- phone two types a town instead (6 s)
+- phone one shares two prices in seven taps (8 s)
+- phone two sees it without touching anything (10 s)
+- phone two says it is still right, and phone one hears two reports agree (14 s)
+- a prank price is questioned, then kept out of the running (15 s)
+- Undo takes it back on both phones (17 s)
+- a few more prices, to see the list and map with some life in them (17 s)
+- no signal: the page still opens, and a price waits its turn (48 s)
+- relays that say yes and forget it: the page says so, keeps trying, and the price gets out in the end (52 s)
+- prices from an older copy of the page that never got out: they wait for the person’s word (133 s)
+- a picture of a sign: the station and the prices fill themselves in, and one tap shares them (147 s)
+- a drive past three stations: one press each, the first one twice, and all shared at the end (158 s)
+- one of them is wrong: it is fixed by hand, and Back goes to the list, not off the page (197 s)
+- closed by accident, page and all: the signs are still there (198 s)
+- an iPhone that keeps its location to itself: the person picks the station (202 s)
+- and with its own camera app: the next sign joins the list (207 s)
+- home again: pictures from earlier, one with its place, one whose place the phone took out, one too old (211 s)
+- from a station’s Add button: a saved picture instead of typing, and one tap says when (235 s)
+- an iPhone picture that says nothing about itself: the person says when (257 s)
+- the whole map: a drag still moves it when the browser changes the page’s height under the finger (261 s)
+- a sign far down the road: one tap or two fingers bring it closer, and it stays that close for the next one (267 s)
+- a picture with no sign in it (289 s)
+- cash and card prices: typed, shared together, and seen on the other phone (311 s)
+- and read off a sign with both (324 s)
+- a club and a station on a base: the list and their pages say who can fill up there (344 s)
+- a Maverik, whose sign takes turns: both prices typed, and the normal one is the one that counts (348 s)
+- two saved pictures of its sign, one under each word: one sign with both prices (361 s)
+- a picture in which neither word can be read: the person says which, and the normal prices stay as they were (379 s)
+- Undo takes back what just went out, and "Take them back" the rest (386 s)
+- gas without ethanol: typed in a place of its own, beside the normal price and never instead of it (393 s)
+- and read off a sign that names it (409 s)
+- a Maverik sign under NITRO that names it too: that price goes out apart from the grades, and never as what everybody pays (423 s)
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 60000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Share 3 prices' }) to be visible
+
+    at /home/runner/work/nine-tenths/nine-tenths/c/tests/browser/phones.mjs:674:61 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Share 3 prices' }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
+exit 1
