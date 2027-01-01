@@ -27,8 +27,8 @@ from reader import Reader, lit
 PAUSE = 1.0  # seconds between two pictures from one owner
 LIMIT = 75 * 60  # stop asking after this, and keep what there is
 WORKERS = 4
-MORE = 7  # rounds of more pictures, for the cameras that moved
-AGAIN = 8  # seconds from one of those rounds to the next
+MORE = 7  # more tries, for a camera that moved
+AGAIN, LATER = 8, 60  # seconds between two of them: a video is live, and most still pictures are new once a minute
 SETTLED = 3  # pictures of directions seen already, until a camera is done
 TOURS = 3  # a camera with as many known directions turns all day, so each day it gets a look in each
 WAYS = 8  # directions to remember
@@ -123,8 +123,9 @@ def scan(cameras, finder_of=lambda: Finder(Reader(1), 1), before=None):
         done.put((name, seen, problem, first))
 
     def fetch(mine):
+        last = {}
         for name, camera in mine:
-            start = time.time()
+            last[name] = start = time.time()
             if start > end:
                 break
             try:
@@ -133,23 +134,25 @@ def scan(cameras, finder_of=lambda: Finder(Reader(1), 1), before=None):
             except Exception as problem:  # a broken camera is normal
                 hand_over(name, None, f"{type(problem).__name__} {problem}"[:90], True)
             time.sleep(max(0, PAUSE - (time.time() - start)))
-        for _ in range(MORE):  # those that point elsewhere than before, until they've shown all their directions
+        tries = dict.fromkeys(last, 0)
+        while True:  # those that point elsewhere than before, until they've shown all their directions
             with change:
                 change.wait_for(lambda: not waiting[mine[0][1]["owner"]])
-                left = [(name, camera) for name, camera in mine if name in turns.turning]
-            begun = time.time()
+                left = [(name, camera) for name, camera in mine if name in turns.turning and tries[name] < MORE]
+            if not left or time.time() > end:
+                break
             for name, camera in left:
                 start = time.time()
-                if start > end:
-                    return
+                if start < last[name] + (AGAIN if "video" in camera else LATER):
+                    continue
+                last[name], tries[name] = start, tries[name] + 1
                 try:
                     for seen in several(camera):
                         hand_over(name, seen, None, False)
                 except Exception:
                     pass
                 time.sleep(max(0, PAUSE - (time.time() - start)))
-            if left:
-                time.sleep(max(0, AGAIN - (time.time() - begun)))
+            time.sleep(PAUSE / 2)
 
     def work():
         finder = finder_of()

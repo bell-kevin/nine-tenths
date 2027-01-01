@@ -87,15 +87,15 @@ class Scan(unittest.TestCase):
         def show(camera):
             return {"still": lambda: streets[1], "tour": lambda: streets[2 + next(tour) % 4], "moves": lambda: streets[6 + min(day, 1)],
                     "little": lambda: turned(streets[8], 60 * min(day, 1), 0)[0]}[camera["still"]]()
-        kept = scan.picture, scan.several, scan.PAUSE, scan.AGAIN, scan.look
-        scan.picture, scan.several, scan.PAUSE, scan.AGAIN, scan.look = show, lambda c: [show(c)], 0, 0, lambda finder, picture, near: ([], [])
+        kept = scan.picture, scan.several, scan.PAUSE, scan.LATER, scan.look
+        scan.picture, scan.several, scan.PAUSE, scan.LATER, scan.look = show, lambda c: [show(c)], 0, 0, lambda finder, picture, near: ([], [])
         try:
             before, went = {}, []
             for day in range(3):
                 out, before = scan.scan({k: {"owner": "a", "still": k} for k in ("still", "tour", "moves", "little")}, lambda: None, before)
                 went.append({k: (row["view"], row["looks"]) for k, row in out.items()})
         finally:
-            scan.picture, scan.several, scan.PAUSE, scan.AGAIN, scan.look = kept
+            scan.picture, scan.several, scan.PAUSE, scan.LATER, scan.look = kept
         self.assertEqual(set(went[0].values()), {("new", 1)})
         self.assertEqual({k: v[0] for k, v in went[1].items()}, {"still": "same", "tour": "turned away", "moves": "turned away", "little": "turned a little"})
         self.assertEqual([went[1][k][1] for k in ("still", "moves", "little")], [1, 3, 3])
