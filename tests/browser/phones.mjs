@@ -850,6 +850,83 @@ try {
   assert.equal(await slow.getByText('didn’t load').count(), 0);
   await regularContext.setOffline(false);
 
+  step('a phone that only shares a rough location: a soft circle and no dot, what to do about it, and then the exact spot');
+  stage.openPrices = cameraPrices({ 'Corner Fuel': { regular: 2809 }, 'Lakeside Gas': { regular: 2999 } }, Math.floor(Date.now() / 1000) - 240);
+  const roughly = { latitude: SPOT.latitude + 0.011, longitude: SPOT.longitude, accuracy: 1900 };
+  const roughContext = await android.newContext({
+    viewport: { width: 412, height: 860 },
+    hasTouch: true,
+    isMobile: true,
+    userAgent: 'Mozilla/5.0 (Linux; Android 16; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36',
+    reducedMotion: 'reduce',
+    geolocation: roughly,
+    permissions: ['geolocation'],
+    locale: 'en-US',
+  });
+  const rough = await roughContext.newPage();
+  pages.push(rough);
+  watch(rough, 'rough');
+  await rough.goto(SITE);
+  await rough.locator('.row', { hasText: 'Lakeside Gas' }).waitFor({ timeout: 30000 });
+  const sorry = rough.getByText('Your location here is rough, and can be off by 1.2 mi.');
+  assert.equal(await sorry.count(), 0, 'it listens a little longer first');
+  await sorry.waitFor({ timeout: 20000 });
+  await rough.getByText('tap App info, Permissions, Location, Use precise location').waitFor();
+  assert.equal(await rough.locator('.me:visible').count(), 0);
+  assert.equal(await rough.getByText('right here').count(), 0);
+  await checkAccess(rough, 'a rough location');
+  await rough.getByRole('button', { name: 'Full map' }).click();
+  await rough.waitForTimeout(1500);
+  await picture(rough, '54-rough-location');
+  await rough.getByRole('button', { name: 'Got it' }).click();
+  await sorry.waitFor({ state: 'detached' });
+  // The phone gets better at it while the page listens. The map has been moved by then, so it stays where it is.
+  await rough.getByRole('button', { name: 'Go to my location' }).click();
+  await rough.waitForTimeout(1500);
+  await rough.mouse.click(60, 560);
+  const unmoved = await rough.locator('.pill:visible').first().boundingBox();
+  await roughContext.setGeolocation({ ...SPOT, accuracy: 12 });
+  await rough.locator('.me:visible').waitFor({ timeout: 9000 });
+  await rough.waitForTimeout(1000);
+  assert.deepEqual(await rough.locator('.pill:visible').first().boundingBox(), unmoved, 'the map stays where it was');
+  await picture(rough, '55-exact-location');
+
+  step('zoomed out from a corner of it, the whole country comes to the middle, and from there the map goes anywhere');
+  await rough.goto(`${SITE}#at=47.61,-122.33`);
+  await rough.reload();
+  await rough.getByRole('button', { name: 'Full map' }).click();
+  await mapIsIn(rough);
+  await rough.locator('.maplibregl-canvas').focus();
+  for (let i = 0; i < 12; i++) {
+    await rough.keyboard.press('-');
+    await rough.waitForTimeout(150);
+  }
+  const town = rough.locator('.pill:visible').first();
+  await town.waitFor({ timeout: 15000 });
+  await rough.waitForTimeout(1500);
+  const middleOf = async () => {
+    const at = await town.boundingBox();
+    return Math.round(at.x + at.width / 2);
+  };
+  const where = await middleOf();
+  assert.ok(Math.abs(where - 230) < 30, `Illinois is at ${where} of 412`);
+  await picture(rough, '56-whole-country');
+  await rough.mouse.move(200, 500);
+  await rough.mouse.down();
+  for (const x of [180, 150, 120, 100]) await rough.mouse.move(x, 500);
+  await rough.mouse.up();
+  await rough.waitForTimeout(1500);
+  assert.ok((await middleOf()) < where - 60, 'a drag moves it, and it stays there');
+
+  step('a map that breaks takes nothing else with it');
+  const mapless = await android.newPage({ viewport: { width: 412, height: 860 }, geolocation: SPOT, permissions: ['geolocation'], reducedMotion: 'reduce', locale: 'en-US', serviceWorkers: 'block' });
+  pages.push(mapless);
+  await mapless.route('**/MapView-*.js', (route) => route.abort());
+  await mapless.goto(SITE);
+  await mapless.locator('.row', { hasText: 'Lakeside Gas' }).waitFor({ timeout: 30000 });
+  await mapless.locator('.panel-alone').waitFor();
+  assert.equal(await mapless.getByText('Something went wrong').count(), 0);
+
   console.log(`shared from: ${label}`);
 } catch (error) {
   // What was on the two phones when it went wrong.

@@ -6,7 +6,8 @@
  *
  * The address bar also slides away, and then that room is only a gap. The page
  * never hears about it either, but a touch says where the page begins on the
- * screen, and so whether its end still fits.
+ * screen, and so whether its end still fits, and how far it is from the end of
+ * the screen.
  */
 
 /** Phones draw their own buttons under the page, so a page that fits never comes this close to going over. */
@@ -26,6 +27,8 @@ export class PageEnd {
   /** The lowest this page has begun, which is with the whole address bar over it. */
   private lowest = 0;
   private from = 0;
+  /** Where it began last. */
+  private top = 0;
   /** The last drag went down, so the bar is there or on its way. It's there when a page opens. */
   private barIsBack = true;
 
@@ -58,12 +61,21 @@ export class PageEnd {
     return this.barIsBack ? true : null;
   }
 
+  /** The page stopped scrolling, as it does under the full map, and that brings the bar back without a drag. */
+  stopped(): void {
+    this.barIsBack = true;
+  }
+
+  /** How far above the end of the screen a page this tall ends. The phone's own buttons are there. */
+  spare = (pageHeight: number) => Math.max(0, Math.round(this.screenHeight - this.top - pageHeight));
+
   private goesOver = (top: number, pageHeight: number) => top + pageHeight > this.screenHeight + SLACK;
 
   private topOf({ screenY, clientY }: Point): number | null {
     const top = screenY - clientY;
     if (!(top > 0 && top < TALLEST_TOP)) return null;
     this.lowest = Math.max(this.lowest, top);
+    this.top = top;
     return top;
   }
 }
@@ -77,8 +89,16 @@ function inWebView(): boolean {
 export function keepRoom(): void {
   if (!inWebView()) return;
   const page = document.documentElement;
-  const end = new PageEnd(screen.height);
-  page.classList.add('web-view');
+  let end = new PageEnd(screen.height);
+  let height = screen.height;
+  /** "cut" is null while nobody has touched the page yet, and then there's room to be safe. */
+  const show = (cut: boolean | null) => {
+    page.classList.toggle('web-view', cut !== false);
+    page.classList.toggle('page-fits', cut === false);
+    if (cut === false) page.style.setProperty('--spare', `${end.spare(innerHeight)}px`);
+  };
+  show(null);
+  const isFull = () => document.querySelector('.app-map') !== null;
   let soon: ReturnType<typeof setTimeout> | undefined;
   addEventListener('touchstart', (e: TouchEvent) => e.touches.length === 1 && end.start(e.touches[0]), { passive: true, capture: true });
   addEventListener(
@@ -87,20 +107,32 @@ export function keepRoom(): void {
       if (e.touches.length > 0 || (visualViewport?.scale ?? 1) !== 1) return;
       const cut = end.isCutOff(e.changedTouches[0], innerHeight);
       if (cut === null) return;
-      // A sheet or the full map doesn't shrink while someone is looking at it, unless it's sure to fit. It does make room.
-      if (!cut && end.isCutOffNow(innerHeight) !== false && document.querySelector('dialog[open], .app-map')) return;
+      // A sheet doesn't shrink while someone is reading it, unless it's sure to fit. It does make room.
+      if (!cut && end.isCutOffNow(innerHeight) !== false && document.querySelector('dialog[open]')) return;
+      const wasFull = isFull();
       clearTimeout(soon);
       // After the tap, so that nothing moves away from under the finger.
-      soon = setTimeout(() => page.classList.toggle('web-view', cut), 60);
+      soon = setTimeout(() => {
+        if (!wasFull && isFull()) end.stopped();
+        show(cut || (!wasFull && isFull() && end.isCutOffNow(innerHeight) === true));
+      }, 60);
     },
     { passive: true, capture: true },
   );
   // When the browser makes the page shorter at last, the room goes in the same moment, so everything stays where it
   // is. A page that shrinks a lot has a keyboard over it, and that says nothing.
   addEventListener('resize', () => {
+    if (screen.height !== height) {
+      // Held the other way, the page begins and ends somewhere else.
+      height = screen.height;
+      end = new PageEnd(height);
+      clearTimeout(soon);
+      show(null);
+      return;
+    }
     const cut = innerHeight > screen.height * KEYBOARD ? end.isCutOffNow(innerHeight) : null;
     if (cut === null) return;
     clearTimeout(soon);
-    page.classList.toggle('web-view', cut);
+    show(cut);
   });
 }

@@ -40,6 +40,15 @@ test('the browser changes the height of the page some time after the bar has mov
   assert.equal(end.isCutOffNow(short), false);
 });
 
+test('the full map brings the address bar back, and nobody dragged', () => {
+  const end = phone();
+  touch(end, short, shown, { from: 600, to: 400 });
+  assert.equal(touch(end, whole, hidden), false);
+  end.stopped();
+  assert.equal(end.isCutOffNow(whole), true);
+  assert.equal(end.isCutOffNow(short), false);
+});
+
 test('three buttons at the bottom of the phone hide nothing', () => {
   const end = () => new PageEnd(800);
   assert.equal(touch(end(), 800 - 24 - 48, 24 + 64), true);
@@ -48,4 +57,13 @@ test('three buttons at the bottom of the phone hide nothing', () => {
 
 test('an answer that makes no sense is no answer', () => {
   for (const top of [0, -80, 600, NaN]) assert.equal(touch(phone(), whole, top), null);
+});
+
+test('a page that fits knows how far it is from the end of the screen', () => {
+  const end = phone();
+  assert.equal(touch(end, short, shown), false);
+  assert.equal(end.spare(short), 24, 'the bar at the bottom of the phone is there');
+  touch(end, whole, hidden);
+  assert.equal(end.spare(whole), 24);
+  assert.equal(end.spare(953), 0);
 });

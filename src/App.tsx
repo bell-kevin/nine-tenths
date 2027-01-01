@@ -3,7 +3,7 @@ import { averageFor } from './engine/averages.ts';
 import type { Averages, LocalAverage } from './engine/averages.ts';
 import { alreadyAdded, askedNear, isAdded, isAgreed, nameKey, newStationId, settle, withChanges } from './engine/changes.ts';
 import type { Said, Word } from './engine/changes.ts';
-import { cellsNear, geohash, measureFrom, miles, nearest, tilesNear } from './engine/geo.ts';
+import { cellsNear, geohash, measureFrom, miles, milesText, nearest, tilesNear } from './engine/geo.ts';
 import type { Me, Spot } from './engine/geo.ts';
 import { FUELS, FUEL_NAMES } from './engine/prices.ts';
 import type { Fuel, Prices } from './engine/prices.ts';
@@ -16,6 +16,7 @@ import { useOpenPrices } from './hooks/useOpenPrices.ts';
 import { otherFuel, useRows } from './hooks/useRows.ts';
 import type { Row } from './hooks/useRows.ts';
 import { Fixes } from './lib/fixes.ts';
+import { PRECISE_STEPS, findMe } from './lib/findme.ts';
 import { keepSnap, keptSnaps } from './lib/keep.ts';
 import { hasLens } from './lib/lens.ts';
 import type { NoLens } from './lib/lens.ts';
@@ -30,6 +31,7 @@ import { KEEP_MS, Trip } from './reader/trip.ts';
 import type { Snap } from './reader/trip.ts';
 import { AboutSheet } from './components/AboutSheet.tsx';
 import { Asked } from './components/Asked.tsx';
+import { ErrorScreen } from './components/ErrorScreen.tsx';
 import { FuelTabs } from './components/FuelTabs.tsx';
 import { Handle } from './components/Handle.tsx';
 import { CameraIcon, CheckIcon, LocateIcon } from './components/Icons.tsx';
@@ -58,10 +60,14 @@ const MOST_REACH = 25;
 const FEW = 4;
 const COUNTRY_REACH = 80;
 const FAR_FROM_STATION = 2;
-const METRES_IN_MILE = 1609.344;
 /** People move on, so where they are is looked up again after this long, and forgotten when that keeps failing. */
 const MOVED_ON_MS = 2 * 60_000;
 const LOST_MS = 10 * 60_000;
+/** A better location this close to the last one leaves the map where it is. */
+const NUDGE = 0.05;
+/** Phones that only share a rough location are off by a mile or so. Rougher than this, it's worth saying. */
+const ROUGH_MILES = 0.3;
+const TOUCHES = ['pointerdown', 'wheel', 'keydown'] as const;
 /** People this close to a station that someone added might know whether it's there. */
 const ASK_REACH = 5;
 /** With the map still this close to where the person is, a missing station is most likely right there. */
@@ -120,7 +126,6 @@ function fromLink(): Target | null {
 }
 
 const seconds = () => Math.floor(Date.now() / 1000);
-const meAt = ({ coords }: GeolocationPosition): Me => ({ lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy / METRES_IN_MILE, at: Date.now() });
 
 export function App() {
   const [target, setTarget] = useState<Target | null>(() => fromLink() ?? read<Target | null>('place', null));
@@ -235,6 +240,11 @@ export function App() {
     if (location.hash) history.replaceState(history.state, '', location.pathname);
   }, []);
 
+  /** Stops listening for the phone's location. */
+  const finding = useRef<(() => void) | null>(null);
+  /** The phone has had its time, so a location that's still rough stays rough. */
+  const [settled, setSettled] = useState(false);
+  const [roughKnown, setRoughKnown] = useState(() => read('rough-known', false));
   /** "move" also takes the map there. */
   const locate = useCallback(
     (asked: boolean, move = true) => {
@@ -242,45 +252,49 @@ export function App() {
         if (asked) setNotice({ text: "This browser can't share a location. Type your town instead." });
         return;
       }
+      finding.current?.();
       if (asked) setLocating(true);
-      navigator.geolocation.getCurrentPosition(
-        (p) => {
+      setSettled(false);
+      let went: Spot | null = null;
+      // A better answer never takes the map away from someone who is already using it.
+      let busy = false;
+      const touch = () => (busy = went !== null);
+      for (const kind of TOUCHES) addEventListener(kind, touch, { passive: true, capture: true });
+      finding.current = findMe({
+        onFix: (spot) => {
           setLocating(false);
-          const spot = meAt(p);
           setMe(spot);
-          if (!move) return;
-          setPlaceName('');
+          if (!move || busy || (went && miles(went, spot) < NUDGE)) return;
+          if (!went) setPlaceName('');
+          went = spot;
           goTo(spot, 12.5);
         },
-        (error) => {
+        onEnd: (error) => {
+          for (const kind of TOUCHES) removeEventListener(kind, touch, { capture: true });
+          finding.current = null;
           setLocating(false);
-          if (!asked) return;
+          setSettled(true);
+          if (!error || !asked) return;
           setNotice({
             text: error.code === error.PERMISSION_DENIED ? 'Location is turned off for this site. Type your town or ZIP code instead.' : "Your phone couldn't find its location. Try again, or type your town.",
           });
         },
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
-      );
+      });
     },
     [goTo],
   );
 
   // Someone who said yes may be a few miles on by now.
-  const asking = useRef(false);
   useEffect(() => {
-    if (!me || asking.current || document.visibilityState !== 'visible' || now * 1000 - me.at < MOVED_ON_MS) return;
-    asking.current = true;
-    navigator.geolocation.getCurrentPosition(
-      (p) => {
-        asking.current = false;
-        setMe(meAt(p));
+    if (!me || finding.current || document.visibilityState !== 'visible' || now * 1000 - me.at < MOVED_ON_MS) return;
+    finding.current = findMe({
+      hold: true,
+      onFix: setMe,
+      onEnd: (error) => {
+        finding.current = null;
+        if (error && (error.code === error.PERMISSION_DENIED || Date.now() - me.at > LOST_MS)) setMe(null);
       },
-      (error) => {
-        asking.current = false;
-        if (error.code === error.PERMISSION_DENIED || Date.now() - me.at > LOST_MS) setMe(null);
-      },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 },
-    );
+    });
   }, [me, now]);
   useEffect(() => {
     const back = () => setNow(seconds());
@@ -706,7 +720,7 @@ export function App() {
               station={open}
               start={panel.fuel}
               averages={averagesAt(open)}
-              farAway={me !== null && miles(me, open) > FAR_FROM_STATION}
+              farAway={me !== null && miles(me, open) - me.accuracy > FAR_FROM_STATION}
               onSaved={() => pickEarlier({ known: open })}
               onCamera={() => openCamera(open.id)}
               onPost={(given, cash) => void post(open, given, cash)}
@@ -756,9 +770,11 @@ export function App() {
       </div>
 
       {mapWorks && (
-        <Suspense fallback={<div className="map" />}>
-          <MapView target={target} me={me} rows={rows} far={far} selected={open?.id ?? null} onMove={onMove} onPick={pickStation} onFail={mapFailed} />
-        </Suspense>
+        <ErrorScreen fallback={<div className="map" />} onBreak={mapFailed}>
+          <Suspense fallback={<div className="map" />}>
+            <MapView full={full} target={target} me={me} rows={rows} far={far} selected={open?.id ?? null} onMove={onMove} onPick={pickStation} onFail={mapFailed} />
+          </Suspense>
+        </ErrorScreen>
       )}
 
       <main id="list" className={mapWorks ? 'panel' : 'panel panel-alone'}>
@@ -778,6 +794,21 @@ export function App() {
         {blocked && (
           <p className="tabs-note">
             {cutOff ? 'Prices can’t load right now. This network may be blocking them. Stations and averages still work.' : 'Prices from traffic cameras and toll roads can’t load right now. This network may be blocking them.'}
+          </p>
+        )}
+        {me && settled && !roughKnown && me.accuracy > ROUGH_MILES && from.is === 'me' && (
+          <p className="tabs-note">
+            Your location here is rough, and can be off by {milesText(me.accuracy)}. {PRECISE_STEPS}{' '}
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                write('rough-known', true);
+                setRoughKnown(true);
+              }}
+            >
+              Got it
+            </button>
           </p>
         )}
         <div className="panel-rest" hidden={full}>
@@ -832,7 +863,7 @@ export function App() {
               onMeasure={() => locate(true, false)}
               onPick={(row: Row) => pickStation(row.station.id)}
               onAdd={(row: Row) => setPanel({ kind: 'post', id: row.station.id, fuel })}
-              onMissing={() => middle && setPanel({ kind: 'missing', start: me && miles(me, middle) < STAYED ? me : middle, sign: null })}
+              onMissing={() => middle && setPanel({ kind: 'missing', start: me && me.accuracy < STAYED && miles(me, middle) < STAYED ? me : middle, sign: null })}
             >
               {asks.length > 0 && (
                 <Asked

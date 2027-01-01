@@ -5,6 +5,7 @@
  * font size grows and nothing else does.
  *
  *   npm run test:layout           needs: npx playwright install chromium
+ *   npm run test:layout 883       only the phones that are 883 wide
  */
 import { chromium } from 'playwright';
 import { geohash } from '../../src/engine/geo.ts';
@@ -81,9 +82,30 @@ const untidy = () => {
       if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) found.push(`${name(a.text)} lies on ${name(b.text)}`);
     }
   }
-  // Nothing on the map may touch the search box.
-  const bar = document.querySelector('.bar .search-box')?.getBoundingClientRect();
-  if (bar && top === document.body && innerWidth < 896) for (const b of boxes) if (b.el.matches('.pill') && b.top < bar.bottom && b.bottom > 0) found.push(`${name(b.text)} touches the search box`);
+  // Prices on the map are whole, count and all: no edge cuts them and no button or card covers them.
+  const map = document.querySelector('.app > .map')?.getBoundingClientRect();
+  if (map && top === document.body) {
+    const floats = [...document.querySelectorAll('.bar .search-box, .bar .round, .bar-snap, .app-map > .panel')].map((el) => [el.className, el.getBoundingClientRect()]);
+    for (const el of [...top.querySelectorAll('.pill')].filter(shown)) {
+      const r = el.getBoundingClientRect();
+      const count = getComputedStyle(el, '::before');
+      const size = (...names) => names.reduce((sum, n) => sum + Number.parseFloat(count[n]), 0);
+      const high = el.dataset.more ? size('height') + (count.boxSizing === 'border-box' ? 0 : size('paddingTop', 'paddingBottom')) : 0;
+      const countTop = el.dataset.more ? r.bottom - 2 - Number.parseFloat(count.bottom) - high : r.top;
+      const digits = document.createRange();
+      digits.selectNodeContents(el);
+      const label = name(el.getAttribute('aria-label'));
+      // A line of text is a little taller than its digits.
+      if (el.dataset.more && countTop + high > digits.getBoundingClientRect().top + Number.parseFloat(getComputedStyle(el).fontSize) * 0.2) found.push(`the count on ${label} covers its digits`);
+      if (r.left < map.left - 1 || r.right + (el.dataset.more ? 3 : 0) > map.right + 2 || countTop < map.top - 1) found.push(`${label} is cut off at the edge of the map`);
+      for (const [what, f] of floats) if (r.left < f.right && r.right > f.left && countTop < f.bottom && r.bottom > f.top) found.push(`${label} lies under ${what}`);
+    }
+    const dot = [...document.querySelectorAll('.app > .map .me')].find(shown)?.getBoundingClientRect();
+    if (dot && dot.top > map.top && !floats.some(([, f]) => dot.left < f.right && dot.right > f.left && dot.top < f.bottom && dot.bottom > f.top)) {
+      const above = [...document.querySelectorAll('.app > .map .maplibregl-marker')].filter((el) => !el.matches('.me') && shown(el) && Number(getComputedStyle(el).zIndex) >= 110);
+      if (above.length > 0) found.push('a price lies on the dot where the person is');
+    }
+  }
   return [...new Set(found)];
 };
 
@@ -96,6 +118,7 @@ const signs = await Promise.all([['Corner Fuel', [['Regular', '2.76'], ['Plus', 
 
 async function look({ width, height, scale, scheme, all }) {
   const who = `${width}-${scale}-${scheme}`;
+  const sideways = width > height;
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: all ? 2.25 : 1.5, hasTouch: true, isMobile: true, reducedMotion: 'reduce', colorScheme: scheme, geolocation: SPOT, permissions: ['geolocation'], locale: 'en-US', serviceWorkers: 'block' });
   await context.addInitScript(fakeCamera);
   const page = await context.newPage();
@@ -118,7 +141,8 @@ async function look({ width, height, scale, scheme, all }) {
     await see('1-list');
     const first = await page.locator('.list .sign').first().boundingBox();
     console.log(`${who}: the first price starts ${Math.round(first.y)} of ${height} down`);
-    if (first.y > height * (scale > 1.6 || height < 700 ? 0.7 : 0.52)) problems.push(`${who}: the first station starts ${Math.round((first.y / height) * 100)}% down the screen`);
+    // Sideways, with letters twice as big, there's room for the name of the first one.
+    if (first.y > height * (sideways ? (scale > 1.6 ? 1 : 0.85) : scale > 1.6 || height < 760 ? 0.7 : 0.52)) problems.push(`${who}: the first station starts ${Math.round((first.y / height) * 100)}% down the screen`);
     await page.evaluate(() => scrollTo(0, 420));
     await see('2-scrolled');
     await page.evaluate(() => scrollTo(0, 0));
@@ -149,11 +173,20 @@ async function look({ width, height, scale, scheme, all }) {
     await page.locator('.pill[aria-label^="Harbor Gas"]:visible').waitFor({ timeout: 15000 });
     await page.waitForTimeout(2000);
     await see('4-whole-country');
+    if (sideways) {
+      // Between the card on the left and the buttons on the right there's nothing but map.
+      const [card, button] = [await page.locator('.app-map > .panel').boundingBox(), await page.locator('.bar-snap').boundingBox()];
+      const open = (button.x - card.x - card.width) / width;
+      console.log(`${who}: ${Math.round(open * 100)}% of the width is map from top to bottom`);
+      if (open < 0.38) problems.push(`${who}: only ${Math.round(open * 100)}% of the width is open map`);
+    }
     const counted = await page.locator('.pill:visible').evaluateAll((all) => all.reduce((sum, p) => sum + 1 + Number(p.dataset.more ?? 0), 0));
     const known = 26 + 3 + farRows.length;
     if (counted !== known) problems.push(`${who}: ${counted} of ${known} prices are on the map of the whole country`);
     // One step closer the coast has its own price, and its stations count there and nowhere else.
     await page.keyboard.press('+');
+    // A small phone has the coast at the very edge by then, or past it.
+    if (width < (sideways ? 700 : 400)) await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(2000);
     const coast = await page.locator('.pill[aria-label^="Pike Fuel"]:visible').evaluateAll((all) => all.map((p) => p.dataset.more ?? ''));
     if (coast.join() !== '+6') problems.push(`${who}: the seven stations on the coast show as ${JSON.stringify(coast)}`);
@@ -163,6 +196,8 @@ async function look({ width, height, scale, scheme, all }) {
     await page.getByRole('button', { name: 'Show list' }).click();
     await page.getByText(`${known} prices on this map`).waitFor();
     await see('4-whole-country-list');
+    const unplaced = await page.locator('.row:not(.row-group) .row-line').evaluateAll((all) => all.map((line) => line.textContent).filter((text) => !/, [A-Z]{2}$/.test(text)));
+    if (unplaced.length > 0) problems.push(`${who}: the list of the whole country doesn't say where ${JSON.stringify(unplaced[0])} is`);
     const pike = page.getByRole('button', { name: /Pike Fuel, 7 stops/ });
     while (!(await pike.isVisible())) await page.getByRole('button', { name: 'Show more stations' }).click();
     await pike.click();
@@ -173,6 +208,8 @@ async function look({ width, height, scale, scheme, all }) {
     await page.getByRole('button', { name: 'Full map' }).click();
     // A tap on a pile goes closer; a tap on one price opens its station.
     const pile = page.locator('.pill[data-more]:visible').first();
+    // Which prices show changes while the map still glides.
+    await page.waitForTimeout(1500);
     const before = await page.locator('.pill[data-more]').count();
     await pile.click();
     await page.waitForTimeout(2500);
@@ -283,6 +320,7 @@ async function look({ width, height, scale, scheme, all }) {
     await page.waitForTimeout(1000);
     await see('25-blocked-full-map');
   } catch (error) {
+    console.log(`${who}: ${error.stack}`);
     problems.push(`${who}: ${error.message.split('\n')[0]}`);
     await stage.picture(page, `${who}-failed`).catch(() => {});
   } finally {
@@ -295,9 +333,19 @@ const PHONES = [
   { width: 412, height: 860, scale: 1, scheme: 'light', all: true },
   { width: 427, height: 860, scale: 1.3, scheme: 'light' },
   { width: 427, height: 860, scale: 2, scheme: 'dark', all: true },
+  // A browser with its tabs and its buttons at the bottom leaves less of the height.
+  { width: 426, height: 708, scale: 1, scheme: 'dark' },
+  { width: 426, height: 753, scale: 1, scheme: 'light' },
   { width: 340, height: 660, scale: 1, scheme: 'dark' },
   { width: 340, height: 660, scale: 1.5, scheme: 'light', all: true },
-];
+  // Held sideways, with what the browser leaves of the height.
+  { width: 883, height: 314, scale: 1.5, scheme: 'dark', all: true },
+  { width: 883, height: 322, scale: 1, scheme: 'dark' },
+  { width: 952, height: 378, scale: 1, scheme: 'light', all: true },
+  { width: 883, height: 314, scale: 2, scheme: 'light' },
+  { width: 640, height: 290, scale: 1, scheme: 'light' },
+  { width: 667, height: 331, scale: 1.3, scheme: 'dark' },
+].filter((phone) => process.argv.length < 3 || process.argv.slice(2).includes(String(phone.width)));
 try {
   await Promise.all([0, 1].map(async (lane) => {
     for (const [i, phone] of PHONES.entries()) if (i % 2 === lane) await look(phone);

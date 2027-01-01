@@ -44,6 +44,8 @@
   }
 }
 html.web-view { --low: max(4.5rem, env(safe-area-inset-top)); }
+/* It's known where the page ends, and how far above the end of the screen (--spare). */
+html.page-fits { --low: max(0px, env(safe-area-inset-bottom) - var(--spare, 0px)); }
 * {
   box-sizing: border-box;
 }
@@ -276,6 +278,7 @@ svg {
 .app-map .map, .app-map .map.maplibregl-map { position: absolute; inset: 0; height: auto; min-height: 0; }
 .app-map .panel { position: absolute; inset: auto 0.6rem calc(0.6rem + var(--low)); max-width: 30rem; min-height: 0; margin: 0 auto; padding-bottom: 0.7rem; border-radius: 1.6rem; box-shadow: 0 0 0 1px var(--edge), 0 0.3rem 1.5rem var(--shade); }
 .app-map .maplibregl-ctrl-bottom-right { top: 4.2rem; bottom: auto; }
+@media (prefers-reduced-motion: no-preference) { .app-map .panel { transition: bottom 0.2s; } }
 .tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border-radius: 1.6rem; background: var(--press); }
 .tab { min-height: 2.5rem; padding: 0.25rem 0.2rem 0.1rem; border-radius: 1.4rem; font-weight: 600; font-size: 0.875rem; color: var(--soft); }
 .tab[aria-checked='true'] { background: var(--card); color: var(--ink); font-weight: 700; box-shadow: 0 1px 4px var(--shade); }
@@ -546,27 +549,68 @@ svg {
   font-variant-numeric: tabular-nums;
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
 }
-/* The tip that points at the station */
-.pill::after { content: ''; position: absolute; top: 100%; left: 50%; width: 0.6rem; height: 0.4rem; translate: -50% 0; background: #ffffff; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-/* How many more prices are in the same pile */
-.pill[data-more]::before { content: attr(data-more); position: absolute; top: -0.85rem; right: -1rem; padding: 0.2rem 0.35rem 0.05rem; border-radius: 1rem; background: var(--amber); color: #15181d; font-size: 0.75rem; }
+/* The tip that points at the station, also when the bubble has moved to one side to stay on the screen */
+.pill::after { content: ''; position: absolute; top: 100%; left: calc(50% + var(--tip, 0px)); width: 0.6rem; height: 0.4rem; translate: -50% 0; background: #ffffff; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+/* How many more prices are in the same pile. It stands on the bubble's top edge, so it never covers a digit, however big
+   the phone draws it, and hardly reaches past the side. */
+.pill[data-more]::before { content: attr(data-more); position: absolute; bottom: calc(100% - 0.15rem); right: -0.3rem; padding: 0.2rem 0.35rem 0.05rem; border-radius: 1rem; background: var(--amber); color: #15181d; font-size: 0.75rem; }
 .pill-best { background: #0a7a48; font-size: 1.2rem; }
 .pill-best .sign-nine { color: inherit; }
 .pill-older { background: #6b717d; }
 .pill-older .sign-nine, .pill-unsure .sign-nine { color: inherit; }
 .pill-unsure { background: #ffffff; color: #595f6b; border: 2px dashed #595f6b; }
 .pill-picked { outline: 3px solid var(--amber); }
-.me { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #1f6feb; border: 3px solid #ffffff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2), 0 2px 6px rgb(0 0 0 / 0.3); }
+.me { z-index: 110; pointer-events: none; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #1f6feb; border: 3px solid #ffffff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2), 0 2px 6px rgb(0 0 0 / 0.3); }
 .map.maplibregl-map { font: inherit; line-height: 1.4; }
 .map .maplibregl-ctrl-bottom-right { bottom: 1.3rem; z-index: 101; }
 .map .maplibregl-ctrl-attrib, .map .maplibregl-ctrl-attrib.maplibregl-compact { font-size: 0.6875rem; background-color: var(--card); color: var(--ink); }
 .map .maplibregl-ctrl-attrib a { color: inherit; }
-@media (prefers-color-scheme: dark) {
-  .map .maplibregl-ctrl-attrib-button { filter: invert(1); }
+/* The map's credits say so, and don't look like the button that explains the app. */
+.map .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button { background: none; color: var(--soft); font: 1rem / 1.5rem system-ui, sans-serif; text-align: center; }
+.map .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button::after { content: '©'; }
+
+/* A phone held sideways has no height to spare: the search box and the card go in a column on the left, the two buttons to
+   the right edge, and everything between them is map. */
+@media (orientation: landscape) and (min-width: 35rem) and (max-height: 32rem) {
+  /* The search box is as tall as its letters need, and everything in the column begins under it. */
+  .app { --column: min(16rem + 7rem * var(--letters, 1), 52vw); --under: calc(1rem + max(3rem, 1rem + 1.5rem * var(--letters, 1))); }
+  .app-map { --column: calc(11rem + 4rem * var(--letters, 1)); }
+  .bar { display: grid; grid-template-columns: var(--column) 1fr auto; row-gap: 0.6rem; }
+  .bar .search { grid-area: 1 / 1; }
+  .bar-snap { grid-area: 1 / 3; }
+  .bar .round { grid-area: 2 / 3; justify-self: end; }
+  .bar-solid { background: none; box-shadow: none; }
+  .bar-solid .round, .bar-solid .bar-snap { box-shadow: 0 0 0 1px var(--edge), 0 0.15rem 0.7rem var(--shade) !important; }
+  .app:not(.app-map) .bar::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: calc(var(--column) + 1.2rem); height: var(--under); background: var(--paper); }
+  .app:not(.app-map) > .map, .app:not(.app-map) > .map.maplibregl-map { position: fixed; inset: 0 0 0 calc(var(--column) + 1.2rem); height: auto; min-height: 0; }
+  .app:not(.app-map) > .panel { width: calc(var(--column) + 1.2rem); min-height: 100vh; margin: 0; padding: var(--under) 0.6rem calc(1.5rem + var(--low)); border-radius: 0; }
+  .app:not(.app-map) > .panel-alone { width: auto; }
+  .app-map > .panel { inset: calc(var(--under) + 0.2rem) auto auto 0.6rem; width: var(--column); max-width: none; max-height: calc(100% - var(--under) - 0.8rem); margin: 0; padding: 0 0.6rem 0.6rem; overflow-y: auto; }
+  .app-map .tabs { display: grid; }
+  .app:not(.app-map) .tab { font-size: 0.78rem; }
+  .handle { min-height: 2.6rem; margin-inline: -0.3rem; padding-top: 0; }
+  .handle-pull::before { display: none; }
+  .map .maplibregl-ctrl-bottom-right, .app-map .maplibregl-ctrl-bottom-right { top: auto; bottom: var(--low); }
+  /* Typing: the prices on the left, the keys beside them. */
+  .sheet:has(.keys) { max-width: 46rem; }
+  .sheet :has(> .keys) { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; column-gap: 1.2rem; align-content: start; }
+  .sheet :has(> .keys) > * { grid-column: 1; }
+  .sheet .keys { position: sticky; top: 3.4rem; grid-area: 1 / 2 / span 20; align-self: start; margin-top: 2.4rem; }
+  .key { min-height: 2.7rem; }
+  /* The camera: everything to press at the side where the thumb is, and the sign in the clear. */
+  .finder-low { position: absolute; inset: 0; grid-template: 1fr auto / auto 1fr auto auto; padding: 0.6rem 0.9rem calc(0.8rem + var(--low)); pointer-events: none; background: linear-gradient(to left, rgb(0 0 0 / 0.7), transparent 16rem); }
+  .finder-low button { pointer-events: auto; }
+  .finder-row { display: contents; }
+  .finder-row > :first-child { grid-area: 2 / 1; }
+  .finder-row > :last-child { grid-area: 2 / 3 / auto / span 2; }
+  .finder-latest { grid-area: 2 / 2; align-self: center; text-shadow: 0 0 0.4rem #000000; }
+  .finder-steps { grid-area: 1 / 3; align-self: center; flex-direction: column; pointer-events: auto; }
+  .finder-step { min-height: 2.75rem; }
+  .shutter { grid-area: 1 / 4; align-self: center; margin-top: 2.6rem; }
 }
 
 /* Tablets and computers: the list on the left, the map filling the rest */
-@media (min-width: 56rem) {
+@media (min-width: 56rem) and (min-height: 32.01rem) {
   .app, .app-map { display: grid; grid-template-columns: 26rem 1fr; height: 100vh; overflow: hidden; }
   .bar { position: absolute; width: 26rem; background: var(--paper); right: auto; }
   .bar .search-box, .bar .round, .bar-snap { box-shadow: none; }

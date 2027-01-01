@@ -4,11 +4,13 @@ import type { GeoJSONSource, Map as MapLibre, Marker, StyleSpecification } from 
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { miles } from '../engine/geo.ts';
-import type { Box, Spot } from '../engine/geo.ts';
-import { pileUp } from '../engine/piles.ts';
+import type { Box, Me, Spot } from '../engine/geo.ts';
+import { paddingFor, pileUp } from '../engine/piles.ts';
+import type { Box as Part } from '../engine/piles.ts';
 import { isBest } from '../hooks/useRows.ts';
 import { plainPrice, signText } from '../engine/prices.ts';
 import type { Row } from '../hooks/useRows.ts';
+import { lettersScale } from '../lib/letters.ts';
 import { dress } from './mapLook.ts';
 
 export interface View extends Spot {
@@ -18,9 +20,11 @@ export interface View extends Spot {
 }
 
 interface Props {
+  /** The map has the whole screen, with the panel on a card over it. */
+  full?: boolean;
   /** Changes only when the app wants the map somewhere else. */
   target: Spot & { zoom: number };
-  me: Spot | null;
+  me: Me | null;
   rows: Row[];
   /** More than one town in view: prices in a pile show how many there are, and a tap goes closer. */
   far: boolean;
@@ -39,21 +43,48 @@ const LIP = 20;
 const TAP_REACH = 14;
 /** How long the map's credits stay open before they fold into their button. */
 const CREDITS_MS = 6000;
+/** How far a price is above its station, and how much higher a count on top of it goes, in pixels. */
+const PILL_UP = -6;
+const COUNT_RISE = 12;
+/** A price keeps this far from the sides of the screen, in pixels. */
+const EDGE = 4;
+/** What floats over the map. */
+const FLOATING = '.bar .search-box, .bar .round, .bar-snap, .app-map > .panel';
+/** With a location rougher than this, in miles, a dot would say more than the phone knows. */
+const SHARP = 0.1;
+/** Half the dot where the person is, in pixels. */
+const DOT = 9;
+/** The 48 states, and the room their bubbles want above them. */
+const STATES: [west: number, south: number, east: number, north: number] = [-124.8, 24.5, -66.9, 49.4];
+const STATES_MIDDLE = { west: -150, east: -50, south: 5, north: 62 };
+const BUBBLE_ROOM = { top: 56, bottom: 8, left: 8, right: 8 };
 
-export default function MapView({ target, me, rows, far, selected, onMove, onPick, onFail }: Props) {
+/** A circle on the ground, as a shape the map can draw. */
+function circle({ lat, lng, accuracy }: Me) {
+  const ring = Array.from({ length: 65 }, (_, i) => {
+    const turn = (i / 64) * 2 * Math.PI;
+    return [lng + (Math.sin(turn) * accuracy) / (69.17 * Math.cos((lat * Math.PI) / 180)), lat + (Math.cos(turn) * accuracy) / 69.06];
+  });
+  return { type: 'Feature' as const, properties: {}, geometry: { type: 'Polygon' as const, coordinates: [ring] } };
+}
+
+export default function MapView({ full = false, target, me, rows, far, selected, onMove, onPick, onFail }: Props) {
   const holder = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
   const pills = useRef(new Map<string, Marker>());
   const meMarker = useRef<Marker | null>(null);
-  const latest = useRef({ rows, far, selected, onMove, onPick, onFail });
+  const latest = useRef({ me, rows, far, selected, onMove, onPick, onFail });
   /** Stations whose price is a dot for now, because a better one is in the way. */
   const tucked = useRef(new Set<string>());
   const makeRoom = useRef(() => {});
   /** The stations tucked under each price on the map. */
   const piles = useRef(new Map<string, string[]>());
   const drawDots = useRef(() => {});
+  const drawMe = useRef(() => {});
+  /** Looks again at what covers the map. */
+  const look = useRef(() => {});
   useEffect(() => {
-    latest.current = { rows, far, selected, onMove, onPick, onFail };
+    latest.current = { me, rows, far, selected, onMove, onPick, onFail };
   });
 
   useEffect(() => {
@@ -69,6 +100,7 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
         minZoom: 1.5,
         maxZoom: 18,
         attributionControl: { compact: true },
+        locale: { 'AttributionControl.ToggleAttribution': 'Map credits' },
         dragRotate: false,
         pitchWithRotate: false,
         trackResize: false,
@@ -79,16 +111,39 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
       return;
     }
     map.current = m;
-    // The search box covers the top of the map, so the middle is a little lower.
-    let covered = 0;
+    /** The buttons and cards that lie on the map, and where the list's top edge covers it. */
+    let blocks: Part[] = [];
+    let edge = 0;
+    const measure = () => {
+      const map = m.getContainer().getBoundingClientRect();
+      edge = map.height;
+      // A map on a sheet lies over all of that.
+      if (m.getContainer().closest('dialog')) return;
+      blocks = [...document.querySelectorAll(FLOATING)]
+        .map((e) => e.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.right > map.left && r.left < map.right)
+        .map((r) => ({ left: r.left - map.left, right: r.right - map.left, top: r.top - Math.max(0, map.top), bottom: r.bottom - Math.max(0, map.top) }));
+      const list = document.querySelector('.app:not(.app-map) > .panel')?.getBoundingClientRect();
+      if (list && list.left < map.right && list.right > map.left) edge -= LIP;
+    };
+    // What people look at is the middle of what they can see, not of what lies under the buttons.
     const clear = () => {
-      const bar = document.querySelector('.bar')?.getBoundingClientRect();
-      const box = holder.current?.getBoundingClientRect();
-      covered = bar && box && bar.left < box.right && bar.right > box.left ? Math.max(0, bar.bottom - Math.max(0, box.top)) : 0;
-      m.setPadding({ top: Math.min(covered, (box?.height ?? 0) / 3), bottom: covered > 0 ? LIP : 0, left: 0, right: 0 });
+      measure();
+      const { clientWidth: wide, clientHeight: high } = m.getContainer();
+      m.setPadding(paddingFor(blocks, wide, high, edge));
     };
     clear();
+    look.current = () => {
+      clear();
+      makeRoom.current();
+    };
     m.on('resize', clear);
+    // A note on the card makes it taller.
+    const cards = new ResizeObserver(() => {
+      measure();
+      makeRoom.current();
+    });
+    for (const card of document.querySelectorAll('.bar, .app > .panel')) cards.observe(card);
     // DuckDuckGo makes the page taller or shorter just as a finger lands on it, and a map that changes its size lets go
     // of the finger. So it waits until the finger is gone and the map has come to rest.
     const box = holder.current;
@@ -102,7 +157,7 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
     const count = (e: TouchEvent) => {
       fingers = e.touches.length;
       // The map hears about it first, and may still glide a little.
-      if (fingers === 0) setTimeout(later);
+      if (fingers === 0) setTimeout(() => (later(), settle()));
     };
     const touches = ['touchstart', 'touchend', 'touchcancel'] as const;
     for (const kind of touches) addEventListener(kind, count, { passive: true, capture: true });
@@ -122,7 +177,13 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
       type: 'FeatureCollection' as const,
       features: [...pills.current]
         .filter(([id]) => !tucked.current.has(id))
-        .map(([, marker]) => ({ type: 'Feature' as const, properties: { big: marker.getElement().classList.contains('pill-best') }, geometry: { type: 'Point' as const, coordinates: marker.getLngLat().toArray() } })),
+        .map(([, marker]) => ({ type: 'Feature' as const, properties: { kind: marker.getElement().classList.contains('pill-best') ? 'big' : 'pill' }, geometry: { type: 'Point' as const, coordinates: marker.getLngLat().toArray() } }))
+        .concat(
+          [...tucked.current].flatMap((id) => {
+            const marker = pills.current.get(id);
+            return marker ? [{ type: 'Feature' as const, properties: { kind: 'dot' }, geometry: { type: 'Point' as const, coordinates: marker.getLngLat().toArray() } }] : [];
+          }),
+        ),
     });
     const addSpots = () => {
       if (m.getSource('spots')) return;
@@ -130,11 +191,17 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
       const pill = [...pills.current.values()][0]?.getElement();
       const [width, height] = [Math.round(pill?.offsetWidth || 64), Math.round((pill?.offsetHeight || 28) + 8)];
       m.addImage('room', { width, height, data: new Uint8Array(width * height * 4) });
+      m.addImage('room-dot', { width: 8, height: 8, data: new Uint8Array(8 * 8 * 4) });
       m.addLayer({
         id: 'spots',
         type: 'symbol',
         source: 'spots',
-        layout: { 'icon-image': 'room', 'icon-anchor': 'bottom', 'icon-size': ['case', ['get', 'big'], 1.2, 1], 'icon-allow-overlap': true },
+        layout: {
+          'icon-image': ['match', ['get', 'kind'], 'dot', 'room-dot', 'room'],
+          'icon-anchor': ['match', ['get', 'kind'], 'dot', 'center', 'bottom'],
+          'icon-size': ['match', ['get', 'kind'], 'big', 1.2, 1],
+          'icon-allow-overlap': true,
+        },
       });
     };
     const addDots = () => {
@@ -156,6 +223,20 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
         },
       });
     };
+    // Where the person is: a dot, or a soft circle as big as the phone says it can be off.
+    const ground = () => ({ type: 'FeatureCollection' as const, features: latest.current.me ? [circle(latest.current.me)] : [] });
+    const addGround = () => {
+      if (m.getSource('me')) return;
+      m.addSource('me', { type: 'geojson', data: ground() });
+      m.addLayer({ id: 'me-around', type: 'fill', source: 'me', paint: { 'fill-color': '#1f6feb', 'fill-opacity': 0.18 } });
+      m.addLayer({ id: 'me-edge', type: 'line', source: 'me', paint: { 'line-color': dark.matches ? '#6ea8ff' : '#1f6feb', 'line-width': 1.5, 'line-opacity': 0.8 } });
+    };
+    const reachOfMe = (me: Me) => Math.abs(m.project([me.lng, me.lat + me.accuracy / 69]).y - m.project([me.lng, me.lat]).y);
+    const isDot = (me: Me) => me.accuracy <= SHARP || reachOfMe(me) < DOT;
+    drawMe.current = () => {
+      (m.getSource('me') as GeoJSONSource | undefined)?.setData(ground());
+      makeRoom.current();
+    };
     drawDots.current = () => {
       (m.getSource('stations') as GeoJSONSource | undefined)?.setData(dots());
       if (pills.current.size > 0 && m.getSource('stations')) addSpots();
@@ -165,6 +246,7 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
     m.on('style.load', () => {
       drawn = true;
       dress(m, dark.matches);
+      addGround();
       addDots();
       drawDots.current();
     });
@@ -176,16 +258,36 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
     dark.addEventListener('change', restyle);
 
     // Prices that would lie on top of each other or under the search box: the best one shows, the others wait as dots until there's room.
+    /** Without the map's own copies of the world, which begin again every 360 degrees. */
+    const place = ({ lat, lng }: Spot) => m.project([lng + 360 * Math.round((m.getCenter().lng - lng) / 360), lat]);
     makeRoom.current = () => {
-      const edge = m.getContainer().clientHeight - (covered > 0 ? LIP : 0);
+      const { clientWidth } = m.getContainer();
+      const { me } = latest.current;
+      let dot: Part | null = null;
+      if (me && meMarker.current) {
+        const sharp = isDot(me);
+        meMarker.current.getElement().style.display = sharp ? '' : 'none';
+        const { x, y } = place(me);
+        if (sharp) dot = { left: x - DOT, right: x + DOT, top: y - DOT, bottom: y + DOT };
+      }
       const order = [...pills.current].sort(([a], [b]) => Number(b === latest.current.selected) - Number(a === latest.current.selected) || rank(a) - rank(b));
       const bubbles = order.map(([id, marker]) => {
         const pill = marker.getElement();
-        const { x, y } = m.project(marker.getLngLat());
+        const { x, y } = place(marker.getLngLat());
         return { id, x, y, half: pill.offsetWidth / 2, high: pill.offsetHeight };
       });
-      const { hidden, piles: under } = pileUp(bubbles, covered, edge);
-      for (const [id, marker] of order) marker.getElement().style.visibility = hidden.has(id) ? 'hidden' : '';
+      const free = { left: EDGE, right: clientWidth - EDGE, top: 0, bottom: edge, blocks, me: dot };
+      const { hidden, piles: under, slides } = pileUp(bubbles, free, latest.current.far ? COUNT_RISE * lettersScale() : 0);
+      for (const [id, marker] of order) {
+        const pill = marker.getElement();
+        pill.style.visibility = hidden.has(id) ? 'hidden' : '';
+        const slide = Math.round(slides.get(id) ?? 0);
+        if (slide === marker.getOffset().x) continue;
+        marker.setOffset([slide, PILL_UP]);
+        // The tip goes the other way, as far as the round corner.
+        const most = pill.offsetWidth / 2 - 13;
+        pill.style.setProperty('--tip', `${Math.max(-most, Math.min(most, -slide))}px`);
+      }
       for (const [id, marker] of pills.current) {
         const more = latest.current.far ? (under.get(id) ?? []) : [];
         piles.current.set(id, more);
@@ -212,6 +314,29 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
       latest.current.onMove({ lat: middle.lat, lng: middle.lng, reach: miles(middle, bounds.getNorthEast()), box });
     };
     m.on('moveend', report);
+    // Zooming out to the whole country around one corner of it leaves half the screen to its neighbors. So the map glides
+    // over to the middle of the country, and from there it goes wherever a finger takes it.
+    let byHand = false;
+    let zoomWas = m.getZoom();
+    let zoomedOut = false;
+    m.on('zoomstart', (e) => (byHand = e.originalEvent !== undefined));
+    m.on('zoomend', () => {
+      // Without animations the zoom has changed before it says that it starts.
+      const zoom = m.getZoom();
+      zoomedOut ||= byHand && zoom < zoomWas - 0.05;
+      zoomWas = zoom;
+    });
+    const settle = () => {
+      if (!zoomedOut || fingers > 0 || map.current !== m || m.isMoving()) return;
+      zoomedOut = false;
+      const whole = m.cameraForBounds(STATES, { padding: BUBBLE_ROOM });
+      const { lat, lng } = m.getCenter();
+      const near = lat > STATES_MIDDLE.south && lat < STATES_MIDDLE.north && lng > STATES_MIDDLE.west && lng < STATES_MIDDLE.east;
+      if (!whole?.center || !near || m.getZoom() > (whole.zoom ?? 0) + 0.3) return;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      m.easeTo({ center: whole.center, duration: still ? 0 : 500 });
+    };
+    m.on('moveend', () => setTimeout(settle));
     m.once('load', report);
     m.on('click', (e) => {
       if (!m.getLayer('stations')) return;
@@ -240,6 +365,7 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
       clearTimeout(fold);
       stale = false;
       sizes.disconnect();
+      cards.disconnect();
       for (const kind of touches) removeEventListener(kind, count, { capture: true });
       dark.removeEventListener('change', restyle);
       kept.clear();
@@ -250,6 +376,8 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
     // The map is made once; later changes go through the effects below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => look.current(), [full]);
 
   const first = useRef(true);
   useEffect(() => {
@@ -292,7 +420,7 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
           const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
           m.easeTo({ center: bounds.getCenter(), zoom: Math.min(12, Math.max(m.getZoom() + 1.5, camera?.zoom ?? 0)), duration: still ? 0 : 500 });
         });
-        marker = new maplibre.Marker({ element: button, anchor: 'bottom', offset: [0, -6] }).setLngLat([row.station.lng, row.station.lat]).addTo(m);
+        marker = new maplibre.Marker({ element: button, anchor: 'bottom', offset: [0, PILL_UP] }).setLngLat([row.station.lng, row.station.lat]).addTo(m);
         pills.current.set(id, marker);
       }
       const button = marker.getElement();
@@ -323,6 +451,7 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
     if (!me) {
       meMarker.current?.remove();
       meMarker.current = null;
+      drawMe.current();
       return;
     }
     if (!meMarker.current) {
@@ -330,6 +459,7 @@ export default function MapView({ target, me, rows, far, selected, onMove, onPic
       dot.className = 'me';
       meMarker.current = new maplibre.Marker({ element: dot }).setLngLat([me.lng, me.lat]).addTo(m);
     } else meMarker.current.setLngLat([me.lng, me.lat]);
+    drawMe.current();
   }, [me]);
 
   return <div ref={holder} className="map" role="region" aria-label="Map of gas stations" />;

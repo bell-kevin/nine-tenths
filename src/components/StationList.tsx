@@ -4,7 +4,7 @@ import { milesText } from '../engine/geo.ts';
 import type { From } from '../engine/geo.ts';
 import { sourceText } from '../engine/open.ts';
 import { FUEL_NAMES, ageText, plainPrice } from '../engine/prices.ts';
-import { addressText, streetText } from '../engine/stations.ts';
+import { addressText, streetText, townText } from '../engine/stations.ts';
 import type { LocalAverage } from '../engine/averages.ts';
 import type { Shown, Standing } from '../engine/trust.ts';
 import { isBest, together } from '../hooks/useRows.ts';
@@ -57,7 +57,7 @@ export function StationList({ rows, now, average, far, from, locating, onMeasure
   const groups = useMemo(() => together(rows), [rows]);
   const shown = groups.slice(0, most);
   const priced = rows.filter((r) => r.shown).length;
-  const one = (row: Row) => <StationRow key={row.station.id} row={row} here={from.exact} best={isBest(row, rows)} now={now} onPick={onPick} onAdd={onAdd} />;
+  const one = (row: Row) => <StationRow key={row.station.id} row={row} far={far} here={from.exact} best={isBest(row, rows)} now={now} onPick={onPick} onAdd={onAdd} />;
   return (
     <>
       {from.is !== 'me' && (
@@ -139,8 +139,9 @@ function RowPrice({ price, standing, best, now }: { price: Shown; standing: Stan
   );
 }
 
-function StationRow({ row, here, best, now, onPick, onAdd }: { row: Row; here: boolean; best: boolean; now: number; onPick: (row: Row) => void; onAdd: (row: Row) => void }) {
+function StationRow({ row, far, here, best, now, onPick, onAdd }: { row: Row; far: boolean; here: boolean; best: boolean; now: number; onPick: (row: Row) => void; onAdd: (row: Row) => void }) {
   const { station, shown: price, standing, other } = row;
+  const place = far ? townText(station) : streetText(station);
   const notes = price ? notesOn(price) : other ? [`${FUEL_NAMES[other.fuel]} ${plainPrice(other.shown.tenths)}`, ageText(now - other.shown.at)] : [];
   return (
     <li className="row">
@@ -157,10 +158,10 @@ function StationRow({ row, here, best, now, onPick, onAdd }: { row: Row; here: b
         <span className="row-name">{station.name}</span>
         <span className="row-line">
           {milesText(row.distance, here)}
-          {streetText(station) && (
+          {place && (
             <>
               <Dot />
-              {streetText(station)}
+              {place}
             </>
           )}
         </span>

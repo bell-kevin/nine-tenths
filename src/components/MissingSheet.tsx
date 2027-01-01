@@ -1,7 +1,7 @@
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { NO_ROOM_MILES, cleanName, spelled } from '../engine/changes.ts';
 import { miles, nearest } from '../engine/geo.ts';
-import type { Spot } from '../engine/geo.ts';
+import type { Me, Spot } from '../engine/geo.ts';
 import type { Station } from '../engine/stations.ts';
 import type { Row } from '../hooks/useRows.ts';
 import { ErrorScreen } from './ErrorScreen.tsx';
@@ -14,12 +14,14 @@ const CLOSE = 0.7;
 const REACH = 2;
 /** The pin starts where the person is. Left there, the spot that goes out in public is theirs, so it asks first. */
 const ON_ME_MILES = 0.02;
+/** A location rougher than this, in miles, is no place to put a station. */
+const SURE = 0.1;
 
 interface Props {
   /** Where to start looking: where the person is, or the picture was taken, or the map was. */
   start: Spot;
   /** Where this phone is, when that's known. */
-  me: Spot | null;
+  me: Me | null;
   stations: Station[];
   known: string[];
   onAdd: (name: string, spot: Spot) => void;
@@ -34,14 +36,15 @@ export function MissingSheet({ start, me, stations, known, onAdd, onOpen, onRena
   const [failed, setFailed] = useState(false);
   const target = useMemo(() => ({ ...start, zoom: 17 }), [start]);
   const rows = useMemo(() => nearest(stations, start, REACH, 0).map((station): Row => ({ station, distance: 0, shown: null, standing: 'none' })), [stations, start]);
-  const spot = failed ? me : view;
+  const here = me && me.accuracy <= SURE ? me : null;
+  const spot = failed ? here : view;
   const taken = spot ? stations.find((s) => miles(s, spot) < NO_ROOM_MILES) : undefined;
   const far = !failed && view !== null && view.reach > CLOSE;
   const typed = cleanName(text);
   const name = typed && spelled(typed, known);
   const onMe = me !== null && spot !== null && miles(me, spot) < ON_ME_MILES;
   const ready = name !== null && spot !== null && !taken && !far;
-  const noMap = <p className="hint">{me ? 'The map didn’t load, so the station goes where you are now.' : 'The map didn’t load. Try again once you have a signal.'}</p>;
+  const noMap = <p className="hint">{here ? 'The map didn’t load, so the station goes where you are now.' : 'The map didn’t load. Try again once you have a signal.'}</p>;
 
   return (
     <form

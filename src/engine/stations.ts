@@ -52,6 +52,14 @@ export function addressText(s: Station): string {
 /** The same without the town, for a list where they're all around the same place. */
 export const streetText = (s: Station): string => s.street || addressText(s);
 
+/** Town and state, for a list that reaches over the whole country. */
+export function townText(s: Station): string {
+  const near = s.town.startsWith('~');
+  const town = near ? s.town.slice(1) : s.town;
+  if (!town) return [s.street, s.state].filter(Boolean).join(', ');
+  return `${near ? 'Near ' : ''}${town}${s.state ? `, ${s.state}` : ''}`;
+}
+
 const DAY_NAMES: Record<string, string> = { Mo: 'Mon', Tu: 'Tue', We: 'Wed', Th: 'Thu', Fr: 'Fri', Sa: 'Sat', Su: 'Sun' };
 
 const clock = (text: string) => {

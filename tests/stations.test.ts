@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addressText, hoursText, toStation } from '../src/engine/stations.ts';
+import { addressText, hoursText, toStation, townText } from '../src/engine/stations.ts';
 import { directionsTo, osmPage } from '../src/lib/directions.ts';
 
 test('a short row fills in what it left off', () => {
@@ -28,6 +28,13 @@ test('flags, address and hours read well', () => {
 test('a guessed town says it is only near', () => {
   assert.equal(addressText(toStation(['n5', 40, -90, 'Fuel Stop', '', '~Springfield', 'IL'])), 'Near Springfield');
   assert.equal(addressText(toStation(['n5', 40, -90, 'Fuel Stop', '1 Main St', '~Springfield', 'IL'])), '1 Main St');
+});
+
+test('from far off, the town and the state say more than the street', () => {
+  assert.equal(townText(toStation(['n5', 40, -90, 'Fuel Stop', '1 Main St', 'Springfield', 'IL'])), 'Springfield, IL');
+  assert.equal(townText(toStation(['n5', 40, -90, 'Fuel Stop', '1 Main St', '~Springfield', 'IL'])), 'Near Springfield, IL');
+  assert.equal(townText(toStation(['n5', 40, -90, 'Fuel Stop', '1 Main St', '', 'IL'])), '1 Main St, IL');
+  assert.equal(townText(toStation(['n5', 40, -90])), '');
 });
 
 test('directions open the maps app that is already there', () => {

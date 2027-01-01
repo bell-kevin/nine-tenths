@@ -3,9 +3,11 @@ import '@fontsource-variable/overpass/wght.css';
 import './index.css';
 import { App } from './App.tsx';
 import { ErrorScreen } from './components/ErrorScreen.tsx';
+import { watchLetters } from './lib/letters.ts';
 import { keepRoom } from './lib/room.ts';
 import { keepDataFresh } from './net/data.ts';
 
+watchLetters();
 keepRoom();
 keepDataFresh();
 

@@ -5,6 +5,7 @@
  * bigger for people whose phone enlarges its text.
  */
 import type { LayerSpecification, Map as MapLibre } from 'maplibre-gl';
+import { lettersScale } from '../lib/letters.ts';
 
 type Paint = Parameters<MapLibre['setPaintProperty']>[1];
 
@@ -38,17 +39,6 @@ export function enlarge(size: unknown, by: number): unknown {
   return stops ? { ...(size as object), stops: stops.map(([zoom, v]) => [zoom, enlarge(v, by)]) } : size;
 }
 
-/** How much bigger than asked for this phone draws its text: 1 for most, 1.5 or 2 for some. */
-export function textScale(): number {
-  const probe = document.createElement('span');
-  probe.textContent = 'x';
-  probe.className = 'text-probe';
-  document.body.append(probe);
-  const scale = probe.offsetHeight / 16;
-  probe.remove();
-  return Math.min(1.6, Math.max(1, scale || 1));
-}
-
 /** What a layer should look like, or nothing to leave it as it is. */
 export function paintFor(layer: LayerSpecification, look: Look): [property: string, value: unknown][] {
   if (layer.type === 'background') return [['background-color', look.land]];
@@ -78,7 +68,7 @@ export function paintFor(layer: LayerSpecification, look: Look): [property: stri
 }
 
 export function dress(map: MapLibre, dark: boolean) {
-  const scale = textScale();
+  const scale = Math.min(1.6, lettersScale());
   for (const layer of map.getStyle().layers) {
     for (const [property, value] of paintFor(layer, dark ? DARK : LIGHT)) map.setPaintProperty(layer.id, property as Paint, value as never);
     if (layer.type !== 'symbol') continue;
