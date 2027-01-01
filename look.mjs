@@ -23,11 +23,11 @@ async function look(name, { width, height, scale = 1, scheme = 'light', at, stat
   try {
     await page.goto(`${SITE}#at=${at}`);
     await page.locator('.row').first().waitFor(); await page.waitForTimeout(5000);
-    console.log(`${name} rows: ${JSON.stringify((await page.locator('.row').evaluateAll((rows) => rows.slice(0, 5).map((r) => r.innerText.replace(/\s+/g, ' ')))))}`);
-    await see('list');
+    console.log(`${name} rows: ${JSON.stringify((await page.locator('.row').evaluateAll((rows) => rows.slice(0, 3).map((r) => r.innerText.replace(/\s+/g, ' ')))))}`);
+    await see('list'); console.log(`${name} average: ${await page.locator('.average').allInnerTexts()} | ${(await page.locator('.list-end').allInnerTexts()).join(' ')}`);
     const tab = page.getByRole('radio', { name: 'Ethanol-free' });
     console.log(`${name} ethanol-free buttons: ${await tab.count()}`);
-    if (free) { await tab.click(); await page.waitForTimeout(1500); console.log(`${name} by ethanol-free: ${JSON.stringify((await page.locator('.row').evaluateAll((rows) => rows.slice(0, 5).map((r) => r.innerText.replace(/\s+/g, ' ')))))}`); await see('free'); }
+    if (free) { await tab.click(); await page.waitForTimeout(1500); console.log(`${name} by ethanol-free: ${JSON.stringify((await page.locator('.row').evaluateAll((rows) => rows.slice(0, 3).map((r) => r.innerText.replace(/\s+/g, ' ')))))}`); await see('free'); }
     for (const [n, one] of stations.entries()) {
       await page.locator('.row-main', { hasText: one }).first().click(); await page.waitForTimeout(800);
       console.log(`${name} ${one}: ${JSON.stringify((await page.locator('dialog').innerText()).replace(/\s+/g, ' ').slice(0, 330))}`);
@@ -39,7 +39,5 @@ async function look(name, { width, height, scale = 1, scheme = 'light', at, stat
 }
 const version = /nine-tenths-' \+ ["']([0-9a-f]+)|PREFIX \+ "([0-9a-f]+)"/.exec(await (await fetch(`${SITE}sw.js`, { cache: 'no-store' })).text())?.slice(1).find(Boolean);
 console.log(`version ${version}`);
-const bedford = { at: '37.3343,-79.5231', stations: [/Spirit/], free: true };
-await Promise.all([look('up', { width: 427, height: 795, ...bedford }), look('up-large', { width: 427, height: 795, scale: 1.5, scheme: 'dark', ...bedford }), look('side', { width: 883, height: 322, ...bedford })]);
-await look('elsewhere', { width: 427, height: 795, at: '34.0204,-80.9457', stations: [/Sam's Club/] });
+await Promise.all([look('cedar', { width: 427, height: 795, at: '37.6775,-113.0619', stations: [/./] }), look('cedar-large', { width: 427, height: 795, scale: 1.5, scheme: 'dark', at: '37.6775,-113.0619', stations: [/./] })]);
 await browser.close();
