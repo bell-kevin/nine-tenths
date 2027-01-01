@@ -8,7 +8,7 @@ want = json.load(open("probe9/signs.json"))
 r, rng = Reader(4), np.random.default_rng(1)
 for video, signs in want.items():
     frames = []
-    for _ in range(26):
+    for _ in range(60):
         try: p = pictures.frame(video)
         except Exception: p = None
         if p is not None and r.read(p, np.float32(signs[0]["corners"]))["digits"] == signs[0]["digits"]: frames.append(p)
