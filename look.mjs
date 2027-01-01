@@ -1,4 +1,4 @@
-// The live page where not everybody can fill up. It only looks.
+// The live page where stations sell gas without ethanol. It only looks.
 import { chromium } from 'playwright';
 const SITE = 'https://bell-kevin.github.io/nine-tenths/';
 const OUT = 'out';
@@ -6,7 +6,7 @@ const OUT = 'out';
 const grow = (css, scale) =>
   `${css.replace(/font-size:\s*([^;}]+)/g, (all, size) => (/^(inherit|100%|[\d.]+em)$/.test(size.trim()) ? all : `font-size:calc(${scale}*(${size}))`))}\nbody{font-size:calc(${scale}*1rem)}`;
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-async function look(name, { width, height, scale = 1, scheme = 'light', at, stations }) {
+async function look(name, { width, height, scale = 1, scheme = 'light', at, stations, free = false }) {
   const context = await browser.newContext({
     viewport: { width, height }, screen: { width, height }, deviceScaleFactor: 2.25, isMobile: true, hasTouch: true, locale: 'en-US', colorScheme: scheme, reducedMotion: 'reduce', serviceWorkers: 'block',
     userAgent: 'Mozilla/5.0 (Linux; Android 16; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36',
@@ -25,6 +25,9 @@ async function look(name, { width, height, scale = 1, scheme = 'light', at, stat
     await page.locator('.row').first().waitFor(); await page.waitForTimeout(5000);
     console.log(`${name} rows: ${JSON.stringify((await page.locator('.row').evaluateAll((rows) => rows.slice(0, 5).map((r) => r.innerText.replace(/\s+/g, ' ')))))}`);
     await see('list');
+    const tab = page.getByRole('radio', { name: 'Ethanol-free' });
+    console.log(`${name} ethanol-free buttons: ${await tab.count()}`);
+    if (free) { await tab.click(); await page.waitForTimeout(1500); console.log(`${name} by ethanol-free: ${JSON.stringify((await page.locator('.row').evaluateAll((rows) => rows.slice(0, 5).map((r) => r.innerText.replace(/\s+/g, ' ')))))}`); await see('free'); }
     for (const [n, one] of stations.entries()) {
       await page.locator('.row-main', { hasText: one }).first().click(); await page.waitForTimeout(800);
       console.log(`${name} ${one}: ${JSON.stringify((await page.locator('dialog').innerText()).replace(/\s+/g, ' ').slice(0, 330))}`);
@@ -36,9 +39,7 @@ async function look(name, { width, height, scale = 1, scheme = 'light', at, stat
 }
 const version = /nine-tenths-' \+ ["']([0-9a-f]+)|PREFIX \+ "([0-9a-f]+)"/.exec(await (await fetch(`${SITE}sw.js`, { cache: 'no-store' })).text())?.slice(1).find(Boolean);
 console.log(`version ${version}`);
-const both = { at: '34.0204,-80.9457', stations: [/Sam's Club/, /Fort Jackson/] };
-await Promise.all([look('up', { width: 427, height: 795, ...both }), look('up-large', { width: 427, height: 795, scale: 1.5, scheme: 'dark', ...both }), look('side', { width: 883, height: 322, ...both })]);
-await look('exchange', { width: 427, height: 795, at: '36.9422,-76.3117', stations: [/Navy Exchange/] });
-await look('everyone', { width: 427, height: 795, at: '39.9727,-74.9074', stations: [/Costco/] });
-await look('carolina', { width: 427, height: 795, at: '35.3692,-77.9477', stations: [/Sam's Club/, /Amoco/] });
+const bedford = { at: '37.3343,-79.5231', stations: [/Spirit/], free: true };
+await Promise.all([look('up', { width: 427, height: 795, ...bedford }), look('up-large', { width: 427, height: 795, scale: 1.5, scheme: 'dark', ...bedford }), look('side', { width: 883, height: 322, ...bedford })]);
+await look('elsewhere', { width: 427, height: 795, at: '34.0204,-80.9457', stations: [/Sam's Club/] });
 await browser.close();
