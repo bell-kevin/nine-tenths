@@ -1,0 +1,68 @@
+
+> nine-tenths@1.0.0 test:browser
+> node tests/browser/phones.mjs
+
+[33m[PLUGIN_TIMINGS] JavaScript callbacks ran for 5.9s of the 6.0s build (98%).
+
+  total  %build  calls   avg   max  callback
+   5.6s     93%      1  5.6s  5.6s  plugin vite:prepare-out-dir · renderStart
+      -       -      3     -     -  plugin vite:css · transform
+      -       -      2     -     -  plugin vite:worker-import-meta-url · transform
+
+A "-" means calls of that hook overlapped, so their times include other work.
+To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+[39m
+- phone one already allows location, so it opens on the stations around it (1 s)
+- phone two types a town instead (5 s)
+- phone one shares two prices in seven taps (6 s)
+- phone two sees it without touching anything (8 s)
+- phone two says it is still right, and phone one hears two reports agree (13 s)
+- a prank price is questioned, then kept out of the running (14 s)
+- Undo takes it back on both phones (16 s)
+- a few more prices, to see the list and map with some life in them (16 s)
+- no signal: the page still opens, and a price waits its turn (46 s)
+- relays that say yes and forget it: the page says so, keeps trying, and the price gets out in the end (49 s)
+- prices from an older copy of the page that never got out: they wait for the person’s word (131 s)
+- a picture of a sign: the station and the prices fill themselves in, and one tap shares them (144 s)
+- a drive past three stations: one press each, the first one twice, and all shared at the end (153 s)
+- one of them is wrong: it is fixed by hand, and Back goes to the list, not off the page (180 s)
+- closed by accident, page and all: the signs are still there (181 s)
+- an iPhone that keeps its location to itself: the person picks the station (184 s)
+- and with its own camera app: the next sign joins the list (188 s)
+- home again: pictures from earlier, one with its place, one whose place the phone took out, one too old (192 s)
+- from a station’s Add button: a saved picture instead of typing, and one tap says when (213 s)
+- an iPhone picture that says nothing about itself: the person says when (231 s)
+- the whole map: a drag still moves it when the browser changes the page’s height under the finger (233 s)
+- a sign far down the road: one tap or two fingers bring it closer, and it stays that close for the next one (240 s)
+- a picture with no sign in it (263 s)
+- cash and card prices: typed, shared together, and seen on the other phone (280 s)
+- and read off a sign with both (292 s)
+- a club and a station on a base: the list and their pages say who can fill up there (311 s)
+- a Maverik, whose sign takes turns: both prices typed, and the normal one is the one that counts (313 s)
+- two saved pictures of its sign, one under each word: one sign with both prices (326 s)
+- a picture in which neither word can be read: the person says which, and the normal prices stay as they were (345 s)
+- Undo takes back what just went out, and "Take them back" the rest (351 s)
+- gas without ethanol: typed in a place of its own, beside the normal price and never instead of it (358 s)
+- and read off a sign that names it (372 s)
+- a Maverik sign under NITRO that names it too: that price goes out apart from the grades, and never as what everybody pays (384 s)
+- a station the map does not have: phone one adds it, prices and all, and only sees it itself (402 s)
+- phone two is asked whether it is there, says yes, and then it is there for everyone (413 s)
+- a wrong name: fixed for phone one, then for everyone, and undone again (414 s)
+- a stranger’s made-up name is never shown to anyone else (418 s)
+- a price read by a road camera shows up, says so, and gives way to a person (420 s)
+- about, large text and a small screen (422 s)
+- a computer (424 s)
+- miles are from the middle of the map, and it says so, until the person says where they are (428 s)
+- the only price around is for premium: under Regular it says so, marks the station, and one tap shows it (434 s)
+- a network that blocks the prices from cameras and toll roads: the page says so, and stops once they come (442 s)
+- a network that blocks everything but the site itself (450 s)
+- a new station with a camera: someone who has been here before sees it the first time they open the page again (454 s)
+- and on a page that was left open, with the next prices (464 s)
+- a slow site and no signal: the stations on the phone show without waiting (465 s)
+- a phone that only shares a rough location: a soft circle and no dot, what to do about it, and then the exact spot (466 s)
+- zoomed out from a corner of it, the whole country comes to the middle, and from there the map goes anywhere (483 s)
+- a map that breaks takes nothing else with it (492 s)
+shared from: Corner Fuel, Near Springfield
+All good.
