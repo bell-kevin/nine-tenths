@@ -26,6 +26,7 @@ from reader import Reader, lit
 
 PAUSE = 1.0  # seconds between two pictures from one owner
 LIMIT = 75 * 60  # stop asking after this, and keep what there is
+REFUSED = 40  # failures in a row, until an owner is left alone for the day
 WORKERS = 4
 MORE = 7  # more tries, for a camera that moved
 AGAIN, LATER = 8, 60  # seconds between two of them: a video is live, and most still pictures are new once a minute
@@ -123,15 +124,17 @@ def scan(cameras, finder_of=lambda: Finder(Reader(1), 1), before=None):
         done.put((name, seen, problem, first))
 
     def fetch(mine):
-        last = {}
+        last, failed = {}, 0
         for name, camera in mine:
             last[name] = start = time.time()
-            if start > end:
+            if start > end or failed >= REFUSED:
                 break
             try:
                 seen = picture(camera)
+                failed = 0
                 hand_over(name, seen, None if seen is not None else "no picture", True)
             except Exception as problem:  # a broken camera is normal
+                failed += 1
                 hand_over(name, None, f"{type(problem).__name__} {problem}"[:90], True)
             time.sleep(max(0, PAUSE - (time.time() - start)))
         tries = dict.fromkeys(last, 0)

@@ -80,6 +80,20 @@ class Rounds(unittest.TestCase):
         self.assertEqual((out["y"]["prices"], out["y"]["words"]), ([["289"]], ["BP"]))
 
 
+    def test_leaves_an_owner_alone_that_does_not_answer(self):
+        kept, asked = (scan.picture, scan.PAUSE), []
+
+        def refused(camera):
+            asked.append(camera)
+            raise OSError("refused")
+        try:
+            scan.picture, scan.PAUSE = refused, 0
+            out, views = scan.scan({f"x{i}": {"owner": "a"} for i in range(90)}, lambda: None)
+        finally:
+            scan.picture, scan.PAUSE = kept
+        self.assertEqual((len(asked), len(out), views), (scan.REFUSED, scan.REFUSED, {}))
+
+
 class Videos(unittest.TestCase):
     def test_takes_the_newest_piece_of_the_sharpest_version(self):
         asked, kept = [], pictures.get
