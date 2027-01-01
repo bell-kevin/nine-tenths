@@ -24,7 +24,7 @@ class Rounds(unittest.TestCase):
             return url.encode(), {"Last-Modified": "Thu, 31 Dec 2026 03:00:00 GMT"}
         pictures.get, pictures.decode = get, lambda data: data
         cameras = [{"id": i, "source": s, "picture": p} for i, s, p in ((1, "a", "one"), (2, "a", "broken"), (3, "b", "three"))]
-        out = {c["id"]: (picture, changed, problem) for c, picture, _, changed, problem in run.collect(cameras)}
+        out = {c["id"]: (picture, changed, problem) for c, picture, _, changed, problem in run.collect(cameras, {})}
         self.assertEqual(out, {1: (b"one", 1798686000, None), 2: (None, None, "OSError: 404"), 3: (b"three", 1798686000, None)})
 
     def test_a_video_that_stands_still_counts_once(self):

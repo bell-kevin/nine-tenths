@@ -44,11 +44,14 @@ def fresh(cameras, have, looked):  # `have` holds the names and addresses of the
 
 def main(file=None):
     text = pathlib.Path(file).read_text() if file else urllib.request.urlopen(FINDS, timeout=60).read()
-    have = {c.get(key) for c in json.loads((HERE / "cameras.json").read_text())["cameras"] for key in ("id", "picture", "video")} - {None}
+    cameras, listed = json.loads(text)["cameras"], json.loads((HERE / "cameras.json").read_text())["cameras"]
+    have = {c.get(key) for c in listed if "swings" not in c for key in ("id", "picture", "video")} - {None}
     looked = json.loads((HERE / "looked.json").read_text())
+    looked += [{"id": name, "at": middle(sum(s["corners"], []))} for name, camera in cameras.items()
+               for c in listed if "swings" in c and c["video"] == camera.get("video") for s in c["signs"]]  # it can show more signs
     stations = [row for part in (HERE.parent / "public/data/stations").glob("*.json") for row in json.loads(part.read_text())]
     count = 0
-    for name, camera in fresh(json.loads(text)["cameras"], have, looked):
+    for name, camera in fresh(cameras, have, looked):
         near = around(camera, stations)
         if not near:
             continue
