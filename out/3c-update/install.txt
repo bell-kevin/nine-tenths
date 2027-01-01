@@ -1,0 +1,10 @@
+ InRelease
+Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+Hit:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease
+Hit:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease
+Hit:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease
+Reading package lists...
+E: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 2768 (apt-get)
+E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), is another process using it?
+Failed to install browser dependencies
+Error: Installation process exited with code: 100

@@ -1,0 +1,13 @@
+
+> nine-tenths@1.0.0 test:update
+> node tests/browser/update.mjs
+
+- the last version: a price shared, and a picture of a sign with ethanol-free gas left for later
+- the new version comes in, with everything still there
+- the other phone still has the last version: the normal prices are right there, and nothing else
+[
+  'ethanolfree:n1004 {"ethanolfree":3.559}',
+  'n1004 {"regular":2.859,"diesel":3.459}'
+]
+- a new normal price from the last version lands beside it
+All good.
