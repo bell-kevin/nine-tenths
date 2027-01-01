@@ -188,6 +188,12 @@ def in_turns(looks, gap, average, now, kept=None):
     return found if found and found["until"] > now else None
 
 
+def with_nitro(prices, signs):
+    """At a Maverik, the lower of the two prices is the one with Nitro, its own card. It goes along with the one that everybody pays."""
+    gaps = {s["fuel"]: s["turns"] * 10 for s in signs if "turns" in s}
+    return {fuel: {**price, "nitro": price["tenths"] - gaps[fuel]} if fuel in gaps else price for fuel, price in prices.items()}
+
+
 def in_order(prices):
     """Drops everything when better gas is read as cheaper: a digit is wrong somewhere."""
     steps = [prices[f]["tenths"] for f in ("regular", "midgrade", "premium") if f in prices]

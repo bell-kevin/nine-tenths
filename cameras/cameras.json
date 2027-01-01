@@ -519,6 +519,165 @@
         { "fuel": "regular", "corners": [[240.7, 424.3], [261.1, 421.4], [264.2, 433.7], [242.6, 433.9]] },
         { "fuel": "diesel", "corners": [[244.8, 434.4], [264.6, 433.6], [265.8, 444.1], [245.6, 445.4]] }
       ]
+    },
+    {
+      "id": "lake-county-il-60-il-83-il-176-wireless-cctv-west-leg",
+      "source": "lake-county",
+      "picture": "https://www.lakecountypassage.com/snapshots/IL_60-IL_83_@_IL_176_(Wireless)_cctv_West_Leg.jpg",
+      "size": [800, 450],
+      "place": "IL 83 at IL 176, Mundelein",
+      "station": "w334840158",
+      "brand": "BP",
+      "signs": [
+        { "fuel": "regular", "corners": [[71.7, 349.1], [99.3, 349.5], [99.3, 361.0], [71.7, 360.6]] },
+        { "fuel": "diesel", "corners": [[66.6, 368.6], [103.7, 368.9], [103.7, 386.4], [66.6, 386.0]] }
+      ]
+    },
+    {
+      "id": "lake-b",
+      "source": "lake-county",
+      "picture": "https://www.lakecountypassage.com/snapshots/IL_60-IL_83_@_IL_176_(Wireless)_cctv_West_Leg.jpg",
+      "size": [800, 450],
+      "place": "t",
+      "station": "w334840158",
+      "brand": "BP",
+      "signs": [
+        { "fuel": "regular", "corners": [[70.5, 347.5], [100.5, 348], [100.5, 362.5], [70.5, 362]] },
+        { "fuel": "diesel", "corners": [[78.5, 369.8], [108.4, 370.8], [108.3, 384.8], [78.5, 383.8]] }
+      ]
+    },
+    {
+      "id": "austin-1283",
+      "source": "austin",
+      "picture": "https://cctv.austinmobility.io/image/1283.jpg",
+      "size": [1280, 720],
+      "place": "Grand Avenue Pkwy at Central Commerce Dr, Austin",
+      "station": "w383180956",
+      "brand": "QuikTrip",
+      "mapped": "",
+      "signs": [
+        { "fuel": "regular", "corners": [[123.5, 145.6], [160.8, 146.0], [160.7, 161.4], [123.5, 161.0]] },
+        { "fuel": "diesel", "corners": [[118.8, 189.2], [153.6, 190.7], [153.5, 207.1], [118.8, 205.5]] }
+      ]
+    },
+    {
+      "id": "austin-1283-b",
+      "source": "austin",
+      "picture": "https://cctv.austinmobility.io/image/1283.jpg",
+      "size": [1280, 720],
+      "place": "t",
+      "station": "w383180956",
+      "brand": "QuikTrip",
+      "mapped": "",
+      "signs": [
+        { "fuel": "regular", "corners": [[120.8, 144.4], [163.4, 145.3], [163.4, 164.6], [120.7, 163.7]] }
+      ]
+    },
+    {
+      "id": "austin-314",
+      "source": "austin",
+      "picture": "https://cctv.austinmobility.io/image/314.jpg",
+      "place": "Lamar Blvd at 9th St, Austin",
+      "station": "n1483930984",
+      "brand": "7-Eleven",
+      "signs": [
+        { "fuel": "regular", "corners": [[691.3, 219.4], [707.3, 220.1], [707.3, 228.4], [691.2, 227.8]] }
+      ]
+    },
+    {
+      "id": "austin-314-b",
+      "source": "austin",
+      "picture": "https://cctv.austinmobility.io/image/314.jpg",
+      "place": "t",
+      "station": "n1483930984",
+      "brand": "7-Eleven",
+      "signs": [
+        { "fuel": "regular", "corners": [[689.8, 218.2], [708.8, 218.9], [708.8, 229.8], [689.8, 229.2]] }
+      ]
+    },
+    {
+      "id": "missouri-267-bayless-stream",
+      "source": "missouri",
+      "video": "https://6af22169071b1.streamlock.net/live/267_@_Bayless.stream/playlist.m3u8",
+      "place": "Lemay Ferry Rd at Bayless Ave, St. Louis County",
+      "station": "w1087397785",
+      "brand": "QuikTrip",
+      "signs": [
+        { "fuel": "regular", "corners": [[640.5, 338.5], [664.8, 341], [663.8, 352.7], [639.5, 350.2]] },
+        { "fuel": "diesel", "corners": [[639.5, 351.3], [667.5, 352.5], [667.5, 364.4], [639.5, 363.3]] }
+      ]
+    },
+    {
+      "id": "missouri-267-bayless-stream-b",
+      "source": "missouri",
+      "video": "https://6af22169071b1.streamlock.net/live/267_@_Bayless.stream/playlist.m3u8",
+      "place": "t",
+      "station": "w1087397785",
+      "brand": "QuikTrip",
+      "signs": [
+        { "fuel": "regular", "corners": [[641.1, 338.7], [670.9, 340.1], [670.9, 352.6], [641.1, 351.2]] },
+        { "fuel": "diesel", "corners": [[638.5, 350.5], [663.5, 353], [662.5, 365], [637.5, 362.5]] }
+      ]
+    },
+    {
+      "id": "missouri-67-6th-8th-stream",
+      "source": "missouri",
+      "video": "https://6b0f035796885.streamlock.net/live/67_@_6th-8th.stream/playlist.m3u8",
+      "place": "Truman Blvd at 6th St, Crystal City",
+      "station": "w1061274974",
+      "brand": "Marathon",
+      "signs": [
+        { "fuel": "regular", "corners": [[15.3, 184.6], [51.0, 184.4], [51.0, 201.3], [15.3, 201.5]] }
+      ]
+    },
+    {
+      "id": "missouri-100-s-vandeventer-stream",
+      "source": "missouri",
+      "video": "https://6ae15a015eed4.streamlock.net/live/100_@_S.Vandeventer.stream/playlist.m3u8",
+      "place": "Chouteau Ave at Vandeventer Ave, St. Louis",
+      "station": "w633139647",
+      "brand": "QuikTrip",
+      "signs": [
+        { "fuel": "regular", "corners": [[66.5, 244.7], [84.7, 243.6], [84.7, 251.1], [66.5, 252.3]] },
+        { "fuel": "diesel", "corners": [[68.4, 252.6], [85.2, 253.0], [85.2, 260.4], [68.4, 260.0]] }
+      ]
+    },
+    {
+      "id": "missouri-100-s-vandeventer-stream-b",
+      "source": "missouri",
+      "video": "https://6ae15a015eed4.streamlock.net/live/100_@_S.Vandeventer.stream/playlist.m3u8",
+      "place": "t",
+      "station": "w633139647",
+      "brand": "QuikTrip",
+      "signs": [
+        { "fuel": "regular", "corners": [[67.5, 243], [86.5, 242], [86.5, 252.5], [67.5, 253.5]] },
+        { "fuel": "diesel", "corners": [[69, 252], [87, 251.5], [87, 261], [69, 261.5]] }
+      ]
+    },
+    {
+      "id": "delaware-ncam035-bp",
+      "source": "delaware",
+      "video": "https://video.deldot.gov:443/live/NCAM035.stream/playlist.m3u8",
+      "swings": true,
+      "size": [800, 450],
+      "place": "Christiana Rd at Chapman Rd, Newark",
+      "station": "w1011610043",
+      "brand": "BP",
+      "signs": [
+        { "fuel": "regular", "corners": [[496.6, 313.6], [526.5, 314.8], [526.5, 328.8], [496.6, 327.7]] }
+      ]
+    },
+    {
+      "id": "alabama-25004",
+      "source": "alabama",
+      "picture": "https://api.algotraffic.com/v4/Cameras/25004/snapshot.jpg",
+      "size": [1920, 1080],
+      "place": "t",
+      "station": "n13054750519",
+      "brand": "Exxon",
+      "signs": [
+        { "fuel": "regular", "corners": [[1690.5, 460.0], [1723.8, 460.7], [1723.8, 477.7], [1690.5, 477.0]] }
+      ]
     }
   ],
   "published": [

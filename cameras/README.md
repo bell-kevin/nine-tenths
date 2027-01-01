@@ -34,7 +34,7 @@ A source's `kind` is `camera`, or `published` for prices its owner posts. A publ
 - It's between 0.75 and 1.4 times the government's weekly average for the area.
 - A new price needs three pictures in a row, with hardly a trace of the old one. On a small sign, 2.69 can pass for 2.59 more than once. When it's read only half as surely as the old one was, it has to stay that way for 16 hours, because in the dark a sign's lights bleed into each other. The same goes for a step of 45 cents or more: when a wire hides the top of a 9, it's a 4.
 - Midgrade and premium can't be cheaper than regular.
-- Some signs show two prices in turn, a lower one for a club card or cash. Such a sign has `"turns": 15`, the cents between them. The higher price counts, once both were seen that far apart.
+- Some signs show two prices in turn, a lower one for a club card or cash. Such a sign has `"turns": 15`, the cents between them. The higher price counts, once both were seen that far apart. At a Maverik, the lower one goes along as the price with Nitro, its own card.
 - The camera still points where it did when the sign was measured. [`views.py`](views.py) knows that from up to 80 small spots in the picture, such as the corner of a roof or a painted line, which are remembered as numbers from pictures where the price was read. When all of them have shifted together, the camera turned a little, and the reader follows the sign. When none of them are there, a reading only counts if it says the same price as before.
 - Some cameras swing through several directions all day. Such a camera has `"swings": true`. A round looks at it every few seconds for up to two and a half minutes, until it faces the sign.
 
