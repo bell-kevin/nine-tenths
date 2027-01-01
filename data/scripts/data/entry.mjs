@@ -1,10 +1,12 @@
-// Who can buy gas at a station: everyone, members of a club, or people who can get onto a military base.
+// Who can buy gas at a station: everyone, members of a club, people who can get onto a military base, or customers of a military exchange.
 // What the app says about it is in src/engine/entry.ts.
 import { existsSync, readFileSync } from 'node:fs';
 import { km } from './lib.mjs';
 
 export const MEMBERS = 8;
 export const BASE = 16;
+/** A military exchange that stands outside the gate. Anyone can drive up to it, and still not buy gas there. */
+export const EXCHANGE = 64;
 
 /** The warehouse clubs by their number in Wikidata, which most of their stations on the map carry: Costco, Sam's Club and BJ's. */
 const CLUBS = ['Q715583', 'Q1972120', 'Q4835754'];
@@ -44,9 +46,10 @@ export const readLand = (file) => landFinder(existsSync(file) ? readFileSync(fil
 
 /** What entry.json knows better than the map's outlines and brands, by the spot. */
 export function withEntry(stations, { everyone, outside }) {
-  const near = (s, list) => list.some((e) => km(s.lat, s.lng, e.lat, e.lng) < 0.15);
+  const near = (s, list) => list.find((e) => km(s.lat, s.lng, e.lat, e.lng) < 0.15);
   return stations.map((s) => {
-    const drop = (near(s, everyone) ? MEMBERS : 0) | (near(s, outside) ? BASE : 0);
-    return s.flags & drop ? { ...s, flags: s.flags & ~drop } : s;
+    const spot = near(s, outside);
+    const flags = (s.flags & ~((near(s, everyone) ? MEMBERS : 0) | (spot ? BASE : 0))) | (spot?.exchange ? EXCHANGE : 0);
+    return flags === s.flags ? s : { ...s, flags };
   });
 }

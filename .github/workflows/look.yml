@@ -3,14 +3,29 @@ on: { push: { branches: [look] } }
 permissions: { contents: write }
 concurrency: { group: 'look-${{ github.sha }}', cancel-in-progress: true }
 jobs:
-  air:
+  refresh:
     if: "!startsWith(github.event.head_commit.message, '[results]')"
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
+    env: { AGENT: open-data-build/1.0, STATES: 'delaware:DE district-of-columbia:DC rhode-island:RI' }
     steps:
       - uses: actions/checkout@v7
-      - run: mkdir -p out; python3 air.py > out/air3-log.txt 2>&1 || true
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: |
+          mkdir -p out; cd data; sed -i "s/< 60000/< 100/" scripts/data/stations.mjs; ( set -ex
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool >/dev/null
+          mkdir -p "$RUNNER_TEMP/gazetteer"
+          for part in place cousubs zcta; do
+            curl -sSfL --retry 4 -A "$AGENT" -o "$RUNNER_TEMP/$part.zip" "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_${part}_national.zip"
+            unzip -q -o "$RUNNER_TEMP/$part.zip" -d "$RUNNER_TEMP/gazetteer"
+          done
+          bash scripts/data/fetch-stations.sh "$RUNNER_TEMP/downloads" "$RUNNER_TEMP/stations"
+          node scripts/data/places.mjs "$RUNNER_TEMP/gazetteer" "$RUNNER_TEMP/stations" "$RUNNER_TEMP/towns.json" public/data
+          node scripts/data/stations.mjs "$RUNNER_TEMP/stations" "$RUNNER_TEMP/towns.json" public/data
+          ls -la "$RUNNER_TEMP/stations" ) > ../out/refresh2.txt 2>&1 || echo "exit $?" >> ../out/refresh2.txt
+          cat public/data/stations/*.json | grep -E ',[1-9][0-9]*,"' > ../out/refresh2-flagged.txt || true
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f out; git commit -qm "[results] pictures from the air" || exit 0
+          git add -f out; git commit -qm "[results] refresh" || exit 0
           for i in 1 2 3 4 5 6 7 8 9 10; do git pull -q --rebase -X theirs origin look && git push -q origin HEAD:look && break; sleep $((RANDOM % 6 + 2)); done
