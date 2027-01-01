@@ -31,6 +31,7 @@ OLD = 45 * 60
 REMEMBER = 3 * 24 * 3600  # single readings; a price itself is kept for a week
 PAUSE = 4  # seconds between two pictures from the same owner
 TRIES, SWING = 14, 5  # for a camera that swings around all day: how often to look whether it faces its sign, and how many seconds apart
+LONG, ROUND = 100, 7 * 60  # the most seconds to spend on that, and to wait for all pictures: a slow owner must not hold up the others
 NOTHING = {"digits": "", "share": 0, "clear": 0}
 KNOWN = 6  # views to remember of each camera, by day, by night and in between
 STALE = 10 * 24 * 3600  # when a camera hasn't shown a known view for so long, start over
@@ -57,6 +58,7 @@ def swinging(cameras, memory):
     films = {}
     for camera in cameras:
         films.setdefault(camera["video"], ([], []))[0].append(camera)
+    end = time.monotonic() + LONG
     for _ in range(TRIES):
         start = time.time()
         for video, (left, kept) in films.items():
@@ -72,7 +74,7 @@ def swinging(cameras, memory):
                     left.remove(camera)
                     yield camera, [picture]
             time.sleep(1)
-        if not any(left for left, _ in films.values()):
+        if not any(left for left, _ in films.values()) or time.monotonic() > end:
             break
         time.sleep(max(0, SWING - (time.time() - start)))
     for left, kept in films.values():
@@ -107,13 +109,25 @@ def collect(cameras, memory):
             except Exception as problem:  # one broken camera must not stop the others
                 done.put((camera, None, None, None, f"{type(problem).__name__}: {problem}"))
             time.sleep(max(0, PAUSE - (time.time() - start)))
-        for camera, some in swinging([c for c in mine if "swings" in c], memory):
-            done.put((camera, some, None, None, None if some else "no picture"))
+        swings = {c["id"]: c for c in mine if "swings" in c}
+        try:
+            for camera, some in swinging(list(swings.values()), memory):
+                done.put((swings.pop(camera["id"]), some, None, None, None if some else "no picture"))
+        except Exception as problem:
+            for camera in swings.values():
+                done.put((camera, None, None, None, f"{type(problem).__name__}: {problem}"))
 
     for mine in owners.values():
         threading.Thread(target=ask, args=(mine,), daemon=True).start()
-    for _ in cameras:
-        yield done.get()
+    end, left = time.monotonic() + ROUND, {c["id"]: c for c in cameras}
+    while left:
+        try:
+            camera, *rest = done.get(timeout=max(0.01, end - time.monotonic()))
+        except queue.Empty:
+            yield from ((c, None, None, None, "no picture in time") for c in left.values())
+            return
+        del left[camera["id"]]
+        yield camera, *rest
 
 
 def place(memory, picture, now):
@@ -219,7 +233,7 @@ def main(folder):
                 picture = facing(camera, picture, reader, known)
                 problem = None if picture is not None else "didn't turn to the sign"
                 mark = now
-            print(f"{camera['id']}: {problem or look_at(camera, source, reader, mine, now, known, picture, mark, changed)}")
+            print(f"{camera['id']}: {problem or look_at(camera, source, reader, mine, now, known, picture, mark, changed)}", flush=True)
         except Exception as problem:  # nor must one odd picture
             print(f"{camera['id']}: {type(problem).__name__}: {problem}")
 
