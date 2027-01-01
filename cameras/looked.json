@@ -54,5 +54,8 @@
   {"id": "seattle-cmr-0352", "at": [542, 166], "why": "Too small to read"},
   {"id": "utah-16325", "at": [782, 290], "why": "Too small to read"},
   {"id": "utah-16648", "at": [817, 260], "why": "Too small to read"},
-  {"id": "utah-17266", "at": [773, 206], "why": "Too small to read"}
+  {"id": "utah-17266", "at": [773, 206], "why": "Too small to read"},
+  {"id": "seattle-cmr-0374", "at": [1567, 628], "why": "A parking price"},
+  {"id": "utah-436", "at": [790, 270], "why": "A lamp post covers the first digit"},
+  {"id": "austin-174", "at": [1322, 476], "why": "Too small, seen almost from the side"}
 ]
