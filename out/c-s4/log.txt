@@ -1,0 +1,40 @@
+
+> nine-tenths@1.0.0 test:layout
+> node tests/browser/layout.mjs 427
+
+427-1.3-light: the first price starts 468 of 860 down
+427-1.5-dark: the first price starts 488 of 860 down
+427-1.3-light: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('41 prices on this map') to be visible
+
+    at look (/home/runner/work/nine-tenths/nine-tenths/c/tests/browser/layout.mjs:227:57)
+    at async file:///home/runner/work/nine-tenths/nine-tenths/c/tests/browser/layout.mjs:426:68
+    at async file:///home/runner/work/nine-tenths/nine-tenths/c/tests/browser/layout.mjs:425:3
+427-1.5-dark: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('41 prices on this map') to be visible
+
+    at look (/home/runner/work/nine-tenths/nine-tenths/c/tests/browser/layout.mjs:227:57)
+    at async file:///home/runner/work/nine-tenths/nine-tenths/c/tests/browser/layout.mjs:426:68
+    at async file:///home/runner/work/nine-tenths/nine-tenths/c/tests/browser/layout.mjs:425:3
+427-2-dark: the first price starts 603 of 860 down
+427-2-dark: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('41 prices on this map') to be visible
+
+    at look (/home/runner/work/nine-tenths/nine-tenths/c/tests/browser/layout.mjs:227:57)
+    at async file:///home/runner/work/nine-tenths/nine-tenths/c/tests/browser/layout.mjs:426:68
+    at async file:///home/runner/work/nine-tenths/nine-tenths/c/tests/browser/layout.mjs:425:3
+
+Problems:
+427-1.3-light: the first station starts 54% down the screen
+427-1.5-dark: the first station starts 57% down the screen
+427-1.3-light: 42 of 41 prices are on the map of the whole country
+427-1.5-dark: 42 of 41 prices are on the map of the whole country
+427-1.3-light: locator.waitFor: Timeout 30000ms exceeded.
+427-1.5-dark: locator.waitFor: Timeout 30000ms exceeded.
+427-2-dark: the first station starts 70% down the screen
+427-2-dark: 42 of 41 prices are on the map of the whole country
+427-2-dark: locator.waitFor: Timeout 30000ms exceeded.
+exit 1
