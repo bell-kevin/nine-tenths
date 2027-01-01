@@ -10,11 +10,10 @@ def watch(name):
         except Exception: p = None
         if p is None: line += "-"
         else:
-            small = views.gray(p); hit = "?"
+            small = views.gray(p); v = views.view(small); hit = "?"
             for i, w in enumerate(ways):
-                if views.compare(w, small)[0] in ("same", "turned a little"): hit = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i % 26]; break
+                if views.compare(w, small, v)[0] in ("same", "turned a little"): hit = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i % 26]; break
             else:
-                v = views.view(small)
                 if v is not None: ways.append(v); hit = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[(len(ways) - 1) % 26]
             line += hit
         time.sleep(max(0, 5 - (time.time() - at)))
