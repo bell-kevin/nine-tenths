@@ -69,14 +69,15 @@ class Reader:
                 out.append(clear * max(three_digits(steps / (mass[:, None] + 1e-6), keep=8).values(), default=0) if clear > 0.6 else 0)
         return [max(out[i:i + 2]) for i in range(0, len(out), 2)]
 
-    def find(self, picture, signs, likely, last=(0, 0)):
+    def find(self, picture, signs, likely, last=(0, 0), known=False):
         """How far the camera has turned, in pixels, since the corners were measured.
 
         Wind and heat move a camera's view by a few pixels, half a digit on a small
         sign. So all of a camera's prices are tried together at each small step, and
         the step where sensible prices are clearest wins. `likely` says which digits
         are a sensible price for a sign; that keeps a strip cut through the middle of
-        two digits from winning. A tie goes to the spot nearest the last one."""
+        two digits from winning. A tie goes to the spot nearest the last one. When it's
+        `known` where the camera points, the signs can't be a whole digit off."""
         steps = [(dx, dy) for dx in range(-REACH, REACH + 1, 2) for dy in range(-REACH, REACH + 1, 2)]
         score = {step: -0.01 * math.dist(step, last) for step in steps}
         for sign in signs:
@@ -94,7 +95,8 @@ class Reader:
         for step in near:
             looks = [(s, self.read(picture, moved(s["corners"], step))) for s in signs]
             full[step] = sum(k["share"] for s, k in looks if likely(s, k["digits"]))
-        return self.unslipped(picture, signs, likely, max(near, key=lambda step: full[step] - 0.01 * math.dist(step, last)))
+        best = max(near, key=lambda step: full[step] - 0.01 * math.dist(step, last))
+        return best if known else self.unslipped(picture, signs, likely, best)
 
     def unslipped(self, picture, signs, likely, step):
         """The same step, or one digit to the left of it when the signs say that it slipped."""

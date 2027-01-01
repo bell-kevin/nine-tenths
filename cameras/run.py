@@ -24,12 +24,13 @@ import pictures
 import published
 import views
 from reader import Reader, lit, moved
-from rules import FAINT, average_for, clock_time, dated_today, face, in_order, in_turns, possible, sensible, settle
+from rules import FAINT, average_for, clock_time, dated_today, face, good, in_order, in_turns, possible, sensible, settle
 
 HERE = pathlib.Path(__file__).parent
 OLD = 45 * 60
 REMEMBER = 3 * 24 * 3600  # single readings; a price itself is kept for a week
 PAUSE = 4  # seconds between two pictures from the same owner
+NOTHING = {"digits": "", "share": 0, "clear": 0}
 KNOWN = 6  # views to remember of each camera, by day, by night and in between
 STALE = 10 * 24 * 3600  # when a camera hasn't shown a known view for so long, start over
 
@@ -88,7 +89,7 @@ def place(memory, picture, now):
 
 
 def confirmed(memory, seen, over, step, now):
-    """Remembers a view in which the sign's own price was read. One like it that's known already is enough."""
+    """Remembers a view in which each sign gave its own price. One like it that's known already is enough."""
     if len(seen[0]) < views.ENOUGH or any(views.alike(views.unpacked(k["view"]), seen) for k in memory["views"]):
         return
     turn = over + np.float64([[0, 0, step[0]], [0, 0, step[1]]])
@@ -125,9 +126,9 @@ def look_at(camera, source, reader, memory, now, averages, picture, mark, change
         return f"{how}: the sign is out of the picture"
     spots = list({json.dumps(s["corners"]): s for s in signs}.values())
     sharing = {s["fuel"]: [o for o in signs if o["corners"] == s["corners"]] for s in signs}
-    step = reader.find(picture, spots, lambda sign, digits: any(sensible(digits, averages[s["fuel"]]) for s in sharing[sign["fuel"]]), memory.get("step", (0, 0)))
+    step = reader.find(picture, spots, lambda sign, digits: any(sensible(digits, averages[s["fuel"]]) for s in sharing[sign["fuel"]]), (0, 0) if memory["views"] else memory.get("step", (0, 0)), how in ("same", "turned a little"))
     memory["step"] = step
-    said = [f"{how}, moved {step[0]}, {step[1]}"]
+    said, read = [f"{how}, moved {step[0]}, {step[1]}"], {}
     for sign in spots:
         corners = moved(sign["corners"], step)
         look = {"at": taken, **reader.read(picture, corners)}
@@ -143,8 +144,9 @@ def look_at(camera, source, reader, memory, now, averages, picture, mark, change
             said.append(f"left out {text}")  # a camera that points elsewhere can have another number in the same spot
             continue
         memory.setdefault("looks", {}).setdefault(sign["fuel"], []).append(look)
-        memory["seen"] = taken, seen, lies, step
+        read[sign["fuel"]] = look
         said.append(text)
+    memory["seen"] = read, seen, lies, step
     return f"{'clock' if printed else 'no clock'}, {round((now - taken) / 60)} minutes old: " + "; ".join(said)
 
 
@@ -177,8 +179,9 @@ def main(folder):
             if found and "hold" not in sign:
                 prices[fuel] = found
         mine["prices"] = prices
-        taken, *rest = mine.pop("seen", [None])
-        if any(p["at"] == taken for p in prices.values()):
+        read, *rest = mine.pop("seen", [{}])
+        sure = [expected(read[s["fuel"]]["digits"], prices.get(s["fuel"]), s) for s in camera["signs"] if "hold" not in s and good(read.get(s["fuel"], NOTHING))]
+        if sure and all(sure):
             confirmed(mine, *rest, now)
         prices = in_order(prices)
         if prices:

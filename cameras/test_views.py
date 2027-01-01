@@ -113,7 +113,7 @@ class Signs(unittest.TestCase):
         def __init__(self, says):
             self.says, self.asked = says, []
 
-        def find(self, picture, signs, likely, last):
+        def find(self, picture, signs, likely, last, known):
             return (0, 0)
 
         def read(self, picture, corners):
@@ -140,7 +140,7 @@ class Signs(unittest.TestCase):
         self.assertEqual([k["digits"] for k in memory["looks"]["regular"]], ["289", "299"])
         said, _ = self.look(memory, scene(2), "319", now + 3000)
         self.assertIn("left out regular 319", said)
-        self.assertNotIn("seen", memory)
+        self.assertEqual(memory["seen"][0], {})
         self.look(memory, scene(2), "289", now + 4500)  # the price it had before: that's the sign after all
         self.assertEqual([k["digits"] for k in memory["looks"]["regular"]], ["289", "299", "289"])
         said, asked = self.look(memory, turned(scene(1), 600, 0)[0], "299", now + 6000)
