@@ -177,6 +177,14 @@ class Finds(unittest.TestCase):
         cameras = {n: {"spots": [spot]} for n in ("a", "b", "c")}
         looked = [{"id": "a", "at": [111, 57], "why": "A clock"}, {"id": "b", "at": [500, 57], "why": "A clock"}]
         self.assertEqual([n for n, _ in finds.fresh(cameras, {"c"}, looked)], ["b"])
+        cameras["b"]["still"] = "https://example.com/b.jpg"
+        self.assertEqual([n for n, _ in finds.fresh(cameras, {"c", "https://example.com/b.jpg"}, looked)], [])
+
+    def test_a_camera_keeps_its_name_when_its_number_changes(self):
+        self.assertEqual(catalog.named("https://public.carsprogram.org/cameras/IN/INDOT_676_jk5us5tPa7jS6DVS.flv.png"), "INDOT_676")
+        self.assertEqual(catalog.named("https://public.carsprogram.org/cameras/MN/C30306-v2"), "C30306-v2")
+        self.assertEqual(catalog.named("https://cocam.carsprogram.org/Snapshots/025N25090CAM1RHS.flv.png"), "025N25090CAM1RHS")
+        self.assertEqual(catalog.named(None), "")
 
     def test_every_look_has_a_reason_and_a_camera(self):
         rows = json.loads((HERE / "looked.json").read_text())

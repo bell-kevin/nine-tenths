@@ -46,6 +46,12 @@ def layer(url, where="1=1"):
             return
 
 
+def named(picture):
+    """The name of a camera in its picture's address. The numbers in the list itself change every few hours."""
+    name = (picture or "").split("/")[-1].split(".")[0]
+    return re.sub(r"^(INDOT_\d+)_.*", r"\1", name)
+
+
 def cars(url, video):
     """The list behind several states' 511 maps, all made by the same company."""
     for row in ask(url):
@@ -57,7 +63,7 @@ def cars(url, video):
             if video and ".m3u8" in view.get("url", ""):
                 link["video"] = view["url"]
             if link:
-                yield f"{row['id']}-{i}", row["location"]["latitude"], row["location"]["longitude"], row["name"], link
+                yield named(still) or f"{row['id']}-{i}", row["location"]["latitude"], row["location"]["longitude"], row["name"], link
 
 
 def caltrans(owner):
