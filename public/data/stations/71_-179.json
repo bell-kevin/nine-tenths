@@ -2,6 +2,7 @@
 ["n10205236765",35.73123,-89.06987,"BP","US 412 & Cypress Church","~Bells","TN"],
 ["n11196522353",35.74466,-89.09825,"Exxon","US 412 & State Highway 88","~Bells","TN"],
 ["n13977715819",35.58883,-89.24132,"","S Dupree St","~Brownsville","TN"],
+["n14538080338",35.59512,-89.0543,"","Providence Rd","~Mercer","TN",1],
 ["n3879193928",35.88205,-89.42418,"Shell","TN 88 & Edith-Nankipoo Rd","~Gates","TN"],
 ["n3879213066",35.59373,-89.27204,"","S Grand Ave & W Main St","~Brownsville","TN"],
 ["n5813029540",35.54047,-89.24839,"Marathon","Anderson Ave & Sunny Hill Cove","~Brownsville","TN"],
@@ -23,7 +24,7 @@
 ["w1472828849",35.77974,-89.11763,"BP","S Bells St & Factory St","~Alamo","TN"],
 ["w1490259777",35.78283,-89.13343,"","Cavalier Dr","~Alamo","TN"],
 ["w229590273",35.59577,-89.05567,"Amoco","Providence Rd","~Mercer","TN",1],
-["w229590275",35.59549,-89.05528,"","Providence Rd","~Mercer","TN"],
+["w229590275",35.59549,-89.05528,"","Providence Rd","~Mercer","TN",1],
 ["w602248425",35.53668,-89.24959,"Exxon","SR 76","~Brownsville","TN"],
 ["w653451993",35.58403,-89.09097,"Exxon","E Main St & Cane Creek Rd","~Mercer","TN"],
 ["w724606721",35.59555,-89.05452,"Citgo","Providence Rd","~Mercer","TN"]

@@ -11,7 +11,9 @@
 ["r13942553",32.08578,-83.76058,"ONE9","Victory Ln & GA 215","~Vienna","GA",1],
 ["r13942554",32.24503,-83.7458,"Citgo","US 41","~Unadilla","GA"],
 ["w1018742098",32.44649,-83.75091,"Texaco","General Courtney Hodges Blvd & Marshallville Rd","~Perry","GA",1],
+["w1018742099",32.44709,-83.75033,"Shell","101 Marshallville Rd","Perry","GA"],
 ["w1018742106",32.44712,-83.75146,"Chevron","105 Marshallville Rd","Perry","GA",1],
+["w1018742224",32.4702,-83.74315,"Murphy USA","Sam Nunn Blvd & Saint Patricks Dr","~Perry","GA"],
 ["w1036726659",32.47448,-83.70559,"Circle K","N Perry Pkwy & Houston Lake Rd","~Perry","GA"],
 ["w1041889747",32.24825,-83.74232,"Sunoco","US 41","~Unadilla","GA"],
 ["w1041889748",32.24867,-83.74196,"Shell","US 41","~Unadilla","GA"],
@@ -32,5 +34,6 @@
 ["w563092622",32.08717,-83.76467,"Chevron","Union St","~Vienna","GA"],
 ["w563092629",32.08739,-83.7641,"Chevron","Union St","~Vienna","GA",1],
 ["w615560291",32.44622,-83.75298,"","Marshallville Rd & Iffie Rd","~Perry","GA"],
+["w965496340",32.43383,-83.76058,"Shell","Ag Village Blvd & Level Ln","~Perry","GA",0,"Mo-Sa 07:00-20:00; Su 07:00-19:00"],
 ["w967126511",32.46783,-83.74057,"Kroger","Sam Nunn Blvd & Perimeter Rd","~Perry","GA"]
 ]

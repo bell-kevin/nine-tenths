@@ -1,6 +1,8 @@
 [
 ["n10825967295",30.72765,-95.40487,"Shell","Farm-to-Market Road 405 & US 190","~Oakhurst","TX"],
 ["n13415747075",30.57066,-95.14369,"Roadtrac #24","13412 State Highway 150 W","Coldspring","TX"],
+["n14532486101",30.81521,-95.09676,"Mobil","United States Highway 190 & Shawnee Dr","~Onalaska","TX"],
+["n14532504101",30.78282,-95.17176,"Shell","US 190 & Bluewater Dr","~Point Blank","TX"],
 ["n3218228500",30.59126,-95.13319,"","Byrd Ave & State Highway 150 W","~Coldspring","TX"],
 ["n4267208101",30.5889,-95.13587,"","State Highway 150 W","~Coldspring","TX"],
 ["w1051988835",30.93271,-95.37491,"","S Robb St & Martin Ct","~Trinity","TX"],
@@ -10,7 +12,7 @@
 ["w1087023565",30.69051,-95.0319,"","FM 3126 & FM 350 S","~West Livingston","TX"],
 ["w1279093150",30.79459,-95.46092,"","TX 19 & Trail Ridge Rd","~Riverside","TX"],
 ["w1416215446",30.81178,-95.11917,"Conoco","United States Highway 190 & Old Trinity Rd","~Onalaska","TX"],
-["w1416215451",30.81186,-95.11688,"Shell","Farm-to-Market Road 356 & United States Highway 190","~Onalaska","TX"],
+["w1416215451",30.81186,-95.11688,"","Farm-to-Market Road 356 & United States Highway 190","~Onalaska","TX"],
 ["w1576420748",30.52229,-95.37505,"","State Highway 150 & FM 1097","~New Waverly","TX"],
 ["w1597966129",30.81524,-95.10288,"","Old Groveton Rd & United States Highway 190","~Onalaska","TX"],
 ["w292671313",30.5719,-95.14277,"Shell","State Highway 150 W & Street Ln","Coldspring","TX"],

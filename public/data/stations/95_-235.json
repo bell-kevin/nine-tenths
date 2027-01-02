@@ -1,7 +1,5 @@
 [
 ["n12300433387",47.66335,-117.31554,"Flying J","E Broadway Ave & N Thierman Rd","~Millwood","WA"],
-["n14008739001",47.78743,-117.35254,"Circle K","4015 N Newport Hwy","~Mead","WA",2],
-["n14008770701",47.78757,-117.35354,"7-Eleven","N Newport Hwy","~Mead","WA"],
 ["n14494869231",47.80615,-117.40296,"Sinclair","N Hatch Rd & N Wandermere Rd","~Mead","WA"],
 ["n2870436546",47.66761,-117.10533,"Chevron","1109 N Liberty Lake Rd","Liberty Lake","WA"],
 ["n4211895955",47.66419,-117.26649,"","E Broadway Ave & N Felts Rd","~Millwood","WA"],
@@ -43,6 +41,9 @@
 ["w145140915",47.68608,-117.42684,"Sure Save Grocery","N Monroe St & W Euclid Ave","~Spokane","WA",1],
 ["w1464167841",47.71578,-117.00085,"7-Eleven","W Seltice Way & N Pleasant View Rd","~State Line","ID",1],
 ["w1585732498",47.71559,-117.35655,"Maverik","E Francis Ave & N Freya St","~Town and Country","WA"],
+["w1598597417",47.78757,-117.35243,"Circle K","4015 N Newport Hwy","Mead","WA",2],
+["w1598597421",47.78764,-117.35384,"7-Eleven","N Newport Hwy","Mead","WA"],
+["w1598597422",47.78837,-117.35363,"7-Eleven","N Newport Hwy","Mead","WA"],
 ["w223313114",47.71086,-117.00393,"Love's","W Expo Pkwy","~State Line","ID"],
 ["w223313117",47.71123,-117.00279,"Love's","W Expo Pkwy & N Pleasant View Rd","~State Line","ID"],
 ["w225365231",47.66357,-117.31597,"Conoco","E Broadway Ave & N Thierman Rd","~Millwood","WA",1],
@@ -162,7 +163,7 @@
 ["w612510229",47.76708,-117.38043,"Costco","N Mellon Pkwy & E Redona Ave","~Mead","WA",9],
 ["w638933334",47.72496,-117.06824,"Pacific Pride","E Trent Ave & N Starr Rd","~Otis Orchards-East Farms","WA",1],
 ["w670927521",47.76732,-117.40446,"Fred Meyer's Fuel Center","N Division St","~Country Homes","WA"],
-["w675551579",47.74549,-117.41093,"Holiday","N Division St & E Westview Ave","~Country Homes","WA"],
+["w675551579",47.74549,-117.41093,"Circle K","N Division St & E Westview Ave","~Country Homes","WA"],
 ["w675555111",47.75088,-117.41058,"Conoco","N Division St & E Hawthorne Rd","~Country Homes","WA"],
 ["w710589118",47.67757,-117.41029,"Maverik","N Ruby St & N Division St","~Spokane","WA"],
 ["w712586327",47.70191,-117.02247,"Maverik","S Beck Rd & W Pointe Pkwy","~State Line","ID"],
@@ -175,5 +176,5 @@
 ["w863640346",47.95491,-117.45269,"Union 76","E Crawford St & E Marilyn Cir","~Deer Park","WA"],
 ["w879399317",47.61402,-117.36801,"Maverik","S Regal St & E 44th Ave","~Spokane","WA"],
 ["w880797220",47.69998,-117.4758,"Full Stop","N Assembly St & W Northwest Blvd","~Spokane","WA",1],
-["w903584757",47.76787,-117.42267,"Cenex Zip Trip","711 W Hastings Rd","Spokane","WA"]
+["w903584757",47.76787,-117.42267,"NomNom","711 W Hastings Rd","Spokane","WA"]
 ]

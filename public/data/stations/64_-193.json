@@ -17,7 +17,7 @@
 ["w1454036492",32.13331,-96.22698,"Shell","N Senter Ave & NE 2nd St","~Kerens","TX"],
 ["w1454194523",32.08005,-96.48832,"Valero","W 7th Ave & S 34th St","~Corsicana","TX"],
 ["w1455353026",32.04107,-96.44769,"Shell","S Interstate 45 & Corsicana Bypass","~Retreat","TX"],
-["w1506228112",32.04047,-96.44825,"Pilot","","~Retreat","TX"],
+["w1506228112",32.04047,-96.44825,"Pilot","","~Retreat","TX",1],
 ["w1566956834",32.32033,-96.21353,"Exxon","S Seven Points Blvd & Farm-to-Market Road 85","~Seven Points","TX"],
 ["w1566956836",32.32089,-96.21392,"Sunoco","N Seven Points Blvd & Farm-to-Market Road 85","~Seven Points","TX"],
 ["w1566956845",32.31951,-96.21196,"Brookshire's","S Seven Points Blvd & Veterans Ln","~Seven Points","TX"],

@@ -115,6 +115,7 @@
 ["n6489661201",33.51501,-86.77426,"BP","3800 Clairmont Ave S","Birmingham","AL",1],
 ["n6790790863",33.53976,-86.87055,"Chevron","490 Forestdale Blvd","Birmingham","AL",0,"05:00-23:00"],
 ["n6916726663",33.56119,-86.89222,"Chevron","1301 Forestdale Blvd","Birmingham","AL",2],
+["n6993450322",33.54805,-86.74378,"Petro South","6400 1st Ave N","Birmingham","AL",0,"Mo-Fr 05:00-23:00; Sa, Su 05:00-24:00"],
 ["n9576983849",33.61543,-86.60673,"Shell","S Chalkville Rd & Chestnut St","~Grayson Valley","AL",1],
 ["n9862829017",33.98498,-86.58668,"Chevron","AL 79 & AL 160","~Cleveland","AL"],
 ["n9862852917",33.90987,-86.72806,"Texaco","AL 160","~Hayden","AL"],
@@ -130,6 +131,7 @@
 ["w1150184316",33.56807,-86.89873,"Shell","1604 Forestdale Blvd","Birmingham","AL"],
 ["w1161366788",33.54309,-86.82442,"Sunoco","Finley Blvd & 20th St N","~Birmingham","AL"],
 ["w1161366790",33.54586,-86.81483,"Chevron","Finley Blvd & Carraway Blvd","~Birmingham","AL"],
+["w1212009891",33.50561,-86.84962,"Shell","800 3rd Ave W","Birmingham","AL",2],
 ["w1212011844",33.53162,-86.76991,"","Messer Airport Hwy & 1st Ave N","~Birmingham","AL"],
 ["w1235502281",33.56233,-86.52073,"Murphy USA","8559 Whitfield Ave","Leeds","AL"],
 ["w1238425806",33.69864,-86.5223,"Sunoco","335 US 11","Trussville","AL"],
@@ -178,5 +180,6 @@
 ["w889018398",33.58758,-86.69649,"","Gadsden Hwy & Roebuck Pkwy","~Irondale","AL"],
 ["w891693865",33.64218,-86.65658,"Marathon","Old Springville Rd & Chalkville School Rd","~Grayson Valley","AL"],
 ["w966316439",33.50221,-86.79024,"Shell","22nd St S & Highland Ave","~Birmingham","AL"],
+["w998417788",33.65214,-86.81063,"Exxon","1008 Decatur Hwy","Gardendale","AL"],
 ["w998417790",33.65507,-86.8115,"Chevron","1130 Decatur Hwy","~Gardendale","AL"]
 ]

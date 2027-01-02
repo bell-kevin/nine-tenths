@@ -1,7 +1,6 @@
 [
 ["n12647473614",43.6071,-88.7234,"","Shaler Dr","~Waupun","WI"],
 ["n12647506902",43.94831,-88.58473,"BP","State Highway 26 & Planeview Dr","~Nekimi","WI"],
-["n1486229975",43.9687,-88.95317,"Kwik Trip","Broadway St & Mound St","~Berlin","WI"],
 ["n2938435781",43.91086,-88.73153,"Cenex","6644 State Highway 44","Pickett","WI"],
 ["n366206867",43.8084,-88.67476,"Mobil","N Main St & E Wisconsin St","~Rosendale","WI"],
 ["n4134357973",43.63343,-88.72438,"","E Main St & N Watertown St","~Waupun","WI"],
@@ -16,6 +15,7 @@
 ["w1430758459",43.63336,-88.74906,"Kwik Trip","800 W Main St","Waupun","WI"],
 ["w1430758473",43.6329,-88.75091,"Mobil","W Main St & S West St","~Waupun","WI"],
 ["w1436436298",43.74386,-88.86769,"Mobil","Elm St & Mary Ln","~Fairwater","WI"],
+["w1598833159",43.96789,-88.95344,"Kwik Trip","Broadway St & Mound St","~Berlin","WI"],
 ["w251211888",43.84239,-88.83656,"BP","204 E Fond du Lac St","Ripon","WI"],
 ["w251236856",43.8471,-88.83628,"Mobil","101 Eureka St","Ripon","WI"],
 ["w251404340",43.85282,-88.8594,"Citgo","1105 W Fond du Lac St","Ripon","WI"],
@@ -25,6 +25,7 @@
 ["w540072497",43.63284,-88.74761,"Marshview Cwik Mart","612 W Main St","Waupun","WI"],
 ["w720388328",43.99575,-88.57409,"BP","1585 W 20th Ave","Oshkosh","WI"],
 ["w784088182",43.99532,-88.54311,"Kwik Trip","215 W 20th Ave","Oshkosh","WI"],
-["w899058639",43.98942,-88.58575,"Kwik Trip","2400 S Washburn St","Oshkosh","WI",2],
+["w899058641",43.98925,-88.58593,"Kwik Trip","S Washburn St & Ripon Rd","~Oshkosh","WI",2],
+["w899058642",43.98979,-88.58556,"Kwik Trip","S Washburn St & Ripon Rd","~Oshkosh","WI",3],
 ["w902278301",43.99744,-88.57252,"Sunoco","W South Park Ave & Venture Dr","~Oshkosh","WI"]
 ]

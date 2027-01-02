@@ -24,6 +24,7 @@
 ["n5489189355",44.01215,-73.16423,"Shell","25 Court St","Middlebury","VT"],
 ["n564519657",44.38091,-73.22772,"Mobil","Shelburne Rd & Harbor Rd","~Shelburne","VT"],
 ["n7823797732",44.16469,-73.24521,"Gulf","38 New Haven Rd","Vergennes","VT",1],
+["n7824330560",44.08646,-73.08962,"The Big Wheel","S 116 Rd","~Bristol","VT"],
 ["n8819064331",44.49017,-73.10939,"Sunoco","16 Maple St","Essex Junction","VT"],
 ["w105885825",44.45446,-73.166,"Citgo","110 Kennedy Dr","South Burlington","VT"],
 ["w106095249",44.47798,-73.21128,"Mobil","93 S Winooski Ave","Burlington","VT"],
@@ -64,6 +65,7 @@
 ["w667359257",44.42192,-73.21174,"Mobil","Shelburne Rd & Allen Rd","~South Burlington","VT"],
 ["w758383532",44.33489,-73.11201,"Mobil","Vermont Route 116 & Commerce St","~Hinesburg","VT"],
 ["w759713662",44.20094,-73.24715,"Jiffy Mart","Ethan Allen Hwy","~Ferrisburgh","VT"],
+["w835325056",44.13433,-73.08374,"Irving","42 West St","Bristol","VT"],
 ["w837600941",44.02107,-73.16994,"Macintyre Services LLC","213 Exchange St","Middlebury","VT",1],
 ["w838288798",44.12244,-73.1819,"Citgo","5356 Ethan Allen Hwy","New Haven","VT",1],
 ["w838633059",44.17123,-73.24821,"Sunoco","65 Main St","Vergennes","VT",1],
@@ -75,5 +77,6 @@
 ["w983668753",44.49764,-73.15879,"Cumberland Farms","781 College Pkwy","Colchester","VT"],
 ["w983668756",44.49858,-73.15704,"Mobil","883 College Pkwy","Colchester","VT"],
 ["w984255698",44.48472,-73.22227,"Sunoco","98 North Ave","Burlington","VT"],
-["w984958394",44.37924,-73.12667,"Valero","30 Barber Rd","Saint George","VT"]
+["w984958394",44.37924,-73.12667,"Valero","30 Barber Rd","Saint George","VT"],
+["w989264531",44.13322,-73.07923,"Shell","3 West St","Bristol","VT"]
 ]
